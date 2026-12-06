@@ -223,9 +223,10 @@ jobs:
       # exe and it starts when it is clicked. The npm launcher is taken off the
       # way first, as in the Android job.
       - name: Build the app
+        shell: pwsh
         run: |
           npm run wasm
-          rm -f node_modules/.bin/tauri
+          Remove-Item -Force -ErrorAction SilentlyContinue node_modules/.bin/tauri.ps1, node_modules/.bin/tauri.cmd, node_modules/.bin/tauri
           npx tauri build --no-bundle
 
       - name: Stage the app
