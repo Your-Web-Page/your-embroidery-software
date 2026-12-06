@@ -77,6 +77,7 @@ import {
   type FitTarget,
 } from "../lib/threads";
 import { useStore } from "../store";
+import { selectThreadObjects } from "../lib/threadSelection";
 import type { Thread, ThreadSource } from "../types";
 import { ChartBrowser, lastChart, setLastChart, threadTitle, useChart } from "./ThreadPicker";
 import { Dialog, Num, TextInput, SelectBox, Btn } from "./ui";
@@ -363,11 +364,7 @@ function ThreadRow({
           className="icon-btn"
           title={used ? `Select all ${usage.objects} object${usage.objects === 1 ? "" : "s"} using this thread` : "Unused thread — no objects use this colour"}
           disabled={!used}
-          onClick={() => {
-            const s = useStore.getState();
-            s.select(s.doc.objects.filter((o) => o.thread === t.id).map((o) => o.id));
-            s.set({ activeThread: t.id });
-          }}
+          onClick={() => selectThreadObjects(t.id)}
         >
           <Crosshair size={14} />
         </button>

@@ -7,6 +7,7 @@ import { Menu } from "./MenuBar";
 import { zoomMenu } from "./menuModel";
 import { closePlayer, openPlayer, recordVideo, usePlayback } from "./StitchOut";
 import { useStore } from "../store";
+import { selectThreadObjects } from "../lib/threadSelection";
 import { Btn, fmtTime, SelectBox, useDismiss } from "./ui";
 import { STITCH_COLORS, colorSequence, threadUsage } from "../lib/threads";
 import { threadTitle } from "./ThreadPicker";
@@ -47,11 +48,7 @@ export function BottomBar() {
               title={`${i + 1}. ${threadTitle(t)}${u && u.stitches ? `\n${u.stitches.toLocaleString()} stitches · ${u.metres.toFixed(1)} m top thread${n > 1 ? ` · sewn in ${n} separate blocks` : ""}` : ""}\nClick: select its objects${colorFocus ? " and show only this colour" : ""} · Double-click: open Thread colours`}
               className={`${activeThread === t.id ? "active" : ""} ${colorFocus && activeThread !== t.id ? "dim" : ""}`}
               style={{ background: t.color }}
-              onClick={() => {
-                const s = useStore.getState();
-                s.select(s.doc.objects.filter((o) => o.thread === t.id).map((o) => o.id));
-                s.set({ activeThread: t.id });
-              }}
+              onClick={() => selectThreadObjects(t.id)}
               onDoubleClick={() => useStore.getState().setDialog("threads")}
             >
               {n > 1 && <sub>{n}</sub>}

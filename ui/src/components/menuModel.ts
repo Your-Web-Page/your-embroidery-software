@@ -128,6 +128,7 @@ import { exportTarget, PICTURE_SETTINGS } from "../lib/exportFiles";
 import { defaultDesignOptions } from "../lib/geometry";
 import { openExternal, openFile } from "../lib/platform";
 import { optimizeSteps, optimizesNothing } from "../lib/prefs";
+import { selectThreadObjects } from "../lib/threadSelection";
 import { addReference } from "../lib/references";
 import { divideSelection } from "../lib/shapeBuilder";
 import { cleanupDocument } from "../lib/shapeCheck";
@@ -162,7 +163,7 @@ import { EFFECTS, lineAsFillGuide, openEffect, pathCommand, simplifySelectionFor
 import { chooseThreadList } from "./ThreadListDialog";
 import { lastChart } from "./ThreadPicker";
 import { OBJECT_STEPS, ORDER_STEPS, SCOPE_STEPS, type OptimizeStep } from "../lib/optimizeSteps";
-import { closePlayer, openPlayer, recordVideo } from "./StitchOut";
+import { closePlayer, openPlayer, recordVideo, seek } from "./StitchOut";
 import { compoundSelection, joinSelection, releaseSelection } from "../lib/pathActions";
 import { averageSelectedNodes } from "../lib/nodeActions";
 import { actualZoom, atStep, fit, KEY_ZOOM, zoomBy, zoomPercent, ZOOM_STEPS } from "../lib/zoom";
@@ -1018,16 +1019,13 @@ export function buildMenus(): Record<string, MenuItem[]> {
       {
         label: "Select the active thread's objects",
         icon: Spool,
-        hint: "Select every object sewn in the active thread colour — the same as clicking its swatch on the desktop",
+        hint: "Select every object sewn in the active thread colour — the same as clicking its swatch on the desktop or its crosshair in Thread colours",
         disabled: !s.activeThread,
-        disabledHint: "Focus a thread colour in Thread colours first",
+        disabledHint: "Set the active thread first — focus a colour in Properties ▸ Object",
         run: () => {
           const id = s.activeThread;
           if (!id) return;
-          const ids = s.doc.objects.filter((o) => o.thread === id).map((o) => o.id);
-          if (!ids.length) return s.toast("No objects use this thread", "info");
-          s.select(ids);
-          s.set({ activeThread: id });
+          if (!selectThreadObjects(id)) return s.toast("No objects use this thread", "info");
         },
       },
       "-",
@@ -1179,7 +1177,7 @@ export function buildMenus(): Record<string, MenuItem[]> {
           {
             label: "Only the active colour",
             hint: "Dim every other colour so you can inspect one thread at a time",
-            disabledHint: "Focus a thread colour in Thread colours first",
+            disabledHint: "Click a thread swatch, or focus a colour in Properties ▸ Object, first",
             run: () => s.set({ colorFocus: !s.colorFocus }),
             checked: s.colorFocus,
             disabled: !s.activeThread,
@@ -1245,6 +1243,22 @@ export function buildMenus(): Record<string, MenuItem[]> {
           checked: s.anim.speed === v,
           run: () => s.set({ anim: { ...s.anim, speed: v } }),
         })),
+      },
+      {
+        label: "Stitch-out: to the start",
+        icon: StitchOut,
+        run: () => seek(0),
+        disabled: noStitches,
+        disabledHint: "Add stitches to move the stitch-out",
+        hint: "Open the player at the first stitch",
+      },
+      {
+        label: "Stitch-out: to the end",
+        icon: StitchOut,
+        run: () => seek(Infinity),
+        disabled: noStitches,
+        disabledHint: "Add stitches to move the stitch-out",
+        hint: "Open the player with the whole design sewn and the needle at the end",
       },
       "-",
       {
