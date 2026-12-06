@@ -1,0 +1,273 @@
+# Every push to main builds what people run: the browser app, the Android app
+# (the phone shell), the Windows app (one portable exe, no installer), the
+# container image, and then hands the image to Dokploy. The signed release
+# build is portable.yml (tags v*).
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# a newer push replaces a run still building; the deploy waits for its image
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  web:
+    name: Browser build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            ui/package-lock.json
+
+      - name: Rust (stable, with the WebAssembly target)
+        run: |
+          rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown
+          rustup default stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      # the version must match wasm-bindgen in Cargo.lock
+      - name: wasm-bindgen-cli
+        uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen-cli@0.2.130
+
+      - name: JavaScript dependencies
+        run: |
+          npm ci
+          npm --prefix ui ci
+
+      - name: Build the browser app
+        run: |
+          npm run wasm
+          npm --prefix ui run build
+
+      - name: Upload the browser app to this run
+        uses: actions/upload-artifact@v4
+        with:
+          name: yes-web
+          if-no-files-found: error
+          path: ui/dist
+
+  android:
+    name: Android app (debug APK)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            ui/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Rust (stable, with the Android targets)
+        run: |
+          rustup toolchain install stable --profile minimal --target aarch64-linux-android
+          rustup default stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      - name: wasm-bindgen-cli
+        uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen-cli@0.2.130
+
+      - name: JavaScript dependencies
+        run: |
+          npm ci
+          npm --prefix ui ci
+
+      # the app must be able to reach a server on the network
+      - name: Allow network access in the APK
+        shell: bash
+        run: |
+          manifest=src-tauri/gen/android/app/src/main/AndroidManifest.xml
+          if [ ! -f "$manifest" ]; then
+            npx tauri android init --ci
+            manifest=src-tauri/gen/android/app/src/main/AndroidManifest.xml
+          fi
+          if ! grep -q 'android.permission.INTERNET' "$manifest"; then
+            sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET" />\n    <application|' "$manifest"
+            echo "added INTERNET to $manifest"
+          fi
+          grep -n 'android.permission.INTERNET' "$manifest"
+
+      - name: Build the APK
+        # The generated project builds the Rust side through
+        # `cargo tauri android android-studio-script`, which changes into
+        # src-tauri/gen/android and looks upward for a node_modules/.bin/tauri.
+        # That one is @tauri-apps/cli's launcher, and it names the CLI by the
+        # script that started it: started by npm it printed "npm run tauri",
+        # and Gradle's rustBuild task ran that, found no `tauri` script in the
+        # Android folder and failed after the library had built. With none on
+        # the way up, the cargo binary itself gets the call.
+        run: |
+          npm run wasm
+          rm -f ../../node_modules/.bin/tauri
+          npx tauri android build --apk --debug --ci
+
+      - name: Upload the APK to this run
+        uses: actions/upload-artifact@v4
+        with:
+          name: yes-android
+          if-no-files-found: error
+          path: |
+            src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+            src-tauri/gen/android/**/build/outputs/apk/**/*.apk
+
+  windows:
+    name: Windows app (portable .exe)
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            ui/package-lock.json
+
+      - name: Rust (stable, with the WebAssembly target)
+        run: |
+          rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown
+          rustup default stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: wasm-bindgen-cli
+        uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen-cli@0.2.130
+
+      - name: JavaScript dependencies
+        run: |
+          npm ci
+          npm --prefix ui ci
+
+      # One file, nothing beside it: the app and its interface are inside the
+      # exe and it starts when it is clicked. The npm launcher is taken off the
+      # way first, as in the Android job.
+      - name: Build the app
+        run: |
+          npm run wasm
+          rm -f node_modules/.bin/tauri
+          npx tauri build --no-bundle
+
+      - name: Stage the app
+        id: stage
+        shell: pwsh
+        run: |
+          $candidates = @(
+            "target/release/yes.exe",
+            "target/release/Yes.exe",
+            "src-tauri/target/release/yes.exe",
+            "src-tauri/target/release/Yes.exe"
+          )
+          $exe = $candidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+          if (-not $exe) {
+            $exe = Get-ChildItem -Path "target/release/*.exe", "src-tauri/target/release/*.exe" -ErrorAction SilentlyContinue |
+              Where-Object { $_.Name -notmatch '^build-script' } |
+              Sort-Object LastWriteTime -Descending |
+              Select-Object -First 1 -ExpandProperty FullName
+          }
+          if (-not $exe) { throw "The build left no Windows executable in target/release." }
+          $dir = "target/portable-artifact"
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          Copy-Item -LiteralPath $exe -Destination (Join-Path $dir "Yes.exe") -Force
+          "path=$dir/Yes.exe" >> $env:GITHUB_OUTPUT
+
+      - name: Upload the app to this run
+        uses: actions/upload-artifact@v4
+        with:
+          name: yes-windows
+          if-no-files-found: error
+          path: ${{ steps.stage.outputs.path }}
+
+  docker:
+    name: Container image
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      # the registry wants lower case; this is ghcr.io/<owner>/your-embroidery-software
+      - name: Image name
+        id: image
+        run: echo "name=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Tags and labels for the image
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ steps.image.outputs.name }}
+          tags: |
+            type=ref,event=branch
+            type=raw,value=latest
+            type=sha,format=short
+
+      - name: Build and push the image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    name: Deploy on Dokploy
+    # Dokploy pulls the image the container job just pushed, so this waits for it
+    needs: [docker]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      # one repository variable (Settings ▸ Secrets and variables ▸ Actions ▸
+      # Variables): the webhook URL from the service's Deployments tab; without
+      # it the script says so and stops (scripts/deploy-dokploy.sh)
+      - name: Ask Dokploy to pull the new image
+        env:
+          DOKPLOY_WEBHOOK: ${{ vars.DOKPLOY_WEBHOOK }}
+        run: bash scripts/deploy-dokploy.sh
