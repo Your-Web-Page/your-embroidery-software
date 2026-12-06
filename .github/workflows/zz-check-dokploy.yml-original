@@ -1,0 +1,33 @@
+# Ask Dokploy to deploy Yes, without building or publishing anything: the
+# image it pulls is the one the last release pushed.
+#
+# Run it by hand (Actions ▸ Dokploy ▸ Run workflow) when Dokploy should take the
+# image again, or when its answer needs to be seen; every push to main runs it on
+# its own, from the deploy workflow's deploy job.
+#
+# One repository variable, DOKPLOY_WEBHOOK: the webhook URL from the service's
+# Deployments tab (Settings ▸ Secrets and variables ▸ Actions ▸ Variables).
+name: Dokploy
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dokploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy on Dokploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ask Dokploy to deploy
+        env:
+          DOKPLOY_WEBHOOK: ${{ vars.DOKPLOY_WEBHOOK }}
+        run: bash scripts/deploy-dokploy.sh

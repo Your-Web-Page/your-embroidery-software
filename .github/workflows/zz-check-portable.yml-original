@@ -1,0 +1,153 @@
+# A short preflight checks the tag and the signing certificate, a build job
+# that never sees the key produces the executable, and a final job signs,
+# verifies and publishes it. The run uploads the signed ZIP and SHA256SUMS; a
+# tag like v0.3.4 also attaches them to its GitHub Release. The published
+# portable is never unsigned.
+#
+# Repository secrets (Settings ▸ Secrets and variables ▸ Actions):
+#   WINDOWS_CERT_PFX_BASE64  the code-signing certificate (PFX) as base64
+#   WINDOWS_CERT_PASSWORD    the PFX password
+# Optional repository variable:
+#   WINDOWS_CERT_SUBJECT     text that must be in the certificate's subject
+# See docs/wiki/Building-from-Source.md ▸ Signed Windows portable build.
+name: Portable (signed)
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+  workflow_call:
+    secrets:
+      WINDOWS_CERT_PFX_BASE64:
+        required: true
+      WINDOWS_CERT_PASSWORD:
+        required: true
+
+# a second run must not replace the files of a release still being uploaded
+concurrency:
+  group: portable-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # fail in seconds when the certificate or the tag is wrong, not after a full build
+  preflight:
+    name: Check the signing setup
+    runs-on: windows-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # a tag names a version: refuse a v0.3.5 tag built from a 0.3.4 tree
+      - name: Check the tag matches the app version
+        id: version
+        shell: pwsh
+        run: echo check
+
+      - name: Check the certificate
+        shell: pwsh
+        env:
+          PFX: ${{ steps.cert.outputs.pfx }}
+          WINDOWS_CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
+          CERT_SUBJECT: ${{ vars.WINDOWS_CERT_SUBJECT }}
+        run: ./scripts/sign-portable.ps1 -Pfx $env:PFX -CheckOnly -Subject $env:CERT_SUBJECT
+
+      - name: Remove the signing certificate
+        if: always()
+        shell: pwsh
+        run: echo check
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            ui/package-lock.json
+
+      - name: Rust (stable, with the WebAssembly target)
+        run: echo check
+
+      - run: echo check
+
+      # the version must match wasm-bindgen in Cargo.lock
+      - name: wasm-bindgen-cli
+        run: echo check
+        with:
+          tool: wasm-bindgen-cli@0.2.130
+
+      - name: JavaScript dependencies
+        run: echo check
+
+      - name: Build the portable executable
+        run: echo check
+
+      - name: Stage the executable
+        id: stage
+        shell: pwsh
+        run: echo check
+
+  sign:
+    name: Sign and publish (Windows)
+    needs: [preflight, build]
+    runs-on: windows-latest
+    timeout-minutes: 30
+    # add required reviewers to this environment to approve every use of the certificate
+    environment: release
+    permissions:
+      contents: write # a tag attaches the ZIP to its GitHub Release
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Download the executable
+        uses: actions/download-artifact@v4
+        with:
+          name: yes-windows-build
+          path: target/portable-artifact
+
+      # decode again: the signing job does not trust the preflight's temporary file
+      - name: Read the code-signing certificate
+        id: cert
+        shell: pwsh
+        env:
+          CERT_BASE64: ${{ secrets.WINDOWS_CERT_PFX_BASE64 }}
+          CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
+        run: echo check
+
+      - name: Sign, verify and pack it
+        shell: pwsh
+        env:
+          PFX: ${{ steps.cert.outputs.pfx }}
+          WINDOWS_CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
+          CERT_SUBJECT: ${{ vars.WINDOWS_CERT_SUBJECT }}
+          VERSION: ${{ needs.preflight.outputs.version }}
+        run: echo check
+
+      - name: Remove the signing certificate
+        if: always()
+        shell: pwsh
+        run: echo check
+
+      - name: Upload the portable build
+        uses: actions/upload-artifact@v4
+        with:
+          name: yes-portable
+          if-no-files-found: error
+          path: |
+            target/portable/Yes-${{ needs.preflight.outputs.version }}-windows-x64-portable.zip
+            target/portable/SHA256SUMS.txt
+
+      - name: Attach it to the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ZIP: target/portable/Yes-${{ needs.preflight.outputs.version }}-windows-x64-portable.zip
+        run: echo check

@@ -15,12 +15,11 @@
 # the signed one: the Portable (signed) workflow publishes it, on a tag vX.Y.Z
 # or when PORTABLE_ON_DEPLOY is "true". Run this one by hand (Actions ▸ Deploy ▸
 # Run workflow) to build and deploy without a commit.
-name: Deploy parse check
+name: Deploy
 
 on:
   push:
     branches: [main]
-    paths: ["zz-never/**"]
   workflow_dispatch:
 
 permissions:
