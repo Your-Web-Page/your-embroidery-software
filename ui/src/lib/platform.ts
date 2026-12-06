@@ -7,6 +7,9 @@ import { serverAvailable, writeStored } from "./serverFiles";
 
 export const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
+/** Tauri's Android shell: a webview on a phone, an app like a hosted page. */
+export const isAndroid = typeof navigator !== "undefined" && /android/i.test(navigator.userAgent);
+
 /** Open a web page in the system browser (desktop) or a new tab (browser). */
 export async function openExternal(url: string): Promise<void> {
   if (isTauri) {
@@ -96,6 +99,16 @@ async function saveLocalFile(suggestedName: string, bytes: Uint8Array, filters: 
  */
 export async function saveFile(suggestedName: string, bytes: Uint8Array, filters: FileFilter[], existingPath?: string | null): Promise<string | null> {
   if (isTauri) {
+    if (isAndroid) {
+      // Android hands out a content:// URI from its picker, not a path: the
+      // bytes go through the fs plugin, which opens the document itself
+      const { save } = await import("@tauri-apps/plugin-dialog");
+      const path = existingPath ?? (await save({ defaultPath: suggestedName, filters }));
+      if (!path) return null;
+      const { writeFile } = await import("@tauri-apps/plugin-fs");
+      await writeFile(path, bytes);
+      return path;
+    }
     const { save } = await import("@tauri-apps/plugin-dialog");
     const { invoke } = await import("@tauri-apps/api/core");
     const path = existingPath ?? (await save({ defaultPath: suggestedName, filters }));

@@ -22,6 +22,7 @@ Shortcuts are written for Windows and Linux. On macOS, use <kbd>⌘</kbd> instea
 | Export each group as ZIP…     | —                                             | Writes one stitch file per top-level group in one ZIP (divided designs, colourways, customers)                                                                                         |
 | Export Ink/Stitch SVG         | —                                             | Writes an SVG with Ink/Stitch's stitch attributes for Inkscape                                                                                                                         |
 | Print / PDF…                  | <kbd>Ctrl</kbd>+<kbd>P</kbd>                  | Opens the print dialog for client and operator job sheets                                                                                                                              |
+| Send to machine…              | —                                             | Finds a machine on your network, sends the design to it as DST, and lists the designs stored on it. See [Export and print](Export-and-Print.md#send-to-a-machine)                        |
 
 ## Edit
 

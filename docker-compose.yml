@@ -1,32 +1,15 @@
-# Your Embroidery Software in a container: the browser version, served with the
-# folder that keeps your designs, users and settings (server/main.mjs in front,
-# Payload CMS behind it on loopback).
-#
-#   docker compose up -d   → http://localhost:8080
-#
-# The image is built by .github/workflows/deploy.yml on every push to main and
-# published to GitHub Container Registry as ghcr.io/your-web-page/your-embroidery-software.
-#
-# On Dokploy, run the Dockerfile (or this image) as a service: container port 80,
-# a volume for /data, and SERVER_URL set to the public https address. Dokploy's
-# proxy owns the host port, so the service exposes port 80 only; it must not
-# publish 8080:80 or the proxy's bind fails.
-
 services:
   your-embroidery-software:
     image: ghcr.io/your-web-page/your-embroidery-software:latest
-    build: .
     restart: unless-stopped
     expose:
       - "80"
     environment:
-      # The address people type. Behind a proxy use the public https address.
       SERVER_URL: ${SERVER_URL:-http://localhost:8080}
-      # Signs the admin panel's sessions and cookies. Required; keep it stable,
-      # or everyone is signed out when the container restarts.
       PAYLOAD_SECRET: ${PAYLOAD_SECRET:?set PAYLOAD_SECRET (openssl rand -base64 32)}
-      # Optional: the AI that suggests stitch settings (Preferences ▸ Digitizer).
-      # Any OpenAI-compatible endpoint, Gemini or NVIDIA Nemotron.
+      # Payload's database: SQLite, in its own folder on its own volume. Set this
+      # to a postgresql:// URL only if you want Postgres instead.
+      DATABASE_URL: ${DATABASE_URL:-file:/data/db/payload.db}
       AI_PROVIDER: ${AI_PROVIDER:-}
       AI_API_KEY: ${AI_API_KEY:-}
       AI_BASE_URL: ${AI_BASE_URL:-}
@@ -36,14 +19,12 @@ services:
       NVIDIA_API_KEY: ${NVIDIA_API_KEY:-}
       NVIDIA_MODEL: ${NVIDIA_MODEL:-}
     volumes:
-      # the database, uploaded files, designs and settings live here
+      # designs, settings and uploaded designs
       - embroidery-data:/data
-    healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1/api/health').then(r=>r.json()).then(b=>process.exit(b.yes&&(b.cloud||process.env.CMS_DISABLE==='true')?0:1)).catch(()=>process.exit(1))"]
-      interval: 30s
-      timeout: 5s
-      retries: 5
-      start_period: 40s
+      # the SQLite database, mounted separately so it survives a new image and
+      # can be backed up on its own (/data/db/payload.db in the container)
+      - cms-database:/data/db
 
 volumes:
   embroidery-data:
+  cms-database:

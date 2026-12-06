@@ -32,6 +32,7 @@ import { FABRICS } from "../lib/materials";
 import { HOOPS, hoopIndex, hoopOf, type HoopPreset } from "../lib/hoops";
 import { useHoopList } from "../lib/useHoops";
 import { useStore } from "../store";
+import { useScrollHint } from "../lib/useScrollHint";
 import type { Fabric, StitchType, Tool } from "../types";
 import { stitchesPerObject } from "../lib/planPerObject";
 import { Btn, Num, SelectBox } from "./ui";
@@ -151,6 +152,15 @@ const TYPES: { id: StitchType; icon: React.ReactNode; title: string; tip: string
 ];
 
 export function ContextBar() {
+  const ref = useScrollHint<HTMLDivElement>(undefined, "x");
+  return (
+    <div className="ctx-scroll" ref={ref}>
+      <ContextBody />
+    </div>
+  );
+}
+
+function ContextBody() {
   const doc = useStore((s) => s.doc);
   const selection = useStore((s) => s.selection);
   const updateStitch = useStore((s) => s.updateStitch);
@@ -168,7 +178,12 @@ export function ContextBar() {
   if (tool === "rect") return <ShapeToolBar />;
   if (textGroup) return <TextBar group={textGroup} />;
   const sel = doc.objects.filter((o) => selection.includes(o.id));
-  if (!sel.length) return <div className="contextbar">Select an object on the canvas to edit its stitch settings</div>;
+  if (!sel.length)
+    return (
+      <div className="contextbar">
+        <span className="ctx-help">Select an object on the canvas to edit its stitch settings</span>
+      </div>
+    );
   if (sel.length > 1)
     return (
       <div className="contextbar">
@@ -408,8 +423,9 @@ export function ToolRail() {
   const tool = useStore((s) => s.tool);
   const setTool = useStore((s) => s.setTool);
   const setDialog = useStore((s) => s.setDialog);
+  const attachRail = useScrollHint<HTMLElement>();
   return (
-    <nav className="toolrail" aria-label="Tools">
+    <nav className="toolrail" aria-label="Tools" ref={attachRail}>
       {RAIL.map((t, i) =>
         t === "-" ? (
           <div className="grp-sep" key={i} />

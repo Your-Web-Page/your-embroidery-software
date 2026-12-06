@@ -46,6 +46,56 @@ interface Auth {
 
 const trim = (url: string) => url.trim().replace(/\/+$/, "");
 
+/**
+ * Whether this page is served by a Yes server (server/main.mjs): it answers
+ * /api/health with `yes: true`. The public host such a build is opened from is
+ * its default account server, so a phone with this page needs no address typed in.
+ */
+async function servedByYesServer(host: string): Promise<boolean> {
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), 2000);
+  try {
+    const r = await fetch(`${host}/api/health`, { headers: { Accept: "application/json" }, signal: stop.signal });
+    const body = (await r.json().catch(() => null)) as { yes?: unknown } | null;
+    return r.ok && body?.yes === true;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * What an app opened from a server (the APK, or the browser) starts from. Asked
+ * once at startup; a plain static host says nothing, so the saved choice and
+ * the default stay.
+ */
+let served: Promise<void> | null = null;
+export function adoptServedBy(): Promise<void> {
+  served ??= (async () => {
+    // the desktop app's own origin is not a server
+    if (typeof location === "undefined" || !/^https?:$/.test(location.protocol)) return;
+    const host = location.origin;
+    // a choice saved on purpose wins, and a page the server itself serves is
+    // its own default, asked when this device has none
+    if (localStorage.getItem(CLOUD_SERVER_KEY)) return;
+    // a hosted page is the server's own; an app (Windows or Android) asks the
+    // address it was pointed at whether a Yes server is there
+    if (isTauri && host === "tauri://localhost") return;
+    if (isTauri && !(await servedByYesServer(host))) return;
+    safeSetItemAsync(CLOUD_SERVER_KEY, host);
+  })();
+  return served;
+}
+
+function safeSetItemAsync(key: string, value: string): void {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // storage full or blocked: the sign-in screen's field still takes an address
+  }
+}
+
 /** The server this device talks to: the saved choice, the build's default, or this page's origin. */
 export function cloudServerUrl(): string {
   const saved = typeof localStorage === "undefined" ? "" : localStorage.getItem(CLOUD_SERVER_KEY) || "";

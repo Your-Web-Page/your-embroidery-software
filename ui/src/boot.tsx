@@ -11,9 +11,10 @@ import { calibratedDefaults } from "./lib/calibration";
 import { newObjectDefaults } from "./lib/fabricPresets";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { AuthGate } from "./components/AuthGate";
-import { accountsRequired } from "./lib/cloud";
+import { accountsRequired, adoptServedBy } from "./lib/cloud";
 import { gateOpen, holdDroppedFile, setGateOpen, takeDroppedFile } from "./lib/pendingDrop";
 import { isTauri } from "./lib/platform";
+import { listenAndroidBack } from "./lib/androidBack";
 
 // New objects start from the design's fabric preset, if one is on, and the
 // fabric's calibrated numbers on top (Calibrate fabric…).
@@ -53,6 +54,10 @@ if (isTauri)
   );
 document.documentElement.dataset.theme = useStore.getState().theme;
 
+// Android's Back closes what is in front (a sheet, a dialog, a tool) before it
+// leaves the app — see lib/androidBack.ts.
+listenAndroidBack();
+
 /**
  * The editor opens only after an account is signed in. A server started with
  * its CMS off (CMS_DISABLE) is the exception: there are no accounts there, so
@@ -62,7 +67,10 @@ function Root() {
   const [accounts, setAccounts] = useState<boolean | null>(null);
   useEffect(() => {
     let live = true;
-    void accountsRequired().then((on) => {
+    // an app opened from a server starts on that server; the sign-in screen
+    // then shows the address it found
+    void accountsRequired().then(async (on) => {
+      await adoptServedBy();
       if (!live) return;
       setGateOpen(on);
       setAccounts(on);

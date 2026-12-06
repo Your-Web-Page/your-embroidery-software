@@ -4,6 +4,7 @@
 
 use std::sync::Mutex;
 
+mod link;
 mod safe_write;
 
 /// Files waiting to be opened by the editor: the ones Yes was started
@@ -52,28 +53,42 @@ fn launch_files() -> Vec<String> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let app = tauri::Builder::default()
-        // one Yes at a time: a file opened while it runs goes to the open
-        // window (two windows would share, and overwrite, one autosave)
-        .plugin(tauri_plugin_single_instance::init(|app, argv, cwd| {
-            use tauri::{Emitter, Manager};
-            // relative names are in the second launch's folder, not ours
-            // (joining keeps an absolute name as it is)
-            let paths = files_in(argv.into_iter().map(std::ffi::OsString::from), Some(std::path::Path::new(&cwd)));
-            if !paths.is_empty() {
-                app.state::<OpenQueue>().0.lock().unwrap().extend(paths);
-                let _ = app.emit("open-files", ());
-            }
-            if let Some(w) = app.get_webview_window("main") {
-                let _ = w.unminimize();
-                let _ = w.set_focus();
-            }
-        }))
+    let builder = tauri::Builder::default();
+    // one Yes at a time: a file opened while it runs goes to the open window
+    // (two windows would share, and overwrite, one autosave). The plugin is
+    // desktop-only — it does not exist on Android or iOS — and runs first so
+    // nothing else touches a second launch's state
+    #[cfg(desktop)]
+    let builder = builder.plugin(tauri_plugin_single_instance::init(|app, argv, cwd| {
+        use tauri::{Emitter, Manager};
+        // relative names are in the second launch's folder, not ours
+        // (joining keeps an absolute name as it is)
+        let paths = files_in(argv.into_iter().map(std::ffi::OsString::from), Some(std::path::Path::new(&cwd)));
+        if !paths.is_empty() {
+            app.state::<OpenQueue>().0.lock().unwrap().extend(paths);
+            let _ = app.emit("open-files", ());
+        }
+        if let Some(w) = app.get_webview_window("main") {
+            let _ = w.unminimize();
+            let _ = w.set_focus();
+        }
+    }));
+    let app = builder
         .manage(OpenQueue(Mutex::new(launch_files())))
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_opener::init())
-        .invoke_handler(tauri::generate_handler![startup_files, save_file])
+        .invoke_handler(tauri::generate_handler![
+            startup_files,
+            save_file,
+            link::machine_scan,
+            link::machine_send,
+            link::machine_files,
+            link::machine_file_read,
+            link::machine_file_delete,
+            link::machine_emb_list,
+            link::machine_emb_send
+        ])
         .build(tauri::generate_context!())
         .expect("error while running Yes");
     app.run(|_app, _event| {

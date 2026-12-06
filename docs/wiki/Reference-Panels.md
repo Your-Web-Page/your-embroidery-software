@@ -12,6 +12,8 @@ The bar under the menus belongs to the current design:
 - **Optimise**: reorders the objects for fewer colour changes and less travel. The arrow beside it opens the steps it may change.
 - **Export**: opens the Export dialog (<kbd>Ctrl</kbd>+<kbd>E</kbd>).
 
+On a phone the bar keeps the name, its saved state and **Export**; the fabric and hoop presets are in **Design ▸ Hoop** and **Fabric & thread**, and **Optimise** is in the menu.
+
 Above it, the **menu bar** has File, Edit, Object, Path, Stitch, Threads, View, Tools and Help, then Save, Undo, Redo and the magnifier for the command palette. Below it, **design tabs** hold every open design; the plus button starts a new one.
 
 ## Context bar
@@ -36,7 +38,7 @@ Canvas overlays include selection handles, start and end pins, satin direction g
 
 ## Layers panel
 
-The left panel has two tabs and a few buttons:
+The left panel has two tabs and a few buttons. On a phone or tablet it opens over the canvas as a sheet: tap the dimmed canvas or the × to close it, and a list that continues below the visible rows fades at its bottom edge.
 
 - **Layers** lists every object in sewing order, top of the list sewn last. Each row has a visibility eye, a selection tick, the object's name, its thread colour and its position controls. Drag rows to reorder. **Sewing details** adds a second line per object: stitch count, lock stitches, what follows it (trim, jump, sewn connection, colour change or stop), and whether it is hidden under others. Click a mark to change it by hand.
 - **Issues** lists everything that could sew poorly, with a fix where Yes can offer one. Click an issue to jump to it; the issues of the selected objects are highlighted. **Clean up** removes tiny leftovers.

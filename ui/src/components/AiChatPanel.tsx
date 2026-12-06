@@ -7,6 +7,7 @@ import { optimizeOrder } from "../lib/actions";
 import { aiAsk, aiLabel, aiSetup, type AiSetup } from "../lib/ai";
 import { defaultFill, defaultRunning, defaultSatin, ellipsePath, rectPath, uid } from "../lib/geometry";
 import { createTextAt } from "../lib/textOps";
+import { useScrollHint } from "../lib/useScrollHint";
 import { useStore } from "../store";
 import type { DesignObject, Fabric, StitchParams, Thread } from "../types";
 import { Btn, TextArea } from "./ui";
@@ -194,6 +195,7 @@ export function AiChatPanel() {
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const logRef = useRef<HTMLDivElement>(null);
+  const attachLog = useScrollHint<HTMLDivElement>(logRef);
 
   useEffect(() => {
     void aiSetup().then(setSetup);
@@ -269,7 +271,7 @@ export function AiChatPanel() {
         )}
       </div>
 
-      <div className="ai-log" ref={logRef}>
+      <div className="ai-log" ref={attachLog} role="region" aria-label="AI conversation" tabIndex={0}>
         {messages.length === 0 ? (
           <div className="ai-welcome">
             <h4>Embroidery AI Agent</h4>

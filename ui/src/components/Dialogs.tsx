@@ -18,6 +18,7 @@ import { DigitizeDialog } from "./DigitizeDialog";
 import { ThreadListDialog } from "./ThreadListDialog";
 import { RebuildShapesDialog } from "./RebuildShapes";
 import { PrintDialog } from "./PrintDialog";
+import { SendToMachineDialog } from "./SendToMachineDialog";
 import { ExportDialog } from "./ExportDialog";
 import { SettingsDialog } from "./SettingsDialog";
 import { ThreadManager } from "./ThreadManager";
@@ -275,6 +276,8 @@ export function Dialogs() {
       return <SettingsDialog onClose={close} />;
     case "production":
       return <PrintDialog onClose={close} />;
+    case "machine":
+      return <SendToMachineDialog onClose={close} />;
     case "threadlist":
       return <ThreadListDialog onClose={close} />;
     case "rebuild":

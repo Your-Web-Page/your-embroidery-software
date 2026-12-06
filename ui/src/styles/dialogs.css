@@ -36,6 +36,7 @@
 .dialog-body {
   padding: var(--sp-1) var(--sp-4-5) var(--sp-4);
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .dialog-foot {
   display: flex;

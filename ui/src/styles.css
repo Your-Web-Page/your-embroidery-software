@@ -16,6 +16,7 @@
 @import "./styles/side-panels.css";
 @import "./styles/ai-chat.css";
 @import "./styles/dialogs.css";
+@import "./styles/machine-link.css";
 @import "./styles/auth.css";
 @import "./styles/docs.css";
 @import "./styles/dialog-lists.css";
@@ -44,6 +45,7 @@
 @import "./styles/hidden-stitching.css";
 @import "./styles/utilities.css";
 @import "./styles/mobile.css";
+@import "./styles/mobile-shell.css";
 
 /* ---------------- global tooltips (components/TooltipHost.tsx) ---------------- */
 .yes-tip {

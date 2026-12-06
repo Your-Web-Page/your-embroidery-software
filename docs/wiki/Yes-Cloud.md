@@ -131,7 +131,7 @@ The Nemotron models think before they answer, and the thinking can take the whol
 Payload creates its schema on first start from the migrations in `cms/src/migrations`. The right migration set is selected from `DATABASE_URL`:
 
 - **Postgres** (recommended): `postgresql://user:password@host:5432/database`. The database must exist and the user must be allowed to create tables. `sslmode=require` works in the connection string when your provider needs it.
-- **SQLite** (the default): `file:/data/payload.db`. Keep `/data` on a persistent volume. SQLite is fine for a small studio; Postgres is better for several editors, backups and managed hosting.
+- **SQLite** (the default): `file:/data/db/payload.db`, the image's own setting. It lives in `/data/db`, which `docker-compose.yml` mounts on the `cms-database` volume and keeps across a new image; a plain `docker run` keeps it too, because `/data` is a volume. SQLite is fine for a small studio; Postgres is better for several editors, backups and managed hosting.
 
 Both the browser and the desktop app reach the same database through the same server, so they see the same accounts and saved designs. Do not point two separate Yes deployments at one SQLite file; use Postgres if more than one server process needs the data.
 
@@ -141,7 +141,7 @@ Both the browser and the desktop app reach the same database through the same se
 
 Back up both halves:
 
-- the database (`payload.db` on the data volume, or your Postgres database);
+- the database (`/data/db/payload.db`, on the `cms-database` volume, or your Postgres database);
 - the saved files (`/data/media`);
 - for a belt-and-braces copy, `/data` also holds the editor's own `designs/<account>/` folders and `settings/<account>.json` files.
 

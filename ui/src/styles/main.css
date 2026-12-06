@@ -9,6 +9,13 @@
   min-width: 0;
   min-height: 0;
 }
+/* what both shells put in the middle: the canvas and what floats over it */
+.mstage {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+}
 .toolrail {
   display: flex;
   flex-direction: column;

@@ -71,6 +71,24 @@ DATABASE_URL=postgresql://user:pass@localhost:5432/yes npm run payload -- migrat
 
 Migrations are kept in `cms/src/migrations/sqlite` and `cms/src/migrations/postgres`; the adapter picks the matching folder from `DATABASE_URL` and applies the production migration set on start.
 
+## What the CI builds
+
+Every push to `main` (and **Actions ▸ Deploy ▸ Run workflow**) builds all four editions of Yes at once — the browser build, the Android app, the Windows setup and the Windows portable — plus the container image, each in its own job, none waiting for another. Open the run and download what you need under **Artifacts**:
+
+| Artifact                | Job                         | What it is                                                                                                                                                        |
+| ----------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `yes-web`               | Browser build               | The editor as static files in a ZIP, for `server/main.mjs` or another host that sends the two headers                                                                |
+| `yes-android`           | Android app (debug APK)     | A **debug** APK for a tablet or phone; it installs beside the desktop app, and a store release would need a keystore the CI does not have                           |
+| `yes-nsis`              | Windows setup (.exe)        | The installer people double-click (NSIS)                                                                                                                           |
+| `yes-portable-unsigned` | Windows portable (unsigned) | `Yes.exe` in a ZIP with no code signature: for testing only, never the download — Windows warns about it                                                             |
+| container image         | Container image             | `ghcr.io/<owner>/your-embroidery-software:latest` (also `:main` and `:sha-<short>`), run by Dokploy or `docker-compose.yml`                                          |
+
+The published portable app is not in that list: the **Portable (signed)** workflow builds it, signs it and verifies the signature (see below). It runs on a tag or by hand, and with every push when `PORTABLE_ON_DEPLOY` is `true`.
+
+The Android job generates the mobile project (`src-tauri/gen/android`) in the runner, so no Android scaffolding is committed. It builds one APK for every architecture with the Tauri CLI's SDK 37 and NDK 29.0.13846066, on JDK 17. Before the build it makes sure the generated manifest carries `android.permission.INTERNET`: the phone dials the embroidery machine itself, over its own Wi-Fi, so the APK cannot reach a machine without it.
+
+**Nothing here needs an administrator.** The Windows setup installs for the current user (`bundle.windows.nsis.installMode` is `currentUser` in `src-tauri/tauri.conf.json`), so it never raises an elevation prompt; the portable build runs from the folder it is unpacked into; the bridge for the browser build listens on `127.0.0.1` only, which Windows Firewall does not ask about; and the APK asks for `INTERNET`, which every phone grants at install time. There is no MSI: a Windows Installer package is per-machine and would need an administrator, so the CI does not build one.
+
 ## Signed Windows portable build (CI)
 
 The **Portable (signed)** workflow builds the portable Windows app and refuses to publish it unsigned:
@@ -78,6 +96,7 @@ The **Portable (signed)** workflow builds the portable Windows app and refuses t
 - **Actions ▸ Portable (signed) ▸ Run workflow** builds `Yes.exe`, signs it with your code-signing certificate, verifies the signature with `signtool verify /pa`, checks the copy inside the packed ZIP, and uploads `Yes-<version>-windows-x64-portable.zip` with `SHA256SUMS.txt` to the run.
 - A tag such as `v0.3.4` does the same and attaches both files to that GitHub Release. The tag must match the version in `src-tauri/tauri.conf.json`.
 - A short preflight job checks the tag and the certificate before anything is built; the build job has no secrets, and the signing job uses the `release` environment (add required reviewers there to approve each signing; private repositories need a plan that supports that rule). The unsigned executable is handed between jobs as an internal artifact and is never published as the portable.
+- The Deploy workflow builds an unsigned portable on every push as well, under its own `yes-portable-unsigned` artifact, so a build can be tried even when signing is off. That one is not signed and not the download.
 
 Add these repository secrets under **Settings ▸ Secrets and variables ▸ Actions**:
 
@@ -180,4 +199,4 @@ It needs ImageMagick (`magick`) and `rsvg-convert`. The digitizer shots use the 
 
 ## Mobile
 
-`npm run android:dev` and `npm run ios:dev` are wired up through Tauri. The mobile projects aren't generated yet, so mobile is experimental.
+`npm run android:dev` and `npm run ios:dev` are wired up through Tauri. The mobile project is generated on demand: run `npx tauri android init` once (it writes `src-tauri/gen/android`, which is not committed), then `npm run android:dev` with a device or emulator attached. iOS needs a Mac and `npx tauri ios init`. The CI generates the Android project the same way and uploads a debug APK with every push to `main`. Mobile is still experimental.

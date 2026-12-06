@@ -1,0 +1,611 @@
+/* The phone's own shell (components/mobile/): the canvas as large as the
+   window allows, with the controls a hand reaches for — the design and its
+   commands along the top, the tool's options and undo/zoom beside the thumb,
+   and the steps that finish a design along the bottom. It is only mounted at
+   or below 860 px (App picks the shell with the same breakpoint). */
+
+.app.mobile {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+}
+
+.mshell {
+  display: grid;
+  /* the bars keep their height; the canvas takes the rest */
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-width: 0;
+  min-height: 0;
+  background: var(--canvas);
+}
+
+/* ---------------- top ---------------- */
+
+.mtop {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding: var(--sp-1-5) var(--sp-2);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  /* clear of the hole punch and the rounded corner */
+  padding-top: calc(var(--sp-1-5) + env(safe-area-inset-top));
+}
+
+.mrow {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1-5);
+  min-width: 0;
+}
+
+.mbtn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-1-5);
+  min-width: 40px;
+  height: 40px;
+  padding: 0 var(--sp-2);
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  background: none;
+  color: var(--text);
+}
+
+.mbtn:hover,
+.mbtn[aria-expanded="true"],
+.mbtn.on {
+  background: var(--bg-2);
+}
+
+.mbtn:active {
+  background: var(--border);
+}
+
+.mname {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 var(--sp-1-5);
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  background: none;
+  color: var(--text);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mname span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mname .mdirty {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: var(--sp-1-5);
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: middle;
+}
+
+.mname-input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 var(--sp-2);
+  border: 1px solid var(--select);
+  border-radius: var(--r-md);
+  background: var(--bg-3);
+  color: var(--text);
+  font-size: var(--fs-lg);
+}
+
+.mexport {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-weight: var(--fw-semibold);
+}
+
+.mexport:hover {
+  background: var(--accent);
+}
+
+/* ---------------- canvas ---------------- */
+
+.mcanvas {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+.mcanvas > .mstage,
+.mcanvas > .stitchout-panel {
+  grid-row: 1;
+}
+
+.mcanvas > .stitchout-panel {
+  align-self: end;
+}
+
+/* the floating view modes and the start cards sit inside the canvas */
+.mcanvas .viewmodes {
+  top: var(--sp-2);
+}
+
+/* a column of large targets on the right edge, clear of the pen's hand */
+.medge {
+  position: absolute;
+  top: 50%;
+  right: var(--sp-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  transform: translateY(-50%);
+}
+
+.mdock {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--bg-3);
+  color: var(--text);
+  font-size: var(--fs-lg);
+  box-shadow: var(--shadow);
+}
+
+.mdock:hover:not(:disabled) {
+  background: var(--bg-2);
+}
+
+.mdock:active:not(:disabled) {
+  background: var(--border);
+}
+
+.mdock:disabled {
+  opacity: 0.4;
+}
+
+.mdock-label {
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+}
+
+.mdock-sep {
+  height: var(--sp-1);
+}
+
+/* this tool's options: the bottom left corner, above the thumb, never under
+   the zoom column on the right */
+.mcanvas > .mopts-open {
+  position: absolute;
+  bottom: var(--sp-2);
+  left: var(--sp-2);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1-5);
+  max-width: calc(100% - 80px);
+  height: 40px;
+  padding: 0 var(--sp-2-5);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--bg-3);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  box-shadow: var(--shadow);
+}
+
+.mcanvas > .mopts-open span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mcanvas > .mopts-open[aria-expanded="true"] {
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+/* ---------------- bottom ---------------- */
+
+.mbottom {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--sp-1);
+  padding: var(--sp-1-5) var(--sp-2);
+  padding-bottom: calc(var(--sp-1-5) + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.mbottom > .mdeck {
+  height: 56px;
+}
+
+.mdeck {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-0-5);
+  height: 52px;
+  padding: 0 var(--sp-1);
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  background: none;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
+
+.mdeck:hover,
+.mdeck.on {
+  background: var(--bg-2);
+  color: var(--text);
+}
+
+.mdeck.on {
+  color: var(--accent-text);
+}
+
+.mdeck.primary {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: var(--fw-semibold);
+}
+
+.mdeck-glyph {
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  line-height: 1;
+}
+
+/* ---------------- sheets ---------------- */
+
+.msheet {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: var(--z-menu);
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 56px);
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--border);
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  animation: msheet-up var(--dur-slide) var(--ease);
+}
+
+@keyframes msheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .msheet {
+    animation: none;
+  }
+}
+
+.msheet.tall {
+  top: 56px;
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+}
+
+.msheet-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 48px;
+  padding: 0 var(--sp-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.msheet-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-lg);
+}
+
+.msheet-search {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp-2);
+  height: 42px;
+  margin: var(--sp-2);
+  padding: 0 var(--sp-2-5);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--bg-3);
+  color: var(--muted);
+}
+
+.msheet-search:focus-within {
+  border-color: var(--select);
+}
+
+.msheet-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--text);
+  font-size: var(--fs-md);
+}
+
+.msheet-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--sp-1-5) var(--sp-2);
+}
+
+.msheet-ctx {
+  flex: none;
+  border-bottom: 1px solid var(--border);
+}
+
+.msheet-sep {
+  height: 1px;
+  margin: var(--sp-1-5) var(--sp-1);
+  background: var(--border);
+}
+
+.msheet-empty,
+.msheet-note {
+  margin: var(--sp-3) var(--sp-2);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.msheet-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-menu) - 1);
+}
+
+/* a command: icon, its name and where it lives, the state it is in */
+.mitem {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2-5);
+  width: 100%;
+  min-height: 46px;
+  padding: var(--sp-1) var(--sp-2);
+  border: 0;
+  border-radius: var(--r-md);
+  background: none;
+  color: var(--text);
+  font-size: var(--fs-md);
+  text-align: left;
+}
+
+.mitem:hover:not(:disabled),
+.mitem:active:not(:disabled) {
+  background: var(--bg-2);
+}
+
+.mitem.disabled {
+  opacity: 0.45;
+}
+
+.mitem-icon {
+  flex: none;
+  width: 17px;
+  height: 17px;
+}
+
+.mitem-label {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mitem-label small {
+  overflow: hidden;
+  color: var(--faint);
+  font-size: var(--fs-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mitem-check {
+  flex: none;
+  color: var(--accent-text);
+}
+
+/* the mark a toggled command shows, held in place so names line up */
+.mtick {
+  display: inline-flex;
+  flex: none;
+  justify-content: center;
+  width: 17px;
+  color: var(--accent-text);
+  font-size: var(--fs-sm);
+}
+
+.mitem-glyph {
+  flex: none;
+  color: var(--muted);
+}
+
+/* the keys a menu shows beside a command (Ctrl+S): there is no keyboard here */
+.mkey {
+  flex: none;
+  color: var(--faint);
+  font-size: var(--fs-xs);
+}
+
+/* a menu's own count, at the end of its row */
+.msheet-head .mstat,
+.mitem .mstat {
+  flex: none;
+  color: var(--faint);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.mhint {
+  padding: var(--sp-4) var(--sp-3);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  text-align: center;
+}
+
+.mbtn.tiny {
+  height: 28px;
+  padding: 0 var(--sp-2);
+  font-size: var(--fs-xs);
+}
+
+/* chips: view modes, a sheet's tabs, the quick actions under a list */
+.mchips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1-5);
+}
+
+.mchips.wide {
+  padding: var(--sp-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.mchip {
+  height: 36px;
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--bg-3);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+
+.mchip:hover:not(:disabled) {
+  border-color: var(--muted);
+}
+
+.mchip.on {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+
+.mchip.small {
+  height: 30px;
+  padding: 0 var(--sp-2);
+}
+
+.mchip:disabled {
+  opacity: 0.4;
+}
+
+/* the tool tray */
+.mgrid.tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: var(--sp-1-5);
+  padding: var(--sp-2);
+}
+
+.mtool {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-1);
+  min-height: 68px;
+  padding: var(--sp-1-5) var(--sp-1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--bg-3);
+  color: var(--text);
+  font-size: var(--fs-xs);
+  text-align: center;
+}
+
+.mtool:hover {
+  border-color: var(--muted);
+}
+
+.mtool.on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: var(--fw-semibold);
+}
+
+/* an open design in the switcher */
+.mtabrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--sp-2);
+  border: 0;
+  border-radius: var(--r-md);
+  background: none;
+  color: var(--text);
+  font-size: var(--fs-md);
+  text-align: left;
+}
+
+.mtabrow:hover {
+  background: var(--bg-2);
+}
+
+.mtabrow.on {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: var(--fw-semibold);
+}
+
+.mtabrow small {
+  color: var(--faint);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-regular);
+}
+
+/* the layers and settings sheets hold the desktop's own panels */
+.msheet .panel-body,
+.msheet .props,
+.msheet .issues-list {
+  max-height: none;
+}
+
+.msheet .layers-tools {
+  top: 0;
+}

@@ -45,9 +45,14 @@ kbd {
   font-size: var(--fs-xs);
 }
 
+/* a scrollbar wide enough to grab and dark enough to notice, with a band of
+   the surface around it so it reads as a rail rather than a painted stripe */
 ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 12px;
+  height: 12px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
   background: var(--border-strong);
@@ -55,16 +60,9 @@ kbd {
   background-clip: content-box;
   border-radius: var(--r-full);
 }
-
-@media (max-width: 820px) {
-  .main {
-    grid-template-columns: 44px minmax(0, 1fr) !important;
-  }
-  .side-panel,
-  .side-stack,
-  .panel-edge {
-    display: none;
-  }
+::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
+  background-clip: content-box;
 }
 
 .ctx-field .num {

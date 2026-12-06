@@ -2,7 +2,7 @@
 // undo history), double-click its name to rename it, × closes it. Ctrl+T opens
 // a design and Ctrl+W closes the shown one.
 import { Plus, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { tabDirty, tabName, useStore } from "../store";
 import { newDesign } from "../lib/actions";
 
@@ -10,6 +10,13 @@ export function DesignTabs() {
   const state = useStore();
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
+  const activeRef = useRef<HTMLDivElement>(null);
+
+  // a tab opened at the right end must be in view: the strip can scroll and
+  // its bar is hidden on a phone
+  useEffect(() => {
+    activeRef.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [state.activeTab, state.tabs.length]);
 
   const begin = (id: string) => {
     setDraft(tabName(state, id));
@@ -25,7 +32,13 @@ export function DesignTabs() {
   return (
     <div className="design-tabs" role="tablist" aria-label="Open designs">
       {state.tabs.map((id) => (
-        <div key={id} className={`dt-tab${id === state.activeTab ? " on" : ""}`} role="tab" aria-selected={id === state.activeTab}>
+        <div
+          key={id}
+          className={`dt-tab${id === state.activeTab ? " on" : ""}`}
+          role="tab"
+          aria-selected={id === state.activeTab}
+          ref={id === state.activeTab ? activeRef : undefined}
+        >
           {editing === id ? (
             <input
               className="dt-name"

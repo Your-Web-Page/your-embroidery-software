@@ -106,12 +106,14 @@ ENV NODE_ENV=production \
     DATA_DIR=/data \
     CMS_PORT=3001 \
     MEDIA_DIR=/data/media \
-    DATABASE_URL=file:/data/payload.db \
+    DATABASE_URL=file:/data/db/payload.db \
     SERVER_URL=http://localhost:8080 \
     NEXT_PUBLIC_SERVER_URL=http://localhost:8080
 
-# mount a volume or a folder here (docker-compose.yml does): the SQLite database,
-# uploaded files, designs and settings outlive this image, and nothing else does
+# The SQLite database lives in its own folder, so docker-compose.yml can mount
+# it on a volume of its own; uploaded files, designs and settings sit beside it.
+# Everything under /data outlives this image, and nothing else does.
+RUN mkdir -p /data/db /data/media
 VOLUME ["/data"]
 EXPOSE 80
 

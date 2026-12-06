@@ -33,6 +33,11 @@
   "bundle": {
     "active": true,
     "targets": "all",
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser"
+      }
+    },
     "category": "GraphicsAndDesign",
     "shortDescription": "Modern machine-embroidery editor",
     "icon": [

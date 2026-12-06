@@ -14,7 +14,8 @@ import { StitchOutPanel, seek, stepBlock, stepStitch } from "./components/Stitch
 import { ContextBar, TitleBar, ToolRail } from "./components/Bars";
 import { Dialogs } from "./components/Dialogs";
 import { Workspace } from "./components/Panels";
-import { togglePanels } from "./lib/panelActions";
+import { NARROW_QUERY, togglePanels, useNarrow } from "./lib/panelActions";
+import { MobileShell } from "./components/mobile/Shell";
 import { MenuBar } from "./components/MenuBar";
 import { importFile, newDesign, newDocument, nudge, openDocument, saveDocument, selectAll, cloneSelection } from "./lib/actions";
 import { DesignTabs } from "./components/DesignTabs";
@@ -215,7 +216,7 @@ function useShortcuts() {
   }, []);
 }
 
-function ViewModes() {
+export function ViewModes() {
   const mode = useStore((s) => s.viewMode);
   const set = useStore((s) => s.setViewMode);
   const finished = useStore((s) => s.finished);
@@ -266,7 +267,7 @@ function ViewModes() {
   );
 }
 
-function EmptyHint() {
+export function EmptyHint() {
   const n = useStore((s) => s.doc.objects.length);
   // with a drawing tool picked, the canvas stays blank: the cards would sit where you draw
   const picking = useStore((s) => s.tool === "select");
@@ -274,8 +275,8 @@ function EmptyHint() {
   if (n || !picking) return null;
   return (
     <div className="empty-hint">
-      <div style={{ fontSize: "var(--fs-xl)", fontWeight: "var(--fw-semibold)", color: "var(--text)" }}>Start a design</div>
-      <div>Draw with the tools on the left, or drop an SVG, image or embroidery file here.</div>
+      <div className="empty-title">Start a design</div>
+      <div className="empty-lede">Draw with the tools on the left, or drop an SVG, image or embroidery file here.</div>
       <div className="cards">
         <button className="card" onClick={() => setDialog("digitize")}>
           <Digitize size={18} />
@@ -298,7 +299,7 @@ function EmptyHint() {
   );
 }
 
-function PlanningIndicator() {
+export function PlanningIndicator() {
   const planning = useStore((s) => s.planning);
   const err = useStore((s) => s.planError);
   if (err)
@@ -315,7 +316,7 @@ function PlanningIndicator() {
   );
 }
 
-function Toasts() {
+export function Toasts() {
   const toasts = useStore((s) => s.toasts);
   return (
     <div className="toasts" aria-live="polite">
@@ -341,7 +342,7 @@ export default function App() {
   // A phone or a small tablet: the canvas keeps the width and the side panels
   // open over it. The widths chosen on a wide window come back when it widens.
   useEffect(() => {
-    const mq = window.matchMedia("(max-width: 860px)");
+    const mq = window.matchMedia(NARROW_QUERY);
     let wide: Partial<Layout> | null = null;
     const narrow = () => {
       const st = useStore.getState();
@@ -358,35 +359,57 @@ export default function App() {
     mq.addEventListener("change", narrow);
     return () => mq.removeEventListener("change", narrow);
   }, []);
+  // A phone gets the shell made for a finger and a pen around the same
+  // canvas; a wide window keeps the desktop workspace.
+  const narrow = useNarrow();
+  const stage = (
+    <div className="mstage">
+      <Canvas />
+      <TextEditorOverlay />
+      <ViewModes />
+      <DensityLegend />
+      <PlanningIndicator />
+      <EmptyHint />
+    </div>
+  );
   return (
     <FluentProvider theme={fluentTheme} style={{ height: "100%" }}>
-      <div className="app">
-        <MenuBar />
-        <TitleBar />
-        <DesignTabs />
-        <ContextBar />
-        <Workspace
-          rail={<ToolRail />}
-          center={
-            <div className="center">
-              <div style={{ position: "relative", minHeight: 0, display: "grid" }}>
-                <Canvas />
-                <TextEditorOverlay />
-                <ViewModes />
-                <DensityLegend />
-                <PlanningIndicator />
-                <EmptyHint />
+      {narrow ? (
+        <div className="app mobile">
+          <MobileShell
+            canvas={
+              <>
+                {stage}
+                <StitchOutPanel />
+              </>
+            }
+          />
+          <Dialogs />
+          <Toasts />
+          <TooltipHost />
+        </div>
+      ) : (
+        <div className="app">
+          <MenuBar />
+          <TitleBar />
+          <DesignTabs />
+          <ContextBar />
+          <Workspace
+            rail={<ToolRail />}
+            center={
+              <div className="center">
+                {stage}
+                <StitchOutPanel />
+                <BottomBar />
               </div>
-              <StitchOutPanel />
-              <BottomBar />
-            </div>
-          }
-        />
-        <StatusHints />
-        <Dialogs />
-        <Toasts />
-        <TooltipHost />
-      </div>
+            }
+          />
+          <StatusHints />
+          <Dialogs />
+          <Toasts />
+          <TooltipHost />
+        </div>
+      )}
     </FluentProvider>
   );
 }

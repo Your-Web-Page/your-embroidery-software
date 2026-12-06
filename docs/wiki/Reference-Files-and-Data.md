@@ -69,7 +69,7 @@ Undo history is not saved with the design: it begins when the design opens and e
 | Drawing tool defaults, last export format, screen calibration | Browser/app storage                                                                | Yes                    |
 | Design, threads, notes, machine, processing, references       | Inside the `.yes` file                                                             | No, per design         |
 
-The server's data folder holds `designs/<account>/` and `settings/<account>.json` for the browser editor, plus `payload.db`, the database, and `media/`, where Payload keeps the designs saved to Yes Cloud (or the Postgres database when that is configured). The server-folder designs are the only copy of those files unless you save to **Yes Cloud**: back up that folder like any other work, database and `media/` included.
+The server's data folder holds `designs/<account>/` and `settings/<account>.json` for the browser editor, plus `db/payload.db`, the database, and `media/`, where Payload keeps the designs saved to Yes Cloud (or the Postgres database when that is configured). The server-folder designs are the only copy of those files unless you save to **Yes Cloud**: back up that folder like any other work, database and `media/` included.
 
 ## Thread lists and palettes
 

@@ -319,6 +319,12 @@ body.resizing-y * {
   overflow-y: auto;
   min-height: 0;
 }
+/* a scroll region reached with Tab says so */
+.panel-body:focus-visible,
+.dialog-body:focus-visible {
+  outline: 2px solid var(--select);
+  outline-offset: -2px;
+}
 .layer {
   display: grid;
   /* grip, box, number, thumbnail, name, link mark (empty: no width), eye, up, down */

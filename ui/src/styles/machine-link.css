@@ -1,0 +1,184 @@
+/* ---------------- Send to machine (components/SendToMachineDialog) ---------------- */
+.ml {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+.ml-scan {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  padding: var(--sp-1-5) 0;
+}
+.ml-spin {
+  animation: ml-spin 1s linear infinite;
+}
+@keyframes ml-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.ml-devices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+.ml-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding: var(--sp-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--bg-2);
+}
+.ml-ip {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+.ml-ip b {
+  font-variant-numeric: tabular-nums;
+}
+.ml-ports {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+}
+.ml-device {
+  justify-content: flex-start;
+  font-variant-numeric: tabular-nums;
+}
+.ml-proto {
+  margin-left: var(--sp-1-5);
+  font-size: var(--fs-xs);
+  opacity: 0.75;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.ml-banner {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* the file port is a way in to the machine's own storage, not a print target */
+.ml-files-port .ml-proto {
+  font-style: italic;
+}
+/* a machine discovery missed: its address, typed in */
+.ml-manual {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--sp-1-5);
+  margin-top: var(--sp-2);
+  flex-wrap: wrap;
+}
+.ml-manual .field {
+  margin: 0;
+  flex: 1 1 8rem;
+  min-width: 0;
+}
+.ml-manual .btn {
+  flex: none;
+}
+/* the machine's file service: its folder and login */
+.ml-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--sp-1-5);
+  margin-bottom: var(--sp-2);
+}
+.ml-form .field {
+  margin: 0;
+  min-width: 0;
+}
+.ml-files {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--border);
+  overflow: hidden;
+}
+.ml-file {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  padding: var(--sp-1-5) var(--sp-2);
+  background: var(--bg-2);
+}
+.ml-file.off {
+  opacity: 0.65;
+}
+.ml-file:hover {
+  background: var(--bg-3);
+}
+.ml-file-name {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.ml-file-name b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--fw-medium);
+}
+.ml-file-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  flex: none;
+}
+.ml-note {
+  display: flex;
+  gap: var(--sp-2);
+  align-items: flex-start;
+  padding: var(--sp-2-5);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--bg-2);
+  font-size: var(--fs-sm);
+}
+.ml-note > svg {
+  flex: none;
+  margin-top: 2px;
+}
+.ml-note b {
+  display: block;
+  margin-bottom: var(--sp-1);
+}
+.ml-ok {
+  align-items: center;
+  color: var(--success-text);
+  border-color: var(--success);
+}
+.ml-error {
+  color: var(--danger-text);
+}
+.ml-actions {
+  display: flex;
+  gap: var(--sp-1-5);
+  flex-wrap: wrap;
+  margin-top: var(--sp-1-5);
+}
+.ml-cmd {
+  display: block;
+  margin: var(--sp-1-5) 0 0;
+  padding: var(--sp-1-5) var(--sp-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--bg);
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--fs-xs);
+  overflow-x: auto;
+  white-space: nowrap;
+  user-select: all;
+}

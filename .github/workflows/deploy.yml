@@ -1,16 +1,22 @@
-# Every push to main builds Yes four ways at the same time — in the browser,
-# as a Windows MSI (WiX), as a Windows setup .exe (NSIS) and as a container
-# image — pushes the image to GitHub Container Registry and asks Dokploy to
-# deploy it. Nothing waits for a tag.
+# Every push to main builds Yes four ways at the same time, each in its own job
+# and none waiting for another: in the browser (`web`), as an Android app (a
+# debug APK, `android`), as a Windows setup .exe (`nsis`) and as a Windows
+# portable executable that needs no install (`portable-unsigned`). A fifth job
+# builds the container image — the browser build, served — and pushes it to
+# GitHub Container Registry; a sixth asks Dokploy to deploy that image.
+# Nothing waits for a tag.
 #
 # The image is ghcr.io/<owner>/your-embroidery-software:latest (and :main, and :sha-<short>), and
 # Dokploy runs it as a Docker Image service: that image, container port 80, a
 # volume for the folder and DATA_DIR=/data. A :sha-<short> tag pins one commit.
 #
-# The installers and the browser build are on the run (Actions ▸ Deploy ▸ the
-# run ▸ Artifacts). Run it by hand (Actions ▸ Deploy ▸ Run workflow) to build
-# and deploy without a commit. The signed Windows portable joins the run when
-# the repository variable PORTABLE_ON_DEPLOY is "true".
+# The browser build, the APK, the Windows setup and the unsigned portable are
+# on the run (Actions ▸ Deploy ▸ the run ▸ Artifacts). The unsigned portable is for
+# testing only — Windows warns about it, and it is uploaded under its own name
+# so it can never be taken for the app people download. That one is signed by
+# the Portable (signed) workflow, which joins this run when the repository
+# variable PORTABLE_ON_DEPLOY is "true". Run it by hand (Actions ▸ Deploy ▸ Run
+# workflow) to build and deploy without a commit.
 name: Deploy
 
 on:
@@ -78,9 +84,14 @@ jobs:
           if-no-files-found: error
           path: ${{ runner.temp }}/yes-web.zip
 
-  msi:
-    name: Windows MSI
-    runs-on: windows-latest
+  # The Android app, as a debug APK: it goes on a tablet or phone and installs
+  # beside the desktop app. A release APK needs a keystore, which this workflow
+  # does not have. The Android project is generated here, because
+  # src-tauri/gen/ is not in the repository; the SDK platform and the NDK it
+  # builds against are installed below.
+  android:
+    name: Android app (debug APK)
+    runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
@@ -93,9 +104,52 @@ jobs:
             package-lock.json
             ui/package-lock.json
 
-      - name: Rust (stable, with the WebAssembly target)
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      # platform-tools only: older releases of this action also install the
+      # legacy "tools" package, which Google has removed from the SDK
+      # repository. The rest of the SDK is named in the next step.
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      # The platform Gradle compiles against and the NDK the Rust targets link
+      # with. Google retires package versions, so each is tried newest first and
+      # the first that installs is used: an unavailable pin must not fail the
+      # build, and the NDK that did install is the one the build is pointed at.
+      - name: Android SDK and NDK
         run: |
-          rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          for platform in "platforms;android-37" "platforms;android-36" "platforms;android-35"; do
+            if sdkmanager --install "$platform" > /dev/null 2>&1; then
+              echo "Android platform: $platform"
+              break
+            fi
+          done
+          for ndk in 29.0.13846066 27.2.12479018 26.3.11579264 26.1.10909125; do
+            if sdkmanager --install "ndk;$ndk" > /dev/null 2>&1; then
+              echo "NDK_HOME=$ANDROID_HOME/ndk/$ndk" >> "$GITHUB_ENV"
+              echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$ndk" >> "$GITHUB_ENV"
+              echo "Android NDK: $ndk"
+              break
+            fi
+          done
+          if [ ! -d "$ANDROID_HOME/ndk" ] || [ -z "$(ls -A "$ANDROID_HOME/ndk")" ]; then
+            echo "No Android NDK could be installed, so the APK cannot be built." >&2
+            exit 1
+          fi
+
+      - name: Rust (stable, with the WebAssembly and Android targets)
+        run: |
+          rustup toolchain install stable --profile minimal \
+            --target wasm32-unknown-unknown \
+            --target aarch64-linux-android \
+            --target armv7-linux-androideabi \
+            --target i686-linux-android \
+            --target x86_64-linux-android
           rustup default stable
 
       - uses: Swatinem/rust-cache@v2
@@ -111,21 +165,41 @@ jobs:
           npm ci
           npm --prefix ui ci
 
-      # tauri builds the editor too (beforeBuildCommand), so only the engine is built here
-      - name: Build the MSI
+      # init writes src-tauri/gen/android; build runs the editor build itself
+      # (beforeBuildCommand), so only the engine is built here
+      - name: Generate the Android project
         run: |
           npm run wasm
-          npx tauri build --bundles msi
+          npx tauri android init --ci
 
-      - name: Upload the MSI to this run
+      # The phone dials the machine on its own Wi-Fi, so the app needs the
+      # ordinary INTERNET permission. The generated manifest is the only place
+      # it can come from, and the APK is useless without it: add it if a
+      # template ever stops writing it, and fail here rather than at runtime.
+      - name: Android network permission
+        run: |
+          manifest=src-tauri/gen/android/app/src/main/AndroidManifest.xml
+          if [ ! -f "$manifest" ]; then
+            echo "the Android project was not generated" >&2
+            exit 1
+          fi
+          if ! grep -q 'android.permission.INTERNET' "$manifest"; then
+            sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET" />\n    <application|' "$manifest"
+            echo "added INTERNET to $manifest"
+          fi
+          grep -n 'android.permission.INTERNET' "$manifest"
+
+      - name: Build the APK
+        run: npx tauri android build --apk --debug --ci
+
+      - name: Upload the APK to this run
         uses: actions/upload-artifact@v4
         with:
-          name: yes-msi
+          name: yes-android
           if-no-files-found: error
-          # the workspace's target directory, and src-tauri's if it builds on its own
           path: |
-            target/release/bundle/msi/*.msi
-            src-tauri/target/release/bundle/msi/*.msi
+            src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+            src-tauri/gen/android/**/build/outputs/apk/**/*.apk
 
   nsis:
     name: Windows setup (.exe)
@@ -186,6 +260,91 @@ jobs:
     secrets: inherit
     permissions:
       contents: write
+
+  # The portable Windows app, built on every push as an artifact. This is not
+  # the download: it has no code signature (Windows warns about it), and it is
+  # uploaded under its own name so it can never be taken for the signed
+  # release the Portable (signed) workflow publishes.
+  portable-unsigned:
+    name: Windows portable (unsigned, testing only)
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            ui/package-lock.json
+
+      - name: Rust (stable, with the WebAssembly target)
+        run: |
+          rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown
+          rustup default stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      # the version must match wasm-bindgen in Cargo.lock
+      - name: wasm-bindgen-cli
+        uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen-cli@0.2.130
+
+      - name: JavaScript dependencies
+        run: |
+          npm ci
+          npm --prefix ui ci
+
+      - name: Build the portable executable
+        run: |
+          npm run wasm
+          npx tauri build --no-bundle
+
+      # the same candidate list as portable.yml: the workspace's target
+      # directory, or src-tauri's if it builds on its own
+      - name: Pack it (unsigned)
+        shell: pwsh
+        run: |
+          $candidates = @(
+            "target/release/yes.exe",
+            "target/release/Yes.exe",
+            "src-tauri/target/release/yes.exe",
+            "src-tauri/target/release/Yes.exe"
+          )
+          $exe = $candidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+          if (-not $exe) {
+            $exe = Get-ChildItem -Path "target/release/*.exe", "src-tauri/target/release/*.exe" -ErrorAction SilentlyContinue |
+              Where-Object { $_.Name -notmatch '^build-script' } |
+              Sort-Object LastWriteTime -Descending |
+              Select-Object -First 1 -ExpandProperty FullName
+          }
+          if (-not $exe) { throw "The build left no Windows executable in target/release." }
+          $dir = "target/portable-unsigned"
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          Copy-Item -LiteralPath $exe -Destination (Join-Path $dir "Yes.exe") -Force
+          Compress-Archive -LiteralPath (Join-Path $dir "Yes.exe") -DestinationPath (Join-Path $dir "Yes-windows-x64-portable-UNSIGNED.zip") -Force
+
+      - name: Upload it to this run (unsigned)
+        uses: actions/upload-artifact@v4
+        with:
+          name: yes-portable-unsigned
+          if-no-files-found: error
+          path: target/portable-unsigned/Yes-windows-x64-portable-UNSIGNED.zip
+
+      - name: Summary
+        shell: pwsh
+        run: |
+          @(
+            "### Windows portable — unsigned, testing only",
+            "",
+            "This executable has no code signature: Windows warns about it, and it is not what people download.",
+            "The signed portable is built by the **Portable (signed)** workflow.",
+            "",
+            "**yes-portable-unsigned** — target/portable-unsigned/Yes-windows-x64-portable-UNSIGNED.zip"
+          ) | Add-Content -Path $env:GITHUB_STEP_SUMMARY -Encoding utf8
 
   docker:
     name: Container image

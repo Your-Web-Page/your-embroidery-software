@@ -1,8 +1,19 @@
-/* Phones and small tablets: the same workspace in one hand's width. The
-   canvas keeps the middle, the side panels slide over it instead of squeezing
-   it, a dialog takes the whole screen, and the controls grow to a fingertip. */
+/* Phones and small tablets: the same workspace in one hand's width. The canvas
+   keeps the middle, a side panel rises over it as a sheet you dismiss with a
+   tap on the dimmed canvas, a dialog takes the whole screen, and scrollable
+   strips say so instead of hiding their bar. */
+
+/* the dimmed canvas behind a phone's panel sheet; a wide window has none */
+.panel-scrim {
+  display: none;
+}
 
 @media (max-width: 860px) {
+  :root {
+    /* one rail on the left, one tap strip beside a sheet */
+    --rail-w: 40px;
+    --tap-strip: 48px;
+  }
   html,
   body,
   #root,
@@ -16,56 +27,180 @@
   .app {
     /* the bars scroll or clip inside the window; nothing widens the page */
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 30px 34px 30px auto minmax(0, 1fr);
+    /* menu, name, designs, tool options, the rest */
+    grid-template-rows: 40px 34px 34px auto minmax(0, 1fr);
+    /* clear of the notch, the rounded corners and the home bar */
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   }
-  .contextbar,
-  .status-hints,
+
+  /* the design-tab strip scrolls without a bar; keep the active tab clear
+     of the pinned + */
   .design-tabs {
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scrollbar-width: none;
+    scroll-padding-right: calc(34px + var(--sp-2-5));
   }
-  .contextbar::-webkit-scrollbar,
-  .status-hints::-webkit-scrollbar,
   .design-tabs::-webkit-scrollbar {
     display: none;
   }
+  .contextbar {
+    min-height: 34px;
+    /* one line: its help text ends in an ellipsis instead of growing a row */
+    white-space: nowrap;
+  }
+  /* the context bar's controls keep their width and scroll inside this
+     wrapper; the shade follows the side that still has more */
+  .ctx-scroll {
+    scrollbar-width: none;
+  }
+  .ctx-scroll::-webkit-scrollbar {
+    display: none;
+  }
+  .ctx-scroll[data-scroll~="down"] {
+    -webkit-mask-image: linear-gradient(to right, black calc(100% - 20px), transparent);
+    mask-image: linear-gradient(to right, black calc(100% - 20px), transparent);
+  }
+  .ctx-scroll[data-scroll~="up"] {
+    -webkit-mask-image: linear-gradient(to left, black calc(100% - 20px), transparent);
+    mask-image: linear-gradient(to left, black calc(100% - 20px), transparent);
+  }
+  .ctx-scroll[data-scroll="up down"] {
+    -webkit-mask-image: linear-gradient(to right, transparent, black 20px, black calc(100% - 20px), transparent);
+    mask-image: linear-gradient(to right, transparent, black 20px, black calc(100% - 20px), transparent);
+  }
 
-  /* the menu strip scrolls sideways rather than squashing its menus */
+  /* the menus scroll; Save, Undo, Redo and search stay in reach */
   .menubar {
+    gap: var(--sp-1);
+    padding: 0 var(--sp-1-5);
+    overflow: hidden;
+  }
+  .menubar .menus {
+    flex: 1 1 auto;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scrollbar-width: none;
   }
-  .menubar::-webkit-scrollbar {
+  /* the soft edge follows the strip: right only while more menus sit there,
+     left once it has been scrolled */
+  .menubar .menus[data-scroll~="down"] {
+    -webkit-mask-image: linear-gradient(to right, black calc(100% - 20px), transparent);
+    mask-image: linear-gradient(to right, black calc(100% - 20px), transparent);
+  }
+  .menubar .menus[data-scroll~="up"] {
+    -webkit-mask-image: linear-gradient(to left, black calc(100% - 20px), transparent);
+    mask-image: linear-gradient(to left, black calc(100% - 20px), transparent);
+  }
+  .menubar .menus[data-scroll="up down"] {
+    -webkit-mask-image: linear-gradient(to right, transparent, black 20px, black calc(100% - 20px), transparent);
+    mask-image: linear-gradient(to right, transparent, black 20px, black calc(100% - 20px), transparent);
+  }
+  .menubar .menus::-webkit-scrollbar {
     display: none;
   }
   .menubar .menu-btn {
-    padding: 0 8px;
+    flex: none;
+    min-height: 34px;
+    padding: 0 var(--sp-2);
+  }
+  .menubar .icon-btn {
+    width: 34px;
+    height: 34px;
+  }
+  .menubar .app-mark {
+    margin-right: 0;
   }
   .menubar .title-drag {
     display: none;
   }
 
+  /* the name and its saved state; fabric and hoop live in the Design panel
+     where there is room for them */
+  .titlebar {
+    gap: var(--sp-2);
+    overflow: hidden;
+  }
+  .titlebar .docname {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: none;
+  }
+  .titlebar .sel-icon {
+    display: none;
+  }
+  .titlebar .saved {
+    flex: none;
+  }
+
   /* the tool rail, a fingertip wide; the canvas takes the rest */
   .main {
     position: relative;
-    grid-template-columns: 40px minmax(0, 1fr) !important;
+    grid-template-columns: var(--rail-w) minmax(0, 1fr) !important;
+  }
+  .toolrail {
+    gap: 2px;
+    padding: var(--sp-1) 0;
+    /* 36 px buttons and a 12 px bar do not fit a 40 px rail; the shade at the
+       end of the rail is the cue instead */
+    scrollbar-width: none;
+  }
+  .toolrail::-webkit-scrollbar {
+    display: none;
   }
   .toolrail .icon-btn {
-    width: 34px;
-    height: 32px;
+    width: 36px;
+    height: 36px;
+  }
+
+  /* Preferences: the fixed 190 px section column leaves no room for a page
+     on a phone, so its sections wrap above the settings instead */
+  .dialog .st {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-2-5);
+    height: auto;
+    min-height: 0;
+  }
+  .dialog .st-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: var(--sp-1);
+    padding-right: 0;
+    padding-bottom: var(--sp-1-5);
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .dialog .st-nav button {
+    height: 34px;
+    padding: 0 var(--sp-2);
   }
 
   /* the handles that open a closed panel: on a phone they are the only way in */
   .panel-edge {
     display: grid;
-    width: 20px;
-    height: 48px;
-    margin-top: -24px;
+    width: 34px;
+    height: 56px;
+    margin-top: -28px;
+    border-radius: 0 var(--r-md) var(--r-md) 0;
+  }
+  .panel-edge.right {
+    border-radius: var(--r-md) 0 0 var(--r-md);
   }
 
-  /* the side panels open over the canvas, so the drawing never shrinks */
+  /* a panel is a sheet over the canvas: the canvas dims, a tap closes it */
+  .panel-scrim {
+    display: block;
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: var(--rail-w);
+    z-index: calc(var(--z-float) - 1);
+    padding: 0;
+    border: 0;
+    background: var(--scrim-soft);
+    cursor: default;
+  }
   .main > .side-panel.outline,
   .main > .side-panel.inspector,
   .main > .side-stack {
@@ -74,18 +209,161 @@
     top: 0;
     bottom: 0;
     z-index: var(--z-float);
-    width: min(86vw, 360px);
+    /* not the whole width: a strip of dimmed canvas stays tappable so the
+       sheet can be dismissed without hunting for the × */
+    width: min(calc(100vw - var(--rail-w) - var(--tap-strip)), 360px);
     box-shadow: var(--shadow);
   }
   .main > .side-panel.outline {
-    left: 40px;
+    left: var(--rail-w);
   }
   .main > .side-panel.inspector,
   .main > .side-stack {
     right: 0;
   }
+  /* the sheet's width is the window's, not a column dragged on a desktop */
+  .sash {
+    display: none;
+  }
 
-  /* a dialog is the screen, its footer clear of the home bar */
+  /* the panel's own tab strip grows to a finger: 40 px tall, 34 px close */
+  .side-panel {
+    grid-template-rows: 40px minmax(0, 1fr);
+  }
+  .side-panel.inspector {
+    grid-template-rows: 40px auto minmax(0, 1fr);
+  }
+  .side-panel.inspector.ai-mode {
+    grid-template-rows: 40px minmax(0, 1fr);
+  }
+  .ptabs {
+    height: 40px;
+    padding-right: var(--sp-1);
+  }
+  .ptab {
+    height: 40px;
+    padding: 0 var(--sp-2-5);
+  }
+  .ptabs .icon-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  /* the section rail: wider, no scrollbar eating its icons, 34 px buttons */
+  .insp {
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+  .sec-rail {
+    gap: 2px;
+    padding: var(--sp-2) 0;
+    scrollbar-width: none;
+  }
+  .sec-rail::-webkit-scrollbar {
+    display: none;
+  }
+  .sec-tab {
+    width: 34px;
+    height: 34px;
+  }
+  .insp-search {
+    height: 36px;
+    margin: var(--sp-2) var(--sp-2-5);
+  }
+  .insp-search input {
+    height: 32px;
+  }
+  /* Ctrl+F is not a phone gesture */
+  .insp-kbd {
+    display: none;
+  }
+
+  /* rows in the layers panel: tall enough to hit, with room for their buttons */
+  .layer {
+    height: 40px;
+    grid-template-columns: 12px 16px 22px 26px minmax(0, 1fr) auto 26px 26px 26px;
+  }
+  .layer.group-head {
+    grid-template-columns: 12px 16px 22px minmax(0, 1fr) auto 26px 26px 26px 26px;
+  }
+  .layer .mini,
+  .layer .fold {
+    width: 26px;
+    height: 26px;
+  }
+  .layer .thumb {
+    width: 26px;
+    height: 26px;
+  }
+  .layer .lname input {
+    height: 30px;
+  }
+  .thread-pick button {
+    width: 28px;
+    height: 28px;
+  }
+  .files-row {
+    min-height: 40px;
+  }
+  /* the colour strip at the bottom of the canvas: a fingertip per thread */
+  .swatches button {
+    width: 22px;
+    height: 22px;
+  }
+
+  /* settings rows: a tap, not a click, on every field */
+  .row {
+    min-height: 34px;
+  }
+  .row > * {
+    min-width: 0;
+  }
+  /* a row that holds a group of segment buttons gives the group the full
+     width, so its labels are not cut at the panel edge */
+  .row:has(.seg) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-0-5);
+  }
+  .num {
+    height: 28px;
+  }
+  .select,
+  .input {
+    height: 34px;
+  }
+  .layers-search {
+    height: 34px;
+  }
+  .layers-tools .select {
+    height: 34px;
+  }
+  /* a row of segment buttons scrolls inside its row instead of pushing the
+     panel sideways */
+  .row .seg {
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .row .seg button {
+    flex: none;
+  }
+  .row .seg::-webkit-scrollbar {
+    display: none;
+  }
+  .titlebar .fui-Button {
+    min-height: 34px;
+  }
+
+  /* a menu is a thumb list, not a mouse list; its keyboard shortcuts are
+     noise on a touch screen */
+  .menu-item {
+    min-height: 38px;
+  }
+  .menu-item .kbd {
+    display: none;
+  }
+
+  /* a dialog is the screen, its body scrolled, its footer clear of the bar */
   .backdrop {
     padding: 0;
   }
@@ -102,8 +380,68 @@
   .dialog-foot {
     flex: none;
   }
+  .dialog-head {
+    padding-top: calc(var(--sp-4) + env(safe-area-inset-top));
+  }
   .dialog-foot {
     padding-bottom: calc(var(--sp-3) + env(safe-area-inset-bottom));
+  }
+
+  /* four start cards wrap into two rows instead of running off the canvas */
+  .empty-hint {
+    width: calc(100% - var(--sp-6));
+  }
+  .empty-hint .cards {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--sp-2);
+  }
+  .empty-hint .card {
+    width: min(144px, calc(50% - var(--sp-1)));
+  }
+  /* the new-design button stays in reach when the tabs scroll sideways */
+  .design-tabs .dt-new {
+    position: sticky;
+    right: 0;
+    z-index: 2;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    margin-left: 0;
+    background: var(--bg);
+    box-shadow: -8px 0 8px -8px color-mix(in srgb, var(--text) 40%, transparent);
+  }
+  /* the dialog's close is a finger, not a cursor */
+  .dialog .dialog-close {
+    width: 34px;
+    min-width: 34px;
+    height: 34px;
+  }
+  /* the tab's own close was an 18 px cursor dot; its touch area is 34 */
+  .design-tabs .dt-close {
+    position: relative;
+    width: 30px;
+    height: 30px;
+  }
+  .design-tabs .dt-close::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+  }
+  /* a section header is a fold control: give it thumb height */
+  .panel-body .section-head {
+    min-height: 34px;
+  }
+
+  /* keys are not a phone gesture; the object count still is */
+  .status-hints {
+    min-height: 22px;
+    max-height: 22px;
+    padding: 0 var(--sp-2-5);
+    overflow: hidden;
+  }
+  .status-hints .sh-list {
+    display: none;
   }
 
   /* finger-sized targets */
@@ -116,6 +454,60 @@
   }
   .icon-btn {
     width: 34px;
-    height: 32px;
+    height: 34px;
+  }
+}
+
+/* a short phone: the start cards stay reachable instead of running under the
+   bottom bar */
+@media (max-width: 860px) and (max-height: 700px) {
+  .empty-hint {
+    top: var(--sp-2);
+    max-height: calc(100% - var(--sp-4));
+    transform: translateX(-50%);
+    overflow-y: auto;
+    padding-bottom: var(--sp-2);
+    pointer-events: auto;
+  }
+  .empty-hint .empty-lede {
+    display: none;
+  }
+  .empty-hint .cards {
+    margin-top: var(--sp-2-5);
+    gap: var(--sp-1);
+  }
+  .empty-hint .card {
+    padding: var(--sp-2-5);
+  }
+  .empty-hint .card b {
+    margin: var(--sp-1) 0 var(--sp-0-5);
+  }
+}
+
+/* the narrowest phones: a label above its field instead of beside it */
+@media (max-width: 380px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-0-5);
+    padding: var(--sp-0-5) 0;
+  }
+  .grid2 {
+    grid-template-columns: 1fr;
+  }
+  /* Preferences is a full-screen dialog at this width: its fixed label and
+     three-column accent grid would push past the body */
+  .st-sec .row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .st-accents {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* a phone's name bar holds the name, its saved state and Export; Optimise is
+   a tap away in the menu and the AI tab */
+@media (max-width: 600px) {
+  .titlebar .optimize-split {
+    display: none;
   }
 }

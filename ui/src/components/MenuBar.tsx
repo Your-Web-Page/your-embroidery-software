@@ -88,26 +88,28 @@ export function MenuBar() {
   return (
     <div className={`menubar ${isTauri ? "titlebar" : ""} ${focused ? "" : "inactive"}`} ref={ref} data-tauri-drag-region>
       <img className="app-mark" src="/icon.svg" alt="" draggable={false} data-tauri-drag-region />
-      {names.map((name) => (
-        <button
-          key={name}
-          className={`menu-btn ${open === name ? "open" : ""}`}
-          onPointerDown={(e) => {
-            const r = e.currentTarget.getBoundingClientRect();
-            setPos({ x: r.left, y: r.bottom + 2 });
-            setOpen(open === name ? null : name);
-          }}
-          onPointerEnter={(e) => {
-            if (open && open !== name) {
+      <div className="menus">
+        {names.map((name) => (
+          <button
+            key={name}
+            className={`menu-btn ${open === name ? "open" : ""}`}
+            onPointerDown={(e) => {
               const r = e.currentTarget.getBoundingClientRect();
               setPos({ x: r.left, y: r.bottom + 2 });
-              setOpen(name);
-            }
-          }}
-        >
-          {name}
-        </button>
-      ))}
+              setOpen(open === name ? null : name);
+            }}
+            onPointerEnter={(e) => {
+              if (open && open !== name) {
+                const r = e.currentTarget.getBoundingClientRect();
+                setPos({ x: r.left, y: r.bottom + 2 });
+                setOpen(name);
+              }
+            }}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
       <div className="sep" />
       <button className="icon-btn" aria-label="Save" title={`Save design (${mod}S)`} onClick={() => saveDocument()}>
         <Save size={15} />

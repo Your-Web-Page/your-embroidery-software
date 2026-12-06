@@ -50,6 +50,7 @@ import {
   Route,
   Ruler,
   Scissors,
+  Send,
   Settings,
   Sparkles,
   Spline,
@@ -129,7 +130,7 @@ import { cleanupDocument } from "../lib/shapeCheck";
 import { DEFAULT_LAYOUT } from "../lib/layout";
 import { dpiOf, pxPerMm, validCalibration } from "../lib/screen";
 import { lastInOrder, linkMenu } from "./linkMenu";
-import { showDesign, showIssues, togglePanels } from "../lib/panelActions";
+import { setPanel, showDesign, showIssues, togglePanels } from "../lib/panelActions";
 import { reversePath, sharpen } from "../lib/shapeOps";
 import {
   chartLabel,
@@ -327,6 +328,14 @@ export function buildMenus(): Record<string, MenuItem[]> {
         kbd: `${mod}P`,
         run: () => s.setDialog("production"),
         hint: "Print a production job sheet with thread sequence, stitch counts and actual-size template",
+      },
+      {
+        label: "Send to machine…",
+        icon: Send,
+        run: () => s.setDialog("machine"),
+        disabled: !s.doc.objects.length,
+        hint: "Find an embroidery machine on your network, send this design to it as DST, and read or delete the designs stored on it",
+        disabledHint: "Draw or open a design first",
       },
     ],
     Edit: [
@@ -1170,17 +1179,11 @@ export function buildMenus(): Record<string, MenuItem[]> {
       {
         label: "Panels",
         sub: [
-          toggle(
-            "Layers panel",
-            s.layout.showOutline,
-            () => s.setLayout({ showOutline: !s.layout.showOutline }),
-            undefined,
-            "Show or hide the Layers & Issues panel",
-          ),
+          toggle("Layers panel", s.layout.showOutline, () => setPanel("outline", !s.layout.showOutline), undefined, "Show or hide the Layers & Issues panel"),
           toggle(
             "Properties panel",
             s.layout.showInspector,
-            () => s.setLayout({ showInspector: !s.layout.showInspector }),
+            () => setPanel("inspector", !s.layout.showInspector),
             undefined,
             "Show or hide the Selection & Design settings panel",
           ),

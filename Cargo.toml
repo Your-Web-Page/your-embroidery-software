@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/yes-core", "crates/yes-formats", "crates/yes-wasm", "crates/yes-cli", "src-tauri"]
+members = ["crates/yes-core", "crates/yes-formats", "crates/yes-wasm", "crates/yes-cli", "crates/yes-link", "src-tauri"]
 default-members = ["crates/yes-core", "crates/yes-cli"]
 
 [workspace.package]
@@ -19,6 +19,7 @@ svgtypes = "0.16"
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "bmp", "gif"] }
 yes-core = { path = "crates/yes-core" }
 yes-formats = { path = "crates/yes-formats" }
+yes-link = { path = "crates/yes-link" }
 
 [profile.release]
 opt-level = 3

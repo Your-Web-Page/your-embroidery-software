@@ -26,6 +26,7 @@ import {
   type RefObject,
 } from "react";
 import { openExternal } from "../lib/platform";
+import { useScrollHint } from "../lib/useScrollHint";
 import { loadJson, safeSetItem } from "../lib/storage";
 
 const modKey = typeof navigator !== "undefined" && /Mac/.test(navigator.platform) ? "⌘" : "Ctrl";
@@ -351,6 +352,7 @@ export function Dialog({
   live?: boolean;
 }) {
   const mv = useMovable(`dialog:${title.split(" — ")[0]}`);
+  const attachBody = useScrollHint<HTMLDivElement>();
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", k);
@@ -404,7 +406,9 @@ export function Dialog({
             icon={<X size={16} />}
           />
         </div>
-        <div className="dialog-body">{children}</div>
+        <div className="dialog-body" ref={attachBody} tabIndex={0}>
+          {children}
+        </div>
         {footer && <div className="dialog-foot">{footer}</div>}
       </div>
     </div>

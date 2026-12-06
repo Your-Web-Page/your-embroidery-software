@@ -53,6 +53,8 @@ import { IssuesPanel, useIssueCount } from "./IssuesPanel";
 import { PanelBoundary } from "./PanelBoundary";
 import { FoldAllGroups, LayersPanel, SewingDetailsToggle } from "./LayersPanel";
 import { ElementInfoSection } from "./ElementInfo";
+import { useScrollHint } from "../lib/useScrollHint";
+import { setPanel } from "../lib/panelActions";
 import { followPointer, openSection, SectionScope, Btn } from "./ui";
 
 const isMac = typeof navigator !== "undefined" && navigator.platform.toLowerCase().includes("mac");
@@ -82,14 +84,9 @@ export function Workspace({ rail, center }: { rail: ReactNode; center: ReactNode
       <div className="center-wrap">
         {center}
         {!showOutline && (
-          <PanelEdge
-            side={stacked ? "right" : "left"}
-            label="Show layers"
-            onOpen={() => useStore.getState().setLayout({ showOutline: true })}
-            offset={stacked && showInspector}
-          />
+          <PanelEdge side={stacked ? "right" : "left"} label="Show layers" onOpen={() => setPanel("outline", true)} offset={stacked && showInspector} />
         )}
-        {!showInspector && <PanelEdge side="right" label="Show properties" onOpen={() => useStore.getState().setLayout({ showInspector: true })} />}
+        {!showInspector && <PanelEdge side="right" label="Show properties" onOpen={() => setPanel("inspector", true)} />}
       </div>
       {stacked && (showOutline || showInspector) && (
         <div className={`side-stack${both ? " both" : ""}`}>
@@ -289,7 +286,7 @@ function OutlinePanel({ side, mainRef }: { side: "left" | "right"; mainRef: Main
   const set = useStore((s) => s.set);
   const issues = useIssueCount();
   const count = useStore((s) => s.doc.objects.length);
-  const Close = side === "left" ? PanelLeftClose : PanelRightClose;
+  const attachBody = useScrollHint<HTMLDivElement>();
   return (
     <section className={`side-panel outline ${side}`} aria-label="Layers and issues">
       <PanelTabs
@@ -311,18 +308,13 @@ function OutlinePanel({ side, mainRef }: { side: "left" | "right"; mainRef: Main
           <>
             {tab === "layers" && <FoldAllGroups />}
             {tab === "layers" && <SewingDetailsToggle />}
-            <button
-              className="icon-btn"
-              aria-label="Hide layers panel"
-              title="Hide the Layers panel"
-              onClick={() => useStore.getState().setLayout({ showOutline: false })}
-            >
-              <Close size={14} />
+            <button className="icon-btn" aria-label="Hide layers panel" title="Hide the Layers panel" onClick={() => setPanel("outline", false)}>
+              <PanelLeftClose size={14} />
             </button>
           </>
         }
       />
-      <div className="panel-body">
+      <div className="panel-body" ref={attachBody} role="region" aria-label={tab === "layers" ? "Layers" : "Issues"} tabIndex={0}>
         <PanelBoundary key={tab} label={tab === "layers" ? "Layers list" : "Issues list"}>
           {tab === "layers" ? <LayersPanel /> : <IssuesPanel />}
         </PanelBoundary>
@@ -369,6 +361,8 @@ function Inspector({ mainRef, stacked }: { mainRef: MainRef; stacked?: boolean }
   const [query, setQuery] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
+  const attachBody = useScrollHint<HTMLDivElement>(bodyRef);
+  const attachRail = useScrollHint<HTMLElement>();
 
   // the tabs follow the selection (unless the user is chatting in the AI tab)
   const had = useRef(nSel > 0);
@@ -415,12 +409,7 @@ function Inspector({ mainRef, stacked }: { mainRef: MainRef; stacked?: boolean }
           },
         ]}
         actions={
-          <button
-            className="icon-btn"
-            aria-label="Hide properties panel"
-            title="Hide the Properties panel"
-            onClick={() => useStore.getState().setLayout({ showInspector: false })}
-          >
+          <button className="icon-btn" aria-label="Hide properties panel" title="Hide the Properties panel" onClick={() => setPanel("inspector", false)}>
             <PanelRightClose size={14} />
           </button>
         }
@@ -456,7 +445,7 @@ function Inspector({ mainRef, stacked }: { mainRef: MainRef; stacked?: boolean }
             )}
           </div>
           <div className="insp">
-            <nav className="sec-rail" aria-label="Sections">
+            <nav className="sec-rail" aria-label="Sections" ref={attachRail}>
               {sections.list.map((s) => {
                 const Icon = icons[s.title.replace(/ \(\d+\)$/, "")];
                 return (
@@ -476,7 +465,13 @@ function Inspector({ mainRef, stacked }: { mainRef: MainRef; stacked?: boolean }
                 );
               })}
             </nav>
-            <div className={`panel-body insp-body${query ? " filtering" : ""}`} ref={bodyRef}>
+            <div
+              className={`panel-body insp-body${query ? " filtering" : ""}`}
+              ref={attachBody}
+              role="region"
+              aria-label={tab === "selection" ? "Selection properties" : "Design properties"}
+              tabIndex={0}
+            >
               <SectionScope.Provider value={{ scope: tab, query }}>
                 {tab === "selection" ? (
                   <PropertiesPanel />

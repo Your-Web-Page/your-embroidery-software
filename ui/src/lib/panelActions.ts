@@ -1,6 +1,33 @@
 // Showing and hiding the side panels (View ▸ Panels, Ctrl+\).
 
+import { useSyncExternalStore } from "react";
 import { useStore, type State } from "../store";
+
+/** Width at or below which the app shows the phone shell (components/mobile).
+ *  Keep in sync with the `@media (max-width: 860px)` blocks in styles/mobile.css. */
+export const NARROW_QUERY = "(max-width: 860px)";
+export const isNarrow = () => window.matchMedia(NARROW_QUERY).matches;
+
+/** `isNarrow()`, re-rendering when the window crosses the breakpoint. */
+export function useNarrow() {
+  return useSyncExternalStore(
+    (onChange) => {
+      const mq = window.matchMedia(NARROW_QUERY);
+      mq.addEventListener("change", onChange);
+      return () => mq.removeEventListener("change", onChange);
+    },
+    isNarrow,
+    () => false,
+  );
+}
+
+/**
+ * Show or hide one side panel, and remember it: the same call serves the
+ * menu, a panel's × and the handles that open a closed panel.
+ */
+export function setPanel(panel: "outline" | "inspector", open: boolean) {
+  useStore.getState().setLayout(panel === "outline" ? { showOutline: open } : { showInspector: open });
+}
 
 /** Issue markers are drawn on the canvas while the Issues tab is in view. */
 export const issuesShown = (s: Pick<State, "outlineTab" | "layout">) => s.outlineTab === "issues" && s.layout.showOutline;
@@ -20,13 +47,11 @@ export function togglePanels() {
 }
 
 export function showIssues() {
-  const s = useStore.getState();
-  s.set({ outlineTab: "issues" });
-  s.setLayout({ showOutline: true });
+  useStore.getState().set({ outlineTab: "issues" });
+  setPanel("outline", true);
 }
 
 export function showDesign() {
-  const s = useStore.getState();
-  s.set({ inspectorTab: "design" });
-  s.setLayout({ showInspector: true });
+  useStore.getState().set({ inspectorTab: "design" });
+  setPanel("inspector", true);
 }

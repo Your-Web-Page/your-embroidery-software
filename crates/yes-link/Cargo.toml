@@ -1,0 +1,22 @@
+[package]
+name = "yes-link"
+description = "Finding embroidery machines on the local network, and sending one a design"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "yes_link"
+path = "src/lib.rs"
+
+[[bin]]
+name = "yes-link"
+path = "src/main.rs"
+
+[dependencies]
+if-addrs = "0.15"
+serde.workspace = true
+serde_json.workspace = true

@@ -50,6 +50,7 @@ export type DialogName =
   | "knockdown"
   | "route"
   | "export"
+  | "machine"
   | "digitize"
   | "fonts"
   | "hoops"
