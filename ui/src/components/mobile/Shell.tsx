@@ -218,8 +218,8 @@ function NextStep() {
     return (
       <button
         className="mdeck primary"
-        onClick={() => useStore.getState().setDialog("machine")}
-        title="Send the design to an embroidery machine on the network"
+        onClick={() => useStore.getState().setDialog("export")}
+        title="Export, print, or send the design to a machine on the network"
       >
         <Send size={20} />
         <span>Send</span>
