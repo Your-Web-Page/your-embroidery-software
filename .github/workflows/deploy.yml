@@ -141,6 +141,20 @@ jobs:
           npm ci
           npm --prefix ui ci
 
+      # Gradle builds the Rust side through `cargo tauri android
+      # android-studio-script`, which changes into src-tauri/gen/android and
+      # runs whatever `tauri` it finds on the way up. node_modules/.bin/tauri
+      # is @tauri-apps/cli's launcher, and it names the CLI by the script that
+      # started it: started by npm it printed "npm run tauri", and Gradle's
+      # rustBuild task ran that in the Android folder, which has no package
+      # and no script, and failed after the library had built. A tauri named
+      # after an npm script runs the same CLI without npm in front of it.
+      - name: A tauri the Gradle build can call
+        run: |
+          printf '#!/bin/sh\nexec "%s" "$@"\n' "$PWD/node_modules/@tauri-apps/cli/tauri.js" > node_modules/.bin/tauri
+          chmod +x node_modules/.bin/tauri
+          "$PWD/node_modules/.bin/tauri" --version
+
       # init writes src-tauri/gen/android; build runs the editor build itself
       # (beforeBuildCommand), so only the engine is built here
       - name: Generate the Android project
@@ -166,20 +180,11 @@ jobs:
           grep -n 'android.permission.INTERNET' "$manifest"
 
       - name: Build the APK
-        # The generated project builds the Rust side through
-        # `cargo tauri android android-studio-script`, which changes into
-        # src-tauri/gen/android and looks upward for a node_modules/.bin/tauri.
-        # That one is @tauri-apps/cli's launcher, and it names the CLI by the
-        # script that started it: started by npm it printed "npm run tauri",
-        # and Gradle's rustBuild task ran that, found no `tauri` script in the
-        # Android folder and failed after the library had built. With none on
-        # the way up, the cargo binary itself gets the call.
         # Gradle resolves its plugins from Maven Central, which answers a
         # shared runner with 429 (Too Many Requests) now and then. That is the
         # server asking to wait, not a broken build: two more attempts, a
         # minute apart.
         run: |
-          rm -f ../../node_modules/.bin/tauri
           for attempt in 1 2 3; do
             if npx tauri android build --apk --debug --ci; then exit 0; fi
             if [ "$attempt" = 3 ]; then exit 1; fi
