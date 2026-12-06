@@ -1,6 +1,7 @@
 // Edit ▸ History: the versions the undo history keeps, oldest first, each with
 // what that step changed. Click one to go to it; the versions after it stay
-// available as Redo and can be picked from here too.
+// available as Redo and can be picked from here too. HistoryBody is the list on
+// its own, for the phone's History panel.
 
 import { useMemo } from "react";
 import { changesBetween, describeChange, HISTORY_LIMIT } from "../lib/history";
@@ -16,6 +17,15 @@ interface Row {
 }
 
 export function HistoryDialog({ onClose }: { onClose: () => void }) {
+  return (
+    <Dialog wide title="History" onClose={onClose}>
+      <HistoryBody />
+    </Dialog>
+  );
+}
+
+/** The versions and their list, without the dialog around them. */
+export function HistoryBody() {
   const past = useStore((s) => s.past);
   const future = useStore((s) => s.future);
   const doc = useStore((s) => s.doc);
@@ -31,7 +41,7 @@ export function HistoryDialog({ onClose }: { onClose: () => void }) {
   }, [past, future, doc, trimmed]);
   const changes = past.length;
   return (
-    <Dialog wide title="History" onClose={onClose}>
+    <>
       <p className="hint" style={{ marginTop: 0 }}>
         {changes
           ? trimmed
@@ -65,6 +75,6 @@ export function HistoryDialog({ onClose }: { onClose: () => void }) {
           </li>
         ))}
       </ol>
-    </Dialog>
+    </>
   );
 }

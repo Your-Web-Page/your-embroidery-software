@@ -6,7 +6,7 @@
 import { ChevronDown, ChevronUp, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AiChatPanel } from "../AiChatPanel";
-import { HistoryDialog } from "../HistoryDialog";
+import { HistoryBody } from "../HistoryDialog";
 import { PropertiesPanel, ScenePanel } from "../Dock";
 import { IssuesPanel, useIssueCount } from "../IssuesPanel";
 import { LayersPanel } from "../LayersPanel";
@@ -52,7 +52,7 @@ export function PanelDeck({ panel, onClose }: { panel: PanelName; onClose: () =>
   }, [panel, outlineTab, setLayout]);
 
   return (
-    <section className={`mpanel${tall ? " tall" : ""}`} aria-label={TITLES[panel]}>
+    <section className={`mpanel${tall ? " tall" : ""}${flush ? " chat" : ""}`} aria-label={TITLES[panel]}>
       <header className="mpanel-head">
         {panel === "layers" ? (
           <div className="mpanel-tabs" role="tablist" aria-label="Layers and issues">
@@ -129,7 +129,9 @@ export function PanelDeck({ panel, onClose }: { panel: PanelName; onClose: () =>
               <ScenePanel />
             )
           ) : panel === "history" ? (
-            <HistoryDialog onClose={onClose} />
+            <div className="mpanel-pad">
+              <HistoryBody />
+            </div>
           ) : (
             <AiChatPanel />
           )}

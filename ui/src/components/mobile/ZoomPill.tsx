@@ -1,0 +1,37 @@
+// The zoom pill at the canvas's bottom corner and the size readout near it:
+// the whole hoop one tap away, and what the design will sew. Undo and redo in
+// the top bar step through while held, as the zoom buttons did before.
+import { KEY_ZOOM, actualZoom, fit, zoomBy, zoomPercent } from "../../lib/zoom";
+import { useStore } from "../../store";
+
+export function ZoomPill() {
+  const pct = useStore((s) => zoomPercent(actualZoom(s.view.scale, s.prefs.screenPxPerMm)));
+  return (
+    <div className="mzoom" role="toolbar" aria-label="Zoom">
+      <button className="mzoom-btn" onClick={() => zoomBy(1 / KEY_ZOOM)} aria-label="Zoom out" title="Zoom out">
+        −
+      </button>
+      <button className="mzoom-pct" onClick={() => fit("hoop")} aria-label={`Zoom ${pct} — fit the hoop`} title="Fit the hoop — the whole frame on screen">
+        {pct}
+      </button>
+      <button className="mzoom-btn" onClick={() => zoomBy(KEY_ZOOM)} aria-label="Zoom in" title="Zoom in">
+        +
+      </button>
+      <span className="mzoom-sep" aria-hidden />
+      <button className="mzoom-fit" onClick={() => fit("design")} title="Fit the design — the whole design on screen">
+        Fit
+      </button>
+    </div>
+  );
+}
+
+/** The stitches and the millimetres the design will sew, beside the zoom pill. */
+export function SizeReadout() {
+  const stats = useStore((s) => s.plan?.stats);
+  if (!stats?.stitches) return null;
+  return (
+    <span className="msize" title="Total stitches and the size the design will sew">
+      {stats.stitches.toLocaleString()} stitches · {stats.width.toFixed(0)} × {stats.height.toFixed(0)} mm
+    </span>
+  );
+}

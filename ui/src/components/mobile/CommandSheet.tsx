@@ -2,10 +2,9 @@
 // opens on the menus, a menu opens its commands, a command runs and the sheet
 // closes. It reads the same menu model the menu bar reads, so every command,
 // every check mark and every disabled state is the desktop's.
-import { ChevronLeft, ChevronRight, Search, SlidersHorizontal, X } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
+import { useEffect, useMemo, useRef } from "react";
 import type { MenuItem } from "../menuModel";
-import { ToolSheet } from "./ToolSheet";
 
 interface Command {
   id: string;
@@ -56,7 +55,6 @@ export function CommandSheet({
   onSearch: (next: string) => void;
   onClose: () => void;
 }) {
-  const [tools, setTools] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
 
   // a fresh sheet is a search away; a level change keeps the finger where it was
@@ -108,8 +106,6 @@ export function CommandSheet({
         ·
       </span>
     );
-
-  if (tools) return <ToolSheet onClose={() => setTools(false)} extra={null} />;
 
   return (
     <div className="msheet cmdsheet" role="dialog" aria-label="Commands">
@@ -174,14 +170,6 @@ export function CommandSheet({
           </>
         ) : (
           <>
-            <button className="mitem" onClick={() => setTools(true)}>
-              <SlidersHorizontal size={17} />
-              <span className="mitem-label">
-                Tools
-                <small>Every drawing and editing tool, and the view modes</small>
-              </span>
-              <ChevronRight size={15} />
-            </button>
             {Object.keys(entries).map((name) => (
               <button key={name} className="mitem" onClick={() => onMenu(name)}>
                 <span className="mtick" aria-hidden>

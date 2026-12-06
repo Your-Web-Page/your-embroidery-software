@@ -18,6 +18,7 @@ const ORDER = [
   "Home",
   "Getting-Started",
   "Tour-of-the-Editor",
+  "Mobile-Editor",
   "Drawing-and-Stitch-Types",
   "Lettering",
   "Threads-and-Colours",

@@ -1,8 +1,9 @@
 /* The phone's own shell (components/mobile/): the canvas as large as the
    window allows, with the controls a hand reaches for — the design and its
-   commands along the top, the tool's options and undo/zoom beside the thumb,
-   and the steps that finish a design along the bottom. It is only mounted at
-   or below 860 px (App picks the shell with the same breakpoint). */
+   commands along the top, the tool's options under them, the tools in a rail
+   beside the canvas, and the panels on a task bar within reach of the thumb.
+   It is only mounted at or below 860 px (App picks the shell with the same
+   breakpoint). */
 
 .app.mobile {
   grid-template-columns: minmax(0, 1fr);
@@ -11,12 +12,19 @@
 }
 
 .mshell {
+  /* the bars' heights, used by the floating panels to stay between them */
+  --mtop-h: 50px;
+  --mopts-h: 40px;
+  --mtask-h: 60px;
+  /* the room a panel may take: the column between the options bar and the task
+     bar (the app already pads the safe-area insets, so they come off here) */
+  --mpanel-max: calc(100dvh - var(--mtop-h) - var(--mopts-h) - var(--mtask-h) - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   display: grid;
   /* the window sets the width, not the widest bar (a long name or a run of
      buttons must not widen the phone's shell past the screen) */
   grid-template-columns: minmax(0, 1fr);
   /* the bars keep their height; the canvas takes the rest */
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
   min-width: 0;
   min-height: 0;
   background: var(--canvas);
@@ -31,14 +39,14 @@
   padding: var(--sp-1-5) var(--sp-2);
   border-bottom: 1px solid var(--border);
   background: var(--bg);
-  /* clear of the hole punch and the rounded corner */
-  padding-top: calc(var(--sp-1-5) + env(safe-area-inset-top));
+  /* the app already pads the hole punch and the rounded corner */
+  padding-top: var(--sp-1-5);
 }
 
 .mrow {
   display: flex;
   align-items: center;
-  gap: var(--sp-1-5);
+  gap: var(--sp-1);
   min-width: 0;
 }
 
@@ -48,9 +56,9 @@
   align-items: center;
   justify-content: center;
   gap: var(--sp-1-5);
-  min-width: 40px;
-  height: 40px;
-  padding: 0 var(--sp-2);
+  min-width: 38px;
+  height: 38px;
+  padding: 0 var(--sp-1-5);
   border: 1px solid transparent;
   border-radius: var(--r-md);
   background: none;
@@ -67,11 +75,25 @@
   background: var(--border);
 }
 
+.mbtn:disabled {
+  opacity: 0.4;
+}
+
+.mbar-sep {
+  flex: none;
+  width: 1px;
+  height: 22px;
+  background: var(--border);
+}
+
 .mname {
-  flex: 1;
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: var(--sp-1-5);
   min-width: 0;
-  height: 40px;
-  padding: 0 var(--sp-1-5);
+  height: 38px;
+  padding: 0 var(--sp-1);
   border: 1px solid transparent;
   border-radius: var(--r-md);
   background: none;
@@ -79,30 +101,31 @@
   font-size: var(--fs-lg);
   font-weight: var(--fw-semibold);
   text-align: left;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
-.mname span {
+.mname:hover {
+  background: var(--bg-2);
+}
+
+.mname > span {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .mname .mdirty {
-  display: inline-block;
+  flex: none;
   width: 6px;
   height: 6px;
-  margin-left: var(--sp-1-5);
   border-radius: 50%;
   background: var(--accent);
-  vertical-align: middle;
 }
 
 .mname-input {
-  flex: 1;
+  flex: 1 1 0;
   min-width: 0;
-  height: 40px;
+  height: 38px;
   padding: 0 var(--sp-2);
   border: 1px solid var(--select);
   border-radius: var(--r-md);
@@ -116,10 +139,335 @@
   background: var(--accent);
   color: var(--accent-fg);
   font-weight: var(--fw-semibold);
+  padding: 0 var(--sp-2);
 }
 
 .mexport:hover {
   background: var(--accent);
+}
+
+/* the name and the six actions keep their targets; the label is the first to go */
+@media (max-width: 460px) {
+  .mexport span {
+    display: none;
+  }
+
+  .mexport {
+    padding: 0;
+  }
+}
+
+@media (max-width: 360px) {
+  .mshell {
+    --mtop-h: 46px;
+  }
+
+  .mrow {
+    gap: 2px;
+  }
+
+  /* the narrowest phone keeps every action, with a little more name */
+  .mbtn,
+  .mname,
+  .mname-input {
+    height: 34px;
+  }
+
+  .mbtn {
+    min-width: 34px;
+    padding: 0 4px;
+  }
+}
+
+/* ---------------- the tool's options ---------------- */
+
+.moptions {
+  min-width: 0;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.moptions .contextbar {
+  min-height: 40px;
+  border-bottom: 0;
+}
+
+/* ---------------- body: rail and canvas ---------------- */
+
+.mbody {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+
+.mrail {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 50px;
+  min-height: 0;
+  padding: var(--sp-1) 0;
+  border-right: 1px solid var(--border);
+  background: var(--bg);
+}
+
+/* the list scrolls when the window is short; its ends fade instead of showing a bar */
+.mrail-list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 0;
+  padding: 0 2px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.mrail-list::-webkit-scrollbar {
+  display: none;
+}
+
+/* the ends fade where the rail has more tools (lib/useScrollHint marks them) */
+.mrail-list[data-scroll~="down"] {
+  -webkit-mask-image: linear-gradient(to bottom, black calc(100% - 16px), transparent);
+  mask-image: linear-gradient(to bottom, black calc(100% - 16px), transparent);
+}
+
+.mrail-list[data-scroll~="up"] {
+  -webkit-mask-image: linear-gradient(to top, black calc(100% - 16px), transparent);
+  mask-image: linear-gradient(to top, black calc(100% - 16px), transparent);
+}
+
+.mrail-list[data-scroll="up down"] {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, black 16px, black calc(100% - 16px), transparent);
+  mask-image: linear-gradient(to bottom, transparent, black 16px, black calc(100% - 16px), transparent);
+}
+
+/* while a hold is timing, the rail stays put for the second finger */
+.mrail-list.noscroll {
+  overflow: hidden;
+  touch-action: none;
+}
+
+.mrail-cell {
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+
+.mrail-btn {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  background: none;
+  color: var(--text);
+}
+
+.mrail-btn:hover {
+  background: var(--bg-2);
+}
+
+.mrail-btn.on {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+/* the mark that says a kind of work has alternatives behind it */
+.mrail-corner {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 17px;
+  height: 17px;
+  padding: 0;
+  border: 0;
+  border-radius: 0 var(--r-md) 0 var(--r-md);
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.mrail-corner::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 0;
+  height: 0;
+  border-top: 6px solid currentColor;
+  border-left: 6px solid transparent;
+}
+
+.mrail-corner:hover {
+  color: var(--accent-text);
+}
+
+.mrail-sep {
+  flex: none;
+  width: 24px;
+  height: 1px;
+  margin: 4px 0;
+  background: var(--border);
+}
+
+.mrail-foot {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 2px 0;
+  border-top: 1px solid var(--border);
+}
+
+.mrail-action {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  background: none;
+  color: var(--text);
+}
+
+.mrail-action:hover {
+  background: var(--bg-2);
+}
+
+/* the thread in hand over the fabric colour, as a pair of swatches */
+.mcolors {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  background: none;
+}
+
+.mcolors:hover {
+  background: var(--bg-2);
+}
+
+.mcolors-fg,
+.mcolors-bg {
+  position: absolute;
+  width: 19px;
+  height: 19px;
+  border: 2px solid var(--bg);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.mcolors-fg {
+  top: 5px;
+  left: 5px;
+  z-index: 1;
+}
+
+.mcolors-bg {
+  right: 5px;
+  bottom: 5px;
+}
+
+.mcolors-mark {
+  position: absolute;
+  top: 0;
+  right: 0;
+  color: var(--muted);
+}
+
+/* the other tools of a kind, opened by a hold or the corner mark */
+.mflyout-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-menu);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: default;
+}
+
+.mflyout {
+  position: fixed;
+  z-index: calc(var(--z-menu) + 1);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: min(252px, calc(100vw - 70px));
+  padding: var(--sp-1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+
+.mflyout-title {
+  padding: var(--sp-1) var(--sp-2);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+}
+
+.mflyout-item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 52px;
+  padding: var(--sp-1) var(--sp-2);
+  border: 0;
+  border-radius: var(--r-md);
+  background: none;
+  color: var(--text);
+  text-align: left;
+}
+
+.mflyout-item:hover {
+  background: var(--bg-2);
+}
+
+.mflyout-item.on {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.mflyout-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mflyout-text small {
+  overflow: hidden;
+  color: var(--faint);
+  font-size: var(--fs-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mflyout-close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-md);
+  background: none;
+  color: var(--muted);
 }
 
 /* ---------------- canvas ---------------- */
@@ -127,6 +475,7 @@
 .mcanvas {
   position: relative;
   display: grid;
+  flex: 1;
   grid-template-rows: minmax(0, 1fr) auto;
   min-width: 0;
   min-height: 0;
@@ -146,110 +495,100 @@
   top: var(--sp-2);
 }
 
-/* a column of large targets on the right edge, clear of the pen's hand */
-.medge {
+/* the zoom pill, clear of the thumb and above the task bar */
+.mzoom {
   position: absolute;
-  top: 50%;
   right: var(--sp-2);
+  bottom: var(--sp-2);
+  z-index: 2;
   display: flex;
-  flex-direction: column;
-  gap: var(--sp-1);
-  transform: translateY(-50%);
-}
-
-.mdock {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
   border: 1px solid var(--border);
   border-radius: var(--r-md);
   background: var(--bg-3);
-  color: var(--text);
-  font-size: var(--fs-lg);
   box-shadow: var(--shadow);
 }
 
-.mdock:hover:not(:disabled) {
+.mzoom-btn,
+.mzoom-pct,
+.mzoom-fit {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 var(--sp-1-5);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.mzoom-pct {
+  min-width: 48px;
+  font-weight: var(--fw-semibold);
+}
+
+.mzoom-fit {
+  font-weight: var(--fw-semibold);
+}
+
+.mzoom-btn:hover,
+.mzoom-pct:hover,
+.mzoom-fit:hover {
   background: var(--bg-2);
 }
 
-.mdock:active:not(:disabled) {
+.mzoom-sep {
+  width: 1px;
+  height: 18px;
   background: var(--border);
 }
 
-.mdock:disabled {
-  opacity: 0.4;
-}
-
-.mdock-label {
-  font-size: var(--fs-xs);
-  font-weight: var(--fw-semibold);
-}
-
-.mdock-sep {
-  height: var(--sp-1);
-}
-
-/* this tool's options: the bottom left corner, above the thumb, never under
-   the zoom column on the right */
-.mcanvas > .mopts-open {
+/* what the design will sew, on the other side of the zoom pill */
+.msize {
   position: absolute;
   bottom: var(--sp-2);
   left: var(--sp-2);
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-1-5);
-  max-width: calc(100% - 80px);
-  height: 40px;
-  padding: 0 var(--sp-2-5);
-  border: 1px solid var(--border);
-  border-radius: var(--r-md);
-  background: var(--bg-3);
-  color: var(--text);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-semibold);
-  box-shadow: var(--shadow);
-}
-
-.mcanvas > .mopts-open span {
-  overflow: hidden;
-  text-overflow: ellipsis;
+  z-index: 1;
+  padding: 2px var(--sp-1-5);
+  border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--bg-3) 88%, transparent);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  pointer-events: none;
 }
 
-.mcanvas > .mopts-open[aria-expanded="true"] {
-  border-color: var(--accent);
-  color: var(--accent-text);
+/* a narrow canvas stacks the readout above the pill instead of overlapping it */
+@media (max-width: 430px) {
+  .msize {
+    bottom: calc(var(--sp-2) + 42px);
+  }
 }
 
-/* ---------------- bottom ---------------- */
+/* ---------------- task bar ---------------- */
 
-.mbottom {
+.mtask {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
-  gap: var(--sp-1);
-  padding: var(--sp-1-5) var(--sp-2);
-  padding-bottom: calc(var(--sp-1-5) + env(safe-area-inset-bottom));
+  gap: 2px;
+  padding: var(--sp-1) var(--sp-1-5);
   border-top: 1px solid var(--border);
   background: var(--bg);
 }
 
-.mbottom > .mdeck {
-  height: 56px;
-}
-
-.mdeck {
+.mtask-btn {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--sp-0-5);
+  gap: 2px;
   height: 52px;
-  padding: 0 var(--sp-1);
+  padding: 0 2px;
   border: 1px solid transparent;
   border-radius: var(--r-md);
   background: none;
@@ -258,27 +597,195 @@
   white-space: nowrap;
 }
 
-.mdeck:hover,
-.mdeck.on {
+.mtask-btn:hover,
+.mtask-btn.on {
   background: var(--bg-2);
   color: var(--text);
 }
 
-.mdeck.on {
+.mtask-btn.on {
   color: var(--accent-text);
 }
 
-.mdeck.primary {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--accent-text);
+.mtask-icon {
+  display: grid;
+  place-items: center;
+  height: 22px;
+}
+
+/* ---------------- floating panels ---------------- */
+
+.mpanel {
+  position: fixed;
+  right: var(--sp-2);
+  bottom: calc(var(--mtask-h) + env(safe-area-inset-bottom) + var(--sp-2));
+  left: var(--sp-2);
+  z-index: var(--z-menu);
+  display: flex;
+  flex-direction: column;
+  max-height: min(58dvh, var(--mpanel-max));
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  animation: mpanel-up var(--dur-slide) var(--ease);
+}
+
+@keyframes mpanel-up {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mpanel {
+    animation: none;
+  }
+}
+
+.mpanel.tall {
+  /* the whole column between the options bar and the task bar, never past them */
+  height: min(76dvh, var(--mpanel-max));
+  max-height: min(76dvh, var(--mpanel-max));
+}
+
+.mpanel-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp-1);
+  min-height: 46px;
+  padding: 0 var(--sp-1) 0 var(--sp-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.mpanel-tabs {
+  display: flex;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mtab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  height: 32px;
+  padding: 0 var(--sp-2);
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  background: none;
+  color: var(--muted);
+  font-size: var(--fs-sm);
   font-weight: var(--fw-semibold);
 }
 
-.mdeck-glyph {
+.mtab i {
+  color: var(--faint);
+  font-size: var(--fs-xs);
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+.mtab i.warn {
+  color: var(--warning-text);
+}
+
+.mtab.on {
+  background: var(--bg-2);
+  color: var(--text);
+}
+
+.mtab:disabled {
+  opacity: 0.4;
+}
+
+.mpanel-title {
+  flex: 1;
+  min-width: 0;
+  padding-left: var(--sp-1);
+  overflow: hidden;
   font-size: var(--fs-lg);
-  font-weight: var(--fw-semibold);
-  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mchrome-btn {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-md);
+  background: none;
+  color: var(--muted);
+}
+
+.mchrome-btn:hover {
+  background: var(--bg-2);
+  color: var(--text);
+}
+
+.mpanel-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* the history list needs the panel's own inset */
+.mpanel-pad {
+  padding: var(--sp-2);
+}
+
+/* the chat fills the panel, so its log scrolls and its composer stays in reach;
+   the chevron still grows it like any other panel */
+.mpanel.chat:not(.tall) {
+  height: min(58dvh, var(--mpanel-max));
+}
+
+.mpanel-body.flush {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* the desktop panels keep their own scrolling; the panel around them scrolls */
+.mpanel .panel-body,
+.mpanel .props,
+.mpanel .issues-list {
+  max-height: none;
+}
+
+.mpanel .layers-tools {
+  top: 0;
+}
+
+/* a short landscape window moves the panel beside the canvas instead: under
+   the bars, so the top bar's actions stay in reach, and the canvas gives up
+   the width the panel takes, so the design stays in view */
+@media (orientation: landscape) and (max-height: 560px) {
+  .mpanel {
+    top: calc(var(--mtop-h) + var(--mopts-h) + env(safe-area-inset-top) + var(--sp-2));
+    right: var(--sp-2);
+    bottom: calc(var(--mtask-h) + env(safe-area-inset-bottom) + var(--sp-2));
+    left: auto;
+    width: min(340px, 46vw);
+    max-height: none;
+  }
+
+  .mshell.panel-open .mbody {
+    padding-right: calc(min(340px, 46vw) + var(--sp-2));
+  }
+
+  /* the panel spans its column; tall mode cannot exceed the space between the bars */
+  .mpanel.tall {
+    height: auto;
+    max-height: none;
+  }
 }
 
 /* ---------------- sheets ---------------- */
@@ -310,11 +817,6 @@
   .msheet {
     animation: none;
   }
-}
-
-.msheet.tall {
-  top: 56px;
-  border-radius: var(--r-lg) var(--r-lg) 0 0;
 }
 
 .msheet-head {
@@ -373,28 +875,10 @@
   padding: var(--sp-1-5) var(--sp-2);
 }
 
-.msheet-ctx {
-  flex: none;
-  border-bottom: 1px solid var(--border);
-}
-
 .msheet-sep {
   height: 1px;
   margin: var(--sp-1-5) var(--sp-1);
   background: var(--border);
-}
-
-.msheet-empty,
-.msheet-note {
-  margin: var(--sp-3) var(--sp-2);
-  color: var(--muted);
-  font-size: var(--fs-sm);
-}
-
-.msheet-scrim {
-  position: fixed;
-  inset: 0;
-  z-index: calc(var(--z-menu) - 1);
 }
 
 /* a command: icon, its name and where it lives, the state it is in */
@@ -485,7 +969,7 @@
   font-size: var(--fs-xs);
 }
 
-/* chips: view modes, a sheet's tabs, the quick actions under a list */
+/* chips: a sheet's tabs, the quick actions under a list */
 .mchips {
   display: flex;
   flex-wrap: wrap;
@@ -519,90 +1003,6 @@
   color: var(--accent-fg);
 }
 
-.mchip.small {
-  height: 30px;
-  padding: 0 var(--sp-2);
-}
-
 .mchip:disabled {
   opacity: 0.4;
-}
-
-/* the tool tray */
-.mgrid.tools {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
-  gap: var(--sp-1-5);
-  padding: var(--sp-2);
-}
-
-.mtool {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--sp-1);
-  min-height: 68px;
-  padding: var(--sp-1-5) var(--sp-1);
-  border: 1px solid var(--border);
-  border-radius: var(--r-md);
-  background: var(--bg-3);
-  color: var(--text);
-  font-size: var(--fs-xs);
-  text-align: center;
-}
-
-.mtool:hover {
-  border-color: var(--muted);
-}
-
-.mtool.on {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--accent-text);
-  font-weight: var(--fw-semibold);
-}
-
-/* an open design in the switcher */
-.mtabrow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-2);
-  width: 100%;
-  min-height: 48px;
-  padding: 0 var(--sp-2);
-  border: 0;
-  border-radius: var(--r-md);
-  background: none;
-  color: var(--text);
-  font-size: var(--fs-md);
-  text-align: left;
-}
-
-.mtabrow:hover {
-  background: var(--bg-2);
-}
-
-.mtabrow.on {
-  background: var(--accent-soft);
-  color: var(--accent-text);
-  font-weight: var(--fw-semibold);
-}
-
-.mtabrow small {
-  color: var(--faint);
-  font-size: var(--fs-xs);
-  font-weight: var(--fw-regular);
-}
-
-/* the layers and settings sheets hold the desktop's own panels */
-.msheet .panel-body,
-.msheet .props,
-.msheet .issues-list {
-  max-height: none;
-}
-
-.msheet .layers-tools {
-  top: 0;
 }

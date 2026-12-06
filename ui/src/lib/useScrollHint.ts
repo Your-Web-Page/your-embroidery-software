@@ -1,25 +1,18 @@
 import { useCallback, useEffect, useState, type RefObject } from "react";
 
-const SHADE = "color-mix(in srgb, var(--text) 26%, transparent)";
-const TOP = `inset 0 18px 14px -14px ${SHADE}`;
-const BOTTOM = `inset 0 -18px 14px -14px ${SHADE}`;
-
 /**
  * Marks a scroll container with the sides that still have content:
  * `data-scroll="up"`, `"down"`, `"up down"`, or no attribute when it all fits.
  *
  * Touch browsers hide their scrollbar until the finger is already dragging, so
  * a panel on a phone looks like it ends where the visible rows end. The
- * stylesheet draws a shadow on the marked edge instead, and it disappears at
- * the end of the list, so the cue never lies.
+ * stylesheet masks or shades the marked edge instead, and it disappears at the
+ * end of the list, so the cue never lies.
  *
  * Returns the ref to put on the scroller. Pass the ref the rest of the panel
  * already uses (`useSections` needs the same element) to fill both at once.
  * `axis` is `x` for a strip that scrolls sideways (up is its left edge, down
  * its right edge).
- *
- * A shadow set on the element itself would hide the stylesheet's (and the
- * panel's own), so its shade is kept next to it, in `data-scroll-shade`.
  */
 export function useScrollHint<T extends HTMLElement>(ref?: RefObject<T | null>, axis: "x" | "y" = "y") {
   const [node, setNode] = useState<T | null>(null);
@@ -45,13 +38,6 @@ export function useScrollHint<T extends HTMLElement>(ref?: RefObject<T | null>, 
       if ((node.dataset.scroll ?? "") !== value) {
         if (value) node.dataset.scroll = value;
         else delete node.dataset.scroll;
-      }
-      // the shade follows both ends of a list; a stylesheet shadow is redrawn
-      // only when the data attribute changes, so it goes beside it
-      const shade = up && down ? `${TOP}, ${BOTTOM}` : up ? TOP : down ? BOTTOM : "";
-      if ((node.dataset.scrollShade ?? "") !== shade) {
-        if (shade) node.dataset.scrollShade = shade;
-        else delete node.dataset.scrollShade;
       }
     };
     // scrolling is frequent: measure once per frame, not once per event

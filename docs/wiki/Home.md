@@ -14,6 +14,7 @@ Yes is a free machine-embroidery editor. You draw or import artwork, choose how 
 
 | Page                                                    | What you'll learn                                                                        |
 | ------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| [The mobile editor](Mobile-Editor.md)                   | The phone and tablet workspace: the rail, the options bar and the panels                 |
 | [Drawing and stitch types](Drawing-and-Stitch-Types.md) | Pen, satin, freehand and shape tools, and every stitch type                              |
 | [Auto-digitize](Auto-Digitize.md)                       | Presets, colours and cleaning up the result; cross stitch from a picture                 |
 | [Lettering](Lettering.md)                               | Embroidery fonts, your own TTF/OTF fonts, arcs, text on a path, batch names              |

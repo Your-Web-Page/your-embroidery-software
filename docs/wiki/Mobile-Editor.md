@@ -1,0 +1,140 @@
+# The mobile editor
+
+On a phone or a small tablet the editor becomes one canvas-first workspace: the design stays in the middle, the tools stand in a rail beside it, their options sit above it, and the panels float over it from a bar at the bottom. It is the same design, the same stitch engine and the same commands as the desktop app — only the chrome is built for a thumb and a pen.
+
+The app switches to this workspace when the window is 860 px wide or less, and back to the desktop workspace when it widens. Every width in between keeps the same design open, so you can start on a tablet and finish on a computer.
+
+## The screen at a glance
+
+```
+┌──────────────────────────────────────────┐
+│ ☰   design name  ⌄    ↶  ↷  Save  Export │
+├──────────────────────────────────────────┤
+│ tool options, scrolling sideways         │
+├────┬─────────────────────────────────────┤
+│ ▷  │                                     │
+│ ◇  │              canvas                 │
+│ ✎  │                                     │
+│ ▣  │  −  100%  +  Fit   12,967 st · 85 mm│
+│ …  │                                     │
+├────┴─────────────────────────────────────┤
+│  Layers  Properties  Colour  History  AI │
+└──────────────────────────────────────────┘
+```
+
+| Part            | What it holds                                                                         |
+| --------------- | ------------------------------------------------------------------------------------- |
+| **Top bar**     | Menu, the design's name, the designs chevron, undo and redo, Save and Export          |
+| **Options bar** | The desktop's context bar: the tool's or the selection's settings, scrolling sideways |
+| **Tool rail**   | Every drawing and editing tool, then Import, Auto-digitize and the thread colours     |
+| **Canvas**      | The hoop and the design, with the view modes, the zoom pill and the size readout      |
+| **Task bar**    | The panels: Layers, Properties, Colour, History and AI                                |
+| **Panel**       | The floating panel the task bar opened, over the canvas and above the task bar        |
+
+## The top bar
+
+- **Menu** (☰) opens every menu the desktop's menu bar has — File, Edit, Object, Path, Stitch, Threads, View, Tools and Help — with the same commands, check marks and disabled states. Type in **Search every command** to find one by name or by the menu it lives in.
+- **The design's name** is editable: tap it and type. A dot beside it means the design has changes that are not in a file yet.
+- **The chevron** beside the name opens **Designs**: the designs open in this session, and **New design**, **Save**, **Close this design**, **Files** and **Yes Cloud**.
+- **Undo** and **Redo** are one tap each; hold either one to step through several changes without lifting your finger.
+- **Save** writes the design to a file, and is dimmed when everything is saved.
+- **Export** opens the Export dialog with the pre-flight check; its **Send** panel sends the design to a machine on the network.
+
+## The options bar
+
+The strip under the top bar is the desktop's context bar, so it always shows the settings that matter right now: the fill angle and row spacing of a selected fill, a satin's width, the shape and stitch type of a drawing tool, or the text and font of a lettering object. Swipe it sideways when a tool has more options than fit; the strip fades at the edge that still has more.
+
+Everything the strip cannot hold — the transform fields, the thread picker, the full stitch settings, the hoop and fabric — is in **Properties**.
+
+## The tool rail
+
+The rail down the left edge holds one button per kind of work. The button shows the tool in hand, and a small corner mark means that kind of work has alternatives:
+
+| Button         | Tools behind it                                                     |
+| -------------- | ------------------------------------------------------------------- |
+| **Select**     | Move, resize, rotate and skew objects                               |
+| **Nodes**      | Move points and handles, shape curves                               |
+| **Pan**        | Move the canvas                                                     |
+| **Measure**    | Distance and angle on the canvas                                    |
+| **Draw**       | Pen, Curve and Freehand                                             |
+| **Satin**      | Satin columns, drawn stroke by stroke                               |
+| **Shapes**     | Shapes (rectangles, polygons, stars and more) and Ellipse           |
+| **Lettering**  | Stitched text, straight or on a curve                               |
+| **Gradient**   | Colour gradients, shading and density blends                        |
+| **Direction**  | Direction guides that steer a satin's stitch angle                  |
+| **Split**      | Cut a fill into satin columns                                       |
+| **Builder**    | Combine overlapping shapes into one                                 |
+| **Cut**        | Cut a path at a point, or a fill in two                             |
+
+Hold a button with a corner mark to open its other tools, or tap the corner mark itself, then tap one. The button keeps the tool you picked, so the rail remembers how you work. A quick tap picks the tool the button is already showing.
+
+At the foot of the rail:
+
+- **Import** opens SVG artwork, an embroidery file or a picture.
+- **Auto-digitize** turns a picture into stitches.
+- **The thread colours** — the thread in hand over the fabric colour — open **Thread colours**, where you match spools and manage My threads.
+
+The rail scrolls when the window is short; its ends fade instead of showing a scrollbar.
+
+## Panels and the task bar
+
+The task bar at the bottom holds the panels, as a studio app keeps its panels within reach of the thumb:
+
+| Panel          | What it shows                                                                                                                                    |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Layers**     | Every object in stitch order, with **Layers** and **Issues** tabs; the badge counts the objects and the Issues tab counts what needs checking   |
+| **Properties** | The selection's settings, or the whole design, with **Object** and **Design** tabs                                                               |
+| **Colour**     | Opens **Thread colours** over the canvas                                                                                                         |
+| **History**    | Every change since the design opened; tap a step to go back to it                                                                                |
+| **AI**         | The AI assistant, to ask about the design or let it suggest stitches                                                                             |
+
+One panel is open at a time, and it floats over the canvas instead of pushing the design aside. Its tabs stay at the top, the chevron grows it over half the screen, and its × closes it — as does the task bar button that opened it. Tapping another panel button replaces the open panel. On a short landscape window the panel moves to the right of the canvas and the canvas makes room for it, so the design stays in view.
+
+While the **Issues** tab is open, its markers appear on the canvas, exactly as on the desktop. **Properties ▸ Design** holds the hoop, the fabric, the stitch processing and the machine — the settings the desktop keeps in its title bar and right panel.
+
+## The canvas
+
+- **View modes** sit in the canvas's top corner: Vector, Stitch and Realistic, plus the scissors for the finished piece. The look of each is the same as on the desktop.
+- The **zoom pill** at the bottom holds −, the zoom readout, + and **Fit**. Tap the readout to fit the hoop; **Fit** puts the whole design on screen.
+- The **size readout** near it shows the total stitch count and the design's size in millimetres; on a narrow phone it sits above the pill so both stay readable.
+- **Generating stitches…** appears while the engine is planning.
+
+## Drawing with a finger or a pen
+
+- One finger or the pen uses the tool in hand. Two fingers pinch to zoom and drag to pan from any tool, so you seldom need the Pan tool.
+- Hold a rail button for its other tools, and hold Undo or Redo to repeat it.
+- The rail and the options bar fade at the edge where more continues.
+- A dialog fills the screen, with its buttons clear of the home bar.
+- On Android, **Back** closes the open panel or menu first, then the tool in hand returns to Select, and only then does Back leave the app.
+
+## What is different from the desktop
+
+| Desktop                               | Phone and tablet                                      |
+| ------------------------------------- | ----------------------------------------------------- |
+| Menu bar                              | **Menu** in the top bar, searchable                   |
+| Design tabs                           | **Designs**, from the chevron beside the name         |
+| Context bar                           | The options bar under the top bar                     |
+| Tool rail                             | The same tools, grouped behind a hold                 |
+| Docked Layers / Issues and Properties | Floating panels from the task bar                     |
+| Bottom bar: swatches, zoom and stats  | The rail's colour pair, the zoom pill and the size readout |
+| Keyboard shortcuts                    | Touch, pen and the hold gestures                      |
+| Hints line                            | Not shown                                             |
+| Movable, resizable dialogs            | Full-screen dialogs                                   |
+
+## Finding a setting
+
+| You want to change…                    | Open                                |
+| -------------------------------------- | ----------------------------------- |
+| The hoop, fabric, basting or machine   | **Properties ▸ Design**             |
+| An object's thread or stitch settings | **Properties ▸ Object**             |
+| What sews on top of what               | **Layers**                          |
+| A sewing problem                       | **Layers ▸ Issues**                 |
+| A thread colour or a spool             | The thread colours in the rail, or **Colour** |
+| An earlier version of the design       | **History**                         |
+| Preferences, export, files or the guide | **Menu**                            |
+
+## Further reading
+
+- [A tour of the editor](Tour-of-the-Editor.md) describes the desktop workspace these controls mirror.
+- [Panel reference](Reference-Panels.md) lists every panel and bar, section by section.
+- [Drawing and stitch types](Drawing-and-Stitch-Types.md) explains when to use each tool.

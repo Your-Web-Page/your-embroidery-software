@@ -13,6 +13,7 @@ Yes's documentation is a single set of Markdown pages in [`wiki/`](wiki/). They 
 | -------------------------------------------------- | ------------------------------------------------------- |
 | [Getting started](wiki/Getting-Started.md)         | Running Yes and stitching a first design in ten minutes |
 | [A tour of the editor](wiki/Tour-of-the-Editor.md) | The canvas, panels, views, tools and command palette    |
+| [The mobile editor](wiki/Mobile-Editor.md)         | The phone and tablet workspace: rail, options and panels |
 | [FAQ and troubleshooting](wiki/FAQ.md)             | Common questions, fixes and where the data lives        |
 
 ## Designing
