@@ -218,7 +218,11 @@ function NextStep() {
     return (
       <button
         className="mdeck primary"
-        onClick={() => useStore.getState().setDialog("export")}
+        onClick={() => {
+          // the send panel lives in the DST export; open it there
+          localStorage.setItem("yes.format", "dst");
+          useStore.getState().setDialog("export");
+        }}
         title="Export, print, or send the design to a machine on the network"
       >
         <Send size={20} />
@@ -329,7 +333,7 @@ function LayersSheet({ onClose }: { onClose: () => void }) {
   const issues = useIssueCount();
   return (
     <div className="msheet tall" role="dialog" aria-label="Layers and issues">
-      <SheetHead title="Design" onClose={onClose} />
+      <SheetHead title="Layers" onClose={onClose} />
       <div className="mchips wide">
         <button className={`mchip${tab === "layers" ? " on" : ""}`} onClick={() => set({ outlineTab: "layers" })}>
           Layers {count}

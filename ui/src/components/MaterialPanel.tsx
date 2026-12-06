@@ -22,7 +22,7 @@ export function HoopShapeRow() {
   // the field is a round rectangle: its corners are what the stitches stay inside
   const set = (radius: number) => commit((d) => ({ ...d, hoop: { ...d.hoop, radius, shape: undefined, name: "Custom" } }));
   return (
-    <Row label="Corners" title="The field's shape — a real frame's field is a rectangle with curved corners">
+    <Row label="Corners" className="row-seg" title="The field's shape — a real frame's field is a rectangle with curved corners">
       <div className="seg mt-shape">
         <button className={kind === "square" ? "on" : ""} onClick={() => set(0)} title="Square corners — stitches can fill the full width × height">
           <Square size={12} /> Square

@@ -52,6 +52,13 @@
 .spacer {
   flex: 1;
 }
+/* a narrow desktop window (wider than a tablet, smaller than a wide screen):
+   a long design name shortens instead of pushing Export off the edge */
+@media (max-width: 1120px) {
+  .titlebar .docname {
+    max-width: 150px;
+  }
+}
 
 .select,
 .input {

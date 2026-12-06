@@ -546,6 +546,24 @@ input[type="checkbox"] {
   font-size: var(--fs-sm);
   line-height: 1.15;
 }
+/* a row of named choices gets the whole width: the properties panel can be
+   narrower than the label and the choices side by side (as on a phone) */
+.row.row-seg {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-0-5);
+}
+.row.row-seg > div {
+  min-width: 0;
+}
+.row.row-seg .seg {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.row.row-seg .seg::-webkit-scrollbar {
+  display: none;
+}
 /* a setting set by hand that a fabric preset keeps (components/HandEdits): a dot, a reset arrow on hover */
 .hand-mark {
   display: inline-grid;

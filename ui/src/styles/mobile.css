@@ -368,13 +368,45 @@
     padding: 0;
   }
   .dialog,
-  .dialog.wide {
+  .dialog.wide,
+  .dialog.xwide {
     width: 100vw;
     max-width: 100vw;
     height: 100dvh;
     max-height: 100dvh;
     border: 0;
     border-radius: 0;
+  }
+  /* auto-digitize: the picture above, its settings below, each the full
+     width of the phone (the desktop's two columns do not fit one) */
+  .dialog.xwide .dz {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(120px, 30dvh) minmax(0, 1fr);
+    height: max(420px, calc(100dvh - 190px));
+    gap: var(--sp-2);
+  }
+  .dialog.xwide .dz-main {
+    order: 0;
+  }
+  .dialog.xwide .dz-side {
+    order: 1;
+  }
+  /* six picture tabs in one row are wider than a narrow phone: wrap them */
+  .dialog.xwide .dz-tabs {
+    flex-wrap: wrap;
+    row-gap: var(--sp-1);
+  }
+  /* four actions in two balanced rows, rather than one, one, two */
+  .dialog .dz-foot {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  /* the one action that finishes the job takes the full width */
+  .dialog .dz-foot > :last-child {
+    grid-column: span 2;
+  }
+  .dialog .dz-foot > .spacer {
+    display: none;
   }
   .dialog-head,
   .dialog-foot {
@@ -383,8 +415,17 @@
   .dialog-head {
     padding-top: calc(var(--sp-4) + env(safe-area-inset-top));
   }
+  /* a phone's footer keeps every action on screen: it wraps rather than
+     running off the edge, and its buttons tighten to the narrower padding */
   .dialog-foot {
+    flex-wrap: wrap;
+    row-gap: var(--sp-2);
+    padding-right: var(--sp-2);
     padding-bottom: calc(var(--sp-3) + env(safe-area-inset-bottom));
+    padding-left: var(--sp-2);
+  }
+  .dialog-foot .spacer {
+    display: none;
   }
 
   /* four start cards wrap into two rows instead of running off the canvas */

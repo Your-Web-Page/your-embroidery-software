@@ -56,11 +56,23 @@ export function PanelDeck({ panel, onClose }: { panel: PanelName; onClose: () =>
       <header className="mpanel-head">
         {panel === "layers" ? (
           <div className="mpanel-tabs" role="tablist" aria-label="Layers and issues">
-            <button role="tab" aria-selected={outlineTab === "layers"} className={`mtab${outlineTab === "layers" ? " on" : ""}`} onClick={() => set({ outlineTab: "layers" })} title="Every object in stitch order — the bottom of the list sews first">
+            <button
+              role="tab"
+              aria-selected={outlineTab === "layers"}
+              className={`mtab${outlineTab === "layers" ? " on" : ""}`}
+              onClick={() => set({ outlineTab: "layers" })}
+              title="Every object in stitch order — the bottom of the list sews first"
+            >
               Layers
               {objects > 0 && <i>{objects}</i>}
             </button>
-            <button role="tab" aria-selected={outlineTab === "issues"} className={`mtab${outlineTab === "issues" ? " on" : ""}`} onClick={() => set({ outlineTab: "issues" })} title="Checks for sewing problems — their markers show on the canvas while this tab is open">
+            <button
+              role="tab"
+              aria-selected={outlineTab === "issues"}
+              className={`mtab${outlineTab === "issues" ? " on" : ""}`}
+              onClick={() => set({ outlineTab: "issues" })}
+              title="Checks for sewing problems — their markers show on the canvas while this tab is open"
+            >
               Issues
               {issues > 0 && <i className="warn">{issues}</i>}
             </button>
@@ -90,7 +102,12 @@ export function PanelDeck({ panel, onClose }: { panel: PanelName; onClose: () =>
         ) : (
           <b className="mpanel-title">{TITLES[panel]}</b>
         )}
-        <button className="mchrome-btn" onClick={() => setTall((v) => !v)} aria-label={tall ? "Shrink the panel" : "Grow the panel"} title={tall ? "Shrink the panel to the bottom of the screen" : "Grow the panel over half the canvas"}>
+        <button
+          className="mchrome-btn"
+          onClick={() => setTall((v) => !v)}
+          aria-label={tall ? "Shrink the panel" : "Grow the panel"}
+          title={tall ? "Shrink the panel to the bottom of the screen" : "Grow the panel over half the canvas"}
+        >
           {tall ? <ChevronDown size={18} /> : <ChevronUp size={18} />}
         </button>
         <button className="mchrome-btn" onClick={onClose} aria-label="Close the panel" title="Close the panel">

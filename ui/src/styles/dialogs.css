@@ -28,6 +28,12 @@
   gap: var(--sp-2-5);
   padding: var(--sp-4) var(--sp-4-5) var(--sp-2-5);
 }
+/* the close button keeps to the dialog's top-right corner, whatever the title
+   (two classes: Fluent's own button styles set margin on one) */
+.dialog-head .dialog-close {
+  flex: none;
+  margin-left: auto;
+}
 .dialog-head h2 {
   margin: 0;
   font-size: var(--fs-2xl);

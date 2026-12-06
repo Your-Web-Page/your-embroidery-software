@@ -347,9 +347,8 @@
   }
 }
 
-/* every dialog: a close button in the head */
+/* every dialog: a close button in the head (placed by dialogs.css) */
 .dialog-close {
-  margin-left: auto;
   color: var(--muted);
 }
 .dialog-close:hover {

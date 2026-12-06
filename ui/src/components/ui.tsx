@@ -254,9 +254,9 @@ export function Toggle({ on, onChange, title }: { on: boolean; onChange: (v: boo
 }
 
 /** A labelled setting; `mark` sits after the label (e.g. the set-by-hand marker, components/HandEdits). */
-export function Row({ label, children, title, mark }: { label: string; children: ReactNode; title?: string; mark?: ReactNode }) {
+export function Row({ label, children, title, mark, className }: { label: string; children: ReactNode; title?: string; mark?: ReactNode; className?: string }) {
   return (
-    <div className="row" title={title}>
+    <div className={`row${className ? ` ${className}` : ""}`} title={title}>
       <label>
         {label}
         {mark}
@@ -337,6 +337,7 @@ export function Dialog({
   title,
   children,
   footer,
+  footerClass,
   onClose,
   wide,
   xwide,
@@ -345,6 +346,8 @@ export function Dialog({
   title: string;
   children: ReactNode;
   footer?: ReactNode;
+  /** Extra class on the footer, for a dialog whose actions need their own layout. */
+  footerClass?: string;
   onClose: () => void;
   wide?: boolean;
   xwide?: boolean;
@@ -409,7 +412,7 @@ export function Dialog({
         <div className="dialog-body" ref={attachBody} tabIndex={0}>
           {children}
         </div>
-        {footer && <div className="dialog-foot">{footer}</div>}
+        {footer && <div className={`dialog-foot${footerClass ? ` ${footerClass}` : ""}`}>{footer}</div>}
       </div>
     </div>
   );

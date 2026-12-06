@@ -148,7 +148,6 @@ export function CommandSheet({
                   {command.label}
                   <small>{path}</small>
                 </span>
-                {command.hint ? <kbd className="mkey">{command.hint}</kbd> : null}
               </button>
             ))
           ) : (
@@ -159,8 +158,10 @@ export function CommandSheet({
             {commands.map((c) => (
               <button key={c.id} className="mitem" disabled={c.disabled} onClick={() => run(c)}>
                 {tick(c.checked)}
-                <span className="mitem-label">{c.label}</span>
-                {c.hint ? <kbd className="mkey">{c.hint}</kbd> : null}
+                <span className="mitem-label">
+                  {c.label}
+                  {c.hint ? <small>{c.hint}</small> : null}
+                </span>
               </button>
             ))}
             {subs.map((s) => (

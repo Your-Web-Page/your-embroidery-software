@@ -58,6 +58,9 @@ input[type="range"]:focus-visible {
 
 .app {
   display: grid;
+  /* the window sets the width: a long bar scrolls or clips inside it rather
+     than widening the whole grid past the window */
+  grid-template-columns: minmax(0, 1fr);
   /* menu, title bar, design tabs, context bar (its own height), workspace (the rest) */
   grid-template-rows: 32px 38px 32px auto minmax(0, 1fr);
   height: 100%;

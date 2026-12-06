@@ -1223,6 +1223,7 @@ export function DigitizeDialog({ onClose }: { onClose: () => void }) {
       xwide
       title="Auto-digitize image"
       onClose={onClose}
+      footerClass="dz-foot"
       footer={
         <>
           <Btn onClick={pick} title="Open a PNG, JPG, WebP, BMP or GIF image from your computer">

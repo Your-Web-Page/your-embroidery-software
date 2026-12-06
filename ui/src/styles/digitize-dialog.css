@@ -4,6 +4,7 @@
 }
 .dz {
   display: grid;
+  /* the phone's one-column version is in styles/mobile.css (dialog.xwide .dz) */
   grid-template-columns: 340px minmax(0, 1fr);
   gap: var(--sp-4);
   height: min(680px, calc(100vh - 200px));
@@ -581,6 +582,9 @@
 .issue .stat {
   display: block;
   line-height: 1.35;
+  /* an issue's detail is a sentence, not a readout: it wraps to the panel's width */
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .issue .lvl-error {
   color: var(--danger-text);

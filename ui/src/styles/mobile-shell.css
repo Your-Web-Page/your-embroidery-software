@@ -12,6 +12,9 @@
 
 .mshell {
   display: grid;
+  /* the window sets the width, not the widest bar (a long name or a run of
+     buttons must not widen the phone's shell past the screen) */
+  grid-template-columns: minmax(0, 1fr);
   /* the bars keep their height; the canvas takes the rest */
   grid-template-rows: auto minmax(0, 1fr) auto;
   min-width: 0;
@@ -364,6 +367,7 @@
 .msheet-scroll {
   flex: 1;
   min-height: 0;
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: var(--sp-1-5) var(--sp-2);
@@ -457,13 +461,6 @@
 .mitem-glyph {
   flex: none;
   color: var(--muted);
-}
-
-/* the keys a menu shows beside a command (Ctrl+S): there is no keyboard here */
-.mkey {
-  flex: none;
-  color: var(--faint);
-  font-size: var(--fs-xs);
 }
 
 /* a menu's own count, at the end of its row */
