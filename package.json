@@ -8,6 +8,7 @@
     "fonts": "node ui/scripts/bundle-fonts.mjs",
     "licenses": "node ui/scripts/gen-licenses.mjs",
     "dev": "npm --prefix ui run dev",
+    "tauri": "tauri",
     "cms:dev": "npm --prefix cms run dev",
     "cms:build": "npm --prefix cms run build",
     "build:web": "npm run wasm && npm --prefix ui run build",
