@@ -116,6 +116,7 @@ Shortcuts are written for Windows and Linux. On macOS, use <kbd>⌘</kbd> instea
 | Calibrate fabric…                                             | Sews a swatch, measures it and stores the fabric's pull compensation  |
 | Basting ▸ None / Box around the design / Following the design | Chooses (or turns off) the temporary tacking stitch                   |
 | Optimise stitch order                                         | Reorders objects for fewer colour changes and less travel             |
+| What Optimise may change                                      | Chooses the steps Optimise may use: Group colours, Shortest way, Centre out, Outlines with their shape, 3D foam last, End points, Reset moved connections, Move locked objects and Only the selection |
 | AI optimise…                                                  | Asks the optional configured model for stitch-setting suggestions     |
 | Remove hidden stitching                                       | Turns hidden-stitch removal on or off                                 |
 | Show hidden stitching                                         | Hatches the stitches that removal leaves out, on the canvas           |
@@ -127,6 +128,7 @@ Shortcuts are written for Windows and Linux. On macOS, use <kbd>⌘</kbd> instea
 | Command                                               | What it does                                                   |
 | ----------------------------------------------------- | -------------------------------------------------------------- |
 | Thread colours…                                       | The design's threads, thread charts and **My threads**         |
+| Select the active thread's objects                    | Selects every object sewn in the focused thread colour         |
 | Fit design to My threads                              | Maps every colour to the closest spool you own                 |
 | Revert fitted colours                                 | Restores the colours from before fitting                       |
 | Match all to _chart_                                  | Snaps every design colour to the last chart you used           |
@@ -152,12 +154,16 @@ Shortcuts are written for Windows and Linux. On macOS, use <kbd>⌘</kbd> instea
 | Show ▸ Fabric in the hoop                                      | —                                            | The fabric colour inside the hoop, or only its outline                                                                                                                     |
 | Show ▸ Density map                                             | <kbd>Shift</kbd>+<kbd>D</kbd>                | Where stitches pile up too thickly                                                                                                                                         |
 | Stitch colours ▸ Thread colours / Colour sequence / Monochrome | —                                            | How stitches are coloured                                                                                                                                                  |
-| Stitch colours ▸ Only the active colour                        | —                                            | Dims every colour but the one you clicked in the bottom bar                                                                                                                |
+| Stitch colours ▸ Only the active colour                        | —                                            | Dims every colour but the one focused in Thread colours (or clicked in the bottom bar)                                                                                     |
 | Snapping ▸ Smart guides / Snap to points                       | —                                            | Edge, centre and hoop snapping; point snapping                                                                                                                             |
 | Zoom in / out                                                  | <kbd>+</kbd> / <kbd>−</kbd>                  | Zooms around the middle of the canvas                                                                                                                                      |
 | Fit hoop / Fit design                                          | <kbd>0</kbd> / <kbd>Shift</kbd>+<kbd>0</kbd> | Frames the hoop or all objects                                                                                                                                             |
 | Actual size (100%) and the zoom steps                          | —                                            | Zooms to the sewn size (calibrate the screen first)                                                                                                                        |
 | Calibrate the screen…                                          | —                                            | Matches 100% to real millimetres with a ruler                                                                                                                              |
+| Stitch-out player / Close the stitch-out player                | —                                            | The timeline of colour blocks under the canvas; plays the design and follows the needle                                                                                    |
+| Record stitch-out video                                        | —                                            | Records the player from the start at its speed and saves the video                                                                                                         |
+| Follow the needle                                              | —                                            | Keeps the needle in view on the canvas while the player runs                                                                                                               |
+| Playback speed ▸ Auto / 50/s … 5,000/s                         | —                                            | How fast the player and its recording run                                                                                                                                   |
 | Panels ▸ Layers panel / Properties panel / Hide panels         | <kbd>Ctrl</kbd>+<kbd>\</kbd>                 | Shows or hides each side panel, or both at once                                                                                                                            |
 | Panels ▸ Issues / Design settings                              | —                                            | Opens the Issues tab or the Design tab                                                                                                                                     |
 | Panels ▸ Layers on the left / Layers above properties          | —                                            | Moves the Layers panel to the left, or stacks both panels on the right                                                                                                     |
@@ -187,3 +193,4 @@ The menu lists every tool with its key: **Select** <kbd>V</kbd>, **Pan** <kbd>H<
 - **Right-click a layer** for the same commands, plus **Move to group**, show only this and the block's thread.
 - **Click a jump or a connection mark** in the canvas or the Layers list to choose what happens between two objects.
 - **Click a thread swatch** in the bottom bar to select its objects; double-click it for the Thread colours dialog.
+- **Threads ▸ Select the active thread's objects** does the same on the phone: focus a colour in Thread colours, then select its objects.

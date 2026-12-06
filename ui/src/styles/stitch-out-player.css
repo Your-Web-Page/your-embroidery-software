@@ -6,6 +6,7 @@
   grid-row: 2;
   position: relative;
   display: grid;
+  container-type: inline-size;
   grid-template-rows: 40px minmax(0, 1fr);
   min-width: 0;
   min-height: 0;
@@ -244,8 +245,15 @@
   .so-speed {
     display: none;
   }
+  .so-transport button:first-child,
+  .so-transport button:last-child {
+    display: none;
+  }
+  .so-zoom {
+    display: inline-flex;
+  }
   .so-head {
-    gap: var(--sp-1-5);
+    gap: var(--sp-0-5);
     padding: 0 var(--sp-1) 0 var(--sp-2);
   }
 }

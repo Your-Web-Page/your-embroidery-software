@@ -481,13 +481,15 @@
   min-height: 0;
 }
 
-.mcanvas > .mstage,
-.mcanvas > .stitchout-panel {
+.mcanvas > .mstage {
   grid-row: 1;
 }
 
-.mcanvas > .stitchout-panel {
-  align-self: end;
+/* the player takes the strip below the canvas; its own timeline zoom replaces
+   the canvas zoom and size readout while it is open */
+.mcanvas:has(> .stitchout) .mzoom,
+.mcanvas:has(> .stitchout) .msize {
+  display: none;
 }
 
 /* the floating view modes and the start cards sit inside the canvas */

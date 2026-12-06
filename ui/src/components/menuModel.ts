@@ -161,7 +161,7 @@ import { runCutwork } from "./CutworkPanel";
 import { EFFECTS, lineAsFillGuide, openEffect, pathCommand, simplifySelectionForStitching } from "./ShapeEffects";
 import { chooseThreadList } from "./ThreadListDialog";
 import { lastChart } from "./ThreadPicker";
-import { OBJECT_STEPS, ORDER_STEPS, SCOPE_STEPS } from "./OptimizeMenu";
+import { OBJECT_STEPS, ORDER_STEPS, SCOPE_STEPS, type OptimizeStep } from "../lib/optimizeSteps";
 import { closePlayer, openPlayer, recordVideo } from "./StitchOut";
 import { compoundSelection, joinSelection, releaseSelection } from "../lib/pathActions";
 import { averageSelectedNodes } from "../lib/nodeActions";
@@ -251,6 +251,13 @@ export function buildMenus(): Record<string, MenuItem[]> {
   const optimize = optimizeSteps(s.prefs, s.doc.fabric);
   const noStitches = !s.plan?.flags.length;
   const playerOpen = s.anim.index != null;
+  const optStep = (st: OptimizeStep): MenuItem => ({
+    label: st.id === "selectionOnly" && s.selection.length ? `Only the selection (${s.selection.length})` : st.label,
+    hint: st.id === "selectionOnly" && !s.selection.length ? "Select objects on the canvas first to reorder only them" : st.hint,
+    checked: optimize[st.id],
+    disabled: st.id === "selectionOnly" && !s.selection.length,
+    run: () => s.setPrefs({ optimize: { ...s.prefs.optimize, [st.id]: !optimize[st.id] } }),
+  });
   const hasSel = s.selection.length > 0;
   const many = s.selection.length > 1;
   const selected = s.doc.objects.filter((o) => s.selection.includes(o.id));
@@ -973,29 +980,7 @@ export function buildMenus(): Record<string, MenuItem[]> {
         label: "What Optimise may change",
         icon: SewOrder,
         hint: "Choose the steps Optimise may take; the ticks are kept across designs",
-        sub: [
-          ...ORDER_STEPS.map((st): MenuItem => ({
-            label: st.label,
-            hint: st.hint,
-            checked: optimize[st.id],
-            run: () => s.setPrefs({ optimize: { ...s.prefs.optimize, [st.id]: !optimize[st.id] } }),
-          })),
-          "-",
-          ...OBJECT_STEPS.map((st): MenuItem => ({
-            label: st.label,
-            hint: st.hint,
-            checked: optimize[st.id],
-            run: () => s.setPrefs({ optimize: { ...s.prefs.optimize, [st.id]: !optimize[st.id] } }),
-          })),
-          "-",
-          ...SCOPE_STEPS.map((st): MenuItem => ({
-            label: st.id === "selectionOnly" && s.selection.length ? `Only the selection (${s.selection.length})` : st.label,
-            hint: s.selection.length ? st.hint : "Select objects on the canvas first to reorder only them",
-            checked: optimize[st.id],
-            disabled: st.id === "selectionOnly" && !s.selection.length,
-            run: () => s.setPrefs({ optimize: { ...s.prefs.optimize, [st.id]: !optimize[st.id] } }),
-          })),
-        ],
+        sub: [...ORDER_STEPS.map(optStep), "-", ...OBJECT_STEPS.map(optStep), "-", ...SCOPE_STEPS.map(optStep)],
       },
       {
         label: "AI optimise…",
@@ -1030,6 +1015,21 @@ export function buildMenus(): Record<string, MenuItem[]> {
     ],
     Threads: [
       { label: "Thread colours…", icon: Spool, run: () => s.setDialog("threads"), hint: "Manage design threads, pick real brand spools and track My threads" },
+      {
+        label: "Select the active thread's objects",
+        icon: Spool,
+        hint: "Select every object sewn in the active thread colour — the same as clicking its swatch on the desktop",
+        disabled: !s.activeThread,
+        disabledHint: "Focus a thread colour in Thread colours first",
+        run: () => {
+          const id = s.activeThread;
+          if (!id) return;
+          const ids = s.doc.objects.filter((o) => o.thread === id).map((o) => o.id);
+          if (!ids.length) return s.toast("No objects use this thread", "info");
+          s.select(ids);
+          s.set({ activeThread: id });
+        },
+      },
       "-",
       {
         label: "Fit design to My threads",
@@ -1179,7 +1179,7 @@ export function buildMenus(): Record<string, MenuItem[]> {
           {
             label: "Only the active colour",
             hint: "Dim every other colour so you can inspect one thread at a time",
-            disabledHint: "Click a thread swatch in the bottom bar first",
+            disabledHint: "Focus a thread colour in Thread colours first",
             run: () => s.set({ colorFocus: !s.colorFocus }),
             checked: s.colorFocus,
             disabled: !s.activeThread,

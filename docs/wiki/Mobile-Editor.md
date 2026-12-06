@@ -53,9 +53,9 @@ Every command has one home, and the phone's **Menu** shows the same nine menus a
 | **File** | New design, Open, Save and Save as; import artwork or an embroidery file; Auto-digitize and cross stitch from a picture; export; Print / PDF (the production sheet) |
 | **Edit** | Undo and redo; cut, copy, paste and paste in place; duplicate and delete; select all and select same; stitch properties; Preferences |
 | **Object** | Arrange, align and distribute; mirror and rotate; repeat; group and ungroup; lock, hide and show; the stitch order and the connections between objects |
-| **Path** | Join, break and close paths; convert a path to satin, fill or running; path effects; simplify; node actions |
-| **Stitch** | Appliqué, gradients, cross stitch and knockdowns; basting; cutwork; test swatches and fabric calibration; **Optimise stitch order**, **What Optimise may change** and **AI optimise…**; hidden stitching; cleanup; Troubleshoot |
-| **Threads** | **Thread colours**; fit the design to My threads and revert it; match a chart; merge similar colours; remove unused colours |
+| **Path** | Join, break and close paths; convert a path to satin, fill or running; path effects; simplify; node actions; cutwork segmentation |
+| **Stitch** | Appliqué, gradients, cross stitch and knockdowns; basting; test swatches and fabric calibration; **Optimise stitch order**, **What Optimise may change** and **AI optimise…**; hidden stitching; cleanup; Troubleshoot |
+| **Threads** | **Thread colours**; select the active thread's objects; fit the design to My threads and revert it; match a chart; merge similar colours; remove unused colours |
 | **View** | The three view modes and the finished piece; **Show** (jumps, pins, underlay, grid, fabric, grid spacing and the **density map**); **Stitch colours** and **Only the active colour**; snapping; the zoom menu, including **Calibrate the screen…**; the **stitch-out player**, **Record stitch-out video**, **Follow the needle** and **Playback speed**; the panels; the theme; shortcut hints |
 | **Tools** | All 16 drawing and editing tools, with their desktop shortcuts |
 | **Help** | The guide; the command palette; the shortcut sheet; the Ink/Stitch reference; optional downloads; licences; About |
@@ -116,12 +116,12 @@ While the **Issues** tab is open, its markers appear on the canvas, exactly as o
 
 - **View modes** sit in the canvas's top corner: Vector, Stitch and Realistic, plus the scissors for the finished piece. The look of each is the same as on the desktop.
 - **Menu ▸ View** holds the rest of the canvas's settings: the **density map**, the stitch-colour diagnostics, **Only the active colour**, snapping, the zoom menu with **Calibrate the screen…**, and the panels.
-- **View ▸ Stitch-out player** opens the player above the task bar: a timeline of the design's colour blocks. The transport steps block by block or plays; **Follow the needle** keeps the design in view; **Record** saves the stitch-out as a video; the × closes it. On a narrow phone the header keeps the transport, Follow, Record and Close; the playback speed is in **View ▸ Playback speed**.
+- **View ▸ Stitch-out player** opens the player above the task bar: a timeline of the design's colour blocks. The transport steps block by block or plays; the timeline zooms; **Follow the needle** keeps the design in view; **Record** saves the stitch-out as a video; the × closes it. On a narrow phone the header keeps the transport, timeline zoom, Follow, Record and Close; the playback speed is in **View ▸ Playback speed**.
 - The **zoom pill** at the bottom holds −, the zoom readout, + and **Fit**. Tap the readout to fit the hoop; **Fit** puts the whole design on screen.
 - The **size readout** near it shows the total stitch count, the design's size in millimetres and the estimated sewing time; on a narrow phone it sits above the pill so both stay readable.
 - **Generating stitches…** appears while the engine is planning.
 
-![The stitch-out player on a phone: the transport, Follow, Record and Close above the timeline of the design's colour blocks](images/phone-stitchout.jpg)
+![The stitch-out player on a phone: the transport, timeline zoom, Follow, Record and Close above the timeline of the design's colour blocks](images/phone-stitchout.jpg)
 
 ## Drawing with a finger or a pen
 
@@ -142,7 +142,7 @@ While the **Issues** tab is open, its markers appear on the canvas, exactly as o
 | Context bar                           | The options bar under the top bar                     |
 | Tool rail                             | The same tools, grouped behind a hold                 |
 | Docked Layers / Issues and Properties | Floating panels from the task bar                     |
-| Bottom bar: swatches, zoom, stats, Animate and Video | The rail's colour pair, the zoom pill and the size readout; **View** has the stitch-out player, its video, Follow and playback speed |
+| Bottom bar: swatches, zoom, stats, Animate and Video | The rail's colour pair and **Threads ▸ Select the active thread's objects**, the zoom pill and the size readout; **View** has the stitch-out player, its video, Follow and playback speed |
 | Title bar: fabric and hoop, Optimise | **Properties ▸ Design** for fabric and hoop; **Stitch** for **Optimise stitch order** and **What Optimise may change** |
 | Keyboard shortcuts                    | Touch, pen and the hold gestures                      |
 | Hints line                            | Not shown                                             |
@@ -165,9 +165,11 @@ While the **Issues** tab is open, its markers appear on the canvas, exactly as o
 | The density map, stitch colours or the active colour | **View**                            |
 | A zoom level or the screen calibration | **View**, in the zoom section      |
 | A stitch test, fabric calibration or AI optimisation | **Stitch**                         |
+| Every object sewn in one thread        | **Threads ▸ Select the active thread's objects** (focus the colour first) |
 
 ## Further reading
 
 - [A tour of the editor](Tour-of-the-Editor.md) describes the desktop workspace these controls mirror.
 - [Panel reference](Reference-Panels.md) lists every panel and bar, section by section.
+- [Menu and command reference](Reference-Menus.md) lists every command in every menu, including the stitch-out and Optimise controls.
 - [Drawing and stitch types](Drawing-and-Stitch-Types.md) explains when to use each tool.
