@@ -1,4 +1,4 @@
-name: V three
+name: V web
 on:
   push:
     branches: [main]
@@ -8,16 +8,6 @@ permissions:
 jobs:
   web:
     name: web
-    runs-on: ubuntu-latest
-    steps:
-      - run: echo hi
-  android:
-    name: android
-    runs-on: ubuntu-latest
-    steps:
-      - run: echo hi
-  nsis:
-    name: nsis
     runs-on: ubuntu-latest
     steps:
       - run: echo hi
