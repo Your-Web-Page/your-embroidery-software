@@ -96,7 +96,7 @@ export function DocsDialog({ onClose }: { onClose: () => void }) {
               <Markdown text={shown.body} onPage={open} />
             </>
           ) : (
-            <p className="hint">Type a word the guide uses, such as “hoop”, “satin” or “export”.</p>
+            <p className="hint">{words.length ? `Nothing matches “${q.trim()}”.` : "Type a word the guide uses, such as “hoop”, “satin” or “export”."}</p>
           )}
         </div>
       </div>
