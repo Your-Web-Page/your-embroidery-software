@@ -36,6 +36,7 @@ import {
   FlipVertical2,
   Flower2,
   FolderOpen,
+  Gauge,
   Grid2x2Check,
   Group,
   ImagePlus,
@@ -58,6 +59,7 @@ import {
   Undo2,
   Ungroup,
   Unlink,
+  Video,
   Wand2,
   ZoomIn,
   ZoomOut,
@@ -71,6 +73,7 @@ import {
   Cutwork,
   DensityMap,
   Digitize,
+  FollowNeedle,
   GradientTool,
   Hoop,
   Jump,
@@ -79,6 +82,7 @@ import {
   SewOrder,
   Spool,
   StitchCross,
+  StitchOut,
   StitchRunning,
   StitchSatin,
 } from "../icons/stitch";
@@ -123,11 +127,13 @@ import { applies } from "../lib/convertActions";
 import { exportTarget, PICTURE_SETTINGS } from "../lib/exportFiles";
 import { defaultDesignOptions } from "../lib/geometry";
 import { openExternal, openFile } from "../lib/platform";
+import { optimizeSteps, optimizesNothing } from "../lib/prefs";
 import { addReference } from "../lib/references";
 import { divideSelection } from "../lib/shapeBuilder";
 import { cleanupDocument } from "../lib/shapeCheck";
 import { DEFAULT_LAYOUT } from "../lib/layout";
 import { dpiOf, pxPerMm, validCalibration } from "../lib/screen";
+import { SPEEDS, speedLabel } from "../lib/stitchout";
 import { lastInOrder, linkMenu } from "./linkMenu";
 import { setPanel, showDesign, showIssues, togglePanels } from "../lib/panelActions";
 import { reversePath, sharpen } from "../lib/shapeOps";
@@ -155,6 +161,8 @@ import { runCutwork } from "./CutworkPanel";
 import { EFFECTS, lineAsFillGuide, openEffect, pathCommand, simplifySelectionForStitching } from "./ShapeEffects";
 import { chooseThreadList } from "./ThreadListDialog";
 import { lastChart } from "./ThreadPicker";
+import { OBJECT_STEPS, ORDER_STEPS, SCOPE_STEPS } from "./OptimizeMenu";
+import { closePlayer, openPlayer, recordVideo } from "./StitchOut";
 import { compoundSelection, joinSelection, releaseSelection } from "../lib/pathActions";
 import { averageSelectedNodes } from "../lib/nodeActions";
 import { actualZoom, atStep, fit, KEY_ZOOM, zoomBy, zoomPercent, ZOOM_STEPS } from "../lib/zoom";
@@ -240,6 +248,9 @@ async function addReferencePicture() {
 /** The application's menus, for the current state. */
 export function buildMenus(): Record<string, MenuItem[]> {
   const s = useStore.getState();
+  const optimize = optimizeSteps(s.prefs, s.doc.fabric);
+  const noStitches = !s.plan?.flags.length;
+  const playerOpen = s.anim.index != null;
   const hasSel = s.selection.length > 0;
   const many = s.selection.length > 1;
   const selected = s.doc.objects.filter((o) => s.selection.includes(o.id));
@@ -954,7 +965,37 @@ export function buildMenus(): Record<string, MenuItem[]> {
         label: "Optimise stitch order",
         icon: SewOrder,
         run: optimizeOrder,
-        hint: "Reorder objects to reduce colour changes, jumps and trims — choose the steps from the arrow beside Optimise in the top bar",
+        disabled: optimizesNothing(optimize),
+        disabledHint: "Tick at least one step in What Optimise may change",
+        hint: "Reorder objects to reduce colour changes, jumps and trims — choose what may change in What Optimise may change",
+      },
+      {
+        label: "What Optimise may change",
+        icon: SewOrder,
+        hint: "Choose the steps Optimise may take; the ticks are kept across designs",
+        sub: [
+          ...ORDER_STEPS.map((st): MenuItem => ({
+            label: st.label,
+            hint: st.hint,
+            checked: optimize[st.id],
+            run: () => s.setPrefs({ optimize: { ...s.prefs.optimize, [st.id]: !optimize[st.id] } }),
+          })),
+          "-",
+          ...OBJECT_STEPS.map((st): MenuItem => ({
+            label: st.label,
+            hint: st.hint,
+            checked: optimize[st.id],
+            run: () => s.setPrefs({ optimize: { ...s.prefs.optimize, [st.id]: !optimize[st.id] } }),
+          })),
+          "-",
+          ...SCOPE_STEPS.map((st): MenuItem => ({
+            label: st.id === "selectionOnly" && s.selection.length ? `Only the selection (${s.selection.length})` : st.label,
+            hint: s.selection.length ? st.hint : "Select objects on the canvas first to reorder only them",
+            checked: optimize[st.id],
+            disabled: st.id === "selectionOnly" && !s.selection.length,
+            run: () => s.setPrefs({ optimize: { ...s.prefs.optimize, [st.id]: !optimize[st.id] } }),
+          })),
+        ],
       },
       {
         label: "AI optimise…",
@@ -1166,6 +1207,45 @@ export function buildMenus(): Record<string, MenuItem[]> {
       },
       "-",
       ...zoomMenu(),
+      "-",
+      {
+        label: playerOpen ? "Close the stitch-out player" : "Stitch-out player",
+        icon: StitchOut,
+        checked: playerOpen,
+        run: () => (playerOpen ? closePlayer() : openPlayer()),
+        disabled: noStitches,
+        disabledHint: "Add stitches to preview the stitch-out",
+        hint: "A timeline of the colour blocks and their objects — watch the machine sew the design and follow the needle",
+      },
+      {
+        label: "Record stitch-out video",
+        icon: Video,
+        run: () => void recordVideo(),
+        disabled: noStitches,
+        disabledHint: "Add stitches to record a stitch-out video",
+        hint: "Record the stitch-out from the start at the player's speed and save it as a WebM or MP4 video",
+      },
+      {
+        label: "Follow the needle",
+        icon: FollowNeedle,
+        checked: s.anim.follow,
+        run: () => s.set({ anim: { ...s.anim, follow: !s.anim.follow } }),
+        disabled: noStitches,
+        disabledHint: "Add stitches to follow the stitch-out",
+        hint: "Keep the needle in view on the canvas while the stitch-out plays",
+      },
+      {
+        label: "Playback speed",
+        icon: Gauge,
+        disabled: noStitches,
+        disabledHint: "Add stitches to set the stitch-out speed",
+        hint: "Stitches per second the stitch-out plays and records at",
+        sub: SPEEDS.map((v): MenuItem => ({
+          label: speedLabel(v),
+          checked: s.anim.speed === v,
+          run: () => s.set({ anim: { ...s.anim, speed: v } }),
+        })),
+      },
       "-",
       {
         label: "Panels",

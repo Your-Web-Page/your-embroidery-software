@@ -29,18 +29,36 @@ The app switches to this workspace when the window is 860 px wide or less, and b
 | **Top bar**     | Menu, the design's name, the designs chevron, undo and redo, Save and Export          |
 | **Options bar** | The desktop's context bar: the tool's or the selection's settings, scrolling sideways |
 | **Tool rail**   | Every drawing and editing tool, then Import, Auto-digitize and the thread colours     |
-| **Canvas**      | The hoop and the design, with the view modes, the zoom pill and the size readout      |
+| **Canvas**      | The hoop and the design, with the view modes, the zoom pill, the size readout and the stitch-out player |
 | **Task bar**    | The panels: Layers, Properties, Colour, History and AI                                |
 | **Panel**       | The floating panel the task bar opened, over the canvas and above the task bar        |
 
 ## The top bar
 
-- **Menu** (☰) opens every menu the desktop's menu bar has — File, Edit, Object, Path, Stitch, Threads, View, Tools and Help — with the same commands, check marks and disabled states. Type in **Search every command** to find one by name or by the menu it lives in.
+- **Menu** (☰) opens every menu the desktop's menu bar has — File, Edit, Object, Path, Stitch, Threads, View, Tools and Help — with the same commands, check marks and disabled states. It also holds the actions the desktop keeps around its canvas: the stitch-out player and its video, Follow the needle, playback speed, the Optimise steps, screen calibration and the panels. Type in **Search every command** to find one by name or by the menu it lives in.
 - **The design's name** is editable: tap it and type. A dot beside it means the design has changes that are not in a file yet.
 - **The chevron** beside the name opens **Designs**: the designs open in this session, and **New design**, **Save**, **Close this design**, **Files** and **Yes Cloud**.
 - **Undo** and **Redo** are one tap each; hold either one to step through several changes without lifting your finger.
 - **Save** writes the design to a file, and is dimmed when everything is saved.
 - **Export** opens the Export dialog with the pre-flight check; its **Send** panel sends the design to a machine on the network.
+
+![The Commands sheet on a phone, listing all nine menus and the number of commands in each](images/phone-commands.jpg)
+
+## The nine menus, one by one
+
+Every command has one home, and the phone's **Menu** shows the same nine menus as the desktop, with the same commands, ticks and disabled states. The counts in the sheet are the commands in each menu; the table is the map.
+
+| Menu | What it holds |
+| --- | --- |
+| **File** | New design, Open, Save and Save as; import artwork or an embroidery file; Auto-digitize and cross stitch from a picture; export; Print / PDF (the production sheet) |
+| **Edit** | Undo and redo; cut, copy, paste and paste in place; duplicate and delete; select all and select same; stitch properties; Preferences |
+| **Object** | Arrange, align and distribute; mirror and rotate; repeat; group and ungroup; lock, hide and show; the stitch order and the connections between objects |
+| **Path** | Join, break and close paths; convert a path to satin, fill or running; path effects; simplify; node actions |
+| **Stitch** | Appliqué, gradients, cross stitch and knockdowns; basting; cutwork; test swatches and fabric calibration; **Optimise stitch order**, **What Optimise may change** and **AI optimise…**; hidden stitching; cleanup; Troubleshoot |
+| **Threads** | **Thread colours**; fit the design to My threads and revert it; match a chart; merge similar colours; remove unused colours |
+| **View** | The three view modes and the finished piece; **Show** (jumps, pins, underlay, grid, fabric, grid spacing and the **density map**); **Stitch colours** and **Only the active colour**; snapping; the zoom menu, including **Calibrate the screen…**; the **stitch-out player**, **Record stitch-out video**, **Follow the needle** and **Playback speed**; the panels; the theme; shortcut hints |
+| **Tools** | All 16 drawing and editing tools, with their desktop shortcuts |
+| **Help** | The guide; the command palette; the shortcut sheet; the Ink/Stitch reference; optional downloads; licences; About |
 
 ## The options bar
 
@@ -97,9 +115,13 @@ While the **Issues** tab is open, its markers appear on the canvas, exactly as o
 ## The canvas
 
 - **View modes** sit in the canvas's top corner: Vector, Stitch and Realistic, plus the scissors for the finished piece. The look of each is the same as on the desktop.
+- **Menu ▸ View** holds the rest of the canvas's settings: the **density map**, the stitch-colour diagnostics, **Only the active colour**, snapping, the zoom menu with **Calibrate the screen…**, and the panels.
+- **View ▸ Stitch-out player** opens the player above the task bar: a timeline of the design's colour blocks. The transport steps block by block or plays; **Follow the needle** keeps the design in view; **Record** saves the stitch-out as a video; the × closes it. On a narrow phone the header keeps the transport, Follow, Record and Close; the playback speed is in **View ▸ Playback speed**.
 - The **zoom pill** at the bottom holds −, the zoom readout, + and **Fit**. Tap the readout to fit the hoop; **Fit** puts the whole design on screen.
-- The **size readout** near it shows the total stitch count and the design's size in millimetres; on a narrow phone it sits above the pill so both stay readable.
+- The **size readout** near it shows the total stitch count, the design's size in millimetres and the estimated sewing time; on a narrow phone it sits above the pill so both stay readable.
 - **Generating stitches…** appears while the engine is planning.
+
+![The stitch-out player on a phone: the transport, Follow, Record and Close above the timeline of the design's colour blocks](images/phone-stitchout.jpg)
 
 ## Drawing with a finger or a pen
 
@@ -120,7 +142,8 @@ While the **Issues** tab is open, its markers appear on the canvas, exactly as o
 | Context bar                           | The options bar under the top bar                     |
 | Tool rail                             | The same tools, grouped behind a hold                 |
 | Docked Layers / Issues and Properties | Floating panels from the task bar                     |
-| Bottom bar: swatches, zoom and stats  | The rail's colour pair, the zoom pill and the size readout |
+| Bottom bar: swatches, zoom, stats, Animate and Video | The rail's colour pair, the zoom pill and the size readout; **View** has the stitch-out player, its video, Follow and playback speed |
+| Title bar: fabric and hoop, Optimise | **Properties ▸ Design** for fabric and hoop; **Stitch** for **Optimise stitch order** and **What Optimise may change** |
 | Keyboard shortcuts                    | Touch, pen and the hold gestures                      |
 | Hints line                            | Not shown                                             |
 | Movable, resizable dialogs            | Full-screen dialogs                                   |
@@ -136,6 +159,12 @@ While the **Issues** tab is open, its markers appear on the canvas, exactly as o
 | A thread colour or a spool             | The thread colours in the rail, or **Colour** |
 | An earlier version of the design       | **History**                         |
 | Preferences, export, files or the guide | **Menu**                            |
+| What Optimise may change               | **Stitch ▸ What Optimise may change** |
+| The stitch-out player or a video       | **View ▸ Stitch-out player** or **View ▸ Record stitch-out video** |
+| The playback speed or Follow the needle | **View ▸ Playback speed** or **View ▸ Follow the needle** |
+| The density map, stitch colours or the active colour | **View**                            |
+| A zoom level or the screen calibration | **View**, in the zoom section      |
+| A stitch test, fabric calibration or AI optimisation | **Stitch**                         |
 
 ## Further reading
 

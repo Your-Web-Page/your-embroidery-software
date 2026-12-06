@@ -238,6 +238,17 @@
     display: none;
   }
 }
+/* a phone: the readout and speed give way so Follow, Record and Close stay on screen */
+@container (max-width: 460px) {
+  .so-readout,
+  .so-speed {
+    display: none;
+  }
+  .so-head {
+    gap: var(--sp-1-5);
+    padding: 0 var(--sp-1) 0 var(--sp-2);
+  }
+}
 /* the body: labels stay left, the ruler stays on top */
 .so-body {
   display: grid;

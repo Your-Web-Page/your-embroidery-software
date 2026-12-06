@@ -11,10 +11,10 @@ import { useStore } from "../store";
 import type { OptimizeSteps } from "../types";
 import { placeNear, useDismiss, Btn } from "./ui";
 
-type Step = { id: keyof OptimizeSteps; label: string; hint: string };
+export type OptimizeStep = { id: keyof OptimizeSteps; label: string; hint: string };
 
 /** What the order may change. */
-const ORDER_STEPS: Step[] = [
+export const ORDER_STEPS: OptimizeStep[] = [
   {
     id: "colors",
     label: "Group colours",
@@ -42,7 +42,7 @@ const ORDER_STEPS: Step[] = [
   },
 ];
 /** What it may change on the objects. */
-const OBJECT_STEPS: Step[] = [
+export const OBJECT_STEPS: OptimizeStep[] = [
   {
     id: "ends",
     label: "End points",
@@ -55,7 +55,7 @@ const OBJECT_STEPS: Step[] = [
   },
 ];
 /** Which objects may move. */
-const SCOPE_STEPS: Step[] = [
+export const SCOPE_STEPS: OptimizeStep[] = [
   {
     id: "locked",
     label: "Move locked objects",
@@ -121,7 +121,7 @@ function OptimizeMenu({ anchor, onClose }: { anchor: DOMRect; onClose: (focus?: 
   }, []);
   const toggle = (id: keyof OptimizeSteps) => useStore.getState().setPrefs({ optimize: { ...prefs.optimize, [id]: !steps[id] } });
   const none = optimizesNothing(steps);
-  const item = (st: Step, disabled = false) => (
+  const item = (st: OptimizeStep, disabled = false) => (
     <button
       key={st.id}
       role="menuitemcheckbox"

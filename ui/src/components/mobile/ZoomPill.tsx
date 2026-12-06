@@ -3,6 +3,7 @@
 // the top bar step through while held, as the zoom buttons did before.
 import { KEY_ZOOM, actualZoom, fit, zoomBy, zoomPercent } from "../../lib/zoom";
 import { useStore } from "../../store";
+import { fmtTime } from "../ui";
 
 export function ZoomPill() {
   const pct = useStore((s) => zoomPercent(actualZoom(s.view.scale, s.prefs.screenPxPerMm)));
@@ -25,13 +26,13 @@ export function ZoomPill() {
   );
 }
 
-/** The stitches and the millimetres the design will sew, beside the zoom pill. */
+/** The stitches, millimetres and estimated time the design will sew, beside the zoom pill. */
 export function SizeReadout() {
   const stats = useStore((s) => s.plan?.stats);
   if (!stats?.stitches) return null;
   return (
-    <span className="msize" title="Total stitches and the size the design will sew">
-      {stats.stitches.toLocaleString()} stitches · {stats.width.toFixed(0)} × {stats.height.toFixed(0)} mm
+    <span className="msize" title="Total stitches, the size the design will sew and the estimated sewing time">
+      {stats.stitches.toLocaleString()} stitches · {stats.width.toFixed(0)} × {stats.height.toFixed(0)} mm · {fmtTime(stats.seconds)}
     </span>
   );
 }
