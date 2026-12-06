@@ -1,5 +1,7 @@
 # The mobile editor
 
+![The phone workspace with a design open: the tool rail on the left, the canvas in the middle and the panels along the bottom](images/phone-workspace.jpg)
+
 On a phone or a small tablet the editor becomes one canvas-first workspace: the design stays in the middle, the tools stand in a rail beside it, their options sit above it, and the panels float over it from a bar at the bottom. It is the same design, the same stitch engine and the same commands as the desktop app — only the chrome is built for a thumb and a pen.
 
 The app switches to this workspace when the window is 860 px wide or less, and back to the desktop workspace when it widens. Every width in between keeps the same design open, so you can start on a tablet and finish on a computer.
@@ -108,6 +110,8 @@ While the **Issues** tab is open, its markers appear on the canvas, exactly as o
 - On Android, **Back** closes the open panel or menu first, then the tool in hand returns to Select, and only then does Back leave the app.
 
 ## What is different from the desktop
+
+![The same design in the desktop workspace, with its tool rail, layers and properties panels around the canvas](images/desktop-workspace.jpg)
 
 | Desktop                               | Phone and tablet                                      |
 | ------------------------------------- | ----------------------------------------------------- |
