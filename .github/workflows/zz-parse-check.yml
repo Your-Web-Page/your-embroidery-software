@@ -45,6 +45,12 @@ jobs:
       - uses: actions/checkout@v4
       - run: echo hi
 
+  nsis:
+    name: Nsis
+    runs-on: windows-latest
+    steps:
+      - run: echo hi
+
   android:
     name: Android
     runs-on: ubuntu-latest
