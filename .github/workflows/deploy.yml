@@ -220,14 +220,12 @@ jobs:
           npm --prefix ui ci
 
       # One file, nothing beside it: the app and its interface are inside the
-      # exe and it starts when it is clicked. The npm launcher is taken off the
-      # way first, as in the Android job.
+      # exe and it starts when it is clicked.
       - name: Build the app
         shell: pwsh
         run: |
           npm run wasm
-          Remove-Item -Force -ErrorAction SilentlyContinue node_modules/.bin/tauri.ps1, node_modules/.bin/tauri.cmd, node_modules/.bin/tauri
-          npx tauri build --no-bundle
+          node_modules/.bin/tauri.cmd build --no-bundle
 
       - name: Stage the app
         id: stage
