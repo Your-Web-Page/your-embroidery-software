@@ -11,12 +11,15 @@ const check = (ok: boolean, msg: string) => {
 
 const menus: Record<string, KnowledgeMenu[]> = {
   File: [
-    { label: "New design", hint: "Start a blank design", kbd: "Ctrl+N" },
+    { label: "New design", hint: "Start a blank design", kbd: "Ctrl+N", run: true },
     "-",
-    { label: "Export", sub: [{ label: "Export embroidery…", hint: "Write a stitch file" }] },
+    { label: "Export", sub: [{ label: "Export embroidery…", hint: "Write a stitch file", run: true }] },
   ],
-  View: [{ label: "Panels", sub: [{ label: "Layers panel", hint: "Show or hide the layers", checked: true }] }],
-  Threads: [{ label: "Select the active thread's objects", hint: "Select its objects", disabled: true, disabledHint: "Set the active thread first" }],
+  View: [{ label: "Panels", sub: [{ label: "Layers panel", hint: "Show or hide the layers", checked: true, run: true }] }],
+  Threads: [
+    { label: "About colours", hint: "Information only" },
+    { label: "Select the active thread's objects", hint: "Select its objects", disabled: true, disabledHint: "Set the active thread first", run: true },
+  ],
 };
 
 const guide = `# Desktop and phone reference
@@ -34,6 +37,7 @@ check(
   "a submenu keeps its own path",
 );
 check(!flat.some((c) => c.item.label === "Panels"), "a submenu heading is not a command");
+check(!flat.some((c) => c.item.label === "About colours"), "an informational menu line is not a command");
 
 const catalog = commandCatalog(menus);
 check(catalog.includes("File ▸ New design — Start a blank design · shortcut Ctrl+N"), "the catalog has the exact label, hint and shortcut");
@@ -59,6 +63,17 @@ check(phone.includes("COMPLETE MENU CATALOG — 4 commands"), "the prompt counts
 const desktop = buildAppKnowledge("desktop", menus, guide);
 check(desktop.includes("CURRENT ENVIRONMENT: desktop"), "the prompt names the desktop shell");
 check(desktop.includes("COMPLETE MENU CATALOG — 4 commands"), "the desktop prompt has the same complete catalog");
+
+const withReferences = buildAppKnowledge(
+  "phone",
+  menus,
+  guide,
+  [{ title: "Panel reference", body: "# Panel reference\n**Stitch processing** holds the lock stitches." }],
+  900,
+);
+check(withReferences.includes("REFERENCE LIBRARY") && withReferences.includes("Panel reference"), "reference pages are part of the prompt");
+check(withReferences.includes("Stitch processing holds the lock stitches"), "reference text is readable and stripped");
+check(withReferences.includes("above 900 px") && withReferences.includes("at 900 px or narrower"), "the prompt uses the app's breakpoint");
 
 const plain = plainGuide(guide);
 check(!plain.includes("**") && !plain.includes("](") && !plain.includes("<kbd>"), "plainGuide strips emphasis, links and tags");

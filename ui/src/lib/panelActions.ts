@@ -5,7 +5,8 @@ import { useStore, type State } from "../store";
 
 /** Width at or below which the app shows the phone shell (components/mobile).
  *  Keep in sync with the `@media (max-width: 860px)` blocks in styles/mobile.css. */
-export const NARROW_QUERY = "(max-width: 860px)";
+export const NARROW_PX = 860;
+export const NARROW_QUERY = `(max-width: ${NARROW_PX}px)`;
 export const isNarrow = () => window.matchMedia(NARROW_QUERY).matches;
 
 /** `isNarrow()`, re-rendering when the window crosses the breakpoint. */

@@ -5,10 +5,10 @@
 
 import { buildMenus } from "../components/menuModel";
 import { pageById } from "../docs/pages";
-import { isNarrow } from "./panelActions";
-import { buildAppKnowledge, type Shell } from "./appKnowledgeFormat";
+import { NARROW_PX, isNarrow } from "./panelActions";
+import { buildAppKnowledge, GUIDE_PAGE_ID, REFERENCE_PAGE_IDS, type ReferencePage, type Shell } from "./appKnowledgeFormat";
 
-export const GUIDE_PAGE_ID = "reference-desktop-and-phone";
+export { GUIDE_PAGE_ID, REFERENCE_PAGE_IDS } from "./appKnowledgeFormat";
 
 /** The shell the user is in right now (the same 860 px boundary as the app). */
 export function currentShell(): Shell {
@@ -18,5 +18,9 @@ export function currentShell(): Shell {
 /** Everything the assistant is told about this app, for the shell in hand. */
 export function appKnowledge(platform: Shell = currentShell()): string {
   const guide = pageById(GUIDE_PAGE_ID)?.body ?? "";
-  return buildAppKnowledge(platform, buildMenus(), guide);
+  const references = REFERENCE_PAGE_IDS.flatMap((id): ReferencePage[] => {
+    const page = pageById(id);
+    return page ? [{ title: page.title, body: page.body }] : [];
+  });
+  return buildAppKnowledge(platform, buildMenus(), guide, references, NARROW_PX);
 }

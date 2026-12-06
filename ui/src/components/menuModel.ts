@@ -163,6 +163,7 @@ import { EFFECTS, lineAsFillGuide, openEffect, pathCommand, simplifySelectionFor
 import { chooseThreadList } from "./ThreadListDialog";
 import { lastChart } from "./ThreadPicker";
 import { OBJECT_STEPS, ORDER_STEPS, SCOPE_STEPS, type OptimizeStep } from "../lib/optimizeSteps";
+import { flattenMenuTree } from "../lib/menuTree";
 import { closePlayer, openPlayer, recordVideo, seek } from "./StitchOut";
 import { compoundSelection, joinSelection, releaseSelection } from "../lib/pathActions";
 import { averageSelectedNodes } from "../lib/nodeActions";
@@ -1371,16 +1372,9 @@ export function buildMenus(): Record<string, MenuItem[]> {
 
 /** Every runnable command with its menu path (for the command palette). */
 export function flattenMenus(menus: Record<string, MenuItem[]>): { path: string[]; item: MenuEntry }[] {
-  const out: { path: string[]; item: MenuEntry }[] = [];
-  const walk = (items: MenuItem[], path: string[]) => {
-    for (const it of items) {
-      if (it === "-") continue;
-      if (it.sub) walk(it.sub, [...path, it.label]);
-      else if (it.run) out.push({ path, item: it });
-    }
-  };
-  for (const [name, items] of Object.entries(menus)) walk(items, [name]);
-  return out;
+  return flattenMenuTree(menus)
+    .filter((entry) => !!entry.item.run)
+    .map((entry) => ({ path: entry.path, item: entry.item as MenuEntry }));
 }
 
 /** The canvas's right-click menu: the commands for what was clicked, taken from the menus. */

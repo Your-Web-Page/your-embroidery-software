@@ -1,10 +1,10 @@
 # Desktop and phone reference
 
-Yes is one editor with two shells around it. The design, the stitching engine, every command, every setting and every label are shared. What changes is where the controls sit: a wide window has room for a menu bar, two side panels and a bottom bar, while a phone or a small tablet gets a touch rail, a task bar, floating panels and a searchable command sheet.
+Yes is one editor with two shells around it. The design, the stitching engine, every command and every setting are shared. The menu labels are identical; a few tools use a shorter name on the phone, and this page lists both. What changes is where the controls sit: a wide window has room for a menu bar, two side panels and a bottom bar, while a phone or a small tablet gets a touch rail, a task bar, floating panels and a searchable command sheet.
 
-The window decides the shell: **desktop** above **860 px** wide, **phone and small tablet** at 860 px or narrower. A hardware keyboard still works in either. This page maps each area and the exact wording in both; [Menu and command reference](Reference-Menus.md) lists every command.
+The window decides the shell: **desktop** above **860 px** wide, **phone and small tablet** at 860 px or narrower (the app's breakpoint in this version). A hardware keyboard still works in either. This page maps each area and the exact wording in both; [Menu and command reference](Reference-Menus.md) lists every command.
 
-The AI assistant uses this page and the complete menu catalog, so you can ask it where something is on the device in your hand or on the other one.
+The AI assistant uses this page, the panel, stitch-setting, preference, machine, shortcut and file references, and the complete menu catalog, so you can ask it where something is on the device in your hand or on the other one.
 
 ## At a glance
 
@@ -56,7 +56,7 @@ The desktop menu bar, title bar, design tabs, docked panels, bottom bar and hint
 
 ## The nine menus
 
-The labels, checkmarks, disabled states and hints are the same in both shells. The route differs only at the start.
+The menu labels, checkmarks, disabled states and hints are the same in both shells. The route differs only at the start.
 
 | Menu        | What it holds                                                                                       | Desktop route        | Phone route        |
 | ----------- | --------------------------------------------------------------------------------------------------- | -------------------- | ------------------ |
@@ -151,7 +151,7 @@ The desktop's Properties panel also has an **AI** tab. On a phone the AI is its 
 
 - **Thread colours**: **Threads ▸ Thread colours…**, the bottom bar's thread buttons and the rail's thread pair on the desktop; the rail's thread pair or **Colour** on the phone. It lists the design's threads, **My threads**, the charts and matching tools. The crosshair beside a thread selects every object using it and makes that thread active; the focus button in the **Thread** section of **Properties** focuses a colour without selecting the objects.
 - **History**: **Edit ▸ History…** on the desktop; **History** on the phone's task bar. Both list every change since the design opened and step back to a point.
-- **AI assistant**: the **AI** tab in the desktop Properties panel, or **AI** on the phone's task bar. Ask it to build or edit the design, or ask where a tool, setting or command lives. It knows this page and the complete menu catalog, answers for the shell you are in, and gives the other shell's route when it differs. The design it can change is still your design: review suggested canvas actions before applying them.
+- **AI assistant**: the **AI** tab in the desktop Properties panel, or **AI** on the phone's task bar. Ask it to build or edit the design, or ask where a tool, setting or command lives. It knows this page, the reference pages and the complete menu catalog, answers for the shell you are in, and gives the other shell's route when it differs. The design it can change is still your design: review suggested canvas actions before applying them.
 
 ## Files, dialogs and help
 

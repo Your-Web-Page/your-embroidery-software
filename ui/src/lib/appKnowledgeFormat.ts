@@ -2,7 +2,25 @@
 // and every command in the menus, with its exact label, hint, shortcut and
 // current availability. Pure formatting, so the test can run it in Node.
 
+import { flattenMenuTree, type FlatMenu } from "./menuTree";
+
 export type Shell = "desktop" | "phone";
+
+/** The guide page and the reference pages the assistant is given. */
+export const GUIDE_PAGE_ID = "reference-desktop-and-phone";
+export const REFERENCE_PAGE_IDS = [
+  "reference-panels",
+  "reference-stitch-settings",
+  "reference-preferences",
+  "reference-machines-and-hoops",
+  "keyboard-shortcuts",
+  "reference-files-and-data",
+] as const;
+
+export interface ReferencePage {
+  title: string;
+  body: string;
+}
 
 /** The parts of a menu item the knowledge needs (the icons and actions are left out). */
 export interface KnowledgeItem {
@@ -13,27 +31,17 @@ export interface KnowledgeItem {
   disabledHint?: string;
   checked?: boolean;
   sub?: KnowledgeMenu[];
+  /** Present on a command; an informational menu line has none. */
+  run?: unknown;
 }
 
 export type KnowledgeMenu = KnowledgeItem | "-";
 
-interface FlatCommand {
-  path: string[];
-  item: KnowledgeItem;
-}
+export type FlatCommand = FlatMenu<KnowledgeItem>;
 
 /** Every runnable command, with the path that leads to it. */
 export function flattenKnowledge(menus: Record<string, KnowledgeMenu[]>): FlatCommand[] {
-  const out: FlatCommand[] = [];
-  const walk = (items: KnowledgeMenu[], path: string[]) => {
-    for (const item of items) {
-      if (item === "-") continue;
-      if (item.sub) walk(item.sub, [...path, item.label]);
-      else out.push({ path, item });
-    }
-  };
-  for (const [menu, items] of Object.entries(menus)) walk(items, [menu]);
-  return out;
+  return flattenMenuTree(menus).filter((entry) => entry.item.run !== undefined);
 }
 
 /** The guide's Markdown as readable plain text: no images, link targets or tags. */
@@ -79,23 +87,33 @@ export function commandCatalog(menus: Record<string, KnowledgeMenu[]>): string {
  * hints, shortcuts and disabled reasons are the app's own words; `guide` is
  * the "Desktop and phone reference" page.
  */
-export function buildAppKnowledge(platform: Shell, menus: Record<string, KnowledgeMenu[]>, guide: string): string {
+export function buildAppKnowledge(
+  platform: Shell,
+  menus: Record<string, KnowledgeMenu[]>,
+  guide: string,
+  references: ReferencePage[] = [],
+  breakpoint = 860,
+): string {
   const commands = flattenKnowledge(menus).length;
   const phone = platform === "phone";
   return [
     `APP KNOWLEDGE — the current app, its two shells, every command and the words it uses.`,
     `CURRENT ENVIRONMENT: ${phone ? "phone / small tablet (mobile touch shell)" : "desktop (wide window)"}.`,
-    `The app is called "Your Embroidery Software". The same design, commands and settings run in both shells: a desktop workspace above 860 px and a touch shell at 860 px or narrower.`,
+    `The app is called "Your Embroidery Software". The same design, commands and settings run in both shells: a desktop workspace above ${breakpoint} px and a touch shell at ${breakpoint} px or narrower.`,
     `HOW TO READ A LOCATION: the path after each command is shared. On the desktop it is Menu bar ▸ path ▸ label. On a phone it is ☰ Menu ▸ path ▸ label, and the same label can be typed into "Search every command". Direct controls (the tool rail, task bar, canvas corners, zoom pill, player and layer-row buttons) are described in the guide below and often get there faster.`,
     `ANSWERING THE USER:
 - When asked where something is, give the current environment's route first, with the exact label. If the other shell differs, add one short sentence with its route. If the user names a shell, answer for that shell instead.
 - Use the guide's direct controls before a menu path when they are the natural route on the current shell.
 - Keep the app's exact wording: do not rename menus, labels, tabs, panels or buttons.
 - You cannot see the user's screen. If an answer depends on what is open or selected, say what you know and ask which panel, tool or selection they have.
-- If a function is not in the guide or the catalog, do not invent it: say you cannot find it in this version and point to ☰ Menu / Help ▸ Docs (desktop: Help ▸ Docs) or the command search.
+- Use the reference pages for panel settings, stitch methods, preferences, machines and hoops, shortcuts and files when the question goes beyond a command's name.
+- If a function is not in the guide, the references or the catalog, do not invent it: say you cannot find it in this version and point to ☰ Menu / Help ▸ Docs (desktop: Help ▸ Docs) or the command search.
 - The design context below is the user's current design; use it for design advice, but do not claim to see the canvas.`,
     `APP GUIDE — the in-app page "Desktop and phone reference":
 ${plainGuide(guide)}`,
+    references.length
+      ? [`REFERENCE LIBRARY — the app's in-app reference pages:`, ...references.map((page) => `### ${page.title}\n${plainGuide(page.body)}`)].join("\n\n")
+      : "",
     `COMPLETE MENU CATALOG — ${commands} commands built from the live menus. The labels, hints, shortcuts and disabled reasons are the app's own words.`,
     commandCatalog(menus),
     `END OF APP KNOWLEDGE.`,

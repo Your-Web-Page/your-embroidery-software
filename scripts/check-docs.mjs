@@ -77,6 +77,27 @@ for (const name of order) {
     bad++;
   }
 }
+
+// The guide and reference pages the AI asks for by id must be real pages.
+const knowledge = readFileSync("ui/src/lib/appKnowledgeFormat.ts", "utf8");
+const guideId = /GUIDE_PAGE_ID = "([^"]+)"/.exec(knowledge)?.[1];
+const referenceBlock = /REFERENCE_PAGE_IDS = \[([\s\S]*?)\]/.exec(knowledge)?.[1] ?? "";
+const aiIds = [guideId, ...[...referenceBlock.matchAll(/"([a-z0-9-]+)"/g)].map((m) => m[1])].filter(Boolean);
+const pageIds = new Set(pages.map((file) => file.replace(/\.md$/i, "").toLowerCase()));
+if (!guideId) {
+  console.log("AI PAGE: the guide page id is missing");
+  bad++;
+}
+if (!referenceBlock.trim()) {
+  console.log("AI PAGE: the reference page ids are missing");
+  bad++;
+}
+for (const id of aiIds) {
+  if (!pageIds.has(id.toLowerCase())) {
+    console.log(`AI PAGE ${id}: no such page`);
+    bad++;
+  }
+}
 for (const file of pages) {
   const name = file.replace(/\.md$/, "");
   if (!order.includes(name)) {
