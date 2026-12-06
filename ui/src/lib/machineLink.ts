@@ -258,6 +258,51 @@ export interface EmbSent {
   renamed: boolean;
 }
 
+/** The name field a machine stores: sixteen characters, with the dot dropped. */
+const NAME_FIELD = 16;
+
+/** How a machine compares a name: the dot and stray spaces do not count, nor the case. */
+const normalizeName = (name: string) =>
+  Array.from(name)
+    .filter((c) => c !== "." && !/\s/u.test(c))
+    .map((c) => c.toLowerCase())
+    .join("");
+
+/** The name as the machine holds it: at most sixteen characters. */
+const nameField = (name: string) => Array.from(normalizeName(name)).slice(0, NAME_FIELD).join("");
+
+/** `C:\x\badge.dst` is the caller's business: only the stem and extension count. */
+function splitName(name: string): [string, string] {
+  const base = name.trim().split(/[\\/]/).pop()?.trim() ?? name;
+  const dot = base.lastIndexOf(".");
+  if (dot > 0 && dot < base.length - 1) return [base.slice(0, dot), base.slice(dot + 1)];
+  return [base, ""];
+}
+
+/**
+ * The name a design goes on under when the machine already holds one like it:
+ * `badge.dst`, then `badge_2.dst`, `badge_3.dst` … The machine can only list
+ * and upload, so a clash is settled by a new name, never an overwrite. The
+ * 16-character field means the stem gives way to the suffix, not the extension.
+ */
+export function uniqueDesignName(existing: EmbDesignInfo[], wanted: string): string {
+  const [stem, ext] = splitName(wanted);
+  const taken = new Set(existing.map((d) => nameField(d.name)));
+  const room = NAME_FIELD - Array.from(ext).length;
+  const full = ext ? `${stem}.${ext}` : stem;
+  for (let attempt = 1; attempt <= 9999; attempt++) {
+    let name = full;
+    if (attempt > 1) {
+      const suffix = `_${attempt}`;
+      const keep = Math.max(1, room - suffix.length);
+      const base = Array.from(stem).slice(0, keep).join("");
+      name = ext ? `${base}${suffix}.${ext}` : `${base}${suffix}`;
+    }
+    if (!taken.has(nameField(name))) return name;
+  }
+  return full;
+}
+
 /**
  * The designs the machine itself lists, over its own protocol on port 222.
  * That protocol can list what it holds and take new designs; it cannot send a

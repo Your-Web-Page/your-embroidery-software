@@ -1,16 +1,21 @@
-/* ---------------- Send to machine (components/SendToMachineDialog) ---------------- */
+/* ---------------- Send to machine (components/SendToMachinePanel) ---------------- */
 .ml {
   display: flex;
   flex-direction: column;
   gap: var(--sp-2);
+  margin-top: var(--sp-1);
 }
-.ml-scan {
+.ml-row {
   display: flex;
   align-items: center;
-  gap: var(--sp-2);
-  color: var(--muted);
-  font-size: var(--fs-sm);
-  padding: var(--sp-1-5) 0;
+  gap: var(--sp-1-5);
+}
+.ml-row .input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.ml-row .btn {
+  flex: none;
 }
 .ml-spin {
   animation: ml-spin 1s linear infinite;
@@ -20,121 +25,26 @@
     transform: rotate(360deg);
   }
 }
-.ml-devices {
+.ml-scan {
   display: flex;
-  flex-direction: column;
+  align-items: center;
   gap: var(--sp-2);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  padding: var(--sp-1-5) 0;
 }
-.ml-group {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-1);
-  padding: var(--sp-2);
-  border: 1px solid var(--border);
-  border-radius: var(--r-md);
-  background: var(--bg-2);
-}
-.ml-ip {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--sp-2);
-}
-.ml-ip b {
-  font-variant-numeric: tabular-nums;
-}
-.ml-ports {
+/* the machines that answered, one address each */
+.ml-hosts {
   display: flex;
   flex-wrap: wrap;
   gap: var(--sp-1);
 }
-.ml-device {
-  justify-content: flex-start;
+.ml-hosts .btn {
   font-variant-numeric: tabular-nums;
 }
-.ml-proto {
-  margin-left: var(--sp-1-5);
-  font-size: var(--fs-xs);
-  opacity: 0.75;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-.ml-banner {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-/* the file port is a way in to the machine's own storage, not a print target */
-.ml-files-port .ml-proto {
-  font-style: italic;
-}
-/* a machine discovery missed: its address, typed in */
-.ml-manual {
-  display: flex;
-  align-items: flex-end;
-  gap: var(--sp-1-5);
-  margin-top: var(--sp-2);
-  flex-wrap: wrap;
-}
-.ml-manual .field {
-  margin: 0;
-  flex: 1 1 8rem;
-  min-width: 0;
-}
-.ml-manual .btn {
-  flex: none;
-}
-/* the machine's file service: its folder and login */
-.ml-form {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-  gap: var(--sp-1-5);
-  margin-bottom: var(--sp-2);
-}
-.ml-form .field {
-  margin: 0;
-  min-width: 0;
-}
-.ml-files {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  border: 1px solid var(--border);
-  border-radius: var(--r-md);
-  background: var(--border);
-  overflow: hidden;
-}
-.ml-file {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-2);
-  padding: var(--sp-1-5) var(--sp-2);
-  background: var(--bg-2);
-}
-.ml-file.off {
-  opacity: 0.65;
-}
-.ml-file:hover {
-  background: var(--bg-3);
-}
-.ml-file-name {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  min-width: 0;
-}
-.ml-file-name b {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-weight: var(--fw-medium);
-}
-.ml-file-actions {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-1);
-  flex: none;
+/* a name the machine already holds: the design goes on under an appended one */
+.ml-taken {
+  color: var(--muted);
 }
 .ml-note {
   display: flex;

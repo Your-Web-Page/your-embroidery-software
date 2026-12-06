@@ -66,10 +66,11 @@ Add the job details, operator notes, the estimated time and your own branding. T
 
 ## Send to a machine
 
-**File ▸ Send to machine…** hands the design straight to an embroidery machine on your network, the way you send a page to a printer. Yes searches every network this computer is on for a machine answering on port 9100 (a raw print job), 515 (LPR), 21 (a file service) or 222 (the machine's own protocol — what EMB link speaks), shows what it found, and takes the design as DST once you pick one of them.
+Once the design is going out as DST, it can go straight to the machine instead of a file. In **File ▸ Export embroidery…** (<kbd>Ctrl</kbd>+<kbd>E</kbd>) choose **.DST**, and the **Send to machine** block appears in the dialog: the machines Yes found, an address box and **Send**.
 
-- **Find machines** searches again; the machine you sent to last is picked for you when it shows up.
-- **Address and Port**: a machine discovery missed (another subnet, a change of address) can be typed in and added. 9100 sends a raw job, 515 uses the LPR queue, 21 is the machine's own file service, and 222 is the controller's own protocol.
+- **Machines found**: every machine answering on the network is listed as an address — click one to send to it. The machine you sent to last is picked for you when it shows up.
+- **Address**: type the machine's address (`192.168.2.43`) when discovery missed it — another subnet, or an address it changed to.
+- **Send** writes the DST Export writes and puts it on the machine in 1 KB blocks, over the controller's own protocol on port 222. No port, protocol or login is asked for.
 
 - **Desktop app**: it opens the connection itself — the machine and the computer running Yes are on the same network.
 - **Android app**: the same, over the phone's Wi-Fi. The phone dials the machine itself, so no bridge and no computer are needed, as long as the phone is on the machine's network.
@@ -77,25 +78,13 @@ Add the job details, operator notes, the estimated time and your own branding. T
 
 DST carries the stitches and the colour changes but no thread colours, so the machine stops at every change and asks for the next thread.
 
-Most machines take a raw job on 9100; 515 is the older LPR print queue. If yours refuses both, it expects its maker's own protocol: capture one transfer from the software that came with it (in Wireshark, `ip.addr == <machine ip>`), and that capture is what a new protocol is written from. Until then, **File ▸ Export embroidery…** writes the file to move by USB stick.
+Before sending, Yes reads the list the machine holds. If a file with the same name is on it, the dialog says so — *a design named `badge.dst` is already on the machine* — and the new one goes on under an appended name, `badge_2.dst`, then `badge_3.dst`, and so on, with the dialog reporting the name it used. Nothing on the machine is overwritten.
 
-### Read the designs on the machine
+### What the machine protocol can and cannot do
 
-The **Files on the machine** section of the same dialog lists what is stored on the machine and brings a design back into Yes. It reads over the machine's own file service on port 21 (FTP), so the machine has to answer there.
+The transfer uses the controller's own protocol on port 222 — the one its maker's utility (EMB link, for instance) speaks. It can list what the machine holds and take a new design; it cannot read one back or delete one. So sending is all Yes offers: the designs already on the machine stay exactly as they are, and they move on the machine's own screen, or in the software that came with it.
 
-- **Folder on the machine** is the path it is read from — `/` is the top one; a folder in the list has **Browse** to go into it.
-- **User** and **Password** are only needed when the machine asks for a login; left blank, the anonymous login is used.
-- **Open** reads the file and opens it exactly as **File ▸ Open** does. **Delete** removes it from the machine, after asking first — there is no undo, and the file is gone from the machine, not only from this list.
-
-A machine that does not answer on 21 has no file service to read: its designs move by USB stick, or through the software that came with it. If it answers on 222 as well, it can still be listed and sent to — see below.
-
-### A machine on its own protocol (port 222)
-
-Some controllers answer only on port 222, in the protocol their maker's own utility uses — EMB link, for instance. Yes speaks it too: pick the machine's **EMB** port in **Send to machine…** and the design goes on as DST, in 1 KB blocks, the way that utility sends it. No print job and no FTP is involved.
-
-- **Designs on the machine** lists what it holds: each design's name, size and slot. The list is read-only, because the protocol has no command that reads a design back or deletes one. Those designs move on the machine's own screen, or in the software that came with it.
-- **Send to machine** uploads the design. When the machine already holds that name, the design goes on under a new one — `badge_2.dst`, then `badge_3.dst` — and the dialog says which name it used, so nothing on the machine is overwritten.
-- The design's length travels in a 16-bit field, so a file over 65,535 bytes cannot go this way: export it and move it by USB stick instead.
+The design's length travels in a 16-bit field, so a file over 65,535 bytes cannot go this way: export it and move it by USB stick instead.
 
 ## Pictures and video
 

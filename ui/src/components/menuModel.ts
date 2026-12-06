@@ -50,7 +50,6 @@ import {
   Route,
   Ruler,
   Scissors,
-  Send,
   Settings,
   Sparkles,
   Spline,
@@ -328,14 +327,6 @@ export function buildMenus(): Record<string, MenuItem[]> {
         kbd: `${mod}P`,
         run: () => s.setDialog("production"),
         hint: "Print a production job sheet with thread sequence, stitch counts and actual-size template",
-      },
-      {
-        label: "Send to machine…",
-        icon: Send,
-        run: () => s.setDialog("machine"),
-        disabled: !s.doc.objects.length,
-        hint: "Find an embroidery machine on your network, send this design to it as DST, and read or delete the designs stored on it",
-        disabledHint: "Draw or open a design first",
       },
     ],
     Edit: [

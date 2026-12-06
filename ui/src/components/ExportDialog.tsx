@@ -5,6 +5,7 @@
 import { AlertTriangle, CheckCircle2, XCircle } from "lucide-react";
 import { exportTarget, exportZip, isPicture, PICTURE_SETTINGS, PNG_TARGETS, targetExtension, type PictureSettings } from "../lib/exportFiles";
 import { PicturePreview, PictureOptionsPanel, RepeatOptions, StopPositionChoice, ZipFileList } from "./ExportExtras";
+import { SendToMachinePanel } from "./SendToMachinePanel";
 import { useEffect, useMemo, useState } from "react";
 import { engine } from "../engine/client";
 import { defaultDesignOptions, objectBounds, objectBoundsCached, unionBoxes } from "../lib/geometry";
@@ -504,6 +505,12 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
                   ? "An Ink/Stitch-compatible SVG — open it in Inkscape with Ink/Stitch to keep editing or export from there."
                   : "The Yes project keeps every object, stitch setting and colour edit.")}
             </p>
+          )}
+          {fmt === "dst" && !zipMode && (
+            <section className="xp-sec xp-send">
+              <h4>Send to machine</h4>
+              <SendToMachinePanel name={`${fileName}.dst`} opts={opts} pics={pics} />
+            </section>
           )}
         </div>
       </div>
