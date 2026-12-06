@@ -53,21 +53,21 @@ export function DocsDialog({ onClose }: { onClose: () => void }) {
   };
   return (
     <Dialog wide title="Documentation" onClose={onClose}>
-      <div className="docs-compact">
-        <TextInput placeholder="Search the guide…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search the guide" />
-        <select className="docs-picker" value={shown?.id ?? ""} onChange={(e) => open(e.target.value)} aria-label="Guide page">
-          {pages.length ? (
-            pages.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.title}
-              </option>
-            ))
-          ) : (
-            <option value="">No page matches “{q.trim()}”</option>
-          )}
-        </select>
-      </div>
       <div className="docs">
+        <div className="docs-compact">
+          <TextInput placeholder="Search the guide…" value={q} autoFocus onChange={(e) => setQ(e.target.value)} aria-label="Search the guide" />
+          <select className="docs-picker" value={shown?.id ?? ""} onChange={(e) => open(e.target.value)} aria-label="Guide page">
+            {pages.length ? (
+              pages.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.title}
+                </option>
+              ))
+            ) : (
+              <option value="">No page matches “{q.trim()}”</option>
+            )}
+          </select>
+        </div>
         <aside className="docs-list">
           <TextInput
             className="docs-search"

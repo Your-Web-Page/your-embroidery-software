@@ -221,7 +221,8 @@
 
 @media (max-width: 700px) {
   .docs {
-    grid-template-columns: minmax(0, 1fr);
+    display: flex;
+    flex-direction: column;
     gap: 0;
     height: 100%;
     max-height: none;
@@ -229,6 +230,7 @@
 
   .docs-compact {
     display: grid;
+    flex: 0 0 auto;
   }
 
   .docs-list {
@@ -236,6 +238,8 @@
   }
 
   .docs-body {
+    flex: 1;
+    min-height: 0;
     padding-right: 0;
   }
 }
