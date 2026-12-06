@@ -141,20 +141,6 @@ jobs:
           npm ci
           npm --prefix ui ci
 
-      # Gradle builds the Rust side through `cargo tauri android
-      # android-studio-script`, which changes into src-tauri/gen/android and
-      # runs whatever `tauri` it finds on the way up. node_modules/.bin/tauri
-      # is @tauri-apps/cli's launcher, and it names the CLI by the script that
-      # started it: started by npm it printed "npm run tauri", and Gradle's
-      # rustBuild task ran that in the Android folder, which has no package
-      # and no script, and failed after the library had built. A tauri named
-      # after an npm script runs the same CLI without npm in front of it.
-      - name: A tauri the Gradle build can call
-        run: |
-          printf '#!/bin/sh\nexec "%s" "$@"\n' "$PWD/node_modules/@tauri-apps/cli/tauri.js" > node_modules/.bin/tauri
-          chmod +x node_modules/.bin/tauri
-          "$PWD/node_modules/.bin/tauri" --version
-
       # init writes src-tauri/gen/android; build runs the editor build itself
       # (beforeBuildCommand), so only the engine is built here
       - name: Generate the Android project
@@ -180,6 +166,9 @@ jobs:
           grep -n 'android.permission.INTERNET' "$manifest"
 
       - name: Build the APK
+        # The generated Gradle rust task builds through `npm run tauri android
+        # android-studio-script`; the root package.json's tauri script is what
+        # it resolves (npm walks up from src-tauri/gen/android).
         # Gradle resolves its plugins from Maven Central, which answers a
         # shared runner with 429 (Too Many Requests) now and then. That is the
         # server asking to wait, not a broken build: two more attempts, a
