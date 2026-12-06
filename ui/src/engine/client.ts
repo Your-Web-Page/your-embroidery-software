@@ -5,7 +5,6 @@ import type {
   DigitizeResult,
   ElementInfo,
   ExportOptions,
-  FormatInfo,
   MachineColorInfo,
   MeanderTile,
   OptimizeReport,
@@ -162,8 +161,9 @@ class EngineClient {
   optimize(doc: StitchDocument, opts: Record<string, unknown> = {}) {
     return this.call<OptimizeReport>("optimize", [engineJson(doc), JSON.stringify(opts)]);
   }
-  export(doc: StitchDocument, format: string, opts: ExportOptions = {}) {
-    return this.call<Uint8Array>("export", [engineJson(doc), format, JSON.stringify(opts)]);
+  /** DST bytes: the only design export the editor offers. */
+  exportDst(doc: StitchDocument, opts: ExportOptions = {}) {
+    return this.call<Uint8Array>("export", [engineJson(doc), JSON.stringify(opts)]);
   }
   /** The plan as it goes into a file (repeats, frame out on stops) — pictures of the export. */
   exportPlan(doc: StitchDocument, opts: ExportOptions = {}) {
@@ -196,9 +196,9 @@ class EngineClient {
   stitchOutline(doc: StitchDocument, ids: string[], params: { buffer: number; inset: number; smoothness: number; threshold: number }) {
     return this.call<{ id: string; paths: SubPath[] }[]>("stitchOutline", [engineJson(doc), JSON.stringify(ids), JSON.stringify(params)]);
   }
-  /** What the machine will show for each colour block of an export. */
-  machineColors(doc: StitchDocument, format: string, opts: ExportOptions = {}) {
-    return this.call<MachineColorInfo[]>("machineColors", [engineJson(doc), format, JSON.stringify(opts)]);
+  /** What the machine will show for each colour block of the DST. */
+  machineColors(doc: StitchDocument, opts: ExportOptions = {}) {
+    return this.call<MachineColorInfo[]>("machineColors", [engineJson(doc), JSON.stringify(opts)]);
   }
   importSvg(text: string) {
     return this.call<{ document: StitchDocument; warnings: string[]; texts?: SvgText[] }>("importSvg", [text]);
@@ -234,9 +234,6 @@ class EngineClient {
   /** Shape Builder: merge or delete regions (by index), or divide everything into its regions. */
   shapeBuild(doc: StitchDocument, ids: string[], faces: number[], mode: "merge" | "delete" | "divide") {
     return this.call<ShapeBuildResult>("shapeBuild", [engineJson(doc), JSON.stringify(ids), JSON.stringify(faces), mode]);
-  }
-  formats() {
-    return this.call<FormatInfo[]>("formats", []);
   }
   /** The Ink/Stitch meander tiles (mm at 100 %). */
   meanderTiles() {

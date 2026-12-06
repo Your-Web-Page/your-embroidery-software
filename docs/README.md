@@ -30,7 +30,7 @@ Yes's documentation is a single set of Markdown pages in [`wiki/`](wiki/). They 
 | Page                                                               | What it covers                                                                            |
 | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
 | [Production tools](wiki/Production-Tools.md)                       | Fabric presets, appliqué, knockdown, basting, hidden stitching, optimising, test swatches |
-| [Export and print](wiki/Export-and-Print.md)                       | Machine formats, the pre-flight check, job sheets, pictures and videos                    |
+| [Export and print](wiki/Export-and-Print.md)                       | DST export, the pre-flight check, job sheets and videos                                  |
 | [Machine and hoop reference](wiki/Reference-Machines-and-Hoops.md) | Machine presets, stitch-out settings, hoop shapes and custom hoops, dividing for hoops    |
 
 ## Reference
@@ -42,7 +42,7 @@ Yes's documentation is a single set of Markdown pages in [`wiki/`](wiki/). They 
 | [Panel reference](wiki/Reference-Panels.md)                    | Every panel, tab, bar and dialog, section by section         |
 | [Stitch settings reference](wiki/Reference-Stitch-Settings.md) | The settings for each stitch type, method by method          |
 | [Preferences reference](wiki/Reference-Preferences.md)         | Every preference and where device data is stored             |
-| [Files and data](wiki/Reference-Files-and-Data.md)             | Project and machine files, formats, autosave, privacy        |
+| [Files and data](wiki/Reference-Files-and-Data.md)             | Project and machine files, DST export, imports, autosave, privacy |
 | [Yes Cloud](wiki/Yes-Cloud.md)                                 | Accounts, sign-in, saved designs, S3 and database deployment |
 | [Keyboard shortcuts](wiki/Keyboard-Shortcuts.md)               | Every shortcut on one page                                   |
 

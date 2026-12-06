@@ -127,7 +127,7 @@ export function TitleBar() {
         appearance="primary"
         size="small"
         onClick={() => setDialog("export")}
-        title="Run pre-flight checks and export stitch files for your embroidery machine"
+        title="Run pre-flight checks and export a DST stitch file for your embroidery machine"
       >
         Export
       </FluentButton>

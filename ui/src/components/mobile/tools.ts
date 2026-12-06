@@ -1,6 +1,7 @@
 // The phone workspace's tools, grouped the way a professional drawing app
 // groups them: one button per kind of work, with the alternatives behind a
-// hold. The labels and hints are the rail's, the flyout's and the tooltip's.
+// hold. Less-used tools sit together behind More tools so the rail keeps the
+// tools a design is built with in reach without a long scroll.
 import type { Tool } from "../../types";
 
 export interface ToolInfo {
@@ -33,41 +34,24 @@ export interface RailGroup {
   tools: Tool[];
 }
 
-/** One rail button: a single tool, or a kind of work with alternatives. */
-export const GROUPS: Record<string, RailGroup> = {
+/** The buttons in the scrolling rail: one tool or a kind of work. */
+export const RAIL_GROUPS: Record<string, RailGroup> = {
   select: { id: "select", label: "Select", tools: ["select"] },
   node: { id: "node", label: "Nodes", tools: ["node"] },
   pan: { id: "pan", label: "Pan", tools: ["pan"] },
-  measure: { id: "measure", label: "Measure", tools: ["ruler"] },
   draw: { id: "draw", label: "Draw", tools: ["pen", "curve", "freehand"] },
   satin: { id: "satin", label: "Satin", tools: ["satin"] },
   shape: { id: "shape", label: "Shapes", tools: ["rect", "ellipse"] },
   text: { id: "text", label: "Lettering", tools: ["text"] },
   gradient: { id: "gradient", label: "Gradient", tools: ["gradient"] },
-  guides: { id: "guides", label: "Direction guides", tools: ["guides"] },
-  split: { id: "split", label: "Split into satins", tools: ["split"] },
-  builder: { id: "builder", label: "Shape builder", tools: ["builder"] },
-  cut: { id: "cut", label: "Cut", tools: ["cut"] },
 };
 
-/** The rail from top to bottom; "-" is a hairline between kinds of work. */
-export const RAIL: (string | "-")[] = [
-  "select",
-  "node",
-  "pan",
-  "measure",
-  "-",
-  "draw",
-  "satin",
-  "shape",
-  "text",
-  "gradient",
-  "-",
-  "guides",
-  "split",
-  "builder",
-  "cut",
-];
+/** The less-used tools, pinned in the rail foot rather than in the scroll list. */
+export const MORE_TOOLS: RailGroup = { id: "more", label: "More tools", tools: ["ruler", "guides", "split", "builder", "cut"] };
+
+/** The rail from top to bottom; "-" is a hairline between kinds of work.
+ *  More tools is pinned in the foot (ToolRail), not in this scrolling list. */
+export const RAIL: (string | "-")[] = ["select", "node", "pan", "-", "draw", "satin", "shape", "text", "gradient"];
 
 /** The tool a group's button stands for while it is the tool in hand. */
 export function activeOf(group: RailGroup, tool: Tool): Tool {

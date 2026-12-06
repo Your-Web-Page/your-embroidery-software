@@ -1,0 +1,427 @@
+# One CI for everything. A push to main:
+#
+#   changelog  reads CHANGELOG.md (Keep a Changelog), picks the release tag
+#   windows    builds Yes.exe (unsigned)                      ┐
+#   android    builds the APK and signs it                    ├ run at the same time
+#   docker     builds the image and pushes it to ghcr.io      ┘
+#   deploy     calls the Dokploy webhook (after docker)
+#   release    creates the GitHub Release and uploads the exe + signed APK
+#
+# Release rule: if [Unreleased] in CHANGELOG.md has entries, the release is
+# v<version from src-tauri/tauri.conf.json> with those entries as its notes.
+# If it has none (or that tag already exists), an automatic pre-release
+# v<version>-build.<run number> is created instead.
+#
+# Repository secrets (Settings ▸ Secrets and variables ▸ Actions ▸ Secrets):
+#   ANDROID_KEYSTORE_BASE64      the release keystore (.jks) as base64
+#   ANDROID_KEYSTORE_PASSWORD    the keystore password
+#   ANDROID_KEY_ALIAS            the key alias inside the keystore
+#   ANDROID_KEY_PASSWORD         optional; defaults to the keystore password
+# Repository variables:
+#   DOKPLOY_WEBHOOK              webhook URL from the service's Deployments tab
+name: CI
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  # ---------------------------------------------------------------- changelog
+  changelog:
+    name: Changelog and release tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      tag: ${{ steps.plan.outputs.tag }}
+      prerelease: ${{ steps.plan.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read the changelog and pick the tag
+        id: plan
+        run: |
+          version=$(jq -r '.version' src-tauri/tauri.conf.json)
+          if [ -z "$version" ] || [ "$version" = "null" ]; then
+            echo "::error::src-tauri/tauri.conf.json has no version."; exit 1
+          fi
+
+          # the body of "## [Unreleased]", without link-reference lines
+          notes=""
+          if [ -f CHANGELOG.md ]; then
+            notes=$(awk '/^## \[Unreleased\]/{f=1;next} /^## \[/{f=0} f' CHANGELOG.md \
+              | grep -Ev '^\[[^]]+\]: ' || true)
+          fi
+
+          # real entries are bullet lines; empty "### Added" headings don't count
+          if printf '%s\n' "$notes" | grep -Eq '^\s*[-*+] '; then has_changes=true; else has_changes=false; fi
+
+          tag="v$version"
+          prerelease=false
+          if [ "$has_changes" = true ] && git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null 2>&1; then
+            echo "::warning::Tag $tag already exists; bump the version in tauri.conf.json. Making an automatic build release instead."
+            has_changes=false
+          fi
+          if [ "$has_changes" = false ]; then
+            tag="v$version-build.${GITHUB_RUN_NUMBER}"
+            prerelease=true
+            notes="No changelog entries. Automatic build of commit ${GITHUB_SHA::7}."
+          fi
+
+          mkdir -p release-notes
+          printf '%s\n' "$notes" > release-notes/notes.md
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$prerelease" >> "$GITHUB_OUTPUT"
+          echo "Release: $tag (pre-release: $prerelease)"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-notes
+          path: release-notes/notes.md
+          if-no-files-found: error
+          retention-days: 1
+
+  # ------------------------------------------------------------------ windows
+  windows:
+    name: Windows app (portable .exe)
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            ui/package-lock.json
+
+      - name: Rust (stable, with the WebAssembly target)
+        run: |
+          rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown
+          rustup default stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      # the version must match wasm-bindgen in Cargo.lock
+      - name: wasm-bindgen-cli
+        uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen-cli@0.2.130
+
+      - name: JavaScript dependencies
+        run: |
+          npm ci
+          npm --prefix ui ci
+
+      - name: Build the app
+        run: |
+          npm run wasm
+          npx tauri build --no-bundle
+
+      - name: Stage the exe
+        id: stage
+        shell: pwsh
+        run: |
+          $candidates = @(
+            "target/release/yes.exe",
+            "target/release/Yes.exe",
+            "src-tauri/target/release/yes.exe",
+            "src-tauri/target/release/Yes.exe"
+          )
+          $exe = $candidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+          if (-not $exe) {
+            $exe = Get-ChildItem -Path "target/release/*.exe", "src-tauri/target/release/*.exe" -ErrorAction SilentlyContinue |
+              Where-Object { $_.Name -notmatch '^build-script' } |
+              Sort-Object LastWriteTime -Descending |
+              Select-Object -First 1 -ExpandProperty FullName
+          }
+          if (-not $exe) { throw "The build left no Windows executable in target/release." }
+          $dir = "target/portable-artifact"
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          Copy-Item -LiteralPath $exe -Destination (Join-Path $dir "Yes.exe") -Force
+          "path=$dir/Yes.exe" >> $env:GITHUB_OUTPUT
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yes-windows
+          if-no-files-found: error
+          path: ${{ steps.stage.outputs.path }}
+
+  # ------------------------------------------------------------------ android
+  android:
+    name: Android app (signed APK)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            ui/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      # Google retires package versions, so each is tried newest first and the
+      # first that installs is used.
+      - name: Android SDK and NDK
+        run: |
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          for platform in "platforms;android-37" "platforms;android-36" "platforms;android-35"; do
+            if sdkmanager --install "$platform" > /dev/null 2>&1; then
+              echo "Android platform: $platform"
+              break
+            fi
+          done
+          for ndk in 29.0.13846066 27.2.12479018 26.3.11579264 26.1.10909125; do
+            if sdkmanager --install "ndk;$ndk" > /dev/null 2>&1; then
+              echo "NDK_HOME=$ANDROID_HOME/ndk/$ndk" >> "$GITHUB_ENV"
+              echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$ndk" >> "$GITHUB_ENV"
+              echo "Android NDK: $ndk"
+              break
+            fi
+          done
+          if [ ! -d "$ANDROID_HOME/ndk" ] || [ -z "$(ls -A "$ANDROID_HOME/ndk")" ]; then
+            echo "No Android NDK could be installed, so the APK cannot be built." >&2
+            exit 1
+          fi
+
+      - name: Rust (stable, with the WebAssembly and Android targets)
+        run: |
+          rustup toolchain install stable --profile minimal \
+            --target wasm32-unknown-unknown \
+            --target aarch64-linux-android \
+            --target armv7-linux-androideabi \
+            --target i686-linux-android \
+            --target x86_64-linux-android
+          rustup default stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      - name: wasm-bindgen-cli
+        uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen-cli@0.2.130
+
+      - name: JavaScript dependencies
+        run: |
+          npm ci
+          npm --prefix ui ci
+
+      - name: Generate the Android project
+        run: |
+          npm run wasm
+          npx tauri android init --ci
+
+      # the phone dials the machine on its own Wi-Fi, so the app needs INTERNET
+      - name: Android network permission
+        run: |
+          manifest=src-tauri/gen/android/app/src/main/AndroidManifest.xml
+          if [ ! -f "$manifest" ]; then
+            echo "the Android project was not generated" >&2
+            exit 1
+          fi
+          if ! grep -q 'android.permission.INTERNET' "$manifest"; then
+            sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET" />\n    <application|' "$manifest"
+            echo "added INTERNET to $manifest"
+          fi
+          grep -n 'android.permission.INTERNET' "$manifest"
+
+      # a release build (unsigned); Maven Central sometimes answers 429, so
+      # two more attempts a minute apart
+      - name: Build the release APK
+        run: |
+          for attempt in 1 2 3; do
+            if npx tauri android build --apk --ci; then exit 0; fi
+            if [ "$attempt" = 3 ]; then exit 1; fi
+            echo "attempt $attempt failed; trying again in 60 seconds"
+            sleep 60
+          done
+
+      # Secrets are given to this one step only. A signed APK installs and
+      # updates cleanly; an unsigned one cannot be installed at all.
+      - name: Sign and verify the APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS; do
+            if [ -z "${!name}" ]; then
+              echo "::error::The ANDROID_${name} secret is not set; the APK is never published unsigned."
+              exit 1
+            fi
+          done
+          export KEY_PASSWORD="${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
+
+          unsigned=$(find src-tauri/gen/android -name '*release-unsigned.apk' | head -n 1)
+          if [ -z "$unsigned" ]; then
+            echo "::error::The build left no release APK."; exit 1
+          fi
+
+          build_tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          keystore="$RUNNER_TEMP/release.jks"
+          trap 'rm -f "$keystore"' EXIT
+          echo "$KEYSTORE_BASE64" | base64 -d > "$keystore"
+
+          mkdir -p target/signed
+          "$build_tools/zipalign" -f -p 4 "$unsigned" target/signed/aligned.apk
+          "$build_tools/apksigner" sign \
+            --ks "$keystore" --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD \
+            --out target/signed/Yes.apk target/signed/aligned.apk
+          "$build_tools/apksigner" verify --verbose target/signed/Yes.apk
+          rm -f target/signed/aligned.apk target/signed/*.idsig
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yes-android
+          if-no-files-found: error
+          path: target/signed/Yes.apk
+
+  # ------------------------------------------------------------------- docker
+  docker:
+    name: Container image
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      # the registry wants lower case
+      - name: Image name
+        id: image
+        run: echo "name=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Tags and labels for the image
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ steps.image.outputs.name }}
+          tags: |
+            type=ref,event=branch
+            type=raw,value=latest
+            type=sha,format=short
+
+      - name: Build and push the image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  # ------------------------------------------------------------------- deploy
+  deploy:
+    name: Deploy on Dokploy
+    needs: [docker]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Call the Dokploy webhook
+        env:
+          DOKPLOY_WEBHOOK: ${{ vars.DOKPLOY_WEBHOOK }}
+        run: |
+          if [ -z "$DOKPLOY_WEBHOOK" ]; then
+            echo "::warning::Set the DOKPLOY_WEBHOOK repository variable to your Dokploy service's webhook URL (its Deployments tab). Nothing was deployed."
+            exit 0
+          fi
+          code=$(curl -sS -o answer.txt -w '%{http_code}' -X POST "$DOKPLOY_WEBHOOK" \
+            -H 'Content-Type: application/json' \
+            -H 'X-GitHub-Event: push' \
+            -d '{"ref":"refs/heads/main"}')
+          echo "Dokploy answered $code"
+          cat answer.txt || true
+          echo
+          case "$code" in
+            2??) echo "Dokploy is deploying" ;;
+            *)
+              echo "::error::Dokploy did not start a deployment (HTTP $code); its answer above says why. A compose needs Auto Deploy turned on in its General tab, and its branch set to main."
+              exit 1
+              ;;
+          esac
+
+  # ------------------------------------------------------------------ release
+  release:
+    name: GitHub Release
+    needs: [changelog, windows, android]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ needs.changelog.outputs.tag }}
+      PRERELEASE: ${{ needs.changelog.outputs.prerelease }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-notes
+          path: release-notes
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: yes-windows
+          path: windows
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: yes-android
+          path: android
+
+      - name: Create the release and upload the exe and APK
+        run: |
+          set -euo pipefail
+          mkdir -p assets
+          cp windows/Yes.exe "assets/Yes-${TAG}-windows-x64.exe"
+          cp android/Yes.apk "assets/Yes-${TAG}-android.apk"
+          (cd assets && sha256sum * > SHA256SUMS.txt)
+
+          flags=()
+          if [ "$PRERELEASE" = true ]; then flags+=(--prerelease); fi
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" assets/* --clobber
+          else
+            gh release create "$TAG" assets/* \
+              --title "Yes $TAG" \
+              --notes-file release-notes/notes.md \
+              --target "$GITHUB_SHA" \
+              "${flags[@]}"
+          fi

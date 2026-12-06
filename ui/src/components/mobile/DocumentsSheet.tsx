@@ -1,7 +1,8 @@
 // The open designs, files and the cloud account: one drawer from the design's
 // name in the top bar.
-import { FolderOpen, Plus, Save, X } from "lucide-react";
-import { saveDocument } from "../../lib/actions";
+import { FolderOpen, Pencil, Plus, Save, X } from "lucide-react";
+import { useState } from "react";
+import { newDesign, saveDocument } from "../../lib/actions";
 import { useScrollHint } from "../../lib/useScrollHint";
 import { tabName, useStore } from "../../store";
 
@@ -9,8 +10,21 @@ export function DocumentsSheet({ onClose }: { onClose: () => void }) {
   const tabs = useStore((s) => s.tabs);
   const active = useStore((s) => s.activeTab);
   const saved = useStore((s) => s.saved);
+  const docName = useStore((s) => s.doc.name);
+  const [renaming, setRenaming] = useState(false);
+  const [renameTarget, setRenameTarget] = useState(active);
+  const [draft, setDraft] = useState("");
   const attach = useScrollHint<HTMLDivElement>();
   const st = useStore.getState();
+  const beginRename = () => {
+    setRenameTarget(active);
+    setDraft(docName);
+    setRenaming(true);
+  };
+  const commitRename = () => {
+    if (draft.trim()) st.renameTab(renameTarget, draft);
+    setRenaming(false);
+  };
   const leave = (then: () => void) => {
     onClose();
     setTimeout(then, 0);
@@ -49,14 +63,23 @@ export function DocumentsSheet({ onClose }: { onClose: () => void }) {
           <button
             className="mchip"
             onClick={() => {
-              st.newTab();
+              st.newTab(newDesign());
               onClose();
             }}
-            title="Start a blank design in the default hoop"
+            title="Start a blank design on your preferred machine and hoop"
           >
             <Plus size={15} /> New design
           </button>
-          <button className="mchip" onClick={() => leave(() => void saveDocument())} title="Save this design to a file">
+          {!renaming && (
+            <button className="mchip" onClick={beginRename} title="Rename this design">
+              <Pencil size={15} /> Rename
+            </button>
+          )}
+          <button
+            className="mchip"
+            onClick={() => leave(() => void saveDocument())}
+            title="Save this design to a file"
+          >
             <Save size={15} /> {saved ? "Save a copy" : "Save"}
           </button>
           <button
@@ -64,6 +87,7 @@ export function DocumentsSheet({ onClose }: { onClose: () => void }) {
             disabled={tabs.length < 2}
             title={tabs.length < 2 ? "The last open design stays open" : "Close this design without saving"}
             onClick={() => {
+              setRenaming(false);
               st.closeTab(active);
               if (tabs.length < 2) onClose();
             }}
@@ -71,6 +95,27 @@ export function DocumentsSheet({ onClose }: { onClose: () => void }) {
             Close this design
           </button>
         </div>
+        {renaming && (
+          <div className="mrename" role="group" aria-label="Rename this design">
+            <input
+              className="mrename-input"
+              value={draft}
+              autoFocus
+              onChange={(e) => setDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") commitRename();
+                if (e.key === "Escape") setRenaming(false);
+              }}
+              aria-label="Design name"
+            />
+            <button className="mchip" onClick={commitRename} disabled={!draft.trim()} title="Keep this name">
+              Save name
+            </button>
+            <button className="mchip" onClick={() => setRenaming(false)} title="Leave the name as it was">
+              Cancel
+            </button>
+          </div>
+        )}
         <div className="msheet-sep" />
         <button
           className="mitem"

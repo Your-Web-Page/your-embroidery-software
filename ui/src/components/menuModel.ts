@@ -29,7 +29,6 @@ import {
   CopyPlus,
   Eye,
   EyeOff,
-  FileCode,
   FileDown,
   FilePlus,
   FlipHorizontal2,
@@ -91,7 +90,6 @@ import { unlinkClone } from "../lib/clones";
 import {
   centerInHoop,
   cloneSelection,
-  exportDesign,
   fitInHoop,
   importFile,
   newDocument,
@@ -124,7 +122,6 @@ import {
   unlockAll,
 } from "../lib/arrange";
 import { applies } from "../lib/convertActions";
-import { exportTarget, PICTURE_SETTINGS } from "../lib/exportFiles";
 import { defaultDesignOptions } from "../lib/geometry";
 import { openExternal, openFile } from "../lib/platform";
 import { optimizeSteps, optimizesNothing } from "../lib/prefs";
@@ -140,7 +137,6 @@ import { setPanel, showDesign, showIssues, togglePanels } from "../lib/panelActi
 import { reversePath, sharpen } from "../lib/shapeOps";
 import {
   chartLabel,
-  exportPalette,
   fitThreads,
   importPalette,
   matchAll,
@@ -263,6 +259,7 @@ export function buildMenus(): Record<string, MenuItem[]> {
   const hasSel = s.selection.length > 0;
   const many = s.selection.length > 1;
   const selected = s.doc.objects.filter((o) => s.selection.includes(o.id));
+  const anyLocked = selected.some((o) => o.locked);
   const selObj = selected[0];
   const oneFill = s.selection.length === 1 && selObj?.stitch.type === "fill";
   const hasGroup = selected.some((o) => !!o.group);
@@ -325,21 +322,15 @@ export function buildMenus(): Record<string, MenuItem[]> {
         icon: FileDown,
         kbd: `${mod}E`,
         run: () => s.setDialog("export"),
-        hint: "Export stitch files for your machine (PES, DST, JEF, EXP, VP3…), images or a ZIP bundle",
+        hint: "Export the design as a DST stitch file for your machine",
       },
       {
         label: "Export each group as ZIP…",
         icon: FileArchive,
         run: () => s.setDialog("groupexport"),
         disabled: !s.doc.objects.length,
-        hint: "One stitch file per group — each hoop section of a divided design becomes its own file in a ZIP",
+        hint: "One DST per group — each hoop section of a divided design becomes its own file in a ZIP",
         disabledHint: "Draw or open a design first",
-      },
-      {
-        label: "Export Ink/Stitch SVG",
-        icon: FileCode,
-        run: () => exportDesign("svg"),
-        hint: "Save an SVG carrying stitch parameters so it opens cleanly in Inkscape / Ink/Stitch",
       },
       {
         label: "Print / PDF…",
@@ -372,9 +363,9 @@ export function buildMenus(): Record<string, MenuItem[]> {
         icon: Scissors,
         kbd: `${mod}X`,
         run: () => clipboardWrite(copySelection(true)),
-        disabled: !hasSel,
-        hint: "Remove the selection and copy it to the clipboard",
-        disabledHint: "Select one or more objects first",
+        disabled: !hasSel || anyLocked,
+        hint: "Remove the unlocked selection and copy it to the clipboard",
+        disabledHint: anyLocked ? "Unlock the selection in Layers first — locked objects stay" : "Select one or more objects first",
       },
       {
         label: "Copy",
@@ -442,9 +433,9 @@ export function buildMenus(): Record<string, MenuItem[]> {
         icon: Trash2,
         kbd: "Del",
         run: s.deleteSelection,
-        disabled: !hasSel,
-        hint: "Delete the selected objects",
-        disabledHint: "Select one or more objects first",
+        disabled: !hasSel || anyLocked,
+        hint: "Delete the selected objects; unlock one first if the selection includes it",
+        disabledHint: anyLocked ? "Unlock the selection in Layers first — locked objects stay" : "Select one or more objects first",
       },
       "-",
       { label: "Select all", kbd: `${mod}A`, run: selectAll, hint: "Select every unlocked, visible object in the design" },
@@ -1087,7 +1078,6 @@ export function buildMenus(): Record<string, MenuItem[]> {
               if (n > 0) s.toast(`Added ${n} thread${n === 1 ? "" : "s"}`, "success");
             },
           },
-          { label: "Export thread palette (.gpl)…", hint: "Save this design's thread colours as a reusable .gpl palette file", run: () => exportPalette() },
         ],
       },
       {
@@ -1097,13 +1087,6 @@ export function buildMenus(): Record<string, MenuItem[]> {
             label: "Apply thread list (TXT, COL, EDR, INF)…",
             hint: "Restore real colours to a stitch file (such as DST or EXP) from its companion colour list",
             run: chooseThreadList,
-          },
-          {
-            label: "Export thread list (TXT)…",
-            hint: "Save a printable text list of thread colours in stitch order",
-            disabledHint: "Add stitched objects to the design first",
-            run: () => exportTarget("threadlist", {}, PICTURE_SETTINGS, s.doc.name || "design"),
-            disabled: !s.doc.objects.length,
           },
         ],
       },

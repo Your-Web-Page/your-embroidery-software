@@ -171,7 +171,13 @@ function useShortcuts() {
             return;
           }
         }
-        if (s.tool !== "pen" && s.tool !== "satin" && s.tool !== "curve") s.deleteSelection();
+        if (s.tool !== "pen" && s.tool !== "satin" && s.tool !== "curve") {
+          if (s.selection.some((id) => s.doc.objects.some((o) => o.id === id && o.locked))) {
+            s.toast("Nothing deleted — the selection includes locked objects. Unlock them in Layers first.", "info");
+          } else {
+            s.deleteSelection();
+          }
+        }
         return;
       }
       if (k === "escape") {

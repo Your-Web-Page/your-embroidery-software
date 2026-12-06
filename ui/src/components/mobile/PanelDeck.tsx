@@ -39,9 +39,13 @@ export function PanelDeck({ panel, onClose }: { panel: PanelName; onClose: () =>
   useEffect(() => setTall(false), [panel]);
 
   // the desktop follows the selection: with nothing selected, Design is the tab
-  // with something to say (the Object tab is disabled meanwhile)
+  // with something to say (the Object tab is disabled meanwhile). The AI tab
+  // belongs to the desktop's side panel; on a phone it is its own panel.
   useEffect(() => {
-    if (panel === "properties" && !hasSelection && inspectorTab === "selection") set({ inspectorTab: "design" });
+    if (panel !== "properties") return;
+    if (inspectorTab === "ai" || (!hasSelection && inspectorTab === "selection")) {
+      set({ inspectorTab: hasSelection ? "selection" : "design" });
+    }
   }, [panel, hasSelection, inspectorTab, set]);
 
   // issue markers are drawn on the canvas while the Issues tab is in view

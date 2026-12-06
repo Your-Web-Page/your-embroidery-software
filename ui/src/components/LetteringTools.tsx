@@ -5,16 +5,16 @@
 import { FileArchive, FileJson, LayoutGrid, PencilRuler, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { engine } from "../engine/client";
 import { copyBundledFont, fontLabel, inkFontInfo, loadFont, removeInkFont, saveInkFontInfo, type EmbroideryFont } from "../lib/fonts";
 import { batchTexts, FONT_INFO_DEFAULTS, fontJsonText, kerningRows, withFontInfo } from "../lib/letteringTools";
+import { EXPORT_FORMAT_LABEL } from "../lib/exportPolicy";
 import { enc, saveFile } from "../lib/platform";
 import type { TextSpec } from "../lib/text";
 import { layoutText } from "../lib/textLayout";
 import { batchLettering, insertFontSample, refreshLetterings, selectGroup, updateText } from "../lib/textOps";
 import { makeZip } from "../lib/zip";
 import { emptyDoc, useStore } from "../store";
-import type { DesignObject, FormatInfo, Thread } from "../types";
+import type { DesignObject, Thread } from "../types";
 import { DesignView } from "../canvas/DesignView";
 import { Dialog, Num, Row, Section, Seg, Toggle, SelectBox, Btn, TextArea, TextInput } from "./ui";
 import { safeSetItem } from "../lib/storage";
@@ -31,7 +31,6 @@ export const VARIANT_LABELS: Record<string, { arrow: string; name: string }> = {
 // Batch lettering
 
 const BATCH_KEY = "yes.batchLettering";
-const QUICK_FORMATS = ["pes", "dst", "jef", "exp", "vp3", "hus", "xxx", "svg"];
 const SEPARATORS: [string, string][] = [
   ["", "New line"],
   [";", "Semicolon ;"],
@@ -39,45 +38,31 @@ const SEPARATORS: [string, string][] = [
   ["|", "Bar |"],
 ];
 
-function loadBatch(): { text: string; separator: string; formats: string[] } {
+function loadBatch(): { text: string; separator: string } {
   try {
     const v = JSON.parse(localStorage.getItem(BATCH_KEY) ?? "{}");
-    return {
-      text: v.text ?? "",
-      separator: v.separator ?? "",
-      formats: Array.isArray(v.formats) && v.formats.length ? v.formats : [localStorage.getItem("yes.format") ?? "pes"],
-    };
+    return { text: v.text ?? "", separator: v.separator ?? "" };
   } catch {
-    return { text: "", separator: "", formats: ["pes"] };
+    return { text: "", separator: "" };
   }
 }
 
 /** Batch lettering: one file per text, in a ZIP. */
 export function BatchSection({ group, spec }: { group: string; spec: TextSpec }) {
   const [state, setState] = useState(loadBatch);
-  const [formats, setFormats] = useState<FormatInfo[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
-  useEffect(() => {
-    engine
-      .formats()
-      .then((f) => setFormats(f.filter((x) => x.canWrite && x.extension !== "yes" && x.extension !== "json")))
-      .catch(() => {});
-  }, []);
   const patch = (p: Partial<typeof state>) => {
     const next = { ...state, ...p };
     setState(next);
     safeSetItem(BATCH_KEY, JSON.stringify(next));
   };
   const texts = useMemo(() => batchTexts(state.text, state.separator), [state.text, state.separator]);
-  const quick = QUICK_FORMATS.filter((e) => formats.some((f) => f.extension === e));
-  const others = formats.filter((f) => !quick.includes(f.extension));
-  const toggle = (ext: string) => patch({ formats: state.formats.includes(ext) ? state.formats.filter((f) => f !== ext) : [...state.formats, ext] });
   const run = async () => {
-    if (!texts.length || !state.formats.length) return;
+    if (!texts.length) return;
     const s = useStore.getState();
     setBusy("0");
     try {
-      const { files, failed } = await batchLettering(group, texts, state.formats, (d, n) => setBusy(`${d}/${n}`));
+      const { files, failed } = await batchLettering(group, texts, (d, n) => setBusy(`${d}/${n}`));
       for (const f of failed.slice(0, 3)) s.toast(`Batch: ${f}`, "error");
       if (!files.length) return;
       const name = `${(s.doc.name || "lettering").replace(/[\\/:*?"<>|]+/g, "_")}-batch.zip`;
@@ -89,18 +74,16 @@ export function BatchSection({ group, spec }: { group: string; spec: TextSpec })
       setBusy(null);
     }
   };
-  const total = texts.length * state.formats.length;
+  const total = texts.length;
   const exportTitle = !texts.length
     ? "Enter at least one text above to export"
-    : !state.formats.length
-      ? "Select at least one output format above"
-      : busy !== null
-        ? "Exporting batch archive…"
-        : `Export ${texts.length} text${texts.length === 1 ? "" : "s"} as ${total} numbered file${total === 1 ? "" : "s"} in a ZIP (e.g. 000-Anna.pes, 001-Ben.pes)`;
+    : busy !== null
+      ? "Exporting batch archive…"
+      : `Export ${texts.length} text${texts.length === 1 ? "" : "s"} as ${total} numbered DST file${total === 1 ? "" : "s"} in a ZIP (e.g. 000-Anna.dst, 001-Ben.dst)`;
   return (
     <Section title="Batch lettering" defaultOpen={false}>
       <p className="hint" style={{ paddingTop: 2 }}>
-        Export one stitch file per text — ideal for names, numbers or team lists. Each entry replaces this lettering using its font, size, spacing, colours
+        Export one DST per text — ideal for names, numbers or team lists. Each entry replaces this lettering using its font, size, spacing, colours
         {spec.path ? " and path" : ""}; the rest of the design is included.
       </p>
       <TextArea
@@ -122,46 +105,16 @@ export function BatchSection({ group, spec }: { group: string; spec: TextSpec })
           ))}
         </SelectBox>
       </Row>
-      <Row label="Formats" title="Every text entry is exported in each selected format">
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
-          {quick.map((e) => (
-            <button
-              key={e}
-              className={`chip ${state.formats.includes(e) ? "on" : ""}`}
-              onClick={() => toggle(e)}
-              title={formats.find((f) => f.extension === e)?.name}
-            >
-              {e.toUpperCase()}
-            </button>
-          ))}
-          {state.formats
-            .filter((e) => !quick.includes(e))
-            .map((e) => (
-              <button key={e} className="chip on" onClick={() => toggle(e)} title="Click to remove this format">
-                {e.toUpperCase()}
-              </button>
-            ))}
-          {others.length > 0 && (
-            <SelectBox value="" onChange={(e) => e.target.value && toggle(e.target.value)} title="Add another embroidery format" style={{ width: 70 }}>
-              <option value="">More…</option>
-              {others
-                .filter((f) => !state.formats.includes(f.extension))
-                .map((f) => (
-                  <option key={f.extension} value={f.extension}>
-                    {f.extension.toUpperCase()} · {f.name}
-                  </option>
-                ))}
-            </SelectBox>
-          )}
-        </div>
+      <Row label="Format" title="Every file in the batch is a DST">
+        <b>{EXPORT_FORMAT_LABEL}</b>
       </Row>
       <Btn size="small" style={{ width: "100%", marginTop: 6 }} disabled={!total || busy !== null} onClick={run} title={exportTitle}>
         <FileArchive size={13} />
         {busy !== null
           ? ` Exporting ${busy}…`
           : total
-            ? ` Export ${texts.length} text${texts.length === 1 ? "" : "s"} (${total} file${total === 1 ? "" : "s"})`
-            : " Add texts and a format"}
+            ? ` Export ${texts.length} text${texts.length === 1 ? "" : "s"} (${total} DST file${total === 1 ? "" : "s"})`
+            : " Add texts"}
       </Btn>
     </Section>
   );
@@ -403,7 +356,7 @@ export function FontInfoDialog({ fontKey, onClose }: { fontKey: string; onClose:
       footer={
         <>
           <Btn onClick={exportJson} title="Save a font.json file with these settings to place alongside the font's SVG files">
-            <FileJson size={13} /> Export font.json…
+            <FileJson size={13} /> Save font.json…
           </Btn>
           <Btn variant="subtle" onClick={remove} title="Remove this font from your installed fonts">
             <Trash2 size={13} /> Remove font

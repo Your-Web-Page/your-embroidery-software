@@ -111,7 +111,8 @@ for (const id of aiIds.slice(1)) {
 const guidePage = readFileSync(join(WIKI, "Reference-Desktop-and-Phone.md"), "utf8");
 const toolsSource = readFileSync("ui/src/components/mobile/tools.ts", "utf8");
 const toolInfoBlock = /export const TOOL_INFO[^{]*\{([\s\S]*?)\n\};/.exec(toolsSource)?.[1] ?? "";
-const groupsBlock = /export const GROUPS[^{]*\{([\s\S]*?)\n\};/.exec(toolsSource)?.[1] ?? "";
+const groupsBlock = /export const RAIL_GROUPS[^{]*\{([\s\S]*?)\n\};/.exec(toolsSource)?.[1] ?? "";
+const moreBlock = /export const MORE_TOOLS[^{]*\{([\s\S]*?)\};/.exec(toolsSource)?.[1] ?? "";
 const toolLabels = new Map([...toolInfoBlock.matchAll(/^\s*(\w+): \{ label: "([^"]+)"/gm)].map((m) => [m[1], m[2]]));
 const toolRail = new Map();
 const groupTools = new Map();
@@ -119,6 +120,12 @@ for (const m of groupsBlock.matchAll(/^\s*(\w+): \{ id: "[^"]+", label: "([^"]+)
   const tools = [...m[3].matchAll(/"([^"]+)"/g)].map((tool) => tool[1]);
   groupTools.set(m[2], tools);
   for (const tool of tools) toolRail.set(tool, m[2]);
+}
+const moreLabel = /label: "([^"]+)"/.exec(moreBlock)?.[1] ?? "";
+const moreTools = [...(/tools: \[([^\]]+)\]/.exec(moreBlock)?.[1] ?? "").matchAll(/"([^"]+)"/g)].map((tool) => tool[1]);
+if (moreLabel && moreTools.length) {
+  groupTools.set(moreLabel, moreTools);
+  for (const tool of moreTools) toolRail.set(tool, moreLabel);
 }
 const desktopTool = {
   Select: "select",

@@ -122,16 +122,14 @@
   background: var(--accent);
 }
 
-.mname-input {
-  flex: 1 1 0;
-  min-width: 0;
-  height: 38px;
-  padding: 0 var(--sp-2);
-  border: 1px solid var(--select);
-  border-radius: var(--r-md);
-  background: var(--bg-3);
-  color: var(--text);
-  font-size: var(--fs-lg);
+.mname .mname-caret {
+  flex: none;
+  color: var(--faint);
+}
+
+.mdocs-label {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
 }
 
 .mexport {
@@ -166,10 +164,9 @@
     gap: 2px;
   }
 
-  /* the narrowest phone keeps every action, with a little more name */
+  /* 360 px keeps every action and the Docs word; only the name gives way */
   .mbtn,
-  .mname,
-  .mname-input {
+  .mname {
     height: 34px;
   }
 
@@ -182,15 +179,78 @@
 /* ---------------- the tool's options ---------------- */
 
 .moptions {
+  display: flex;
   min-width: 0;
   overflow: hidden;
   border-bottom: 1px solid var(--border);
   background: var(--bg);
 }
 
+.moptions > .ctx-scroll {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .moptions .contextbar {
   min-height: 40px;
   border-bottom: 0;
+}
+
+/* a More tool has no rail name of its own; say which one is in hand */
+.mtool {
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding: 0 var(--sp-2);
+  border-right: 1px solid var(--border);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+}
+
+/* A selection puts Delete within reach, without hiding it among the options. */
+.mdelete {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp-1);
+  height: 40px;
+  padding: 0 var(--sp-2);
+  border: 0;
+  border-left: 1px solid var(--border);
+  border-radius: 0;
+  background: var(--bg);
+  color: var(--danger-text);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+}
+
+.mdelete:hover:not(:disabled) {
+  background: var(--bg-2);
+}
+
+.mdelete:disabled {
+  opacity: 0.45;
+}
+
+.mdelete:active {
+  background: var(--border);
+}
+
+@media (max-width: 330px) {
+  .mdelete span {
+    display: none;
+  }
+
+  .mdelete {
+    padding: 0 var(--sp-2);
+  }
+
+  /* the narrowest phone gives the design name its room; Export stays in File */
+  .mexport {
+    display: none;
+  }
 }
 
 /* ---------------- body: rail and canvas ---------------- */
@@ -344,46 +404,21 @@
   background: var(--bg-2);
 }
 
-/* the thread in hand over the fabric colour, as a pair of swatches */
-.mcolors {
+/* More tools is pinned here, so it stays reachable when the list scrolls */
+.mrail-more {
   position: relative;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: 1px solid transparent;
-  border-radius: var(--r-md);
-  background: none;
 }
 
-.mcolors:hover {
-  background: var(--bg-2);
+.mrail-more.on {
+  background: var(--accent-soft);
+  color: var(--accent-text);
 }
 
-.mcolors-fg,
-.mcolors-bg {
+.mrail-more-mark {
   position: absolute;
-  width: 19px;
-  height: 19px;
-  border: 2px solid var(--bg);
-  border-radius: 50%;
-  box-shadow: 0 0 0 1px var(--border);
-}
-
-.mcolors-fg {
-  top: 5px;
-  left: 5px;
-  z-index: 1;
-}
-
-.mcolors-bg {
-  right: 5px;
-  bottom: 5px;
-}
-
-.mcolors-mark {
-  position: absolute;
-  top: 0;
-  right: 0;
+  right: 4px;
+  bottom: 3px;
+  display: flex;
   color: var(--muted);
 }
 
@@ -405,11 +440,14 @@
   flex-direction: column;
   gap: 2px;
   width: min(252px, calc(100vw - 70px));
+  max-height: calc(100dvh - 86px);
   padding: var(--sp-1);
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
   background: var(--panel);
   box-shadow: var(--shadow);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .mflyout-title {
@@ -996,4 +1034,25 @@
 
 .mchip:disabled {
   opacity: 0.4;
+}
+
+/* the design's name, edited inside Designs rather than in the top bar */
+.mrename {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1-5);
+  padding: 0 var(--sp-2) var(--sp-2);
+}
+
+.mrename-input {
+  flex: 1 1 150px;
+  min-width: 0;
+  height: 36px;
+  padding: 0 var(--sp-2);
+  border: 1px solid var(--select);
+  border-radius: var(--r-md);
+  background: var(--bg-3);
+  color: var(--text);
+  font-size: var(--fs-md);
 }

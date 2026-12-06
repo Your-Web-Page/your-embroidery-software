@@ -23,15 +23,17 @@ yes digitize <image> <out> [--colors N] [--width MM]
 yes formats
 ```
 
-The file extension decides the format, both for reading and for writing.
+The input file extension decides the format when reading. Output is deliberately narrower: **DST for a machine file**, or `.yes` for an editable project. Every other format is import-only, just as in the editor. The tool refuses an output extension it does not write instead of silently producing a file the app can no longer export.
 
 ### convert
 
-Converts between any formats Yes can read and write. For example:
+Converts anything Yes reads into a DST or a `.yes` project. For example:
 
 ```bash
-yes convert design.svg design.pes        # Ink/Stitch SVG → Brother PES
-yes convert logo.dst logo.yes      # machine file → editable project
+yes convert design.svg design.dst       # Ink/Stitch SVG → DST
+yes convert logo.pes logo.dst           # Brother PES → DST
+yes convert badge.yes badge.dst         # editable project → DST
+yes convert logo.dst logo.yes           # machine file → editable project
 ```
 
 ### info
@@ -55,16 +57,16 @@ Quality     2635 short stitches, 949 needle drops on an earlier hole (21 of them
    …
 ```
 
-On a PES file the thread names are Brother's: by default a PES file stores its colours as entries of Brother's thread table, which every Brother machine reads (see _PES version_ in [Export and print](Export-and-Print.md)).
+`info` reads every format; the output restriction only applies to writing. On a PES file the thread names are Brother's, because that is how the file stores them.
 
-> **Where did my colours go?** Some formats, such as DST, store only the stitches and the colour changes, not the thread colours. `info` on a DST file shows placeholder colours. Use PES, JEF, VP3 or a `.yes` project to keep the real threads.
+> **Where did my colours go?** DST stores only the stitches and the colour changes, not the thread colours. `info` on a DST file shows placeholder colours. The `.yes` project keeps the real threads, and the app's print job sheet lists them for the operator. The app does not write a separate thread file.
 
 ### optimize
 
-Reorders the objects for fewer colour changes and less travel, without changing which object sits on top, then saves the result. It takes every step that **Optimise** takes in the app by default, centre out on caps and stretchy fabrics included (see [Production tools](Production-Tools.md#optimise)):
+Reorders the objects for fewer colour changes and less travel, without changing which object sits on top, then saves the result as a DST (or a `.yes` project). It takes every step that **Optimise** takes in the app by default, centre out on caps and stretchy fabrics included (see [Production tools](Production-Tools.md#optimise)):
 
 ```text
-$ yes optimize cactus.svg cactus-optimised.pes
+$ yes optimize cactus.svg cactus-optimised.dst
 colour changes 13 → 11, trims 1 → 3, jumps 572 → 608 mm
 ```
 
@@ -72,10 +74,10 @@ Colour changes cost far more time than a few centimetres of travel, so the optim
 
 ### digitize
 
-Auto-digitizes a picture with the default settings:
+Auto-digitizes a picture with the default settings and writes a DST:
 
 ```text
-$ yes digitize cactus.png cactus.pes --colors 6 --width 80
+$ yes digitize cactus.png cactus.dst --colors 6 --width 80
 Design      Digitized
 Objects     11
 Size        60.4 × 68.6 mm
@@ -91,13 +93,13 @@ The hoop is sized to fit the design. For presets, line art, AI helpers or cross 
 
 ### formats
 
-Lists every format, with whether it can be read, written, or both:
+Lists every format, with whether it can be read, written, or both. The tool only writes DST (and `.yes` projects); other machine formats show **read** only:
 
 ```text
 $ yes formats
 dst          Tajima Embroidery Format     read write
-pes          Brother Embroidery Format    read write
-jef          Janome Embroidery Format     read write
+pes          Brother Embroidery Format    read
+jef          Janome Embroidery Format     read
 …
 ```
 

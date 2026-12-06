@@ -19,13 +19,25 @@ pub struct FormatDescriptor {
     pub machine: bool,
 }
 
+/// The formats this product may write: a DST design or an editable project.
+/// The engine keeps the other writers for internal round-trips and tests.
+pub fn can_write(extension: &str) -> bool {
+    matches!(extension, "dst" | "yes")
+}
+
 pub fn formats() -> Vec<FormatDescriptor> {
     let mut v: Vec<FormatDescriptor> = fmts::formats()
         .iter()
-        .map(|f| FormatDescriptor { extension: f.extension.to_string(), name: f.name.to_string(), can_read: f.can_read, can_write: f.can_write, machine: true })
+        .map(|f| {
+            let extension = f.extension.to_string();
+            // The editor and the command line export DST only. The other writers
+            // stay for tests and internal round-trips, but are not advertised.
+            let can_write = extension == "dst";
+            FormatDescriptor { extension, name: f.name.to_string(), can_read: f.can_read, can_write, machine: true }
+        })
         .collect();
-    v.push(FormatDescriptor { extension: "svg".into(), name: "Ink/Stitch SVG".into(), can_read: true, can_write: true, machine: false });
-    v.push(FormatDescriptor { extension: "threadlist".into(), name: "Thread list (Ink/Stitch TXT)".into(), can_read: false, can_write: true, machine: false });
+    v.push(FormatDescriptor { extension: "svg".into(), name: "Ink/Stitch SVG".into(), can_read: true, can_write: false, machine: false });
+    v.push(FormatDescriptor { extension: "threadlist".into(), name: "Thread list (Ink/Stitch TXT)".into(), can_read: false, can_write: false, machine: false });
     v.push(FormatDescriptor { extension: "yes".into(), name: "Yes project".into(), can_read: true, can_write: true, machine: false });
     v
 }

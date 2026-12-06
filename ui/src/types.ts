@@ -783,10 +783,8 @@ export interface MeanderTile {
   lines: [number, number, number, number][];
 }
 
-/** Machine export options. */
+/** Machine export options (DST). */
 export interface ExportOptions {
-  /** PES version: 1 (default, Brother thread table) or 6 (adds the exact thread list). */
-  pesVersion?: 1 | 6;
   /** Repeats side by side / below each other and their distance (mm) — Ink/Stitch ZIP "panelization". */
   xRepeats?: number;
   yRepeats?: number;
@@ -853,14 +851,6 @@ export interface MachineColorInfo {
   /** The file also stores the exact thread. */
   exact: boolean;
   deltaE: number | null;
-}
-
-export interface FormatInfo {
-  extension: string;
-  name: string;
-  canRead: boolean;
-  canWrite: boolean;
-  machine: boolean;
 }
 
 /** What Optimise may change (crates/yes/src/optimize.rs `OptimizeOptions`). */

@@ -732,40 +732,19 @@ export function pickFrame(m: MachineProfile, size?: { width: number; height: num
   );
 }
 
-// The hoop code a JEF file carries: the Janome machine asks for this hoop.
-// Designs over 200 × 200 mm get the 110 × 110 code.
-const JEF_HOOPS = [
-  { max: [50, 50], name: "C 50 × 50 mm", frames: ["C "] },
-  { max: [126, 110], name: "A 126 × 110 mm", frames: ["A "] },
-  { max: [140, 200], name: "B / RE20 140 × 200 mm", frames: ["B ", "RE20 "] },
-  { max: [200, 200], name: "SQ20 200 × 200 mm", frames: ["SQ20 "] },
-];
-
-/** The hoop named in a JEF for a w × h mm design; `frames`: Janome frame names that are that hoop. */
-export function jefHoop(w: number, h: number): { name: string; frames: string[]; fallback: boolean } {
-  const [W, H] = [Math.round(w * 10), Math.round(h * 10)];
-  for (const j of JEF_HOOPS) if (W < j.max[0] * 10 && H < j.max[1] * 10) return { ...j, fallback: false };
-  return { name: "110 × 110 mm", frames: [], fallback: true };
-}
-
 export function exportChecks(opts: {
   machine: MachineProfile;
   frame: Frame | null;
-  format: string;
   stats: PlanStats | null | undefined;
   hoop: { name: string; width: number; height: number; shape?: string };
   outsideHoop: boolean;
   /** Oval frames / hoops: the design's reach (from its stitches). */
   reach?: OvalReach;
-  machineFormat: boolean;
-  distinctColours: number;
-  /** The machine's thread cutter, the trims it leaves uncut, and those a
-   *  Brother machine would leave at its default 5 mm. */
-  cuts?: { cutter: Cutter; uncut: number; brother: number };
+  /** The machine's thread cutter and the trims it leaves uncut. */
+  cuts?: { cutter: Cutter; uncut: number };
 }): ExportCheck[] {
-  const { machine, frame, format, stats, hoop } = opts;
+  const { machine, frame, stats, hoop } = opts;
   const out: ExportCheck[] = [];
-  if (!opts.machineFormat) return out;
   if (!stats?.stitches) {
     out.push({
       id: "empty",
@@ -848,37 +827,6 @@ export function exportChecks(opts: {
       title: `${n(cuts.uncut)} the machine won't cut`,
       detail: `The machine cuts only jumps longer than ${cuts.cutter.over} mm, so these stay as loose threads — lower its jump trimming length or snip them by hand`,
     });
-  else if (cuts && cuts.cutter.kind === "trims" && cuts.brother > 0 && (format === "pes" || format === "pec"))
-    // Brother machines cut a jump only from their "jump stitch trimming"
-    // length (5 mm by default): shorter trimmed jumps stay as a loose thread
-    out.push({
-      id: "short-trims",
-      level: "warn",
-      title: `${n(cuts.brother)} under 5 mm stay uncut on Brother machines`,
-      detail:
-        "Brother and Baby Lock machines cut only jumps longer than their trimming length (5 mm by default), so these stay as loose threads — lower it on the machine or snip them by hand. Set the thread cutter in Machine settings to see them in the preview",
-    });
-  if (format === "jef") {
-    const j = jefHoop(w, h);
-    if (j.fallback)
-      out.push({
-        id: "jef",
-        level: "warn",
-        title: "The JEF names the 110 × 110 mm hoop",
-        detail: "JEF files assign that hoop code to designs over 200 × 200 mm — choose the larger hoop on the machine",
-      });
-    else {
-      const differs = machine.brand === "Janome" && !!frame && !j.frames.some((f) => frame.name.startsWith(f));
-      out.push({
-        id: "jef",
-        level: "ok",
-        title: `The machine asks for the ${j.name} hoop`,
-        detail: differs
-          ? `The JEF names the smallest Janome hoop that fits; to use the ${frame!.name}, choose it on the machine`
-          : "Matches the hoop code stored in the JEF file",
-      });
-    }
-  }
   if (frame && machine.field.width && (w > machine.field.width || h > machine.field.height))
     out.push({
       id: "field",
@@ -913,27 +861,11 @@ export function exportChecks(opts: {
   };
   lim("stitches", "stitches", stats.stitches, machine.maxStitches);
   lim("colours", "colour changes", stats.colorChanges, machine.maxColorChanges);
-  // format
-  if (machine.id !== "doc" && !machine.formats.includes(format))
-    out.push({
-      id: "format",
-      level: "warn",
-      title: `${machine.brand} machines read ${machine.formats.map((f) => "." + f.toUpperCase()).join(" / ")}`,
-      detail: `.${format.toUpperCase()} may not be recognised`,
-    });
-  if (format === "pes" && opts.distinctColours > 61)
-    out.push({
-      id: "table",
-      level: "warn",
-      title: `${opts.distinctColours} different threads`,
-      detail: "Brother's thread table has 61 colours: some threads are shown with the same colour on the machine",
-    });
-  if (["dst", "exp", "u01", "gcode"].includes(format))
-    out.push({
-      id: "nocolours",
-      level: "warn",
-      title: "No colours in the file",
-      detail: "The machine stops at every change; load the threads in the order listed below",
-    });
+  out.push({
+    id: "nocolours",
+    level: "warn",
+    title: "No colours in the file",
+    detail: "The machine stops at every change; load the threads in the order listed below",
+  });
   return out;
 }

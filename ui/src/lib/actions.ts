@@ -2,7 +2,7 @@ import { engine, type SvgText } from "../engine/client";
 import { machineById, presetById } from "./machines";
 import { conjugate, makeClone } from "./clones";
 import { emptyDoc, useStore } from "../store";
-import type { DesignObject, ExportOptions, StitchDocument } from "../types";
+import type { DesignObject, StitchDocument } from "../types";
 import { objectBounds, transformObject, translateMat, unionBoxes, uid } from "./geometry";
 import { fitObjects } from "./fitHoop";
 import { dec, isTauri, openFile, saveFile } from "./platform";
@@ -213,19 +213,6 @@ export async function saveDocument(saveAs = false): Promise<boolean> {
   s.set({ saved: useStore.getState().doc === doc, filePath: path });
   s.toast("Saved", "success");
   return true;
-}
-
-/** Export; `fileName` (without extension) defaults to the document name. */
-export async function exportDesign(format: string, opts: ExportOptions = {}, fileName?: string) {
-  const s = useStore.getState();
-  try {
-    const bytes = await engine.export(s.doc, format, opts);
-    const name = `${fileName || s.doc.name || "design"}.${format}`;
-    const path = await saveFile(name, bytes, [{ name: format.toUpperCase(), extensions: [format] }]);
-    if (path) s.toast(`Exported ${name}`, "success");
-  } catch (e) {
-    s.toast(`Export failed: ${(e as Error).message}`, "error");
-  }
 }
 
 /** Optimise the sewing order with the steps chosen in the flyout beside the button (Preferences keep them). */

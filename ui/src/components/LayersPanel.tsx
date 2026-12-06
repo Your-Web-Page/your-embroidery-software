@@ -808,7 +808,13 @@ export function LayersPanel() {
           { label: "Show all", kbd: `${mod}Alt+3`, run: showAll, disabled: doc.objects.every((o) => o.visible), disabledHint: "Everything is shown already" },
           { label: objs.every((o) => o.locked) ? "Unlock" : "Lock", run: () => setAll(ids, () => ({ locked: !objs.every((o) => o.locked) })) },
           "-",
-          { label: "Delete", kbd: "Del", run: () => s().deleteSelection() },
+          {
+            label: "Delete",
+            kbd: "Del",
+            run: () => s().deleteSelection(),
+            disabled: objs.some((o) => o.locked),
+            disabledHint: "Unlock the selection in Layers first — locked objects stay",
+          },
         ];
         cur.current.setMenu({ x: at.x, y: at.y, items });
       },

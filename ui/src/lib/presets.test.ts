@@ -9,7 +9,6 @@ import {
   cutterFor,
   exportChecks,
   INKSTITCH_DEFAULTS,
-  jefHoop,
   MACHINES,
   machineById,
   pickFrame,
@@ -99,58 +98,19 @@ check(pickFrame(prof, { width: 350, height: 350 })?.name === "Jumbo frame 36 × 
 const round = { name: "Ø100", width: 100, height: 100, shape: "oval" };
 check(areaFits(round, 80, 80, (w) => 40 / (w / 2)) && !areaFits(round, 80, 80), "round frames: by the stitches, else by the corners");
 
-// JEF hoop codes (pystitch get_jef_hoop_size)
-check(
-  [
-    [40, 40],
-    [120, 100],
-    [130, 190],
-    [190, 190],
-    [220, 150],
-  ]
-    .map(([w, h]) => jefHoop(w, h).name.split(" ")[0])
-    .join() === "C,A,B,SQ20,110",
-  "JEF hoop codes follow pystitch",
-);
-const stats = { stitches: 1000, width: 220, height: 150, colorChanges: 0 } as PlanStats;
-const jef = exportChecks({
-  machine: machineById("doc"),
-  frame: null,
-  format: "jef",
-  stats,
-  hoop: { name: "x", width: 300, height: 300 },
-  outsideHoop: false,
-  machineFormat: true,
-  distinctColours: 1,
-});
-check(
-  jef.some((c) => c.id === "jef" && c.level === "warn"),
-  "JEF over 200 × 200 mm warns about the 110 × 110 code",
-);
-// trims on short jumps: Brother machines cut only from their trimming length (5 mm)
-const small = { ...stats, width: 90, height: 90 } as PlanStats;
+const stats = { stitches: 1000, width: 90, height: 90, colorChanges: 0 } as PlanStats;
 const base = {
   machine: machineById("doc"),
   frame: null,
-  stats: small,
+  stats,
   hoop: { name: "x", width: 100, height: 100 },
   outsideHoop: false,
-  machineFormat: true,
-  distinctColours: 1,
 };
 const every = { kind: "trims", over: 5 } as const;
-const pes = exportChecks({ ...base, format: "pes", cuts: { cutter: every, uncut: 0, brother: 3 } });
-check(
-  pes.some((c) => c.id === "short-trims" && c.level === "warn"),
-  "PES with trims on jumps under 5 mm: warns that Brother machines may not cut them",
-);
-const dst = exportChecks({ ...base, format: "dst", cuts: { cutter: every, uncut: 0, brother: 3 } });
-check(!dst.some((c) => c.id === "short-trims"), "DST for another machine: no Brother warning");
-const brother = exportChecks({ ...base, format: "pes", cuts: { cutter: { kind: "jumps", over: 5 }, uncut: 3, brother: 3 } });
-check(
-  brother.some((c) => c.id === "hand-trims") && !brother.some((c) => c.id === "short-trims"),
-  "a machine that cuts longer jumps only: the hand trims, once",
-);
+const dst = exportChecks({ ...base, cuts: { cutter: every, uncut: 0 } });
+check(dst.some((c) => c.id === "nocolours"), "DST preflight says the file has no colours");
+const brother = exportChecks({ ...base, cuts: { cutter: { kind: "jumps", over: 5 }, uncut: 3 } });
+check(brother.some((c) => c.id === "hand-trims"), "a machine that cuts longer jumps only: the hand trims, once");
 check(
   cutterFor(machineById("brother-10x10")).kind === "jumps" && cutterFor(machineById("brother-pr10")).kind === "trims",
   "Brother one-needle machines cut jumps over 5 mm, the PR cuts every trim",

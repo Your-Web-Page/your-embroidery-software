@@ -2,11 +2,11 @@
 //! order optimisation using the same engine as the editor.
 //!
 //! ```text
-//! yes convert design.svg design.pes        # Ink/Stitch SVG → PES
-//! yes convert logo.dst logo.yes     # machine file → editable project
+//! yes convert design.svg design.dst        # Ink/Stitch SVG → DST
+//! yes convert logo.pes logo.yes            # machine file → editable project
 //! yes info design.svg                       # stitch count, colours, time, thread
 //! yes digitize photo.png out.dst --colors 6 --width 90
-//! yes optimize in.svg out.svg               # fewer colour changes & jumps
+//! yes optimize in.svg out.dst               # fewer colour changes & jumps
 //! ```
 
 use std::io::Write;
@@ -38,8 +38,19 @@ fn load(path: &str) -> Result<Document, String> {
 }
 
 fn save(doc: &Document, engine: &mut Engine, path: &str) -> Result<(), String> {
-    let bytes = io::export(doc, engine, &ext(path))?;
+    let format = ext(path);
+    // One design export format, the same as the editor. Projects stay editable
+    // and are the other file this tool may write; imports can be any format.
+    if !writes(&format) {
+        return Err(format!("the command-line tool writes DST only (or .yes projects); .{format} is import-only"));
+    }
+    let bytes = io::export(doc, engine, &format)?;
     std::fs::write(path, bytes).map_err(|e| format!("{path}: {e}"))
+}
+
+/// The files this tool may write: a DST export or an editable .yes project.
+fn writes(format: &str) -> bool {
+    io::can_write(format)
 }
 
 fn flag(args: &[String], name: &str) -> Option<String> {
@@ -131,7 +142,8 @@ fn run(args: Vec<String>) -> Result<(), String> {
         }
         Some("formats") => {
             for f in io::formats() {
-                out!("{:<12} {:<28} {}{}", f.extension, f.name, if f.can_read { "read " } else { "     " }, if f.can_write { "write" } else { "" });
+                // The tool reads every supported format and writes DST (or a .yes project).
+                out!("{:<12} {:<28} {}{}", f.extension, f.name, if f.can_read { "read " } else { "     " }, if writes(&f.extension) { "write" } else { "" });
             }
         }
         _ => {
@@ -153,6 +165,18 @@ fn main() -> ExitCode {
                 eprintln!("error: {e}");
             }
             ExitCode::FAILURE
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn writes_only_dst_and_projects() {
+        assert!(super::writes("dst"));
+        assert!(super::writes("yes"));
+        for other in ["json", "pes", "jef", "exp", "vp3", "xxx", "svg", "threadlist", "png"] {
+            assert!(!super::writes(other), ".{other} must stay import-only");
         }
     }
 }

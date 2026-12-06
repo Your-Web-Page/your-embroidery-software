@@ -1,30 +1,7 @@
-/* Output: export extras (ZIP, pictures, repeats), thread lists, element info,
+/* Output: export extras (repeats and stops), thread lists, element info,
    rebuild shapes, print sheet. Kept apart from styles.css. */
 
 /* --- export dialog ----------------------------------------------------- */
-.xp-mode {
-  margin-bottom: 2px;
-}
-.xp-formats button.pick {
-  position: relative;
-  padding-right: 22px;
-}
-.xp-formats button.pick::after {
-  content: "";
-  position: absolute;
-  top: 7px;
-  right: 7px;
-  width: 11px;
-  height: 11px;
-  border: 1.5px solid var(--border-strong);
-  border-radius: var(--r-xs);
-}
-.xp-formats button.pick.on::after {
-  border-color: var(--select);
-  background: var(--select)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2l2.2 2.2 4.8-4.8' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
-    center / 10px no-repeat;
-}
 .xp-repeat {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -43,100 +20,6 @@
 .xp-origin-row .xp-origin {
   margin-top: 0;
 }
-.xp-dpi {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: var(--fs-sm);
-}
-.xp-dpi > span {
-  flex: 1;
-  color: var(--muted);
-}
-.xp-dpi .num {
-  width: 92px;
-}
-.xp-pic {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-height: 0;
-}
-.xp-pic-box {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 220px;
-  max-height: 380px;
-  padding: 10px;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--r-lg);
-  background: var(--canvas);
-}
-.xp-pic-box.checker {
-  background-color: var(--bg-3);
-  background-image:
-    linear-gradient(45deg, var(--bg-2) 25%, transparent 25%), linear-gradient(-45deg, var(--bg-2) 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, var(--bg-2) 75%), linear-gradient(-45deg, transparent 75%, var(--bg-2) 75%);
-  background-size: 16px 16px;
-  background-position:
-    0 0,
-    0 8px,
-    8px -8px,
-    -8px 0;
-}
-.xp-pic-canvas {
-  display: block;
-  max-width: 100%;
-  max-height: 356px;
-  object-fit: contain;
-}
-.xp-pic .hint svg {
-  vertical-align: -2px;
-}
-.xp-zip {
-  border: 1px solid var(--border);
-  border-radius: var(--r-lg);
-  padding: 10px 12px;
-  background: var(--bg-3);
-}
-.xp-zip .exp-colours-head b svg {
-  vertical-align: -2px;
-}
-.xp-zip-list {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin-top: 8px;
-  max-height: 240px;
-  overflow: auto;
-}
-.xp-zip-file {
-  display: grid;
-  grid-template-columns: 1fr auto auto;
-  gap: 8px;
-  align-items: center;
-  padding: var(--sp-0-5) var(--sp-1);
-  border-radius: var(--r-md);
-  font-size: var(--fs-sm);
-}
-.xp-zip-file:hover {
-  background: var(--bg-2);
-}
-.xp-zip-file > span:first-child {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
-}
-.xp-zip-file .mini {
-  border: 0;
-  background: none;
-  color: var(--muted);
-  cursor: pointer;
-}
-
 /* --- thread list ------------------------------------------------------- */
 .tl-list {
   display: flex;

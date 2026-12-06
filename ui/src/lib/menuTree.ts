@@ -7,6 +7,20 @@ export interface FlatMenu<T> {
   item: T;
 }
 
+/**
+ * The items at a menu path (`["View", "Show"]`): the root menu's items, then
+ * the chosen submenu's, however deep it goes. Null when the path has no menu.
+ */
+export function menuAt<T extends { label: string; sub?: (T | "-")[] }>(menus: Record<string, (T | "-")[]>, path: readonly string[]): (T | "-")[] | null {
+  if (!path.length) return null;
+  let items: (T | "-")[] | null = menus[path[0]] ?? null;
+  for (let i = 1; i < path.length && items; i++) {
+    const next: T | "-" | undefined = items.find((item) => item !== "-" && item.label === path[i] && !!item.sub);
+    items = next && next !== "-" ? next.sub! : null;
+  }
+  return items;
+}
+
 /** Every leaf with the path that leads to it; separators are skipped. */
 export function flattenMenuTree<T extends { label: string; sub?: (T | "-")[] }>(menus: Record<string, (T | "-")[]>): FlatMenu<T>[] {
   const out: FlatMenu<T>[] = [];

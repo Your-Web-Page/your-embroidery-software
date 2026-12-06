@@ -63,8 +63,14 @@ fn every_machine_format_roundtrips() {
     let d = sample();
     let mut e = Engine::new();
     let n = e.plan(&d).stats(800.0, 6.0, 12.0).stitches;
-    for f in io::formats().into_iter().filter(|f| f.machine && f.can_write && f.can_read) {
-        let bytes = io::export(&d, &mut e, &f.extension).unwrap_or_else(|err| panic!("{}: {err}", f.extension));
+    for f in io::formats().into_iter().filter(|f| f.machine && f.can_read) {
+        // `formats()` advertises DST as the only product export, but the import
+        // round-trip still exercises every machine writer the engine has (HUS is read-only).
+        let bytes = match io::export(&d, &mut e, &f.extension) {
+            Ok(bytes) => bytes,
+            Err(err) if err.contains("not supported") => continue,
+            Err(err) => panic!("{}: {err}", f.extension),
+        };
         let back = io::import(&bytes, Some(&format!("x.{}", f.extension))).unwrap_or_else(|err| panic!("{}: {err}", f.extension));
         let mut e2 = Engine::new();
         let m = e2.plan(&back).stats(800.0, 6.0, 12.0).stitches;
@@ -73,6 +79,18 @@ fn every_machine_format_roundtrips() {
         assert!((0.95..1.1).contains(&ratio), "{}: {n} → {m}", f.extension);
         assert_eq!(back.objects.len(), 2, "{}: one manual object per colour block", f.extension);
     }
+}
+
+#[test]
+fn only_dst_and_projects_are_writable() {
+    assert!(io::can_write("dst") && io::can_write("yes"));
+    assert!(!io::can_write("json") && !io::can_write("pes") && !io::can_write("svg"));
+    let formats = io::formats();
+    for f in &formats {
+        let expected = f.extension == "dst" || f.extension == "yes";
+        assert_eq!(f.can_write, expected, ".{} write flag", f.extension);
+    }
+    assert!(!formats.iter().any(|f| f.machine && f.can_write && f.extension != "dst"));
 }
 
 #[test]

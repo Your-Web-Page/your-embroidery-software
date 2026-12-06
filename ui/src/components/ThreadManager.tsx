@@ -1,6 +1,6 @@
 // Thread manager: the colour sequence (sew order), the design's threads with
 // usage and chart matching, a thread chart browser, and bulk tools (match to
-// chart, merge similar, remove unused, sort, import / export palettes).
+// chart, merge similar, remove unused, sort, import palettes).
 
 import {
   ArrowDownUp,
@@ -9,7 +9,6 @@ import {
   ChevronUp,
   Copy,
   Crosshair,
-  Download,
   Link2,
   ListPlus,
   Lock,
@@ -38,7 +37,6 @@ import {
   lab,
   deltaLabel,
   duplicateThread,
-  exportPalette,
   importPalette,
   inkOn,
   mergeSimilarColours,
@@ -54,7 +52,6 @@ import {
   updateThread,
   addDesignThreadsToMine,
   clearMyThreads,
-  exportMyThreads,
   fitSequence,
   fitTargetId,
   fitThreads,
@@ -432,7 +429,7 @@ function ThreadRow({
 
 /**
  * My threads: the spools the user owns. Add them from any chart (click to
- * own / un-own), import or export a palette, then fit the design to them.
+ * own / un-own), import a palette, then fit the design to them.
  */
 function MyThreadsPanel({ selected }: { selected: Thread | null }) {
   const mine = useMyThreads();
@@ -479,14 +476,6 @@ function MyThreadsPanel({ selected }: { selected: Thread | null }) {
         </button>
         <button className="icon-btn" title="Import spools into My threads from a Thread palette (.gpl) file" onClick={doImportMine}>
           <Upload size={14} />
-        </button>
-        <button
-          className="icon-btn"
-          title={!mine.length ? "Add spools to My threads before exporting" : "Export My threads as a Thread palette (.gpl) file"}
-          disabled={!mine.length}
-          onClick={() => exportMyThreads()}
-        >
-          <Download size={14} />
         </button>
         <button
           className="icon-btn"
@@ -739,9 +728,6 @@ export function ThreadManager({ onClose }: { onClose: () => void }) {
             }}
           >
             <Upload size={15} />
-          </button>
-          <button className="icon-btn" title="Export this design's threads as a Thread palette (.gpl) file" onClick={() => exportPalette()}>
-            <Download size={15} />
           </button>
           <Btn variant="primary" onClick={onClose}>
             Done

@@ -4,7 +4,7 @@ These are the tools that take a design from "looks nice" to "sews nicely": fabri
 
 ## Fabric and thread
 
-Choose your fabric in the title bar or under **Design ▸ Fabric & thread**. The choices are Cotton, Polyester, Denim, Knit / Jersey, Piqué / Polo, Fleece, Towel / Terry, Organza / Sheer, Silk / Satin, Canvas, Leather / Vinyl, Felt and Cap / Structured. The preset adjusts the density and underlay of the whole design. Pull compensation is off by default, as in Ink/Stitch: calibrate the fabric (below) and new objects start from the pull compensation it measures. New fills get **automatic underlay**, unlike Ink/Stitch, which puts a full underlay under every fill: none in a fill too narrow for one (under 2.5 mm), only an edge run under 8 mm, the full underlay above that (the widths shift a little on stretchy and delicate fabrics). On a test design that saved 17 % of the stitches and a quarter of the needle drops in over-dense spots. The **Ink/Stitch defaults** button in a fill's settings puts Ink/Stitch's underlay back, and an SVG export writes for Ink/Stitch what each fill's underlay comes to.
+Choose your fabric in the title bar or under **Design ▸ Fabric & thread**. The choices are Cotton, Polyester, Denim, Knit / Jersey, Piqué / Polo, Fleece, Towel / Terry, Organza / Sheer, Silk / Satin, Canvas, Leather / Vinyl, Felt and Cap / Structured. The preset adjusts the density and underlay of the whole design. Pull compensation is off by default, as in Ink/Stitch: calibrate the fabric (below) and new objects start from the pull compensation it measures. New fills get **automatic underlay**, unlike Ink/Stitch, which puts a full underlay under every fill: none in a fill too narrow for one (under 2.5 mm), only an edge run under 8 mm, the full underlay above that (the widths shift a little on stretchy and delicate fabrics). On a test design that saved 17 % of the stitches and a quarter of the needle drops in over-dense spots. The **Ink/Stitch defaults** button in a fill's settings puts Ink/Stitch's underlay back.
 
 If you'd rather start from ready-made numbers, choose a **Preset** under **Design ▸ Fabric & thread**. It sets what new satins and fills start with on the chosen fabric:
 
@@ -61,7 +61,7 @@ A trim command asks the machine to cut; whether it does depends on its thread cu
 - **Cuts longer jumps only**: Brother and Baby Lock home machines cut a jump only when it is longer than their _jump stitch trimming_ length (5 mm by default, 5 to 50 mm). Their machine presets set this for you.
 - **None: snip by hand**: machines without a cutter.
 
-The jumps your machine won't cut stay on the fabric, and so does a jump without a trim (**Jump** after an object, or one in an imported design) unless the machine cuts long jumps by itself. Yes draws these jump threads as thread: dashed in the thread's colour in the stitch view, and as real thread in the realistic view, the stitch-out and exported pictures. **Finished piece** (<kbd>4</kbd>) shows the piece with them snipped off. The export dialog counts them, and the job sheet lists them under _Snip by hand_. When you export a PES with the cutter left at _Cuts every trim_, the export dialog still tells you how many jumps a Brother machine would leave uncut at its default 5 mm.
+The jumps your machine won't cut stay on the fabric, and so does a jump without a trim (**Jump** after an object, or one in an imported design) unless the machine cuts long jumps by itself. Yes draws these jump threads as thread: dashed in the thread's colour in the stitch view, and as real thread in the realistic view and the stitch-out. **Finished piece** (<kbd>4</kbd>) shows the piece with them snipped off. The export dialog counts them, and the job sheet lists them under _Snip by hand_.
 
 Turn on **View ▸ Show ▸ Jump stitches** to check the trims: the jumps the machine cuts show as dashed lines over all the stitching, a small triangle marks every cut, and a ring marks where the jump lands. Marks in amber are trims your machine leaves uncut. The vector view shows every jump this way too.
 
@@ -157,7 +157,7 @@ To sew several copies of a patch or badge at once, select the whole design and c
 
 ## Bigger than the frame
 
-**Object ▸ Divide for hoops…** cuts a design that is bigger than the hoop into sections along a grid of seams, groups each section (_Hoop 1 · top left_ …) and stitches a small registration cross at each seam corner. Sew the sections hoop by hoop, lining the next hoop up on the crosses the last one sewed. **File ▸ Export each group as ZIP…** gives you one stitch file per section for the machine (one group is enough; loose objects go in an `Ungrouped` file).
+**Object ▸ Divide for hoops…** cuts a design that is bigger than the hoop into sections along a grid of seams, groups each section (_Hoop 1 · top left_ …) and stitches a small registration cross at each seam corner. Sew the sections hoop by hoop, lining the next hoop up on the crosses the last one sewed. **File ▸ Export each group as ZIP…** gives you one DST per section for the machine (one group is enough; loose objects go in an `Ungrouped` file).
 
 If the design should fit one hooping instead, **Object ▸ Scale to fit hoop** shrinks it in proportion until it fits the frame and centres it; it never makes a design bigger, and locked or hidden objects stay where they are.
 

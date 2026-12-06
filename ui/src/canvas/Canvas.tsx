@@ -101,6 +101,8 @@ export function Canvas() {
   /** Fingers on the canvas: two of them pinch-zoom and pan it (phones, tablets). */
   const touchesRef = useRef(new Map<number, { x: number; y: number }>());
   const pinchRef = useRef<{ a: number; b: number; dist: number; mid: { x: number; y: number }; view: View } | null>(null);
+  /** The pointer that started the drag in hand: another finger lifting must not end it. */
+  const dragPointerRef = useRef<number | null>(null);
   const handlesRef = useRef<Handle[]>([]);
   const spaceRef = useRef(false);
   const rafRef = useRef(0);
@@ -1038,6 +1040,7 @@ export function Canvas() {
           view: s.view,
         };
         dragRef.current = null;
+        dragPointerRef.current = null;
         return;
       }
       if (t.size > 1) return;
@@ -1047,6 +1050,7 @@ export function Canvas() {
     } catch {
       /* synthetic or already-released pointer */
     }
+    dragPointerRef.current = e.pointerId;
     const p = toMm(e);
     const tol = 6 / s.view.scale;
     if (e.button === 2) rightRef.current = { x: e.clientX, y: e.clientY, moved: false };
@@ -1139,6 +1143,9 @@ export function Canvas() {
         return;
       }
     }
+    // A second finger moving during the first finger's drag must not steer it:
+    // the drag belongs to the pointer that started it.
+    if (dragPointerRef.current !== null && e.pointerId !== dragPointerRef.current) return;
     const p = toMm(e);
     if (s.showDensity) setDensityHover(p);
     const d = dragRef.current;
@@ -1350,8 +1357,13 @@ export function Canvas() {
       // a finger of the pinch lifted: the gesture is over, no stitch is placed
       if (pinch.a === e.pointerId || pinch.b === e.pointerId) pinchRef.current = null;
       dragRef.current = null;
+      dragPointerRef.current = null;
       return;
     }
+    // A second finger can touch down and lift while the first is still editing:
+    // only the pointer that started the drag may finish it.
+    if (dragPointerRef.current !== null && e.pointerId !== dragPointerRef.current) return;
+    dragPointerRef.current = null;
     const d = dragRef.current;
     dragRef.current = null;
     // the drag's transform is done: the plan follows the document again

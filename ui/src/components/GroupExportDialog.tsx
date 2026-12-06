@@ -1,40 +1,30 @@
-// File ▸ Export each group: one stitch file per top-level group in a ZIP.
+// File ▸ Export each group: one DST per top-level group in a ZIP.
 // The groups Divide for hoops makes ("Hoop 1 · top left") become one file per
-// hoop, each holding that section's objects and thread colours; any other
-// grouping of the design works the same way.
+// hoop, each holding that section's objects; any other grouping of the design
+// works the same way.
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { FileArchive } from "lucide-react";
-import { engine } from "../engine/client";
-import { exportSections, isMachineFormat } from "../lib/exportFiles";
+import { exportSections, sectionsZipName } from "../lib/exportFiles";
+import { dstFileName, EXPORT_FORMAT_HINT, EXPORT_FORMAT_LABEL } from "../lib/exportPolicy";
 import { designSections, sectionFileBase } from "../lib/sections";
 import { uniqueNames } from "../lib/zip";
-import { safeSetItem } from "../lib/storage";
 import { useStore } from "../store";
-import type { FormatInfo } from "../types";
-import { Dialog, Btn, SelectBox } from "./ui";
+import { Dialog, Btn } from "./ui";
 
 export function GroupExportDialog({ onClose }: { onClose: () => void }) {
   const doc = useStore((s) => s.doc);
   const sections = useMemo(() => designSections(doc), [doc]);
-  const [formats, setFormats] = useState<FormatInfo[]>([]);
-  useEffect(() => {
-    engine.formats().then(setFormats);
-  }, []);
-  const machine = formats.filter((f) => f.canWrite && isMachineFormat(f.extension));
-  const [fmt, setFmt] = useState(() => localStorage.getItem("yes.format") ?? "pes");
-  useEffect(() => {
-    if (machine.length && !machine.some((f) => f.extension === fmt)) setFmt(machine[0].extension);
-  }, [machine, fmt]);
-  const pesVersion = localStorage.getItem("yes.pesVersion") === "6" ? 6 : 1;
   const name = doc.name || "design";
   // the ZIP's own naming, so the list shows exactly the files it writes
-  const files = useMemo(() => uniqueNames(sections.map((s) => sectionFileBase(name, s))).map((base) => `${base}.${fmt}`), [sections, name, fmt]);
+  const files = useMemo(
+    () => uniqueNames(sections.map((s) => sectionFileBase(name, s))).map(dstFileName),
+    [sections, name],
+  );
   const none = !sections.length;
   const doExport = () => {
-    safeSetItem("yes.format", fmt);
     onClose();
-    void exportSections(fmt, { pesVersion }, name);
+    void exportSections(name);
   };
   return (
     <Dialog
@@ -45,7 +35,7 @@ export function GroupExportDialog({ onClose }: { onClose: () => void }) {
         <>
           <div className="spacer" />
           <Btn onClick={onClose}>Cancel</Btn>
-          <Btn variant="primary" disabled={none || !machine.length} onClick={doExport} title={none ? "The design has no groups to split" : undefined}>
+          <Btn variant="primary" disabled={none} onClick={doExport} title={none ? "The design has no groups to split" : undefined}>
             <FileArchive size={14} /> Export {none ? "" : `${sections.length} file${sections.length === 1 ? "" : "s"}`}
           </Btn>
         </>
@@ -57,7 +47,7 @@ export function GroupExportDialog({ onClose }: { onClose: () => void }) {
             This design has no groups to split. <b>Object ▸ Divide for hoops…</b> cuts a design that is bigger than the frame into hoop-sized sections and
             groups each one; grouping objects by hand (<b>Object ▸ Group</b>) works too.
           </p>
-          <p className="hint">Each group then becomes a stitch file of its own in the ZIP, named after the group.</p>
+          <p className="hint">Each group then becomes a DST of its own in the ZIP, named after the group.</p>
           <Btn
             onClick={() => {
               onClose();
@@ -73,23 +63,15 @@ export function GroupExportDialog({ onClose }: { onClose: () => void }) {
             <b>
               {sections.length} file{sections.length === 1 ? "" : "s"}
             </b>{" "}
-            — one per group, each with that group's objects and thread colours; objects no group holds go in an <b>Ungrouped</b> file. A shop sewing a big
+            — one per group, each with that group's objects; objects no group holds go in an <b>Ungrouped</b> file. A shop sewing a big
             design hoop by hoop gets the file for each hooping.
           </p>
           <div className="row" style={{ marginBottom: 10 }}>
-            <label className="grow" htmlFor="ge-format">
-              Format
-            </label>
-            <SelectBox id="ge-format" value={fmt} onChange={(e) => setFmt(e.target.value)}>
-              {machine.map((f) => (
-                <option key={f.extension} value={f.extension}>
-                  .{f.extension.toUpperCase()} — {f.name}
-                </option>
-              ))}
-            </SelectBox>
+            <span className="grow">Format</span>
+            <b title={EXPORT_FORMAT_HINT}>{EXPORT_FORMAT_LABEL}</b>
           </div>
           <div className="hint" style={{ marginBottom: 4 }}>
-            Saved as <b>{name}_groups.zip</b>:
+            Saved as <b>{sectionsZipName(name)}</b>:
           </div>
           <ol className="ge-files">
             {files.map((f, i) => (

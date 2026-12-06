@@ -6,10 +6,10 @@
 Yes. It's open source under the GPL-3.0-or-later, the same licence as Ink/Stitch, whose algorithms it builds on.
 
 **Which embroidery machines does it work with?**
-Any machine that reads one of its formats. That covers Brother and Baby Lock (PES), Janome and Elna (JEF), Tajima and most commercial machines (DST), Melco and Bernina (EXP), Pfaff and Husqvarna Viking (VP3), Singer (XXX), Barudan (U01) and more. See [Export and print](Export-and-Print.md).
+Designs leave Yes as **DST**, the common commercial format read by Tajima and most commercial machines, and by Brother, Janome, Melco, Pfaff, Singer, Barudan and others through their software or a USB stick. For files from elsewhere, Yes **imports** PES, PEC, JEF, EXP, VP3, XXX, U01, TBF, SEW and many more — only the export is limited to DST. See [Export and print](Export-and-Print.md).
 
 **Can I open my Ink/Stitch designs?**
-Yes. Ink/Stitch SVGs open with their stitch settings, and **File ▸ Export Ink/Stitch SVG** goes the other way.
+Yes. Ink/Stitch SVGs open with their stitch settings. Yes does not write SVG: every design export is DST.
 
 **Can I open embroidery files I bought?**
 Yes reads 40 machine formats. Machine files only contain stitches, not shapes, so you can recolour, resize a little, combine and re-export them. For real editing, **Path ▸ Convert ▸ Rebuild shapes from stitches…** turns the stitches back into editable shapes.
@@ -28,7 +28,7 @@ Yes only includes content it may share with everyone, including people who sell 
 **Where is my work saved?**
 In the desktop app, **Save** writes a `.yes` file wherever you choose, and saves back to it next time. In the browser, Yes also **autosaves** the current design in the browser's storage, so it's still there when you come back. Autosave can be turned off, and the autosaved design cleared, under **Preferences ▸ Files & data**. Save a `.yes` file for anything you want to keep.
 
-**I exported a PES/DST. Why can't I edit my lettering in it any more?**
+**I exported a DST. Why can't I edit my lettering in it any more?**
 Machine files hold only stitches. Keep the `.yes` project. It keeps every shape, setting and text editable.
 
 ## On the machine
@@ -36,12 +36,12 @@ Machine files hold only stitches. Keep the `.yes` project. It keeps every shape,
 **My machine doesn't show the design, or rejects the file.**
 
 - Check that the design fits your machine's hoop. The Export dialog warns you if it doesn't.
-- Pick the format your machine expects. For PES, try **PES version v1 · Brother colours**, which every Brother machine reads.
-- Some formats limit the number of colours. SEW is one, and the pre-flight check suggests merging colours or using JEF.
-- Choose the right machine in the Export dialog's **Machine** section.
+- The export is always DST. Check that your machine or its software reads DST; the Export dialog warns when the chosen machine profile says it does not.
+- DST stores no thread colours. The machine stops at every colour change; load the threads in the dialog's colour sequence. If your machine expects another format, import the DST into the software that came with it and save there.
+- Choose the right machine in the Export dialog's **Machine** section, and check its stitch and colour-change limits.
 
 **The colours on my machine's screen are different.**
-PES v1 describes colours as entries of Brother's thread table, so the machine shows the nearest Brother thread. Use **PES v6 · exact threads** to store your actual threads (newer machines only). DST stores no colours at all.
+DST stores no thread colours at all. The machine stops at every colour change and asks for the next thread; the Export dialog lists them in that order. Load the spool it asks for rather than expecting the screen to show your exact thread. The `.yes` project keeps the real threads for editing.
 
 **The stitching puckers or the fabric shows through.**
 

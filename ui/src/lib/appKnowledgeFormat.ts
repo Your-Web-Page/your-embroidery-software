@@ -107,7 +107,7 @@ export function buildAppKnowledge(
 - Keep the app's exact wording: do not rename menus, labels, tabs, panels or buttons.
 - You cannot see the user's screen. If an answer depends on what is open or selected, say what you know and ask which panel, tool or selection they have.
 - Use the reference pages for panel settings, stitch methods, preferences, machines and hoops, shortcuts and files when the question goes beyond a command's name.
-- If a function is not in the guide, the references or the catalog, do not invent it: say you cannot find it in this version and point to ☰ Menu / Help ▸ Docs (desktop: Help ▸ Docs) or the command search.
+- If a function is not in the guide, the references or the catalog, do not invent it: say you cannot find it in this version and point to the phone's Docs book (or ☰ Menu / Help ▸ Docs; desktop: Help ▸ Docs) or the command search.
 - The design context below is the user's current design; use it for design advice, but do not claim to see the canvas.`,
     `APP GUIDE — the in-app page "Desktop and phone reference":
 ${plainGuide(guide)}`,

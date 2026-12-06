@@ -7,6 +7,7 @@ import { Digitize, Spool } from "../icons/stitch";
 import { useEffect, useState, type ReactNode } from "react";
 import { aiLabel, aiSetup, type AiSetup } from "../lib/ai";
 import { machineById } from "../lib/machines";
+import { EXPORT_FORMAT_LABEL, EXPORT_FORMAT_NOTE } from "../lib/exportPolicy";
 import { MachineOptions } from "./MachineOptions";
 import { DownloadsPanel } from "./DownloadsPanel";
 import { ACCENTS, APP_COLOR, DEFAULT_PREFS } from "../lib/prefs";
@@ -20,27 +21,6 @@ import { dpiOf, pxPerMm, validCalibration } from "../lib/screen";
 const IS_MAC = typeof navigator !== "undefined" && navigator.platform.toLowerCase().includes("mac");
 const MOD_LABEL = IS_MAC ? "⌘" : "Ctrl+";
 const CTRL_WORD = IS_MAC ? "⌘" : "Ctrl";
-
-const EXPORT_FORMATS: [string, string][] = [
-  ["pes", ".PES — Brother, Baby Lock"],
-  ["dst", ".DST — Tajima (universal)"],
-  ["jef", ".JEF — Janome, Elna"],
-  ["exp", ".EXP — Melco, Bernina"],
-  ["vp3", ".VP3 — Pfaff, Husqvarna Viking"],
-  ["xxx", ".XXX — Singer, Compucon"],
-  ["pec", ".PEC — Brother (stitches only)"],
-  ["u01", ".U01 — Barudan"],
-  ["tbf", ".TBF — Tajima (with colours)"],
-  ["sew", ".SEW — Janome (older machines)"],
-  ["gcode", ".GCODE — DIY machines (G-code)"],
-  ["csv", ".CSV — Stitch list (spreadsheet)"],
-  ["txt", ".TXT — Stitch list (text)"],
-  ["col", ".COL — Thread colours (text)"],
-  ["edr", ".EDR — Thread colours (EDR)"],
-  ["inf", ".INF — Thread colours (Viking, Pfaff)"],
-  ["svg", ".SVG — Ink/Stitch SVG"],
-  ["yes", ".YES — Your Embroidery Software project"],
-];
 
 type Tab = "appearance" | "canvas" | "export" | "threads" | "digitizer" | "downloads" | "files" | "keys";
 const TABS: { id: Tab; label: string; icon: ReactNode }[] = [
@@ -214,33 +194,16 @@ function CanvasPrefs() {
 }
 
 function ExportPrefs() {
-  const [fmt, setFmt] = useStored("yes.format", "pes");
-  const [pes, setPes] = useStored("yes.pesVersion", "1");
   const [mid, setMid] = useStored("yes.machine", "doc");
   const [frame, setFrame] = useStored("yes.frame", "");
   const machine = machineById(mid);
   return (
     <>
-      <Section title="Export" hint="The export dialog starts with this format and remembers what you choose there.">
-        <Row label="Format" title="Default file format selected when you open the Export dialog">
-          <SelectBox value={fmt} onChange={(e) => setFmt(e.target.value)}>
-            {EXPORT_FORMATS.map(([f, label]) => (
-              <option key={f} value={f}>
-                {label}
-              </option>
-            ))}
-          </SelectBox>
+      <Section title="Export" hint="Every design leaves as a DST; all supported embroidery formats still import.">
+        <Row label="Format" title="The only export format">
+          <b>{EXPORT_FORMAT_LABEL}</b>
         </Row>
-        <Row label="PES version" title="Which PES format version to write for Brother and Baby Lock machines">
-          <Seg
-            value={pes}
-            onChange={setPes}
-            options={[
-              ["1", "v1 · Brother colours", "Maps colours to Brother's thread table — compatible with every Brother and Baby Lock machine"],
-              ["6", "v6 · exact threads", "Stores exact thread brands, codes and names for newer machines and software"],
-            ]}
-          />
-        </Row>
+        <p className="hint">{EXPORT_FORMAT_NOTE}</p>
       </Section>
       <Section
         title="Machine for new designs"

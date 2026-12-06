@@ -16,6 +16,23 @@ export function DocsDialog({ onClose }: { onClose: () => void }) {
   const [back, setBack] = useState<string[]>([]);
   const [at, setAt] = useState<string | null>(null);
   const body = useRef<HTMLDivElement>(null);
+  const guide = useRef<HTMLDivElement>(null);
+  const wideSearch = useRef<HTMLInputElement>(null);
+  const returnTo = useRef<HTMLElement | null>(null);
+  // On a phone or a tablet, opening the guide must not raise the keyboard over
+  // the page: focus the page itself, and leave its search for when it is wanted.
+  // A mouse on a wide window can type at once, if the layout shows that search.
+  useEffect(() => {
+    returnTo.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const fine = window.matchMedia?.("(hover: hover) and (pointer: fine)").matches ?? false;
+    if (fine && wideSearch.current?.offsetParent) wideSearch.current.focus();
+    else guide.current?.closest<HTMLElement>(".dialog-body")?.focus();
+    // closing the guide puts the keyboard or reader back on the button that opened it
+    return () => {
+      returnTo.current?.focus();
+      returnTo.current = null;
+    };
+  }, []);
   const query = q.trim().toLowerCase();
   const words = query ? query.split(/\s+/) : [];
   const pages = useMemo(
@@ -53,9 +70,9 @@ export function DocsDialog({ onClose }: { onClose: () => void }) {
   };
   return (
     <Dialog wide title="Documentation" onClose={onClose}>
-      <div className="docs">
+      <div className="docs" ref={guide}>
         <div className="docs-compact">
-          <TextInput placeholder="Search the guide…" value={q} autoFocus onChange={(e) => setQ(e.target.value)} aria-label="Search the guide" />
+          <TextInput placeholder="Search the guide…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search the guide" />
           <select className="docs-picker" value={shown?.id ?? ""} onChange={(e) => open(e.target.value)} aria-label="Guide page">
             {pages.length ? (
               pages.map((p) => (
@@ -70,10 +87,10 @@ export function DocsDialog({ onClose }: { onClose: () => void }) {
         </div>
         <aside className="docs-list">
           <TextInput
+            ref={wideSearch}
             className="docs-search"
             placeholder="Search the guide…"
             value={q}
-            autoFocus
             onChange={(e) => setQ(e.target.value)}
             aria-label="Search the guide"
           />

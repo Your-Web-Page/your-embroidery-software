@@ -176,10 +176,24 @@
 }
 .cal-download {
   display: flex;
+  align-items: center;
   gap: var(--sp-1-5);
 }
 .cal-download .select {
   height: 26px;
+}
+.cal-format {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 var(--sp-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--bg-3);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.02em;
 }
 .cal-side .hint {
   padding: 0;

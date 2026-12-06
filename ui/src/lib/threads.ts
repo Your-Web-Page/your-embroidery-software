@@ -1,7 +1,7 @@
 // Thread colours: colour difference maths, thread charts,
 // recent colours, usage / sew sequence, thread operations (merge, replace,
-// merge similar, import / export palettes) and the display colouring of
-// stitches (thread, sequence, monochrome, focus on one colour).
+// merge similar, import palettes) and the display colouring of stitches
+// (thread, sequence, monochrome, focus on one colour).
 
 import { useEffect, useState } from "react";
 import { engine } from "../engine/client";
@@ -9,7 +9,7 @@ import { useStore } from "../store";
 import { FLAG, type PlanData, type StitchDocument, type Thread, type ThreadSource } from "../types";
 import { objectBounds, uid } from "./geometry";
 import { DEFAULT_MATCH, rankCandidates, solveMatch, type MatchCandidate, type MatchContext, type MatchOptions, type MatchThread } from "./threadMatch";
-import { openFile, saveFile } from "./platform";
+import { openFile } from "./platform";
 import { installedItems, onDownloadsChange, storedChart } from "./downloadStore";
 
 const store = () => useStore.getState();
@@ -22,7 +22,7 @@ export type { Lab } from "./colorMath";
 import { hexToRgb, rgbToHex, normHex, lab, deltaE, type Lab } from "./colorMath";
 import { remapThreads, threadsOf } from "./copies";
 import { loadJson, safeSetItem } from "./storage";
-import { bySewOrder, chartIdFor, myThreadsGpl, ownedKey, paletteBrand, similarMerges, spoolsOfPalette, type ParsedPalette } from "./threadTools";
+import { bySewOrder, chartIdFor, ownedKey, paletteBrand, similarMerges, spoolsOfPalette, type ParsedPalette } from "./threadTools";
 export { colourEdit, ownedKey } from "./threadTools";
 
 export const hexDeltaE = (a: string, b: string) => deltaE(lab(a), lab(b));
@@ -166,14 +166,10 @@ export function addDesignThreadsToMine(): number {
 export async function importMyThreads(): Promise<number> {
   const f = await openFile([{ name: "Thread palette", extensions: ["gpl"] }]);
   if (!f) return 0;
-  // a Yes export names each spool's name, code and brand (the engine reads them back, `brands`)
+  // a My threads palette names each spool's name, code and brand (the engine reads them back, `brands`)
   const pal = (await engine.parsePalette(new TextDecoder().decode(f.bytes))) as ParsedPalette;
   return addMyThreads(spoolsOfPalette(pal, f.name));
 }
-export async function exportMyThreads() {
-  await saveFile("my-threads.gpl", new TextEncoder().encode(myThreadsGpl(myThreads())), [{ name: "Thread palette", extensions: ["gpl"] }]);
-}
-
 let charts: ChartMeta[] = [...localMeta(), ...BUILTIN];
 const chartListeners = new Set<() => void>();
 const setCharts = (list: ChartMeta[]) => {
@@ -753,16 +749,6 @@ export function moveThread(id: string, delta: number) {
     threads.splice(j, 0, t);
     return { ...d, threads };
   });
-}
-
-export async function exportPalette() {
-  const d = store().doc;
-  const lines = ["GIMP Palette", `Name: ${d.name || "Yes design"}`, "Columns: 4", "#"];
-  for (const t of d.threads) {
-    const [r, g, b] = hexToRgb(t.color);
-    lines.push(`${String(r).padStart(3)} ${String(g).padStart(3)} ${String(b).padStart(3)}\t${t.name}\t${t.code}`);
-  }
-  await saveFile(`${d.name || "design"}-threads.gpl`, new TextEncoder().encode(lines.join("\n") + "\n"), [{ name: "Thread palette", extensions: ["gpl"] }]);
 }
 
 /** Add the colours of a .gpl palette as design threads. */

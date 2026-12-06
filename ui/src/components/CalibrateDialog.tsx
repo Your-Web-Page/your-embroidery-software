@@ -23,11 +23,11 @@ import {
   type Measurements,
   type PieceId,
 } from "../lib/calibration";
-import { MACHINES, machineById } from "../lib/machines";
+import { dstFileName, EXPORT_FORMAT, EXPORT_FORMAT_LABEL } from "../lib/exportPolicy";
 import { FABRICS, fabricInfo } from "../lib/materials";
 import { saveFile } from "../lib/platform";
 import { useStore } from "../store";
-import type { Fabric, FormatInfo, PlanData } from "../types";
+import type { Fabric, PlanData } from "../types";
 import { CheckBox, Dialog, Btn, SelectBox, TextInput } from "./ui";
 
 type Step = 0 | 1 | 2;
@@ -64,17 +64,10 @@ export function CalibrateDialog({ onClose }: { onClose: () => void }) {
     };
   }, [swatch]);
 
-  const [formats, setFormats] = useState<FormatInfo[]>([]);
-  const hasMachine = MACHINES.some((m) => m.id === doc.machine.profile);
-  const machine = machineById(hasMachine ? doc.machine.profile! : "doc");
-  const [fmt, setFmt] = useState(() => machine.formats[0] ?? localStorage.getItem("yes.format") ?? "pes");
-  useEffect(() => {
-    engine.formats().then((f) => setFormats(f.filter((x) => x.machine && x.canWrite)));
-  }, []);
   const download = async () => {
     try {
-      const bytes = await engine.export(swatch, fmt);
-      const path = await saveFile(`calibration-${fabric}.${fmt}`, bytes, [{ name: fmt.toUpperCase(), extensions: [fmt] }]);
+      const bytes = await engine.exportDst(swatch);
+      const path = await saveFile(dstFileName(`calibration-${fabric}`), bytes, [{ name: EXPORT_FORMAT.toUpperCase(), extensions: [EXPORT_FORMAT] }]);
       if (path !== null) useStore.getState().toast(`Saved the ${fabricInfo(fabric).label.toLowerCase()} swatch`, "success");
     } catch (e) {
       useStore.getState().toast(`The swatch couldn't be saved: ${(e as Error).message}`, "error");
@@ -217,20 +210,15 @@ export function CalibrateDialog({ onClose }: { onClose: () => void }) {
               </li>
             </ul>
             <div className="cal-download">
-              <SelectBox value={fmt} onChange={(e) => setFmt(e.target.value)} title="File format for the swatch: pick one your machine reads">
-                {(formats.length ? formats : [{ extension: fmt, name: fmt.toUpperCase() } as FormatInfo]).map((f) => (
-                  <option key={f.extension} value={f.extension} title={f.name}>
-                    {f.extension.toUpperCase()}
-                    {hasMachine && machine.formats.includes(f.extension) ? ` · ${machine.brand || machine.name}` : ""}
-                  </option>
-                ))}
-              </SelectBox>
+              <span className="cal-format" title="Tajima — every machine">
+                {EXPORT_FORMAT_LABEL}
+              </span>
               <Btn variant="primary" onClick={download}>
                 <Download size={13} /> Download swatch
               </Btn>
             </div>
             <p className="hint">
-              It uses this design's thread weight and machine settings. Take it out of the hoop and let it rest a minute before you measure.
+              Saved as a DST. It uses this design's thread weight and machine settings. Take it out of the hoop and let it rest a minute before you measure.
             </p>
           </div>
         </div>

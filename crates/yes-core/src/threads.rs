@@ -22,8 +22,8 @@ pub struct Palette {
 }
 
 /// A comment before an entry with its exact name, code and brand
-/// (tab-separated), written by yes's "My threads" export: a collection mixes
-/// brands, and a name or code alone can't be told apart on the entry line
+/// (tab-separated), as older Yes "My threads" palettes wrote them: a collection
+/// mixes brands, and a name or code alone can't be told apart on the entry line
 /// ("Red 2" without a code, codes without digits). Other programs (GIMP,
 /// Ink/Stitch) skip it as a comment and read the entry line as usual.
 pub const YES_ENTRY: &str = "# yes:";
@@ -242,7 +242,7 @@ mod tests {
         assert!(p.brands.is_empty(), "a plain palette names no brands");
     }
 
-    /// The text yes's "My threads" export writes (ui/src/lib/gpl.ts, myThreadsGpl).
+    /// A My threads palette from an older Yes version still imports.
     #[test]
     fn gpl_my_threads_round_trip() {
         let text = "GIMP Palette\nName: My threads\nColumns: 4\n# RGB Value\tColor Name Number\n\

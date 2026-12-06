@@ -38,7 +38,7 @@ Users care about what their embroidery machine will sew, not which algorithm, JS
 
 - **Never leak implementation origins in tooltips or headings:** omit `(Ink/Stitch …)`, `(from its source)`, `(font.json: reversible false)`, `(horiz_adv_x_space, px)`, `(the font's default_variant)`, `(Kopf & Lischinski)`, `(flow-based difference of Gaussians)`, `MobileSAM`, `DexiNed`, `Informative Drawings`, `Tesseract`, or forum thread citations.
 - **Mention Ink/Stitch only where interoperability genuinely matters to the user:**
-  - Opening or exporting Ink/Stitch-compatible SVGs (`Export Ink/Stitch SVG`)
+  - Opening Ink/Stitch-compatible SVGs (the design export itself is DST)
   - Importing an Ink/Stitch font folder (`Import Ink/Stitch font…`)
   - Choosing the `Ink/Stitch` defaults preset (when matching Ink/Stitch stitch output)
   - Linking to `Help ▸ Ink/Stitch documentation` and attribution in `About` / `Licences`

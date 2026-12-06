@@ -1,9 +1,9 @@
 // Thread logic without app state (lib/threads.ts has the store-level
-// operations): the My threads palette file, ids of installed charts, editing a
-// spool's colour, merging similar colours and the sew order of threads.
+// operations): reading a My threads palette, ids of installed charts, editing
+// a spool's colour, merging similar colours and the sew order of threads.
 
 import type { DesignObject } from "../types";
-import { deltaE, hexToRgb, lab, rgbToHex } from "./colorMath";
+import { deltaE, lab, rgbToHex } from "./colorMath";
 import { threadsOf } from "./copies";
 
 /** Identity of a spool: brand, code and colour. */
@@ -11,7 +11,7 @@ export const ownedKey = (t: { brand?: string; code?: string; color: string }) =>
   `${(t.brand ?? "").toLowerCase()}|${(t.code ?? "").toLowerCase()}|${t.color.toLowerCase()}`;
 
 // ---------------------------------------------------------------------------
-// My threads as a GIMP palette
+// My threads palette import
 
 interface Spool {
   name: string;
@@ -20,36 +20,11 @@ interface Spool {
   color: string;
 }
 
-/**
- * Before each entry: its exact name, code and brand, tab-separated (read by
- * the engine's parse_gpl, crates/yes/src/threads.rs). The collection mixes
- * brands, and the entry line alone ("name code", as Ink/Stitch writes it)
- * can't tell a name ending in a number from a code; GIMP and Ink/Stitch skip
- * it as a comment.
- */
-export const FILEIUM_ENTRY = "# Yes:";
-
-const field = (s: string | undefined) => (s ?? "").replace(/[\t\r\n]+/g, " ").trim();
-const pad = (n: number) => String(n).padStart(3);
-
-/** The My threads collection as a .gpl file that reads back as it was. */
-export function myThreadsGpl(list: Spool[]): string {
-  const lines = ["GIMP Palette", "Name: My threads", "Columns: 4", "# RGB Value\tColor Name Number"];
-  for (const t of list) {
-    const [r, g, b] = hexToRgb(t.color);
-    const [name, code, brand] = [field(t.name), field(t.code), field(t.brand)];
-    lines.push(`${FILEIUM_ENTRY}\t${name}\t${code}\t${brand}`);
-    // the entry as Ink/Stitch writes its charts: rgb, then "name code"
-    lines.push(`${pad(r)}\t${pad(g)}\t${pad(b)}\t${[name, code].filter(Boolean).join(" ")}`);
-  }
-  return lines.join("\n") + "\n";
-}
-
 /** A palette as the engine parses it (parsePalette). */
 export interface ParsedPalette {
   name: string;
   entries: { name: string; code: string; rgb: [number, number, number] }[];
-  /** Per entry: the brand a Yes export names (null: none — the palette's name is the brand). */
+  /** Per entry: the brand the palette names (null: none — the palette's name is the brand). */
   brands?: (string | null)[];
 }
 

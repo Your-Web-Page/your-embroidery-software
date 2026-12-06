@@ -11,7 +11,7 @@ On the left are the threads your design uses, in sew order, with each one's stit
 On the right are two tabs:
 
 - **Thread charts**: 75 charts from Ink/Stitch, covering Madeira, Isacord, Brother, Janome, Gunold, Robison-Anton and more, plus Madeira Cotona charts. Search by name or code, or pick a colour to replace the selected thread. **164 more charts** from the Embroidery Nerds thread database are an optional download. Their author hasn't published a licence, so Yes can't include them, but **Preferences ▸ Downloads** fetches them from the author's repository in one click. Until then the chart menu shows a reminder.
-- **My threads**: the spools you actually own. Add them from any chart, or add all of the design's threads in one click. You can export them as a `.gpl` palette.
+- **My threads**: the spools you actually own. Add them from any chart, or add all of the design's threads in one click.
 
 **Fit threads to…** swaps every colour in the design for the closest thread you have, either from _My threads_ or from a chart. Colours are compared the way your eye sees them (CIEDE2000), not by raw RGB values.
 
@@ -21,8 +21,8 @@ On the right are two tabs:
 - **Match all to** the last chart you used
 - **Merge similar colours**: join threads that are nearly the same, to save colour changes
 - **Remove unused threads** and **Sort threads by sew order**
-- **Palette ▸ Import thread palette / Export thread palette** for `.gpl` palettes (Inkscape and GIMP use them too)
-- **Thread list ▸ Apply thread list…** takes the colours from a TXT, COL, EDR or INF thread list, so you can match a file someone sent you. **Export thread list (TXT)…** writes your own list.
+- **Palette ▸ Import thread palette** for `.gpl` palettes (Inkscape and GIMP use them too)
+- **Thread list ▸ Apply thread list…** takes the colours from a TXT, COL, EDR or INF thread list, so you can match a file someone sent you. These are imports; Yes does not write a thread list or palette.
 
 ## The bottom bar
 

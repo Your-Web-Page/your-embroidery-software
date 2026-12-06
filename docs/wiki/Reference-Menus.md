@@ -22,9 +22,8 @@ Shortcuts are written for Windows and Linux. On macOS, use <kbd>⌘</kbd> instea
 | Save                          | <kbd>Ctrl</kbd>+<kbd>S</kbd>                  | Saves the editable `.yes` project                                                                                                                                                      |
 | Save as…                      | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> | Saves a copy under another name                                                                                                                                                        |
 | Yes Cloud…                    | —                                             | Shows your account, saves this design to the server, and opens or deletes saved designs. See [Yes Cloud](Yes-Cloud.md)                                                                 |
-| Export embroidery…            | <kbd>Ctrl</kbd>+<kbd>E</kbd>                  | Opens the Export dialog for machine files, pictures and ZIP bundles                                                                                                                    |
-| Export each group as ZIP…     | —                                             | Writes one stitch file per top-level group in one ZIP (divided designs, colourways, customers)                                                                                         |
-| Export Ink/Stitch SVG         | —                                             | Writes an SVG with Ink/Stitch's stitch attributes for Inkscape                                                                                                                         |
+| Export embroidery…            | <kbd>Ctrl</kbd>+<kbd>E</kbd>                  | Opens the Export dialog; the design is written as DST                                                                                                                                    |
+| Export each group as ZIP…     | —                                             | Writes one DST per top-level group in one ZIP (divided designs, colourways, customers)                                                                                                  |
 | Print / PDF…                  | <kbd>Ctrl</kbd>+<kbd>P</kbd>                  | Opens the print dialog for client and operator job sheets                                                                                                                              |
 
 ## Edit
@@ -34,7 +33,7 @@ Shortcuts are written for Windows and Linux. On macOS, use <kbd>⌘</kbd> instea
 | Undo                                  | <kbd>Ctrl</kbd>+<kbd>Z</kbd>                                                  | Steps back one change                                                                        |
 | Redo                                  | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> or <kbd>Ctrl</kbd>+<kbd>Y</kbd> | Reapplies the last undone change                                                             |
 | History…                              | —                                                                             | Lists the changes since the design opened, up to the last 100; click a step to go back to it |
-| Cut                                   | <kbd>Ctrl</kbd>+<kbd>X</kbd>                                                  | Removes the selection and puts it on the clipboard                                           |
+| Cut                                   | <kbd>Ctrl</kbd>+<kbd>X</kbd>                                                  | Removes the unlocked selection and puts it on the clipboard; unlock a locked object first    |
 | Copy                                  | <kbd>Ctrl</kbd>+<kbd>C</kbd>                                                  | Copies the selection, including between windows                                              |
 | Paste                                 | <kbd>Ctrl</kbd>+<kbd>V</kbd>                                                  | Pastes with a small offset so the copy doesn't hide the original                             |
 | Paste in place                        | —                                                                             | Pastes at the exact original position                                                        |
@@ -42,7 +41,7 @@ Shortcuts are written for Windows and Linux. On macOS, use <kbd>⌘</kbd> instea
 | Duplicate                             | <kbd>Ctrl</kbd>+<kbd>D</kbd>                                                  | Makes an independent copy of the selection                                                   |
 | Clone (linked copy)                   | <kbd>Alt</kbd>+<kbd>D</kbd>                                                   | Makes a copy that stays in sync with the original's shape and stitch settings                |
 | Unlink clone                          | —                                                                             | Turns the selected clone into an ordinary object                                             |
-| Delete                                | <kbd>Delete</kbd> or <kbd>Backspace</kbd>                                     | Deletes the selection                                                                        |
+| Delete                                | <kbd>Delete</kbd> or <kbd>Backspace</kbd>                                     | Deletes the selection; locked objects stay and must be unlocked in Layers first             |
 | Select all                            | <kbd>Ctrl</kbd>+<kbd>A</kbd>                                                  | Selects every unlocked, visible object (with the node tool: every point)                     |
 | Select same ▸ Colour                  | —                                                                             | Selects every object using the same thread colour                                            |
 | Select same ▸ Stitch type             | —                                                                             | Selects every object of the same stitch type                                                 |
@@ -140,9 +139,7 @@ Shortcuts are written for Windows and Linux. On macOS, use <kbd>⌘</kbd> instea
 | Remove unused threads                                 | Deletes palette entries no object uses                         |
 | Sort threads by sew order                             | Orders the palette the way the machine sews it                 |
 | Palette ▸ Import thread palette (.gpl)…               | Reads a GIMP/Inkscape thread palette                           |
-| Palette ▸ Export thread palette (.gpl)…               | Writes a GIMP/Inkscape thread palette                          |
 | Thread list ▸ Apply thread list (TXT, COL, EDR, INF)… | Restores real colours to a stitch file from its companion list |
-| Thread list ▸ Export thread list (TXT)…               | Writes a printable list of the threads in sew order            |
 
 ## View
 

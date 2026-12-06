@@ -92,11 +92,11 @@ const TOPICS: Topic[] = [
     desktop: "Edit ▸ Preferences…",
     phone: "☰ Menu ▸ Edit ▸ Preferences…",
   },
-  { match: /\b(docs|guide|help)\b/i, desktop: "Help ▸ Docs (F1)", phone: "☰ Menu ▸ Help ▸ Docs" },
+  { match: /\b(docs|guide|help)\b/i, desktop: "Help ▸ Docs (F1)", phone: "the Docs book in the top bar, or ☰ Menu ▸ Help ▸ Docs" },
   {
     match: /\b(thread colou?rs?|palette|threads)\b/i,
     desktop: "Threads ▸ Thread colours…, or the swatches in the bottom bar",
-    phone: "Colour on the task bar, or the thread pair at the foot of the rail",
+    phone: "Colour on the task bar",
   },
   {
     match: /\b(keyboard|shortcut|shortcuts)\b/i,

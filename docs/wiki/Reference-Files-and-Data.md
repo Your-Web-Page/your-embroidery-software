@@ -5,7 +5,7 @@ Yes keeps three kinds of file apart, and mixing them up is the commonest way to 
 On a phone, **☰ Menu ▸ File** carries **New design**, **Open…**, **Import artwork or embroidery…**, **Save**, **Save as…**, **Export embroidery…** and **Print / PDF…**; the top bar also has **Save**, **Designs** and **Export**. **Designs** opens the design list, **Files** and **Yes Cloud**; dialogs open as full-screen sheets. See [Desktop and phone reference](Reference-Desktop-and-Phone.md) for the rest of the shell map.
 
 - a **`.yes` project** — every object, shape, stitch setting, thread, note and machine setting. This is the file to keep and back up.
-- a **machine file** — stitches and colours only, in the format your machine reads (PES, DST, JEF and the rest). It is what you sew.
+- a **machine file** — stitches and colour changes only. Yes always writes DST; you can open or import PES, JEF and the other machine formats. The DST is what you sew.
 - the **autosave recovery copy** — the designs you had open, kept in app storage for the signed-in account in case the browser or app closes before you save. It is not a backup and not a project file.
 
 ## Saving
@@ -37,17 +37,19 @@ A machine file has no objects, only stitches, so Yes rebuilds editable shapes fr
 
 ## File formats
 
-|                    | Formats                                                                                                                                             |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Read and write** | `.yes`, DST, PES, PEC, JEF, EXP, VP3, XXX, U01, TBF, SEW, Ink/Stitch SVG                                                                            |
-| **Read only**      | HUS, SHV, PCS, PCD, PCQ, PCM, KSM, MAX, SPX, PHB, PHC, JPX, DSB, DSZ, ZXY, TAP, DAT, STX, EMD, EXY, FXY, ZHS, 10O, 100, BRO, GT, INB, MIT, NEW, STC |
-| **Write only**     | G-code, COL, EDR, INF, TXT thread lists, CSV and TXT stitch lists, PNG pictures, ZIP bundles                                                        |
+|                     | Formats                                                                                                                                             |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Import or open**  | `.yes`, DST, PES, PEC, JEF, EXP, VP3, XXX, U01, TBF, SEW, Ink/Stitch SVG, HUS, SHV, PCS, PCD, PCQ, PCM, KSM, MAX, SPX, PHB, PHC, JPX, DSB, DSZ, ZXY, TAP, DAT, STX, EMD, EXY, FXY, ZHS, 10O, 100, BRO, GT, INB, MIT, NEW, STC |
+| **Design export**   | **DST only**                                                                                                                                        |
+| **Project save**    | `.yes`                                                                                                                                              |
+| **Companion input** | Thread lists (TXT, COL, EDR, INF) and thread palettes (GPL) can be imported; neither is written               |
+| **Other output**    | Print/PDF job sheets and stitch-out video (WebM); neither is a stitch file                                                       |
 
 Machine files store stitches and colours, not objects: a PES cannot hold a fill's angle, a satin's width or an object's name. That is why the `.yes` project is the one to archive, even when the machine file is the one you sew.
 
-A `.yes` project is Yes's own JSON file: only Yes opens it. Other embroidery software cannot read it, so export a machine file (PES, DST, JEF…) to use the design elsewhere.
+A `.yes` project is Yes's own JSON file: only Yes opens it. Other embroidery software cannot read it, so export a DST to use the design elsewhere.
 
-Some formats have their own limits: stitch counts, colour changes, hoop size, or the number of colours they can describe. The Export dialog's pre-flight check reports a design that a chosen format or machine cannot take, before you write the file. [Export and print](Export-and-Print.md) covers formats, machines and hoop-by-hoop export in detail.
+DST has its own limits: a stitch count, colour changes, hoop size, and no thread colours. The Export dialog's pre-flight check reports a design that the machine cannot take before you write the file, and its colour sequence tells the operator which thread to load at each change. [Export and print](Export-and-Print.md) covers DST, machines and hoop-by-hoop export in detail.
 
 ## Autosave and recovery
 
@@ -68,16 +70,16 @@ Undo history is not saved with the design: it begins when the design opens and e
 | Autosave recovery copy                                        | Browser/app storage; cleared as above                                              | Every open tab         |
 | My threads, thread charts, downloaded packs                   | Browser/app storage; downloaded files stay on the device                           | Yes                    |
 | The hoop list (added, changed and hidden hoops)               | Browser/app storage                                                                | Yes                    |
-| Drawing tool defaults, last export format, screen calibration | Browser/app storage                                                                | Yes                    |
+| Drawing tool defaults, screen calibration                     | Browser/app storage                                                                | Yes                    |
 | Design, threads, notes, machine, processing, references       | Inside the `.yes` file                                                             | No, per design         |
 
 The server's data folder holds `designs/<account>/` and `settings/<account>.json` for the browser editor, plus `db/payload.db`, the database, and `media/`, where Payload keeps the designs saved to Yes Cloud (or the Postgres database when that is configured). The server-folder designs are the only copy of those files unless you save to **Yes Cloud**: back up that folder like any other work, database and `media/` included.
 
 ## Thread lists and palettes
 
-- **Threads ▸ Palette ▸ Import / Export thread palette (.gpl)…** reads and writes GIMP/Inkscape palettes.
+- **Threads ▸ Palette ▸ Import thread palette (.gpl)…** reads a GIMP/Inkscape palette into the design's threads.
 - **Threads ▸ Thread list ▸ Apply thread list…** restores real colours from a `.txt`, `.col`, `.edr` or `.inf` file beside a machine file.
-- **Threads ▸ Thread list ▸ Export thread list (TXT)…** writes the spools in sewing order for the operator.
+- These are imports only. Yes does not write a thread list or palette; DST is the only design export, and the `.yes` project keeps the real threads.
 - A **My threads** inventory and the thread charts are device data, not design data; the same design fitted on another computer uses that computer's spools. See [Threads and colours](Threads-and-Colours.md).
 
 ## Pictures and references

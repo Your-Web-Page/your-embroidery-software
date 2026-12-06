@@ -1,14 +1,12 @@
-// Pictures of a stitch plan at a chosen resolution — Ink/Stitch's PNG export
-// (png_realistic: shaded threads; png_simple: flat lines of a set width) and
-// the pictures of the print sheet. The realistic picture uses the editor's
-// WebGL thread renderer, drawn in tiles so large designs at high DPI fit the
-// GPU's limits; without WebGL it falls back to the 2D renderer.
+// Pictures of a stitch plan for the print sheet: shaded threads, or flat lines
+// of a set width. The realistic picture uses the editor's WebGL thread renderer,
+// drawn in tiles so large designs at high DPI fit the GPU's limits; without
+// WebGL it falls back to the 2D renderer.
 
 import { StitchGL } from "../canvas/gl";
 import { getChunks, renderPlanPreview, type Theme } from "../canvas/render";
 import { FLAG, type PlanData, type ThreadWeight } from "../types";
 import { threadWidth } from "./materials";
-import { crc32 } from "./zip";
 import { planBounds } from "./planBounds";
 
 export type PictureKind = "realistic" | "simple";
@@ -192,40 +190,4 @@ export function renderPicture(plan: PlanData, opts: PictureOptions): HTMLCanvasE
     }
   }
   return out;
-}
-
-/** The canvas as PNG bytes. */
-export function canvasPng(c: HTMLCanvasElement): Promise<Uint8Array> {
-  return new Promise((resolve, reject) =>
-    c.toBlob(
-      (b) => (b ? b.arrayBuffer().then((a) => resolve(new Uint8Array(a)), reject) : reject(new Error("the picture is too large to encode"))),
-      "image/png",
-    ),
-  );
-}
-
-/** Store the resolution in a PNG (pHYs chunk after IHDR), as Inkscape's
- *  export does, so the picture prints at the design's real size. */
-export function withDpi(png: Uint8Array, dpi: number): Uint8Array {
-  if (png.length < 33 || png[12] !== 0x49 || png[13] !== 0x48) return png; // IHDR first
-  const ppm = Math.round(dpi / 0.0254);
-  const chunk = new Uint8Array(21);
-  const v = new DataView(chunk.buffer);
-  v.setUint32(0, 9);
-  chunk.set([0x70, 0x48, 0x59, 0x73], 4); // "pHYs"
-  v.setUint32(8, ppm);
-  v.setUint32(12, ppm);
-  chunk[16] = 1; // metres
-  v.setUint32(17, crc32(chunk.subarray(4, 17)));
-  const at = 8 + 25; // signature + IHDR (4 + 4 + 13 + 4)
-  const out = new Uint8Array(png.length + chunk.length);
-  out.set(png.subarray(0, at), 0);
-  out.set(chunk, at);
-  out.set(png.subarray(at), at + chunk.length);
-  return out;
-}
-
-/** A PNG of the plan (Ink/Stitch png_realistic / png_simple). */
-export async function planPng(plan: PlanData, opts: PictureOptions): Promise<Uint8Array> {
-  return withDpi(await canvasPng(renderPicture(plan, opts)), opts.dpi);
 }

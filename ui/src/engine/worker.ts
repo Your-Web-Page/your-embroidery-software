@@ -5,7 +5,6 @@ import init, {
   digitize,
   digitizePreview,
   exportSvg,
-  formats,
   importEmbroidery,
   importSvg,
   outlineShapes,
@@ -17,6 +16,7 @@ import init, {
   convertShapes,
   readThreadList,
 } from "../wasm/pkg/yes_wasm.js";
+import { EXPORT_FORMAT } from "../lib/exportPolicy";
 
 type Req = { id: number; op: EngineOp; args: unknown[] };
 
@@ -74,10 +74,10 @@ const OPS = {
   readThreadList: json((_, a) => readThreadList(bytes(a, 0), s(a, 1))),
   optimize: json((e, a) => e.optimize(s(a, 0), opt(a, 1))),
   export: (e: StitchEngine, a: unknown[]): Out => {
-    const out = e.export(s(a, 0), s(a, 1), opt(a, 2));
+    const out = e.export(s(a, 0), EXPORT_FORMAT, opt(a, 1));
     return { result: out, transfer: [out.buffer] };
   },
-  machineColors: json((e, a) => e.machineColors(s(a, 0), s(a, 1), opt(a, 2))),
+  machineColors: json((e, a) => e.machineColors(s(a, 0), EXPORT_FORMAT, opt(a, 1))),
   importSvg: json((_, a) => importSvg(s(a, 0))),
   exportSvg: (_: StitchEngine, a: unknown[]): Out => ({ result: exportSvg(s(a, 0)) }),
   importEmbroidery: json((_, a) => importEmbroidery(bytes(a, 0), s(a, 1))),
@@ -102,7 +102,6 @@ const OPS = {
   shapeRegions: json((_, a) => shapeRegions(s(a, 0), s(a, 1))),
   shapeBuild: json((_, a) => shapeBuild(s(a, 0), s(a, 1), s(a, 2), s(a, 3))),
   convertShapes: json((_, a) => convertShapes(s(a, 0), s(a, 1), s(a, 2))),
-  formats: json(() => formats()),
   meanderTiles: (): Out => ({ result: JSON.parse(meanderTiles()).tiles }),
   parsePalette: json((_, a) => parsePalette(s(a, 0))),
 } satisfies Record<string, (e: StitchEngine, a: unknown[]) => Out>;

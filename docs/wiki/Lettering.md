@@ -46,7 +46,7 @@ The **Stitches** section sets whether the machine sews **back and forth** along 
 
 ## Batch lettering
 
-**Batch lettering** turns one design into many files with different text, like a set of name tags. Type the names (split by a separator you choose), pick the file formats, and Yes exports one file per name in a ZIP.
+**Batch lettering** turns one design into many files with different text, like a set of name tags. Type the names (split by a separator you choose), and Yes exports one DST per name in a ZIP.
 
 ## Tips
 

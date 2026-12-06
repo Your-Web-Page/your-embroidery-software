@@ -4,7 +4,7 @@
 // every check mark and every disabled state is the desktop's.
 import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
 import { useEffect, useMemo, useRef } from "react";
-import { flattenMenuTree } from "../../lib/menuTree";
+import { flattenMenuTree, menuAt } from "../../lib/menuTree";
 import type { MenuItem } from "../menuModel";
 
 interface Command {
@@ -58,9 +58,10 @@ export function CommandSheet({
 }) {
   const searchRef = useRef<HTMLInputElement>(null);
 
-  // a fresh sheet is a search away; a level change keeps the finger where it was
+  // A mouse can start typing at once; a phone cannot, and focusing here would
+  // raise the keyboard over the menus before anything was tapped.
   useEffect(() => {
-    if (!menu && !search) searchRef.current?.focus();
+    if (!menu && !search && window.matchMedia?.("(hover: hover) and (pointer: fine)").matches) searchRef.current?.focus();
   }, [menu, search]);
 
   const q = search.trim().toLowerCase();
@@ -90,14 +91,15 @@ export function CommandSheet({
     setTimeout(c.run, 0);
   };
 
-  // "File" or "File › Export"
-  const [root, sub] = menu ? (menu.split(" › ") as [string, string | undefined]) : [null, undefined];
-  const here = root && entries[root] ? (sub ? (levelOf(entries[root]).subs.find((s) => s.label === sub)?.items ?? []) : entries[root]) : [];
+  // "File", "View › Show", "View › Show › Grid spacing" … however deep it goes
+  const path = menu ? menu.split(" › ") : [];
+  const here = menuAt(entries, path) ?? [];
   const { commands, subs } = levelOf(here);
+  const title = path.length ? path[path.length - 1] : "Commands";
 
   const back = () => {
-    if (sub) onMenu(root);
-    else if (root) onMenu(null);
+    if (path.length > 1) onMenu(path.slice(0, -1).join(" › "));
+    else if (path.length === 1) onMenu(null);
     else onClose();
   };
 
@@ -118,7 +120,7 @@ export function CommandSheet({
         <button className="mbtn" onClick={back} aria-label={menu ? "Back" : "Close"}>
           {menu ? <ChevronLeft size={19} /> : <X size={18} />}
         </button>
-        <b className="msheet-title">{menu ?? "Commands"}</b>
+        <b className="msheet-title">{title}</b>
         <span className="mstat">{q ? `${found.length} found` : menu ? `${countIn(here)}` : `${all.length}`}</span>
       </div>
       <div className="msheet-search">
@@ -130,7 +132,11 @@ export function CommandSheet({
           value={search}
           placeholder="Search every command"
           aria-label="Search every command"
-          onChange={(e) => onSearch(e.target.value)}
+          onChange={(e) => {
+            // a search covers every menu; leave the level it was typed from
+            if (menu) onMenu(null);
+            onSearch(e.target.value);
+          }}
           onKeyDown={(e) => e.key === "Escape" && (search ? onSearch("") : back())}
         />
         {search ? (
@@ -166,7 +172,7 @@ export function CommandSheet({
               </button>
             ))}
             {subs.map((s) => (
-              <button key={s.label} className="mitem" onClick={() => onMenu(`${menu} › ${s.label}`)}>
+              <button key={s.label} className="mitem" onClick={() => onMenu([...path, s.label].join(" › "))}>
                 <ChevronRight size={15} className="mitem-glyph" />
                 <span className="mitem-label">{s.label}</span>
                 <small className="mstat">{countIn(s.items)}</small>

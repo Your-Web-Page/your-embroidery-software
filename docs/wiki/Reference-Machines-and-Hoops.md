@@ -13,12 +13,12 @@ Choose it under **Design ▸ Machine ▸ Preset**, or in the **Machine** list of
 - the **number of needles** (one-needle machines pause to rethread at every colour change),
 - the rated **top speed**, used for time estimates,
 - the **sewing field**,
-- the **formats** the machine reads, preferred one first,
+- the **formats** the machine reads, used to check compatibility when a file is opened or exported,
 - optional **stitch and colour-change limits**,
 - the **frames** sold for it, each a button that makes that frame the design hoop,
 - notes on the model and the file names it expects.
 
-**Edited** and **Reset** appear when you change a value a preset set. Reset puts that preset's values back. The preset stores stitch-out settings, not the hoop: the hoop stays the design's, and picking a machine in Export changes the machine's settings and format, not the frame. Use the machine's frame buttons, or **Design ▸ Hoop**, to change that.
+**Edited** and **Reset** appear when you change a value a preset set. Reset puts that preset's values back. The preset stores stitch-out settings, not the hoop: the hoop stays the design's, and picking a machine in Export changes the machine's settings, not the frame or the DST output. Use the machine's frame buttons, or **Design ▸ Hoop**, to change that.
 
 ### The presets
 
@@ -47,7 +47,7 @@ Under **Design ▸ Stitch-out**:
 
 **Time estimates** uses the speed, trim time and colour-change time in its own section. A one-needle machine waits for you to rethread, so its colour-change time is longer.
 
-The machine file itself is written by the Export dialog, which also checks the design against the machine's field, stitch count, colour changes and format limits. See [Export and print](Export-and-Print.md).
+The machine file itself is a DST written by the Export dialog, which also checks the design against the machine's field, stitch count and colour-change limits. See [Export and print](Export-and-Print.md).
 
 ## The hoop
 
@@ -91,7 +91,7 @@ A design bigger than the frame is sewn in sections.
 
 Fills are cut along the seams. Satins, running lines, appliqué and locked objects keep their shape and go whole into the hoop their middle falls in; if one must be divided, cut it with the **Cutter** (<kbd>C</kbd>) before dividing. The toast tells you how many hoops, fills cut, crosses made and shapes still crossing a seam.
 
-After dividing, **File ▸ Export each group as ZIP…** writes one machine file per group inside one ZIP, named after the design and the section, each with that section's objects and thread colours. Objects outside any group go into an `Ungrouped` file so nothing is lost; a single group still exports.
+After dividing, **File ▸ Export each group as ZIP…** writes one DST per group inside one ZIP, named after the design and the section, each with that section's objects. Objects outside any group go into an `Ungrouped` file so nothing is lost; a single group still exports.
 
 ### Sewing the sections
 
@@ -103,4 +103,4 @@ The split cuts fills at the seam, so the sections butt together rather than over
 
 ## Which hoop does Yes check against?
 
-The Export dialog's pre-flight check measures the design against the frame you picked for that machine, or against the machine's embroidery field when no frame is picked. **Generic (design hoop)** uses the design's own hoop. It reports a design that is too big, too many colours for the format, or a stitch count over the machine's limit. The Issues panel also warns about objects outside the hoop while you design. Neither check changes the design.
+The Export dialog's pre-flight check measures the design against the frame you picked for that machine, or against the machine's embroidery field when no frame is picked. **Generic (design hoop)** uses the design's own hoop. It reports a design that is too big, too many colour changes for the machine, or a stitch count over the machine's limit. The Issues panel also warns about objects outside the hoop while you design. Neither check changes the design.

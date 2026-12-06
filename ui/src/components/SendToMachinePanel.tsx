@@ -7,7 +7,7 @@
 
 import { CheckCircle2, Loader2, RefreshCw, Send, Terminal, WifiOff } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { targetBytes, type PictureSettings } from "../lib/exportFiles";
+import { stitchFileBytes } from "../lib/exportFiles";
 import { listEmbDesigns, MACHINE_EMB_PORT, machineTransport, scanMachines, sendEmbDesign, uniqueDesignName, type MachineTransport } from "../lib/machineLink";
 import { safeSetItem } from "../lib/storage";
 import { useStore } from "../store";
@@ -27,7 +27,7 @@ function isAddress(text: string) {
   return /^\d{1,3}(\.\d{1,3}){3}$/.test(text) && text.split(".").every((part) => Number(part) <= 255);
 }
 
-export function SendToMachinePanel({ name, opts, pics }: { name: string; opts: ExportOptions; pics: PictureSettings }) {
+export function SendToMachinePanel({ name, opts }: { name: string; opts: ExportOptions }) {
   const stitches = useStore((s) => s.plan?.stats.stitches ?? 0);
   const toast = useStore((s) => s.toast);
 
@@ -111,7 +111,7 @@ export function SendToMachinePanel({ name, opts, pics }: { name: string; opts: E
     setResult(null);
     try {
       // the bytes Export would write, so what goes out is what was chosen
-      const bytes = await targetBytes(useStore.getState().doc, "dst", opts, pics);
+      const bytes = await stitchFileBytes(useStore.getState().doc, opts);
       // read the machine's list once more, so a name it holds is never reused
       let chosen = conflict ?? name;
       try {

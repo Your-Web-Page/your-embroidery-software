@@ -20,7 +20,7 @@ Yes is a free machine-embroidery editor. You draw or import artwork, choose how 
 | [Lettering](Lettering.md)                               | Embroidery fonts, your own TTF/OTF fonts, arcs, text on a path, batch names              |
 | [Threads and colours](Threads-and-Colours.md)           | Thread charts, _My threads_, matching colours, gradients                                 |
 | [Production tools](Production-Tools.md)                 | Fabric presets, appliqué, knockdown, basting, hidden stitches, optimising, test swatches |
-| [Export and print](Export-and-Print.md)                 | Machine formats, the pre-flight check, job sheets, stitch-out videos                     |
+| [Export and print](Export-and-Print.md)                 | DST export, the pre-flight check, job sheets, stitch-out videos                         |
 | [Keyboard shortcuts](Keyboard-Shortcuts.md)             | All the shortcuts on one page                                                            |
 | [Command line](Command-Line.md)                         | `yes convert`, `info`, `optimize`, `digitize`                                            |
 | [Yes Cloud](Yes-Cloud.md)                               | Accounts, signing in, saving designs to the server, deploying it                         |

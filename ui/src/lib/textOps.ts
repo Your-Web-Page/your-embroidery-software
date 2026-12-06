@@ -10,6 +10,7 @@ import { batchFileName, fontSampleText } from "./letteringTools";
 import { carryOver, historyJump } from "./textSettle";
 import type { ZipEntry } from "./zip";
 import { engine } from "../engine/client";
+import { EXPORT_FORMAT } from "./exportPolicy";
 import { loadJson, safeSetItem } from "./storage";
 
 const LAST_KEY = "yes.textDefaults";
@@ -377,13 +378,12 @@ export async function insertFontSample(fontKey: string, opts: { size: number; ma
 /**
  * Batch lettering: the lettering `group` as the template — font, size, spacing,
  * alignment, colours, a path it runs along — filled in with each text; the rest
- * of the design is kept. Every text is exported in every format; returns the
- * files for a ZIP.
+ * of the design is kept. Every text is exported as a DST; returns the files for
+ * a ZIP.
  */
 export async function batchLettering(
   group: string,
   texts: { index: number; text: string }[],
-  formats: string[],
   progress?: (done: number, total: number) => void,
 ): Promise<{ files: ZipEntry[]; failed: string[] }> {
   const spec = textSpec(group);
@@ -400,7 +400,7 @@ export async function batchLettering(
       const objs = await generateText({ ...spec, content: text, role: undefined, colorIndex: undefined });
       if (!objs.length) throw new Error("font doesn't have these characters");
       const one = { ...doc, name: text.split("\n")[0], objects: [...rest.slice(0, at), ...objs, ...rest.slice(at)] };
-      for (const fmt of formats) files.push({ name: batchFileName(index, text, fmt), bytes: await engine.export(one, fmt) });
+      files.push({ name: batchFileName(index, text, EXPORT_FORMAT), bytes: await engine.exportDst(one) });
     } catch (e) {
       failed.push(`${text.split("\n")[0]}: ${(e as Error).message}`);
     }

@@ -1,6 +1,6 @@
 # Preferences reference
 
-**Edit ▸ Preferences…** (<kbd>Ctrl</kbd>+<kbd>,</kbd>) holds the settings that follow you between designs: the look of the editor, how it edits, the formats it exports and the thread charts it matches against. Everything here is stored for the signed-in account in this browser or app profile (and in that account's settings on a Yes server), not in the `.yes` file.
+**Edit ▸ Preferences…** (<kbd>Ctrl</kbd>+<kbd>,</kbd>) holds the settings that follow you between designs: the look of the editor, how it edits, the machine and hoop new designs start with, and the thread charts it matches against. Everything here is stored for the signed-in account in this browser or app profile (and in that account's settings on a Yes server), not in the `.yes` file.
 
 On a phone open **☰ Menu ▸ Edit ▸ Preferences…**; the same eight tabs appear in a full-screen sheet. This page uses the desktop dialog's names. See [Desktop and phone reference](Reference-Desktop-and-Phone.md) for the rest of the shell map.
 
@@ -30,19 +30,18 @@ The dialog has eight tabs. It stays open while you change settings, so you can s
 
 | Setting             | What it does                                                                                                                                                                                           |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Format**          | The format the Export dialog starts on. Any of the [supported formats](Export-and-Print.md)                                                                                                            |
-| **PES version**     | **v1 · Brother colours** maps threads to Brother's table and opens on every Brother and Baby Lock machine. **v6 · exact threads** stores exact brands, codes and names for newer machines and software |
+| **Format**          | **.DST** — the only export format. This row is a reminder, not a choice                                                                                                                                 |
 | **Default machine** | The machine new designs start with. Each design keeps its own in **Design ▸ Machine**; picking a machine in the Export dialog updates the current design                                               |
 | **Hoop**            | The frame new designs start in, from that machine's frames. **Default (100 × 100 mm)** if none is chosen                                                                                               |
 
-The Export dialog remembers the last format and settings you used there as well; this page sets the starting point.
+The Export dialog uses the machine and hoop saved in the design; repeat settings start at one copy each time. This page sets the starting point for new designs. Imports are not restricted: **File ▸ Open** and **Import** still read every supported embroidery format.
 
 ## Threads
 
 | Setting                    | What it does                                                                                                                                                                                                                                              |
 | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Matching ▸ Fit threads** | The default strategy when fitting design colours to a chart or to My threads. The presets trade colour accuracy against fewer colour changes; the hint under the heading explains the current one. **Custom** uses the matching options in Thread colours |
-| **My threads ▸ Spools**    | How many spools are in your inventory. **Thread colours…** opens the dialog where you add, edit, import and export them                                                                                                                                   |
+| **My threads ▸ Spools**    | How many spools are in your inventory. **Thread colours…** opens the dialog where you add, edit and import them                                                                                                                                             |
 
 Matching settings also appear at the bottom of the Thread colours dialog, so you can change the strategy for one fit without coming back here.
 

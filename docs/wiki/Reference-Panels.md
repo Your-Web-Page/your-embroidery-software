@@ -132,20 +132,17 @@ Dialogs are windows over the canvas; <kbd>Esc</kbd> closes them. The most-used o
 
 ### Export dialog
 
-The left column sets up the file, the right shows what it will contain. [Export and print](Export-and-Print.md) explains when to choose which format; this is the field guide.
+The left column sets up the file, the right shows what it will contain. [Export and print](Export-and-Print.md) explains the DST output and the checks; this is the field guide.
 
-- **Machine**: the design's machine (the same value as **Design ▸ Machine**). Picking one changes the machine settings and the suggested format, not the hoop. Its **frames** are buttons; picking one makes that frame the design hoop and the check measures against it.
-- **Format**: **One file** for a single stitch file, or **Several · ZIP** to put several formats, the thread list and pictures in one archive. Formats the chosen machine does not read are marked; you can still choose them.
-- **Thread lists & stitch data**: optional thread list and stitch text, CSV, COL, EDR and INF files for the ZIP, or on their own.
-- **Pictures**: a **Realistic** PNG or a **Simple** line PNG. Their options are resolution, line width for the simple picture, and a transparent, white or fabric background.
-- **File**: the name. The extension follows the format. Brother machines hide names with spaces or special characters, so the dialog cleans them and says so.
-- **PES version** (PES only): **v1 · Brother colours** maps threads to Brother's table and is the most compatible; **v6 · exact threads** stores the exact brands, codes and names.
+- **Machine**: the design's machine (the same value as **Design ▸ Machine**). Picking one changes the machine settings, not the hoop or the format. Its **frames** are buttons; picking one makes that frame the design hoop and the check measures against it.
+- **Format**: **.DST** — the only design export format. Imports are separate and still accept every supported format.
+- **File**: the name, saved as `.dst`. Brother machines hide names with spaces or special characters, so the dialog cleans them and says so.
 - **Origin — where the needle starts**: **Centre** puts the design's centre on the needle start, the usual choice. **Point** starts from a fixed hoop coordinate, defaulting to the design's top-left corner. The nine-square picker sets both numbers to a corner, the middle of a side or the centre of the design — clicking a square switches Origin to **Point** — and X and Y take a point of your own whenever you like. Arrow keys walk the squares once one has focus.
 - **End point — frame out on stops**: **Stay** leaves the hoop in place at a stop; **Move to point** sends it to a hoop coordinate (top centre by default) so you can place appliqué fabric or foam, then brings it back. Its nine-square picker offers the hoop's own corners, sides and centre — clicking a square switches to **Move to point** — and the coordinates stay editable. Arrow keys walk the squares once one has focus.
 - **Repeats**: copies **across** and **down** in one file, with a **Step** distance between them. Each colour sews all copies before the next colour. The dialog warns when copies overlap.
 - **Statistics**: stitches (and copies), colours and trims, size and estimated time at the machine's speed.
-- **Pre-flight check**: fits the frame or machine field, the format's colour and stitch limits, the thread cutter's uncut jumps, and oval-frame reach. Errors turn the button into **Export anyway**.
-- **Colour sequence on the machine**: the threads in the order the machine asks for them, showing the machine's nearest colour where the format cannot store yours, with the ΔE difference. DST and EXP store no colours, so the list is the loading order.
+- **Pre-flight check**: fits the frame or machine field, the machine's stitch and colour-change limits, the thread cutter's uncut jumps, and oval-frame reach. Errors turn the button into **Export anyway**.
+- **Colour sequence on the machine**: the threads in the order the machine asks for them. DST stores no colours, so the list is the loading order; the machine stops at each change for the next thread.
 
 ### Print / PDF dialog
 
@@ -171,7 +168,7 @@ The list of versions from the design as it opened to the design as it is now, wi
 
 ### Thread colours
 
-The left list is the design's palette: each thread's colour, its stitch and object counts, the metres it needs, a per-thread **Min. stitch** for fragile threads, and its chart or spool. **Sewn** and **Needs** columns show which spool is actually sewn and which original colours it covers. The right side switches between **Thread charts** (pick a colour to replace the selected thread, or to fit the whole design) and **My threads** (your own spools). **Fit threads to** applies a chart, one of your brands or all your spools; **Revert all** restores the original colours. The footer merges similar colours below a ΔE, removes unused threads and imports or exports a `.gpl` palette. The header has the thread list and its statistics, and the matching strategy and summary sit below the list. [Threads and colours](Threads-and-Colours.md) explains the workflow.
+The left list is the design's palette: each thread's colour, its stitch and object counts, the metres it needs, a per-thread **Min. stitch** for fragile threads, and its chart or spool. **Sewn** and **Needs** columns show which spool is actually sewn and which original colours it covers. The right side switches between **Thread charts** (pick a colour to replace the selected thread, or to fit the whole design) and **My threads** (your own spools). **Fit threads to** applies a chart, one of your brands or all your spools; **Revert all** restores the original colours. The footer merges similar colours below a ΔE, removes unused threads and imports a `.gpl` palette. The header has the thread list and its statistics, and the matching strategy and summary sit below the list. [Threads and colours](Threads-and-Colours.md) explains the workflow.
 
 ### Fonts
 

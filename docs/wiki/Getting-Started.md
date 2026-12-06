@@ -52,7 +52,7 @@ Try this:
 
 Made a mess? <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes it, **Edit ▸ History…** lists every step so you can go back to any of them, and **File ▸ Load sample design** brings the badge back.
 
-This guide is built into the app: **Help ▸ Docs** opens it with a search box that reads every page.
+This guide is built into the app: **Help ▸ Docs** opens it with a search box that reads every page. On a phone, the **Docs** book in the top bar opens the same guide.
 
 ## 3. Start your own design
 
@@ -77,14 +77,12 @@ The Hoop picker lists frames by brand, including large industrial frames (400 ×
 
 1. Look at the **Issues** tab next to _Layers_. It points out problems like a border that crosses itself or text that's too small, and often offers a one-click fix.
 2. Click **Optimise** to reorder the design for fewer colour changes and jumps.
-3. Click **Export** (<kbd>Ctrl</kbd>+<kbd>E</kbd>), pick your machine and format, and save.
+3. Click **Export** (<kbd>Ctrl</kbd>+<kbd>E</kbd>), pick your machine, and save the DST.
 
-![The Export dialog](images/export.webp)
-
-The Export dialog runs a pre-flight check. It warns you if the design doesn't fit the hoop, or if colours will look different on your machine's screen. More in [Export and print](Export-and-Print.md).
+The Export dialog runs a pre-flight check. It warns you if the design doesn't fit the hoop or the machine's stitch or colour-change limits. More in [Export and print](Export-and-Print.md).
 
 ## 6. Save your project
 
-Save with <kbd>Ctrl</kbd>+<kbd>S</kbd>. Yes saves a `.yes` project file, which keeps all your shapes, stitch settings and lettering editable. Machine files like PES or DST only hold the finished stitches, so keep the project file too.
+Save with <kbd>Ctrl</kbd>+<kbd>S</kbd>. Yes saves a `.yes` project file, which keeps all your shapes, stitch settings and lettering editable. A DST only holds the finished stitches, so keep the project file too.
 
 **Next:** take the [tour of the editor](Tour-of-the-Editor.md).

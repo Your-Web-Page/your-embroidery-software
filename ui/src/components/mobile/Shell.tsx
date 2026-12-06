@@ -4,8 +4,10 @@
 // reach of the thumb. The sheets are the desktop's own panels, so every setting
 // and command is the one the desktop has.
 //
-//   top     menu, the design's name, the designs drawer, undo, redo, save, export
-//   options the desktop's context bar: the settings of the tool in hand
+//   top     menu, the designs drawer (from the name), documentation, undo, redo,
+//           save and export
+//   options the desktop's context bar: the settings of the tool in hand, and
+//           Delete while something is selected
 //   rail    every tool, with its alternatives behind a hold or the corner mark
 //   canvas  the hoop and the design, with the view modes, the zoom pill and the
 //           size readout
@@ -13,8 +15,8 @@
 //
 // The desktop shell (menu bar, rails, docked panels, bottom bar) is not mounted
 // on a phone; dialogs are the desktop's own, full screen.
-import { ChevronDown, History, Layers, Menu, Redo2, Save, Share2, SlidersHorizontal, Sparkles, Undo2 } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { BookOpen, ChevronDown, History, Layers, Menu, Redo2, Save, Share2, SlidersHorizontal, Sparkles, Trash2, Undo2 } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Spool } from "../../icons/stitch";
 import { saveDocument } from "../../lib/actions";
 import { useAndroidBack } from "../../lib/androidBack";
@@ -27,6 +29,7 @@ import { CommandSheet } from "./CommandSheet";
 import { DocumentsSheet } from "./DocumentsSheet";
 import { PanelDeck, type PanelName } from "./PanelDeck";
 import { ToolRail } from "./ToolRail";
+import { MORE_TOOLS, TOOL_INFO } from "./tools";
 import { SizeReadout, ZoomPill } from "./ZoomPill";
 
 type Sheet = "commands" | "designs" | null;
@@ -37,14 +40,33 @@ export function MobileShell({ canvas }: { canvas: ReactNode }) {
   const dialog = useStore((s) => s.dialog);
   const past = useStore((s) => s.past.length);
   const future = useStore((s) => s.future.length);
+  const selection = useStore((s) => s.selection.length);
+  // a locked object in the selection: Delete cannot remove the whole selection
+  const selectionLocked = useStore((s) => {
+    if (!s.selection.length) return false;
+    const objects = new Map(s.doc.objects.map((o) => [o.id, o]));
+    return s.selection.some((id) => objects.get(id)?.locked);
+  });
+  // the More menu is the only place a tool's name can stand in the options bar
+  const moreTool = useStore((s) => (MORE_TOOLS.tools.includes(s.tool) ? TOOL_INFO[s.tool].label : ""));
   const [sheet, setSheet] = useState<Sheet>(null);
   const [panel, setPanel] = useState<PanelName | null>(null);
   const [menu, setMenu] = useState<string | null>(null);
   const [search, setSearch] = useState("");
-  const [editName, setEditName] = useState(false);
-  const [nameDraft, setNameDraft] = useState("");
   // the desktop's menus as they are right now (what is checked, what is off)
   const entries = buildMenus();
+  // The phone's Properties panel is only mounted while it is open, so the
+  // selection change that would switch the desktop to Object has to be
+  // remembered here: otherwise Properties opens on Design with an object selected.
+  const hadSelection = useRef(false);
+  useEffect(() => {
+    const has = selection > 0;
+    if (has !== hadSelection.current) {
+      const st = useStore.getState();
+      if (st.inspectorTab !== "ai") st.set({ inspectorTab: has ? "selection" : "design" });
+    }
+    hadSelection.current = has;
+  }, [selection]);
   useWindowTitle(`${doc.name || "Untitled"}${saved ? "" : " •"} — Your Embroidery Software`);
   const close = () => {
     setSheet(null);
@@ -94,43 +116,25 @@ export function MobileShell({ canvas }: { canvas: ReactNode }) {
           >
             <Menu size={19} />
           </button>
-          {editName ? (
-            <input
-              className="mname-input"
-              value={nameDraft}
-              autoFocus
-              onChange={(e) => setNameDraft(e.target.value)}
-              onBlur={() => {
-                useStore.getState().commit((d) => ({ ...d, name: nameDraft.trim() || d.name }));
-                setEditName(false);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") (e.target as HTMLInputElement).blur();
-                if (e.key === "Escape") setEditName(false);
-              }}
-              aria-label="Design name"
-            />
-          ) : (
-            <button
-              className="mname"
-              onClick={() => {
-                setNameDraft(doc.name);
-                setEditName(true);
-              }}
-              title={doc.name ? `${doc.name} — tap to rename` : "Untitled — tap to rename"}
-            >
-              <span>{doc.name || "Untitled"}</span>
-              {!saved ? <i className="mdirty" aria-label="Unsaved changes" /> : null}
-            </button>
-          )}
           <button
-            className="mbtn"
-            aria-label="Designs"
+            className="mname"
+            aria-label={`Designs — ${doc.name || "Untitled"}`}
             aria-expanded={sheet === "designs"}
             onClick={() => toggleSheet("designs")}
-            title="Open designs, files and the cloud"
+            title={doc.name ? `${doc.name} — open Designs to switch, rename, save or close` : "Untitled — open Designs"}
           >
-            <ChevronDown size={17} />
+            <span>{doc.name || "Untitled"}</span>
+            {!saved ? <i className="mdirty" aria-label="Unsaved changes" /> : null}
+            <ChevronDown size={13} className="mname-caret" aria-hidden />
+          </button>
+          <button
+            className="mbtn"
+            aria-label="Documentation"
+            onClick={() => useStore.getState().setDialog("docs")}
+            title="Documentation — the guide to every tool, command and setting, with a search"
+          >
+            <BookOpen size={18} />
+            <span className="mdocs-label">Docs</span>
           </button>
           <span className="mbar-sep" aria-hidden />
           <button className="mbtn" {...undo} disabled={!past} aria-label="Undo" title="Undo — hold to undo several steps">
@@ -152,7 +156,7 @@ export function MobileShell({ canvas }: { canvas: ReactNode }) {
             className="mbtn mexport"
             onClick={() => useStore.getState().setDialog("export")}
             aria-label="Export"
-            title="Export the design as a stitch file, picture or project"
+            title="Export the design as a DST stitch file for your machine"
           >
             <Share2 size={16} />
             <span>Export</span>
@@ -161,7 +165,30 @@ export function MobileShell({ canvas }: { canvas: ReactNode }) {
       </header>
 
       <div className="moptions" role="group" aria-label="This tool's options">
+        {moreTool && <span className="mtool">{moreTool}</span>}
         <ContextBar />
+        {selection > 0 && (
+          <button
+            className="mdelete"
+            disabled={selectionLocked}
+            onClick={() => useStore.getState().deleteSelection()}
+            aria-label={
+              selectionLocked
+                ? "The selection includes locked objects — unlock them in Layers to delete it"
+                : selection === 1
+                  ? "Delete the selected object"
+                  : `Delete the ${selection} selected objects`
+            }
+            title={
+              selectionLocked
+                ? "Locked objects cannot be deleted — unlock them in Layers first"
+                : "Delete the selection — Undo in the top bar brings it back"
+            }
+          >
+            <Trash2 size={16} />
+            <span>{selectionLocked ? "Locked" : "Delete"}</span>
+          </button>
+        )}
       </div>
 
       <div className="mbody">

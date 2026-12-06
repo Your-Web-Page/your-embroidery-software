@@ -54,7 +54,7 @@ The window, top to bottom: a menu bar with quick icons (save, undo, redo), a tit
         │ crates/yes  (yes)                                            │
         │  model · geom (scanline, EDT offsets, contours) · stitches/{running,     │
         │  satin, fill} · assemble (cache, ties, trims, colour changes) · optimize │
-        │  · svg (Ink/Stitch import/export) · digitize (raster→objects) · io        │
+        │  · svg (Ink/Stitch import) · digitize (raster→objects) · io               │
         └───────────────┬───────────────────────────────────────────┬───────────────┘
                         │                                           │
         ┌───────────────▼──────────────┐              ┌─────────────▼─────────────┐
@@ -128,7 +128,7 @@ The window, top to bottom: a menu bar with quick icons (save, undo, redo), a tit
 - [x] **Statistics:** stitches, jumps, trims, colour changes, size, top and bobbin thread length, run time, per-colour breakdown.
 - [x] **Fabric profiles** (cotton, polyester, denim, knit, sheer, felt, towel, cap). Each adjusts pull compensation, density and underlay.
 - [x] **Global order optimiser:** a stacking-aware DAG, then a topological sort that minimises colour changes, with nearest-neighbour travel inside each colour.
-- [x] **Ink/Stitch SVG** import/export with a lossless round trip.
+- [x] **Ink/Stitch SVG** import with a lossless round trip.
 - [x] **Auto-digitizer:**
   - Lab k-means with over-clustering and Ward merge
   - anti-aliasing fringe removal, specks merged into neighbours
@@ -136,7 +136,7 @@ The window, top to bottom: a menu bar with quick icons (save, undo, redo), a tit
   - automatic stitch type: running for hairlines, **medial-axis satin** (Zhang–Suen skeleton, longest path) for strokes, tatami at the PCA angle for areas
   - colour-grouped ordering
   - about 100 ms for a 640×480 image
-- [x] **Formats** (`crates/yes`, 31 tests, checked against Ink/Stitch's pystitch): DST, PES (v1 + PEC), PEC, JEF, EXP, VP3 and XXX read and write; CSV write-only. DST, EXP and XXX are byte-identical to pystitch.
+- [x] **Formats** (`crates/yes`, 31 tests, checked against Ink/Stitch's pystitch): DST, PES (v1 + PEC), PEC, JEF, EXP, VP3 and XXX read; DST writes. Legacy writers stay internal to the engine tests; the editor and CLI export DST only.
 
 ### Editor (`ui/`)
 
@@ -158,7 +158,7 @@ The window, top to bottom: a menu bar with quick icons (save, undo, redo), a tit
 - [x] Fabric calibration: a measured swatch (two fill discs, two satin bars) sets the pull compensation, column-end pull-in and fill expand new objects start from, per fabric on the device.
 - [x] Stitch-out player: a timeline of the colour blocks (trims, stops, thread changes), machine-time clock, playback speeds, follow the needle, block-by-block stepping; zoom, a colour-sequence strip, hover readout and gradient brackets; its own icons.
 - [x] Dialogs:
-  - Export: format grid, statistics, hoop overflow warning
+  - Export: DST, statistics, hoop overflow warning
   - Auto-digitize: presets, size with aspect lock and fit-to-hoop, editable colour list (coverage, hide/eyedropper, recolour, lock/merge, thread charts), fill method/density/angle/underlay, satin and running toggles, satin or running outline around fills, cleanup controls, and Original / Colours / Stitches (realistic) / Shapes previews with live stitch count and run time
   - Lettering
   - Thread colours: match to Madeira, Isacord, Brother, Janome, Robison-Anton, Gunold, Marathon or DMC

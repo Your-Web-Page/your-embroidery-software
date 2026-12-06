@@ -1,18 +1,19 @@
 // The workspace's left edge: every drawing tool as a square target under the
 // thumb, the way a photo editor keeps its tools beside the canvas. A kind of
 // work with alternatives (drawing, shapes) shows the tool in hand and opens
-// the others on a hold, or from the small corner mark. The foot of the rail
-// holds the actions that begin a design — import, auto-digitize — and the
-// thread colours as a foreground/background pair.
-import { Import, X } from "lucide-react";
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+// the others on a hold, or from the small corner mark. More tools sits pinned
+// in the foot, so the five less-used tools are one tap away even when the rail
+// is short. The foot also holds the actions that begin a design — import and
+// auto-digitize. Thread colours are on the task bar's Colour panel.
+import { Import, MoreHorizontal, X } from "lucide-react";
+import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { TOOL_ICONS } from "../../icons/toolIcons";
-import { Digitize, Spool } from "../../icons/stitch";
+import { Digitize } from "../../icons/stitch";
 import { importFile } from "../../lib/actions";
 import { useAndroidBack } from "../../lib/androidBack";
 import { useScrollHint } from "../../lib/useScrollHint";
 import { useStore } from "../../store";
-import { activeOf, GROUPS, RAIL, TOOL_INFO } from "./tools";
+import { activeOf, MORE_TOOLS, RAIL, RAIL_GROUPS, TOOL_INFO } from "./tools";
 
 interface Flyout {
   id: string;
@@ -25,27 +26,50 @@ export function ToolRail() {
   const dialog = useStore((s) => s.dialog);
   const [flyout, setFlyout] = useState<Flyout | null>(null);
   const attach = useScrollHint<HTMLDivElement>();
-  const group = flyout ? GROUPS[flyout.id] : null;
+  const group = flyout ? (flyout.id === MORE_TOOLS.id ? MORE_TOOLS : RAIL_GROUPS[flyout.id]) : null;
+  const opener = useRef<HTMLElement | null>(null);
 
-  // a change of tool settles the flyout, and Escape closes it
+  /** Close the menu, and put focus back on the button it came from. */
+  const closeFlyout = useCallback((restoreFocus = true) => {
+    setFlyout(null);
+    const el = opener.current;
+    opener.current = null;
+    if (restoreFocus && el) window.setTimeout(() => el.focus(), 0);
+  }, []);
+
+  // a change of tool settles the flyout; Escape closes it and returns focus
   useEffect(() => setFlyout(null), [tool]);
   useEffect(() => {
     if (!flyout) return;
-    const k = (e: KeyboardEvent) => e.key === "Escape" && setFlyout(null);
+    // a menu opens on its first item, so a keyboard never starts at the scrim
+    document.querySelector<HTMLElement>(".mflyout .mflyout-item")?.focus();
+    const k = (e: KeyboardEvent) => e.key === "Escape" && closeFlyout();
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
-  }, [flyout]);
+  }, [flyout, closeFlyout]);
   // Android's Back closes the tool list before anything under it
-  useAndroidBack(() => setFlyout(null), flyout !== null);
-  // a dialog opens over everything; the tool list steps aside
+  useAndroidBack(() => closeFlyout(), flyout !== null);
+  // a dialog opens over everything; the tool list steps aside for its own focus
   useEffect(() => {
-    if (dialog) setFlyout(null);
-  }, [dialog]);
+    if (dialog) closeFlyout(false);
+  }, [dialog, closeFlyout]);
+
+  const openFlyout = (id: string, el: HTMLElement) => {
+    opener.current = el;
+    const next = id === MORE_TOOLS.id ? MORE_TOOLS : RAIL_GROUPS[id];
+    const r = el.getBoundingClientRect();
+    // keep the list off the task bar, even from a scrolled rail; a long list
+    // scrolls inside the flyout rather than running past the window
+    const height = Math.min(72 + next.tools.length * 62, window.innerHeight - 86);
+    setFlyout({ id, x: r.right + 6, y: Math.max(8, Math.min(r.top, window.innerHeight - height - 69)) });
+  };
 
   return (
     <nav className="mrail" aria-label="Tools">
       <div className="mrail-list" ref={attach}>
-        {RAIL.map((id, i) => (id === "-" ? <span className="mrail-sep" key={`sep-${i}`} aria-hidden /> : <RailButton key={id} id={id} onFlyout={setFlyout} />))}
+        {RAIL.map((id, i) =>
+          id === "-" ? <span className="mrail-sep" key={`sep-${i}`} aria-hidden /> : <RailButton key={id} id={id} onOpen={openFlyout} />,
+        )}
       </div>
       <div className="mrail-foot">
         <button className="mrail-action" aria-label="Import" title="Import SVG artwork, an embroidery file or a picture" onClick={() => void importFile()}>
@@ -59,11 +83,11 @@ export function ToolRail() {
         >
           <Digitize size={20} />
         </button>
-        <ThreadColours />
+        <MoreButton open={flyout?.id === "more"} onOpen={openFlyout} />
       </div>
       {group && (
         <>
-          <button className="mflyout-scrim" aria-label="Close the tool list" onClick={() => setFlyout(null)} />
+          <button className="mflyout-scrim" aria-label="Close the tool list" onClick={() => closeFlyout()} />
           <div className="mflyout" role="menu" aria-label={group.label} style={{ left: flyout!.x, top: flyout!.y }}>
             <span className="mflyout-title">{group.label}</span>
             {group.tools.map((t) => {
@@ -77,7 +101,7 @@ export function ToolRail() {
                   title={`${TOOL_INFO[t].label} — ${TOOL_INFO[t].hint}`}
                   onClick={() => {
                     useStore.getState().setTool(t);
-                    setFlyout(null);
+                    closeFlyout();
                   }}
                 >
                   <Icon size={19} />
@@ -88,7 +112,7 @@ export function ToolRail() {
                 </button>
               );
             })}
-            <button className="mflyout-close" onClick={() => setFlyout(null)} aria-label="Close">
+            <button className="mflyout-close" onClick={() => closeFlyout()} aria-label="Close">
               <X size={15} />
             </button>
           </div>
@@ -98,13 +122,13 @@ export function ToolRail() {
   );
 }
 
-function RailButton({ id, onFlyout }: { id: string; onFlyout: (f: Flyout) => void }) {
-  const group = GROUPS[id];
+function RailButton({ id, onOpen }: { id: string; onOpen: (id: string, el: HTMLElement) => void }) {
+  const group = RAIL_GROUPS[id];
   const tool = useStore((s) => s.tool);
   const active = activeOf(group, tool);
   const Icon = TOOL_ICONS[active];
   const label = TOOL_INFO[active].label;
-  const more = group.tools.length > 1;
+  const family = group.tools.length > 1;
   const timer = useRef<number | null>(null);
   const held = useRef(false);
   const restore = useRef<() => void>(() => {});
@@ -123,15 +147,8 @@ function RailButton({ id, onFlyout }: { id: string; onFlyout: (f: Flyout) => voi
     [],
   );
 
-  const open = (el: HTMLElement) => {
-    const r = el.getBoundingClientRect();
-    // keep the list off the task bar, even from a scrolled rail
-    const height = 72 + group.tools.length * 62;
-    onFlyout({ id, x: r.right + 6, y: Math.max(8, Math.min(r.top, window.innerHeight - height - 69)) });
-  };
-
   const down = (e: ReactPointerEvent<HTMLButtonElement>) => {
-    if (!more || e.button !== 0 || timer.current) return;
+    if (!family || e.button !== 0 || timer.current) return;
     held.current = false;
     const el = e.currentTarget;
     // the rail stays put while the hold is timing, so a scroll does not steal the pick
@@ -143,7 +160,7 @@ function RailButton({ id, onFlyout }: { id: string; onFlyout: (f: Flyout) => voi
     };
     timer.current = window.setTimeout(() => {
       held.current = true;
-      open(el);
+      onOpen(id, el);
       stop();
       if (navigator.vibrate) navigator.vibrate(8);
     }, 380);
@@ -153,10 +170,10 @@ function RailButton({ id, onFlyout }: { id: string; onFlyout: (f: Flyout) => voi
     <div className="mrail-cell">
       <button
         className={`mrail-btn${group.tools.includes(tool) ? " on" : ""}`}
-        aria-label={more ? `${label} — hold for more tools` : label}
+        aria-label={family ? `${label} — hold for more tools` : label}
         aria-pressed={group.tools.includes(tool)}
         title={
-          more
+          family
             ? `${label} — hold for ${group.tools
                 .map((t) => TOOL_INFO[t].label)
                 .filter((l) => l !== label)
@@ -177,38 +194,42 @@ function RailButton({ id, onFlyout }: { id: string; onFlyout: (f: Flyout) => voi
       >
         <Icon size={21} />
       </button>
-      {more && (
+      {family && (
         <button
           className="mrail-corner"
           aria-label={`More ${label} tools`}
           title={`More ${label} tools`}
-          onClick={(e) => open(e.currentTarget.parentElement as HTMLElement)}
+          onClick={(e) => onOpen(id, e.currentTarget.parentElement as HTMLElement)}
         />
       )}
     </div>
   );
 }
 
-/** The thread in hand over the fabric colour, as a pair of swatches. */
-function ThreadColours() {
-  const doc = useStore((s) => s.doc);
-  const active = useStore((s) => s.activeThread);
-  const selection = useStore((s) => s.selection);
-  const fabric = useStore((s) => s.fabricColor);
-  const selected = selection.length ? doc.objects.find((o) => o.id === selection[0]) : undefined;
-  const id = active ?? selected?.thread ?? doc.threads[0]?.id;
-  const thread = doc.threads.find((t) => t.id === id);
-  const name = thread?.name ?? "No thread yet";
+/** The pinned menu of less-used tools; it shows the one in hand once picked. */
+function MoreButton({ open, onOpen }: { open: boolean; onOpen: (id: string, el: HTMLElement) => void }) {
+  const tool = useStore((s) => s.tool);
+  const group = MORE_TOOLS;
+  const active = group.tools.includes(tool) ? tool : null;
+  const Icon = active ? TOOL_ICONS[active] : MoreHorizontal;
+  const label = active ? TOOL_INFO[active].label : "More tools";
+  const choices = group.tools.map((t) => TOOL_INFO[t].label).join(", ");
+  const otherChoices = group.tools.filter((t) => t !== active).map((t) => TOOL_INFO[t].label).join(", ");
   return (
     <button
-      className="mcolors"
-      aria-label="Thread colours"
-      title={`Thread colours — ${name} on the fabric; match spools and manage My threads`}
-      onClick={() => useStore.getState().setDialog("threads")}
+      className={`mrail-action mrail-more${active ? " on" : ""}`}
+      aria-label={active ? `${label} — More tools (${choices})` : `More tools — ${choices}`}
+      aria-haspopup="menu"
+      aria-expanded={open}
+      title={active ? `${label} — tap for More tools (${otherChoices})` : `More tools — ${choices}. Tap for the other tools`}
+      onClick={(e) => onOpen("more", e.currentTarget)}
     >
-      <span className="mcolors-fg" style={{ background: thread?.color ?? "transparent" }} />
-      <span className="mcolors-bg" style={{ background: fabric }} />
-      <Spool size={12} className="mcolors-mark" />
+      <Icon size={20} />
+      {active && (
+        <span className="mrail-more-mark" aria-hidden>
+          <MoreHorizontal size={10} />
+        </span>
+      )}
     </button>
   );
 }
