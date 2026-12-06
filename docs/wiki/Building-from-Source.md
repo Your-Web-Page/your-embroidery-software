@@ -73,17 +73,16 @@ Migrations are kept in `cms/src/migrations/sqlite` and `cms/src/migrations/postg
 
 ## What the CI builds
 
-Every push to `main` (and **Actions ▸ Deploy ▸ Run workflow**) builds all four editions of Yes at once — the browser build, the Android app, the Windows setup and the Windows portable — plus the container image, each in its own job, none waiting for another. Open the run and download what you need under **Artifacts**:
+Every push to `main` (and **Actions ▸ Deploy ▸ Run workflow**) builds Yes for the browser, Android and Windows, plus the container image, each in its own job, none waiting for another. Open the run and download what you need under **Artifacts**:
 
 | Artifact                | Job                         | What it is                                                                                                                                                        |
 | ----------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `yes-web`               | Browser build               | The editor as static files in a ZIP, for `server/main.mjs` or another host that sends the two headers                                                                |
 | `yes-android`           | Android app (debug APK)     | A **debug** APK for a tablet or phone; it installs beside the desktop app, and a store release would need a keystore the CI does not have                           |
 | `yes-nsis`              | Windows setup (.exe)        | The installer people double-click (NSIS)                                                                                                                           |
-| `yes-portable-unsigned` | Windows portable (unsigned) | `Yes.exe` in a ZIP with no code signature: for testing only, never the download — Windows warns about it                                                             |
 | container image         | Container image             | `ghcr.io/<owner>/your-embroidery-software:latest` (also `:main` and `:sha-<short>`), run by Dokploy or `docker-compose.yml`                                          |
 
-The published portable app is not in that list: the **Portable (signed)** workflow builds it, signs it and verifies the signature (see below). It runs on a tag or by hand, and with every push when `PORTABLE_ON_DEPLOY` is `true`.
+The Windows portable app is the signed one: the **Portable (signed)** workflow builds it, signs it and verifies the signature (see below). It runs on a tag or by hand, and with every push when `PORTABLE_ON_DEPLOY` is `true`. The deploy builds no unsigned copy, so a push carries one Windows app only.
 
 The Android job generates the mobile project (`src-tauri/gen/android`) in the runner, so no Android scaffolding is committed. It builds one APK for every architecture with the Tauri CLI's SDK 37 and NDK 29.0.13846066, on JDK 17. Before the build it makes sure the generated manifest carries `android.permission.INTERNET`: the phone dials the embroidery machine itself, over its own Wi-Fi, so the APK cannot reach a machine without it.
 
@@ -96,7 +95,7 @@ The **Portable (signed)** workflow builds the portable Windows app and refuses t
 - **Actions ▸ Portable (signed) ▸ Run workflow** builds `Yes.exe`, signs it with your code-signing certificate, verifies the signature with `signtool verify /pa`, checks the copy inside the packed ZIP, and uploads `Yes-<version>-windows-x64-portable.zip` with `SHA256SUMS.txt` to the run.
 - A tag such as `v0.3.4` does the same and attaches both files to that GitHub Release. The tag must match the version in `src-tauri/tauri.conf.json`.
 - A short preflight job checks the tag and the certificate before anything is built; the build job has no secrets, and the signing job uses the `release` environment (add required reviewers there to approve each signing; private repositories need a plan that supports that rule). The unsigned executable is handed between jobs as an internal artifact and is never published as the portable.
-- The Deploy workflow builds an unsigned portable on every push as well, under its own `yes-portable-unsigned` artifact, so a build can be tried even when signing is off. That one is not signed and not the download.
+- The Deploy workflow adds that signed portable to a push when `PORTABLE_ON_DEPLOY` is `true` and the signing secrets are set; it builds no unsigned copy.
 
 Add these repository secrets under **Settings ▸ Secrets and variables ▸ Actions**:
 
