@@ -9,8 +9,8 @@
 
 use std::collections::{BTreeMap, HashMap};
 
-use yes_formats as fmts;
 use serde::{Deserialize, Serialize};
+use yes_formats as fmts;
 
 use crate::assemble::Engine;
 use crate::model::{hex_color, Document, Thread};

@@ -248,8 +248,7 @@ fn basting_is_cut_before_the_knockdown() {
 /// two covers (it shows there), but not a sliver along its own outline.
 #[test]
 fn a_narrow_gap_between_two_covers_keeps_the_fill_under_it() {
-    let area =
-        |d: &Document| Engine::new().stitched_object(d, 0).map_or(0.0, |o| yes_core::geom::rings_area(&yes_core::stitches::fill::fill_rings(&o.paths)));
+    let area = |d: &Document| Engine::new().stitched_object(d, 0).map_or(0.0, |o| yes_core::geom::rings_area(&yes_core::stitches::fill::fill_rings(&o.paths)));
     let two_covers = |gap: f64| {
         let mut d = doc(vec![
             obj("A", "b", rect(0.0, 0.0, 30.0, 30.0), fill()),

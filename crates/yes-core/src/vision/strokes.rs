@@ -484,8 +484,6 @@ pub fn strokes(skel: &[bool], w: usize, h: usize, radius: &dyn Fn(usize) -> f64,
             emit(k, 0, &mut done, &g);
         }
     }
-    drop(emit);
-
     // 5. gap closing and short strokes
     if o.gap > 0.0 {
         close_gaps(&mut out, o.gap);

@@ -6,6 +6,8 @@
 //!
 //!   UPDATE_ENGINE_CONSTANTS=1 cargo test -p yes-core --test engine_constants
 
+use serde_json::{json, Map, Value};
+use std::path::PathBuf;
 use yes_core::density::thread_spec;
 use yes_core::flags;
 use yes_core::model::{DesignOptions, Fabric};
@@ -13,8 +15,6 @@ use yes_core::optimize::center_out_by_default;
 use yes_core::plan::JUMP_SECONDS;
 use yes_core::stitches::underlay::{auto_fill_widths, auto_satin_widths};
 use yes_core::stitches::PIN_AT_END;
-use serde_json::{json, Map, Value};
-use std::path::PathBuf;
 
 fn generated() -> String {
     let flag = json!({

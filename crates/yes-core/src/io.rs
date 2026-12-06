@@ -1,8 +1,8 @@
 //! File I/O: bridges documents/stitch plans to machine formats
 //! (`yes`), Ink/Stitch SVG and the native JSON project format.
 
-use yes_formats as fmts;
 use serde::Serialize;
+use yes_formats as fmts;
 
 use crate::assemble::Engine;
 use crate::model::{Document, Object, StitchParams, SubPath, Thread};

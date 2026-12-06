@@ -1,9 +1,9 @@
 //! WebAssembly bindings: the same Rust engine runs in the browser, in the
 //! Tauri desktop/mobile shells (inside a Web Worker) and natively in the CLI.
 
-use yes_core::{io, optimize, svg, threads, Document, Engine};
 use js_sys::{Float32Array, Object, Reflect, Uint32Array, Uint8Array};
 use wasm_bindgen::prelude::*;
+use yes_core::{io, optimize, svg, threads, Document, Engine};
 
 fn err<E: std::fmt::Display>(e: E) -> JsValue {
     JsValue::from_str(&e.to_string())
@@ -309,12 +309,12 @@ fn builder_objects(doc_json: &str, ids_json: &str) -> Result<(Vec<Vec<yes_core::
 /// is a JSON object (geometry in mm), `doc_json` is only read by knockdown.
 #[wasm_bindgen(js_name = convertShapes)]
 pub fn convert_shapes(op: &str, doc_json: &str, args_json: &str) -> Result<String, JsValue> {
+    use serde_json::{json, Value};
     use yes_core::clip::Join;
     use yes_core::convert::*;
     use yes_core::geom::{pt, Point};
     use yes_core::stitches::fill::fill_rings;
     use yes_core::SubPath;
-    use serde_json::{json, Value};
     let a: Value = serde_json::from_str(args_json).map_err(err)?;
     let paths = || -> Result<Vec<SubPath>, JsValue> { serde_json::from_value(a["paths"].clone()).map_err(err) };
     let lines = |k: &str| -> Vec<Vec<Point>> {

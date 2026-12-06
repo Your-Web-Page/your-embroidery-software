@@ -1841,16 +1841,12 @@ fn legacy_version(xml: &roxmltree::Document) -> Option<u32> {
 
 /// A stitch params attribute on a node, written by the exporter (`yes:params`).
 fn params_of<'a, 'input>(node: &roxmltree::Node<'a, 'input>) -> Option<&'a str> {
-    node.attributes()
-        .find(|a| a.name() == "params" && a.namespace().is_none_or(|ns| ns == YES_NS))
-        .map(|a| a.value())
+    node.attributes().find(|a| a.name() == "params" && a.namespace().is_none_or(|ns| ns == YES_NS)).map(|a| a.value())
 }
 
 /// An object's rule for hidden stitching, written by an exporter.
 fn hidden_of<'a, 'input>(node: &roxmltree::Node<'a, 'input>) -> Option<HiddenRule> {
-    node.attributes()
-        .find(|a| a.name() == "hidden" && a.namespace().is_none_or(|ns| ns == YES_NS))
-        .and_then(|a| serde_json::from_str(a.value()).ok())
+    node.attributes().find(|a| a.name() == "hidden" && a.namespace().is_none_or(|ns| ns == YES_NS)).and_then(|a| serde_json::from_str(a.value()).ok())
 }
 
 /// Import SVG text. Coordinates are converted to millimetres.
@@ -3607,4 +3603,3 @@ mod tests {
         }
     }
 }
-

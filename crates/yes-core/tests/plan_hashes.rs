@@ -12,11 +12,11 @@
 //! maths libraries), so each OS keeps its own record; a missing record is
 //! written and the test passes.
 
-use yes_core::digitize::{decode_image, digitize_rgba, DigitizeOptions};
-use yes_core::*;
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
 use std::path::PathBuf;
+use yes_core::digitize::{decode_image, digitize_rgba, DigitizeOptions};
+use yes_core::*;
 
 /// FNV-1a over the stitches: positions to 1 µm, flags and objects.
 fn plan_hash(plan: &StitchPlan) -> u64 {

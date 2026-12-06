@@ -29,13 +29,13 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
+use image::{Rgb, RgbImage};
+use serde::Serialize;
 use yes_core::density::{density_field, DensityOptions};
 use yes_core::digitize::{decode_image, digitize_rgba, DigitizeOptions};
 use yes_core::plan::{flags, StitchPlan};
 use yes_core::threads::{delta_e76 as delta_e, rgb_to_lab};
 use yes_core::{io, Document, Engine, StitchParams};
-use image::{Rgb, RgbImage};
-use serde::Serialize;
 
 const PX_MM: f64 = 8.0;
 const FABRIC: [u8; 3] = [236, 233, 226];
