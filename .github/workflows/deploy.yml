@@ -174,9 +174,18 @@ jobs:
         # and Gradle's rustBuild task ran that, found no `tauri` script in the
         # Android folder and failed after the library had built. With none on
         # the way up, the cargo binary itself gets the call.
+        # Gradle resolves its plugins from Maven Central, which answers a
+        # shared runner with 429 (Too Many Requests) now and then. That is the
+        # server asking to wait, not a broken build: two more attempts, a
+        # minute apart.
         run: |
           rm -f ../../node_modules/.bin/tauri
-          npx tauri android build --apk --debug --ci
+          for attempt in 1 2 3; do
+            if npx tauri android build --apk --debug --ci; then exit 0; fi
+            if [ "$attempt" = 3 ]; then exit 1; fi
+            echo "attempt $attempt failed; trying again in 60 seconds"
+            sleep 60
+          done
 
       - name: Upload the APK to this run
         uses: actions/upload-artifact@v4
