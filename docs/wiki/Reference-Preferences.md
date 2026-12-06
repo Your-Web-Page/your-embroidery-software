@@ -2,6 +2,8 @@
 
 **Edit ▸ Preferences…** (<kbd>Ctrl</kbd>+<kbd>,</kbd>) holds the settings that follow you between designs: the look of the editor, how it edits, the formats it exports and the thread charts it matches against. Everything here is stored for the signed-in account in this browser or app profile (and in that account's settings on a Yes server), not in the `.yes` file.
 
+On a phone open **☰ Menu ▸ Edit ▸ Preferences…**; the same eight tabs appear in a full-screen sheet. This page uses the desktop dialog's names. See [Desktop and phone reference](Reference-Desktop-and-Phone.md) for the rest of the shell map.
+
 Unlike preferences, **hoop, fabric, machine and stitch processing** belong to the design and live in the **Design** tab of the Properties panel. See [Panel reference](Reference-Panels.md).
 
 The dialog has eight tabs. It stays open while you change settings, so you can see the effect on the canvas, and <kbd>Esc</kbd> closes it.

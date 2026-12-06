@@ -2,6 +2,8 @@
 
 Two settings decide whether a design sews: **the machine** (how it sews, what it can read and how fast) and **the hoop** (where the design sits and how big an area the frame gives). Both belong to the design and are saved in its `.yes` file.
 
+On a phone, open **Properties** on the task bar and choose **Design**: the **Hoop**, **Fabric & thread**, **Machine** and **Stitch-out** sections are all there. The title bar's Hoop and Fabric pickers are desktop-only; **Manage hoops…** opens as a full-screen sheet. The menu routes below are shared, and on a phone they start at **☰ Menu**. See [Desktop and phone reference](Reference-Desktop-and-Phone.md).
+
 A third, device-wide setting — the machine new designs start with — lives in **Preferences ▸ Export**.
 
 ## The machine

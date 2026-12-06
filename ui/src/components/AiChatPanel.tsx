@@ -7,6 +7,7 @@ import { optimizeOrder } from "../lib/actions";
 import { aiAsk, aiLabel, aiSetup, type AiSetup } from "../lib/ai";
 import { appKnowledge, currentShell } from "../lib/appKnowledge";
 import { defaultFill, defaultRunning, defaultSatin, ellipsePath, rectPath, uid } from "../lib/geometry";
+import { localAppAnswer } from "../lib/localAppHelp";
 import { createTextAt } from "../lib/textOps";
 import { useScrollHint } from "../lib/useScrollHint";
 import { useStore } from "../store";
@@ -34,7 +35,7 @@ const QUICK_PROMPTS: { label: string; prompt: string; offline?: boolean }[] = [
   { label: "Add 'Welcome' lettering", prompt: "Add 'Welcome' lettering in the centre of the hoop", offline: true },
   { label: "Optimise stitch order", prompt: "Optimise the stitch order of this design", offline: true },
   { label: "Check density & fabric", prompt: "Review this design's stitch count, fabric preset, and suggest improvements" },
-  { label: "Find a setting", prompt: "Where do I change the hoop and the fabric on this device? Where are they on the other shell?" },
+  { label: "Find a setting", prompt: "Where do I change the hoop and the fabric on this device? Where are they on the other shell?", offline: true },
 ];
 
 const SYSTEM_PROMPT = `You are the built-in Embroidery Agent inside Your Embroidery Software.
@@ -229,6 +230,11 @@ export function AiChatPanel() {
           setMessages((m) => [...m, { id: uid(), role: "assistant", text: `${local.text}\n${summary}`, actions: local.actions, applied: true }]);
           return;
         }
+        const help = localAppAnswer(prompt, currentShell());
+        if (help) {
+          setMessages((m) => [...m, { id: uid(), role: "assistant", text: help }]);
+          return;
+        }
       }
 
       const s = useStore.getState();
@@ -287,7 +293,7 @@ export function AiChatPanel() {
             <h4>Embroidery AI Agent</h4>
             <p>
               {setup === null
-                ? "Quick build commands work offline. Connect an AI provider to ask about stitch density, fabric, or where any tool, setting or command lives on this device and the other shell."
+                ? "Quick build commands and app-location questions work offline. Connect an AI provider to ask about stitch density, fabric, or for a conversational answer."
                 : "Ask the agent to build shapes, lettering, or badges, check density & fabric, optimise your stitch order, or explain where any tool, setting or command lives — on this device and on the other shell."}
             </p>
             <div className="ai-prompts">

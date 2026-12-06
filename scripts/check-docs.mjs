@@ -98,6 +98,13 @@ for (const id of aiIds) {
     bad++;
   }
 }
+for (const id of aiIds.slice(1)) {
+  const file = pages.find((page) => page.replace(/\.md$/i, "").toLowerCase() === id.toLowerCase());
+  if (file && !readFileSync(join(WIKI, file), "utf8").includes("Reference-Desktop-and-Phone.md")) {
+    console.log(`AI PAGE ${id}: does not link to the desktop and phone reference`);
+    bad++;
+  }
+}
 
 // The phone tool table must use the tool label the rail button really shows
 // (the corner of a family button opens the other tools under the family title).

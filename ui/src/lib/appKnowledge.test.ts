@@ -55,6 +55,7 @@ check(phone.includes("Menu bar ▸ path ▸ label") && phone.includes("☰ Menu 
 check(phone.includes("give the current environment's route first"), "the prompt tells the model which shell to answer for first");
 check(phone.includes("APP GUIDE") && phone.includes("Desktop and phone reference"), "the guide page is part of the prompt");
 check(phone.includes("The tool rail is at the left"), "the guide text is readable in the prompt");
+check(!phone.includes("REFERENCE LIBRARY"), "no empty reference library is left in the prompt");
 check(phone.includes("See the menu reference"), "guide links keep their words");
 check(!phone.includes("![") && !phone.includes("](images/") && !phone.includes("<kbd>"), "guide pictures, image targets and tags are stripped");
 check(!phone.includes("# Desktop and phone reference"), "guide headings are plain text");

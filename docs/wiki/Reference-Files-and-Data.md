@@ -2,6 +2,8 @@
 
 Yes keeps three kinds of file apart, and mixing them up is the commonest way to lose work:
 
+On a phone, **☰ Menu ▸ File** carries **New design**, **Open…**, **Import artwork or embroidery…**, **Save**, **Save as…**, **Export embroidery…** and **Print / PDF…**; the top bar also has **Save**, **Designs** and **Export**. **Designs** opens the design list, **Files** and **Yes Cloud**; dialogs open as full-screen sheets. See [Desktop and phone reference](Reference-Desktop-and-Phone.md) for the rest of the shell map.
+
 - a **`.yes` project** — every object, shape, stitch setting, thread, note and machine setting. This is the file to keep and back up.
 - a **machine file** — stitches and colours only, in the format your machine reads (PES, DST, JEF and the rest). It is what you sew.
 - the **autosave recovery copy** — the designs you had open, kept in app storage for the signed-in account in case the browser or app closes before you save. It is not a backup and not a project file.

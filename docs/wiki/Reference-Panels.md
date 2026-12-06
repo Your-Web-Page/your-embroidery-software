@@ -2,6 +2,8 @@
 
 This page is a map of every panel and bar in the editor: what each one holds and where a setting lives. For the guided tour, see [A tour of the editor](Tour-of-the-Editor.md).
 
+For the same controls on a phone, see [Desktop and phone reference](Reference-Desktop-and-Phone.md).
+
 ## Title bar
 
 The bar under the menus belongs to the current design:

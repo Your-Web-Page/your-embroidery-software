@@ -120,5 +120,7 @@ ${plainGuide(guide)}`,
     `COMPLETE MENU CATALOG — ${commands} commands built from the live menus. The labels, hints, shortcuts and disabled reasons are the app's own words.`,
     commandCatalog(menus),
     `END OF APP KNOWLEDGE.`,
-  ].join("\n\n");
+  ]
+    .filter((section) => section !== "")
+    .join("\n\n");
 }

@@ -2,6 +2,8 @@
 
 The stitch settings live in **Properties ▸ Selection** on the desktop, and in **Properties ▸ Object** on a phone (the first Properties tab is **Object** there), below the object's style. The panel shows the settings for the selected object's stitch type. With several objects of the same type selected, a change applies to all of them, and the slider previews live while you drag; releasing the drag makes one undo step.
 
+For the full shell map, see [Desktop and phone reference](Reference-Desktop-and-Phone.md).
+
 The bar at the top of the panel has three parts:
 
 - **Style**: the stitch type and its method — Tatami, Curved, Contour, Spiral, Sunburst, Maze, Stipple, Meander, Guided, Circular, Cross, Tartan or Gradient for fills; Satin, Zig-zag, S-stitch or Blanket for satins; running stitch, ripple, stem or motif for lines; appliqué; and manual or imported stitches. Changing it keeps the shape.
