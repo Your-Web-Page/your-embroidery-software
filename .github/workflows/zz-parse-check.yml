@@ -44,3 +44,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: echo hi
+
+  android:
+    name: Android
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo hi
