@@ -6,7 +6,7 @@
 
 import { LINK_CHOICES, connectionAfter, describeConnection, linkChoiceOf, tiesOf, tiesPatch } from "../lib/links";
 import { objectBounds, unionBoxes } from "../lib/geometry";
-import { anchorIn, anchorOf, PIN_ANCHORS, type PinAnchor } from "../lib/pins";
+import { AnchorGrid } from "./AnchorGrid";
 import { useStore } from "../store";
 import { setLinkChoice } from "./linkMenu";
 import type { DesignObject } from "../types";
@@ -61,27 +61,6 @@ const LOCKS = [
   ["none", "None", "No lock stitches — only recommended when other stitches cover both ends"],
 ] as const;
 
-/** The nine places a selection's start or end may be put: its centre, the middle of each side, its corners. */
-function AnchorPicker({ value, onPick, label, disabled }: { value: PinAnchor | null; onPick: (a: PinAnchor) => void; label: string; disabled?: boolean }) {
-  return (
-    <div className="pin-anchors" role="group" aria-label={`${label} on the selection`}>
-      {PIN_ANCHORS.map((a) => (
-        <button
-          key={a.id}
-          className={`pin-anchor${value === a.id ? " on" : ""}`}
-          aria-pressed={value === a.id}
-          aria-label={a.label}
-          title={a.label}
-          disabled={disabled}
-          onClick={() => onPick(a.id)}
-        >
-          <span />
-        </button>
-      ))}
-    </div>
-  );
-}
-
 export function CommandsSection({ objects }: { objects: DesignObject[] }) {
   const machine = useStore((s) => s.doc.machine);
   const order = useStore((s) => s.doc.objects);
@@ -99,12 +78,6 @@ export function CommandsSection({ objects }: { objects: DesignObject[] }) {
   const pinFirst = free[0] ?? null;
   const pinLast = free.at(-1) ?? null;
   const selBox = unionBoxes(free.map(objectBounds));
-  const setAnchor = (kind: "start" | "end", anchor: PinAnchor) => {
-    const target = kind === "start" ? pinFirst : pinLast;
-    if (!target || !selBox) return;
-    const p = anchorIn(selBox, anchor);
-    useStore.getState().updateObject(target.id, kind === "start" ? { start: p } : { end: p });
-  };
   const ties = objects.every((o) => tiesOf(o) === tiesOf(objects[0])) ? tiesOf(objects[0]) : null;
   const same = <T,>(f: (o: DesignObject) => T) => (objects.every((o) => f(o) === f(objects[0])) ? f(objects[0]) : undefined);
   return (
@@ -122,11 +95,12 @@ export function CommandsSection({ objects }: { objects: DesignObject[] }) {
             }
           >
             <span className="dz-inline">
-              <AnchorPicker
+              <AnchorGrid
                 label={k === "start" ? "Start point" : "End point"}
-                value={target && selBox ? anchorOf(target[k], selBox) : null}
-                disabled={!target || !selBox}
-                onPick={(a) => setAnchor(k, a)}
+                value={target?.[k]}
+                box={selBox}
+                disabled={!target}
+                onPick={(p) => target && useStore.getState().updateObject(target.id, k === "start" ? { start: p } : { end: p })}
               />
               <span className="stat">{target?.[k] ? `${target[k]![0].toFixed(1)}, ${target[k]![1].toFixed(1)} mm` : "auto"}</span>
               {objects.some((o) => o[k]) && (

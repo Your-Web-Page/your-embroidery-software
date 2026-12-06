@@ -10,6 +10,7 @@ import { pictureSize, renderPicture } from "../lib/planImage";
 import { useStore } from "../store";
 import type { ExportOptions, PlanData } from "../types";
 import { Num } from "./ui";
+import { AnchorGrid } from "./AnchorGrid";
 import "../output.css";
 
 /** Where the frame moves before every stop so the user can place appliqué fabric or foam. */
@@ -18,9 +19,13 @@ export function StopPositionChoice({ stops }: { stops: number }) {
   const hoop = useStore((s) => s.doc.hoop);
   const commit = useStore((s) => s.commit);
   const set = (p: [number, number] | undefined) => commit((d) => ({ ...d, options: { ...(d.options ?? defaultDesignOptions()), stopPosition: p } }));
+  // the nine places in the hoop the frame may be sent to
+  const hoopBox = useMemo(() => ({ x: 0, y: 0, w: hoop.width, h: hoop.height }), [hoop.width, hoop.height]);
   return (
     <>
-      <h4 title="Before every stop, move the hoop away from the needle so you can place appliqué fabric or foam, then return to stitch">Frame out on stops</h4>
+      <h4 title="The end point: before every stop, move the hoop so this spot of the hoop is under the needle (your machine's laser) — then place appliqué fabric or foam — and return to stitch">
+        End point — frame out on stops
+      </h4>
       <div className="seg seg-full">
         <button className={!at ? "on" : ""} onClick={() => set(undefined)} title="Keep the hoop in place when a stop happens">
           Stay
@@ -33,16 +38,19 @@ export function StopPositionChoice({ stops }: { stops: number }) {
           Move to point
         </button>
       </div>
-      {at && (
-        <div className="xp-origin">
-          <label className="ctx-field" title="Horizontal stop position in hoop coordinates (mm from left edge)">
-            X <Num value={at[0]} unit="mm" step={1} onChange={(v) => set([v, at[1]])} />
-          </label>
-          <label className="ctx-field" title="Vertical stop position in hoop coordinates (mm from top edge)">
-            Y <Num value={at[1]} unit="mm" step={1} onChange={(v) => set([at[0], v])} />
-          </label>
-        </div>
-      )}
+      <div className="xp-origin-row">
+        <AnchorGrid value={at} box={hoopBox} onPick={set} label="Stop position in the hoop" />
+        {at && (
+          <div className="xp-origin">
+            <label className="ctx-field" title="Horizontal stop position in hoop coordinates (mm from left edge)">
+              X <Num value={at[0]} unit="mm" step={1} onChange={(v) => set([v, at[1]])} />
+            </label>
+            <label className="ctx-field" title="Vertical stop position in hoop coordinates (mm from top edge)">
+              Y <Num value={at[1]} unit="mm" step={1} onChange={(v) => set([at[0], v])} />
+            </label>
+          </div>
+        )}
+      </div>
       {at && (
         <p className="hint">
           {stops
@@ -50,6 +58,7 @@ export function StopPositionChoice({ stops }: { stops: number }) {
             : "The design has no stops yet (Stop after, appliqué) — nothing changes."}
         </p>
       )}
+      {!at && <p className="hint">Click a place in the hoop to move the frame there before every stop (top centre by default brings the hoop towards you).</p>}
     </>
   );
 }

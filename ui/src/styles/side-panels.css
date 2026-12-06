@@ -42,6 +42,8 @@
   padding-right: var(--sp-1);
   border-bottom: 1px solid var(--border);
   background: var(--bg);
+  /* never paint a tab or an action past the panel's edge */
+  overflow: hidden;
 }
 .ptabs .grow {
   flex: 1;
@@ -266,7 +268,7 @@ body.resizing-y * {
   border-right: 1px solid var(--border);
   background: var(--bg);
   overflow-y: auto;
-  scrollbar-width: none;
+  scrollbar-width: thin;
 }
 .sec-tab {
   display: grid;

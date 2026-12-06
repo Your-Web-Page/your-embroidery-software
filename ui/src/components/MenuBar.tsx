@@ -1,5 +1,6 @@
 import { Check, ChevronRight, Redo2, Save, Search, Undo2 } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useShallow } from "zustand/react/shallow";
 import { useDismiss } from "./ui";
 import { saveDocument } from "../lib/actions";
@@ -70,6 +71,19 @@ export function MenuBar() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   });
+
+  // A window resize moves the buttons: the open menu goes back under its own.
+  useEffect(() => {
+    if (!open) return;
+    const follow = () => {
+      const btn = [...(ref.current?.querySelectorAll<HTMLButtonElement>(".menu-btn") ?? [])].find((b) => b.textContent === open);
+      if (!btn) return setOpen(null);
+      const r = btn.getBoundingClientRect();
+      setPos({ x: r.left, y: r.bottom + 2 });
+    };
+    window.addEventListener("resize", follow);
+    return () => window.removeEventListener("resize", follow);
+  }, [open]);
 
   return (
     <div className={`menubar ${isTauri ? "titlebar" : ""} ${focused ? "" : "inactive"}`} ref={ref} data-tauri-drag-region>
@@ -162,6 +176,10 @@ export function Menu({
   const ref = useRef<HTMLDivElement>(null);
   const [openSub, setOpenSub] = useState<{ i: number; x: number; y: number; alt: number } | null>(null);
   const [place, setPlace] = useState({ x, y });
+  // The room beside the anchor. A menu never grows past the window: it scrolls
+  // in that room instead of being pushed away from the button that opened it.
+  const room = up ? y - 4 : window.innerHeight - y - 4;
+  const limit = Math.max(96, room);
   // keep the menu on screen
   useLayoutEffect(() => {
     const el = ref.current;
@@ -170,9 +188,32 @@ export function Menu({
     const h = el.offsetHeight;
     let nx = x;
     if (x + w > window.innerWidth - 4) nx = alt != null ? alt - w : window.innerWidth - w - 4;
-    const ny = up ? Math.max(4, y - h) : y + h > window.innerHeight - 4 ? Math.max(4, window.innerHeight - h - 4) : y;
+    const ny = up ? Math.max(4, y - h) : room >= 96 ? y : Math.max(4, window.innerHeight - h - 4);
     setPlace({ x: Math.max(4, nx), y: ny });
+  }, [x, y, alt, up, room]);
+  // the same, again, when the window changes size under an open menu
+  useEffect(() => {
+    const onResize = () => {
+      const el = ref.current;
+      if (!el) return;
+      const w = el.offsetWidth;
+      const h = el.offsetHeight;
+      const r = up ? y - 4 : window.innerHeight - y - 4;
+      let nx = x;
+      if (x + w > window.innerWidth - 4) nx = alt != null ? alt - w : window.innerWidth - w - 4;
+      const ny = up ? Math.max(4, y - h) : r >= 96 ? y : Math.max(4, window.innerHeight - h - 4);
+      setPlace({ x: Math.max(4, nx), y: ny });
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
   }, [x, y, alt, up]);
+  // a submenu is anchored to the item under the pointer: a resize closes it
+  useEffect(() => {
+    if (!openSub) return;
+    const close = () => setOpenSub(null);
+    window.addEventListener("resize", close);
+    return () => window.removeEventListener("resize", close);
+  }, [openSub]);
   // the first item takes the focus (keyboard navigation)
   useEffect(() => {
     ref.current?.querySelector<HTMLButtonElement>(":scope > .menu-item:not(:disabled)")?.focus({ preventScroll: true });
@@ -183,12 +224,16 @@ export function Menu({
     setOpenSub({ i, x: r.right + 2, y: r.top - 6, alt: r.left - 2 });
   };
   const subItems = openSub ? items[openSub.i] : null;
-  return (
+  // In the page's body, not inside the bar or panel that opened it: a fixed
+  // menu inside an element with a backdrop-filter would be placed against that
+  // element, so a submenu (and any menu opened from a panel) lands far from
+  // the item it belongs to.
+  return createPortal(
     <div
       ref={ref}
       className={`menu ${onBack ? "menu-sub" : ""}`}
       role="menu"
-      style={{ left: place.x, top: place.y }}
+      style={{ left: place.x, top: place.y, maxHeight: limit }}
       onKeyDown={(e) => {
         if (
           e.target !== document.activeElement ||
@@ -256,6 +301,7 @@ export function Menu({
           }}
         />
       )}
-    </div>
+    </div>,
+    document.body,
   );
 }

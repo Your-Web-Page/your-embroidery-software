@@ -26,7 +26,7 @@ From top to bottom, the window has:
 
 ![Vector, stitch and realistic views](images/views.webp)
 
-Zoom with the mouse wheel (it zooms at the cursor) or <kbd>+</kbd> / <kbd>−</kbd> (around the middle of the canvas). Pan with <kbd>Space</kbd>+drag or the middle mouse button. <kbd>0</kbd> fits the hoop and <kbd>Shift</kbd>+<kbd>0</kbd> fits the design.
+Zoom with the mouse wheel (it zooms at the cursor) or <kbd>+</kbd> / <kbd>−</kbd> (around the middle of the canvas). Pan with <kbd>Space</kbd>+drag or the middle mouse button. <kbd>0</kbd> fits the hoop and <kbd>Shift</kbd>+<kbd>0</kbd> fits the design. On a phone or tablet one finger uses the tool you picked, and two fingers pinch to zoom and drag to pan; there the side panels open over the canvas instead of narrowing it, and a dialog fills the screen.
 
 The zoom button in the bottom bar shows the zoom as a share of the size the design will be sewn: **100%** is actual size. Click it for the same commands as the **View** menu: zoom in or out, fit the hoop or the design, **Actual size (100%)** and the steps **50%**, **200%**, **400%** and **600%**, and **Calibrate the screen…**. Browsers assume 96 dots per inch, which few screens are, so until you calibrate, 100% is only roughly the sewn size; the zoom menu says so. **View ▸ Calibrate the screen…** shows a ruler: hold a real ruler (or a bank card) against the screen and stretch the one on screen until they match. The calibration is kept for this computer, and it still holds when you zoom the interface. It comes from the [NOVAstitch Designer](https://github.com/effepol/NOVAstitch-designer) fork.
 

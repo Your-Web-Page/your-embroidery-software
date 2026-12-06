@@ -39,7 +39,7 @@ services:
       # the database, uploaded files, designs and settings live here
       - embroidery-data:/data
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1/api/health').then(r=>r.json()).then(b=>process.exit(b.yes&&b.cloud?0:1)).catch(()=>process.exit(1))"]
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1/api/health').then(r=>r.json()).then(b=>process.exit(b.yes&&(b.cloud||process.env.CMS_DISABLE==='true')?0:1)).catch(()=>process.exit(1))"]
       interval: 30s
       timeout: 5s
       retries: 5

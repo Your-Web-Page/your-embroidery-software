@@ -1,0 +1,121 @@
+/* Phones and small tablets: the same workspace in one hand's width. The
+   canvas keeps the middle, the side panels slide over it instead of squeezing
+   it, a dialog takes the whole screen, and the controls grow to a fingertip. */
+
+@media (max-width: 860px) {
+  html,
+  body,
+  #root,
+  .app {
+    height: 100dvh;
+  }
+  body {
+    -webkit-text-size-adjust: 100%;
+    touch-action: manipulation;
+  }
+  .app {
+    /* the bars scroll or clip inside the window; nothing widens the page */
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 30px 34px 30px auto minmax(0, 1fr);
+  }
+  .contextbar,
+  .status-hints,
+  .design-tabs {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .contextbar::-webkit-scrollbar,
+  .status-hints::-webkit-scrollbar,
+  .design-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* the menu strip scrolls sideways rather than squashing its menus */
+  .menubar {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .menubar::-webkit-scrollbar {
+    display: none;
+  }
+  .menubar .menu-btn {
+    padding: 0 8px;
+  }
+  .menubar .title-drag {
+    display: none;
+  }
+
+  /* the tool rail, a fingertip wide; the canvas takes the rest */
+  .main {
+    position: relative;
+    grid-template-columns: 40px minmax(0, 1fr) !important;
+  }
+  .toolrail .icon-btn {
+    width: 34px;
+    height: 32px;
+  }
+
+  /* the handles that open a closed panel: on a phone they are the only way in */
+  .panel-edge {
+    display: grid;
+    width: 20px;
+    height: 48px;
+    margin-top: -24px;
+  }
+
+  /* the side panels open over the canvas, so the drawing never shrinks */
+  .main > .side-panel.outline,
+  .main > .side-panel.inspector,
+  .main > .side-stack {
+    display: grid;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: var(--z-float);
+    width: min(86vw, 360px);
+    box-shadow: var(--shadow);
+  }
+  .main > .side-panel.outline {
+    left: 40px;
+  }
+  .main > .side-panel.inspector,
+  .main > .side-stack {
+    right: 0;
+  }
+
+  /* a dialog is the screen, its footer clear of the home bar */
+  .backdrop {
+    padding: 0;
+  }
+  .dialog,
+  .dialog.wide {
+    width: 100vw;
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+  .dialog-head,
+  .dialog-foot {
+    flex: none;
+  }
+  .dialog-foot {
+    padding-bottom: calc(var(--sp-3) + env(safe-area-inset-bottom));
+  }
+
+  /* finger-sized targets */
+  .btn,
+  .seg button,
+  .ptab,
+  .menu-btn,
+  .icon-btn {
+    min-height: 34px;
+  }
+  .icon-btn {
+    width: 34px;
+    height: 32px;
+  }
+}

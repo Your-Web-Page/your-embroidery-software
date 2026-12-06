@@ -26,7 +26,9 @@ export const DEFAULT_LAYOUT: Layout = {
 };
 
 export const LIMITS = {
-  outlineW: [180, 460],
+  // the layers panel's own tab strip (two tabs and up to three actions) needs
+  // this; narrower, the tabs were cut off past the panel's edge
+  outlineW: [224, 460],
   inspectorW: [248, 560],
   split: [0.15, 0.8],
 } as const;

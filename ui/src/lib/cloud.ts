@@ -3,6 +3,7 @@
 // downloads .yes projects through Payload's REST API. Payload keeps the files
 // in its media folder on the server; the access check runs on every request.
 
+import { accountsFromHealth } from "./accountGate";
 import { CLOUD_AUTH_KEY, CLOUD_SERVER_KEY } from "./cloudAuth";
 import { isTauri } from "./platform";
 
@@ -70,6 +71,35 @@ export function setCloudServerUrl(url: string): void {
     localStorage.removeItem(CLOUD_SERVER_KEY);
     if (hadAuth && cloudServerUrl() !== before) clearCloudAuth();
   }
+}
+
+/**
+ * Whether the editor must open on the sign-in screen. The page is the
+ * account's — its server folder, settings, saved designs and AI all ask for a
+ * session — and a desktop or static build has no accounts of its own, so it
+ * opens on the same screen and signs in to its server. The one exception is a
+ * local server started with its CMS off (CMS_DISABLE), which says so on
+ * /api/health. Asked once per page load.
+ */
+let requiredAsked: Promise<boolean> | null = null;
+export function accountsRequired(): Promise<boolean> {
+  requiredAsked ??= (async () => {
+    const stop = new AbortController();
+    const timer = setTimeout(() => stop.abort(), 2000);
+    try {
+      const r = await fetch(new URL("api/health", document.baseURI), { headers: { Accept: "application/json" }, signal: stop.signal });
+      const body = (await r.json().catch(() => null)) as { yes?: unknown; cloud?: unknown } | null;
+      // A CMS that is starting, an unreachable server, or a page served as a
+      // plain file all fail closed: the sign-in screen, never an editor whose
+      // server requests would always be refused (see accountGate.ts).
+      return accountsFromHealth(r.status, body);
+    } catch {
+      return true;
+    } finally {
+      clearTimeout(timer);
+    }
+  })();
+  return requiredAsked;
 }
 
 const apiBase = () => `${cloudServerUrl()}/payload`;

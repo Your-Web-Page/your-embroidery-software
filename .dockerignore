@@ -11,6 +11,8 @@ cms/*.db
 cms/*.db-*
 cms/media
 cms/.env
+cms/.env.*
+!cms/.env.example
 # secrets and the user's data never belong in a build layer
 /.env
 /.env.*

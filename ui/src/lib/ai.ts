@@ -16,6 +16,7 @@
 // Nothing runs until someone asks for it (Optimise ▸ AI optimise, which sends
 // the design's settings — no pictures, no stitches).
 
+import { clearCloudAuth, signedIn } from "./cloud";
 import { storedCloudToken } from "./cloudAuth";
 import { serverAvailable } from "./serverFiles";
 
@@ -40,6 +41,9 @@ export interface AiPrompt {
 /** What to tell someone with no provider set up. */
 export const AI_NOT_SET_UP =
   "No AI is set up. Put AI_API_KEY (with AI_BASE_URL and AI_MODEL), GEMINI_API_KEY or NVIDIA_API_KEY in the server's environment — Preferences ▸ Digitizer ▸ AI optimise shows how — and ask again.";
+
+/** The server has a key, but it wants the account's session before it spends it. */
+export const AI_SIGN_IN = "Sign in to Your Embroidery Software to use the AI: the key stays on the server, so the server asks for your account's session.";
 
 const api = (path: string) => new URL(`api/${path}`, document.baseURI);
 
@@ -82,14 +86,26 @@ function envSetup(): AiSetup | null {
 }
 
 let found: Promise<AiSetup | null> | null = null;
+/** The server answered 401/403: it has a key, but wants the account's session. */
+let denied = false;
 
 /** The provider this page may use, or null. Asked once (the server first, then the build's env). */
 export function aiSetup(refresh = false): Promise<AiSetup | null> {
-  if (refresh) found = null;
+  if (refresh) {
+    found = null;
+    denied = false;
+  }
   const asked = (found ??= (async () => {
     if (await serverAvailable()) {
       try {
         const r = await fetch(api("ai"), { headers: { Accept: "application/json", ...authHeaders() } });
+        if (r.status === 401 || r.status === 403) {
+          denied = true;
+          // The session the server wants has ended: go back to the sign-in
+          // screen (the gate reloads on this), rather than leaving a panel
+          // that cannot use the server's key.
+          if (signedIn()) clearCloudAuth();
+        }
         const body = (await r.json().catch(() => null)) as { provider?: unknown; model?: unknown } | null;
         if (body?.provider === "openai" || body?.provider === "gemini" || body?.provider === "nvidia")
           return { provider: body.provider, model: typeof body.model === "string" ? body.model : "", via: "server" };
@@ -141,7 +157,16 @@ async function askServer(p: AiPrompt, signal: AbortSignal): Promise<string> {
     signal,
   });
   const body = (await r.json().catch(() => null)) as { text?: unknown; error?: unknown } | null;
-  if (!r.ok) throw new Error(typeof body?.error === "string" && body.error ? body.error : `${r.status} ${r.statusText}`);
+  if (!r.ok) {
+    // The session ended mid-chat: go back to the sign-in screen rather than
+    // leaving a panel the server will keep refusing.
+    if (r.status === 401 || r.status === 403) {
+      denied = true;
+      if (signedIn()) clearCloudAuth();
+      throw new Error(AI_SIGN_IN);
+    }
+    throw new Error(typeof body?.error === "string" && body.error ? body.error : `${r.status} ${r.statusText}`);
+  }
   return typeof body?.text === "string" ? body.text : "";
 }
 
@@ -175,21 +200,35 @@ async function askOpenAi(s: AiSetup, p: AiPrompt, signal: AbortSignal): Promise<
     body: JSON.stringify({
       model: s.model,
       temperature: 0.2,
+      // NVIDIA's Nemotron models think before they answer; the thinking can use
+      // the whole reply and leave `content` null. Ask for the answer only —
+      // NVIDIA accepts the flag on its other chat models too.
+      ...(s.provider === "nvidia" ? { max_tokens: 2048, chat_template_kwargs: { enable_thinking: false } } : {}),
       messages: [
         { role: "system", content: p.system },
         { role: "user", content: p.user },
       ],
     }),
   });
-  const body = (await r.json().catch(() => null)) as { choices?: { message?: { content?: unknown } }[] } | null;
+  const body = (await r.json().catch(() => null)) as {
+    choices?: { message?: { content?: unknown; reasoning_content?: unknown } }[];
+  } | null;
   if (!r.ok) throw new Error(providerError(body) || `${r.status} ${r.statusText}`);
-  return textOf(body?.choices?.[0]?.message?.content);
+  const message = body?.choices?.[0]?.message;
+  const text = textOf(message?.content);
+  if (!text && typeof message?.reasoning_content === "string" && message.reasoning_content)
+    throw new Error(
+      s.provider === "nvidia"
+        ? `the model (${s.model}) answered with its reasoning only — set NVIDIA_MODEL to an instruction model, for example nvidia/nemotron-3.5-bolt-e4b`
+        : `the model (${s.model}) answered with its reasoning only — set AI_MODEL to an instruction model`,
+    );
+  return text;
 }
 
 /** Ask the configured provider a question and return its answer. */
 export async function aiAsk(p: AiPrompt): Promise<string> {
   const setup = await aiSetup();
-  if (!setup) throw new Error(AI_NOT_SET_UP);
+  if (!setup) throw new Error(denied ? AI_SIGN_IN : AI_NOT_SET_UP);
   const stop = new AbortController();
   const timer = setTimeout(() => stop.abort(), 90_000);
   try {

@@ -7,7 +7,7 @@ import { Cloud, Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import App from "../App";
 import { openDroppedFile, openLaunchFiles } from "../lib/actions";
-import { takeDroppedFile } from "../lib/pendingDrop";
+import { setGateOpen, takeDroppedFile } from "../lib/pendingDrop";
 import { cloudLogin, cloudMe, cloudRegister, cloudServerUrl, setCloudServerUrl, signedIn, type CloudUser } from "../lib/cloud";
 import { storedCloudAccountKey } from "../lib/cloudAuth";
 import { hydrateSettings } from "../lib/serverSettings";
@@ -116,6 +116,13 @@ export function AuthGate() {
     };
   }, []);
 
+  // While this screen is up, a dropped file waits for the account's workspace
+  // (boot.tsx holds it); once the editor is shown, drops open as usual.
+  useEffect(() => {
+    setGateOpen(!user);
+    return () => setGateOpen(false);
+  }, [user]);
+
   // Signing out (or a session the server no longer accepts) reloads into this
   // screen, so the previous account's design is not left in the editor.
   useEffect(() => {
@@ -136,11 +143,14 @@ export function AuthGate() {
       setCloudServerUrl(server);
       const account = mode === "signup" ? await cloudRegister(email, password, name) : await cloudLogin(email, password);
       setPassword("");
+      // Settings are per account and the editor read the old ones at boot:
+      // adopt this account's server settings before the editor opens.
+      await hydrateSettings();
+      // Taken after the requests: a file dropped while signing in is held too.
       const pending = takeDroppedFile();
       if (pending) {
         // A file was dropped on the gate: open it now, rather than reloading
-        // and losing it. Adopt this account's settings first, without the reload.
-        await hydrateSettings();
+        // and losing it.
         restoreAccount(account);
         setUser(account);
         setTimeout(() => {
@@ -149,9 +159,6 @@ export function AuthGate() {
         }, 0);
         return;
       }
-      // Settings are per account and the editor read the old ones at boot:
-      // adopt this account's server settings, then reload into the editor.
-      await hydrateSettings();
       window.location.reload();
     } catch (err) {
       setError(errorMessage(err));

@@ -28,6 +28,7 @@ import { applyFluentTheme, getFluentTheme } from "./lib/fluentTheme";
 import { StatusHints } from "./components/StatusHints";
 import { TooltipHost } from "./components/TooltipHost";
 import type { Tool } from "./types";
+import type { Layout } from "./lib/layout";
 import { compoundSelection, joinSelection, releaseSelection } from "./lib/pathActions";
 import { averageSelectedNodes } from "./lib/nodeActions";
 import { pickLine, pickedLine } from "./lib/satinGuides";
@@ -337,6 +338,26 @@ export default function App() {
     applyAccent(accent, theme);
     applyFluentTheme(theme, accent);
   }, [theme, accent]);
+  // A phone or a small tablet: the canvas keeps the width and the side panels
+  // open over it. The widths chosen on a wide window come back when it widens.
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 860px)");
+    let wide: Partial<Layout> | null = null;
+    const narrow = () => {
+      const st = useStore.getState();
+      if (!mq.matches) {
+        if (wide) st.setLayout(wide);
+        wide = null;
+        return;
+      }
+      if (!st.layout.showOutline && !st.layout.showInspector) return;
+      wide = { showOutline: st.layout.showOutline, showInspector: st.layout.showInspector };
+      st.setLayout({ showOutline: false, showInspector: false }, false);
+    };
+    narrow();
+    mq.addEventListener("change", narrow);
+    return () => mq.removeEventListener("change", narrow);
+  }, []);
   return (
     <FluentProvider theme={fluentTheme} style={{ height: "100%" }}>
       <div className="app">

@@ -59,6 +59,14 @@ check(anchorOf(anchorIn(box, "bottom-right"), box) === "bottom-right", "a pin at
 check(anchorOf(anchorIn(group, "top"), group) === "top", "a pin at the top of the selection");
 check(anchorOf([33, 33], group) === null, "a pin placed by hand elsewhere reads as none of them");
 check(anchorOf(undefined, group) === null, "an automatic pin reads as none of them");
+// Export stores the picker's point rounded to two decimals and lights it again
+check(
+  PIN_ANCHORS.every((a) => {
+    const p = anchorIn(group, a.id);
+    return anchorOf([+p[0].toFixed(2), +p[1].toFixed(2)], group) === a.id;
+  }),
+  "each place is recognised after rounding to two decimals",
+);
 
 // a pin dropped on the canvas still lands on what it stitches
 check(same(snapPin(fill, [100, 50], "start"), [60, 50]), "a pin dragged outside a fill lands on its edge");

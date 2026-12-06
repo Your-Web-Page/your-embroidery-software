@@ -33,6 +33,16 @@
 .xp-repeat .ctx-field {
   min-width: 0;
 }
+/* A point on the design (or the hoop) in one click: corners, sides, centre. */
+.xp-origin-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2-5);
+  margin-top: var(--sp-1-5);
+}
+.xp-origin-row .xp-origin {
+  margin-top: 0;
+}
 .xp-dpi {
   display: flex;
   align-items: center;

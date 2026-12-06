@@ -1,6 +1,13 @@
 /* The account gate (components/AuthGate): the editor is only shown after a
    Yes account is signed in. The left side is the pitch, the right the form. */
 
+/* Before the first render: the page's background while /api/health says whether
+   accounts are on (boot.tsx), so there is no white flash. */
+.boot-splash {
+  height: 100vh;
+  background: var(--bg);
+}
+
 .auth-screen {
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);

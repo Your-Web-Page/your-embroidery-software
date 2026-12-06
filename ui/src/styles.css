@@ -43,6 +43,7 @@
 @import "./styles/fabric-calibration.css";
 @import "./styles/hidden-stitching.css";
 @import "./styles/utilities.css";
+@import "./styles/mobile.css";
 
 /* ---------------- global tooltips (components/TooltipHost.tsx) ---------------- */
 .yes-tip {

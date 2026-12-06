@@ -231,7 +231,8 @@ async function readSettings(file = SETTINGS) {
 //   AI_MODEL        the model's name (default: gpt-4o-mini)
 //   GEMINI_API_KEY  Gemini instead, with GEMINI_MODEL (default: gemini-2.0-flash)
 //   NVIDIA_API_KEY  NVIDIA Nemotron instead, with NVIDIA_MODEL (default: the free
-//                   nvidia/nemotron-3.5-lightning-30b-a3b endpoint)
+//                   nvidia/nemotron-3.5-lightning-30b-a3b endpoint). Its models
+//                   think before they answer unless asked not to (see askAi).
 //   AI_PROVIDER     which one when more than one is set:
 //                   openai | gemini | nvidia
 const AI_LIMIT = 200 * 1024;
@@ -287,6 +288,12 @@ async function askAi(setup, system, user) {
   }
   const base = setup.base.replace(/\/+$/, "");
   const url = /\/chat\/completions$/.test(base) ? base : `${base}/chat/completions`;
+  // NVIDIA's Nemotron models reason before they answer. The reasoning counts
+  // against the reply and can take all of it, leaving `content` null while the
+  // thinking sits in `reasoning_content` — which looks like an empty answer.
+  // Ask for the answer only; NVIDIA accepts the flag on its other chat models
+  // too, and the ceiling keeps a model that ignores it from spending unbounded.
+  const nvidia = setup.provider === "nvidia";
   const r = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${setup.key}` },
@@ -294,6 +301,7 @@ async function askAi(setup, system, user) {
     body: JSON.stringify({
       model: setup.model,
       temperature: 0.2,
+      ...(nvidia ? { max_tokens: 2048, chat_template_kwargs: { enable_thinking: false } } : {}),
       messages: [
         { role: "system", content: system },
         { role: "user", content: user },
@@ -302,8 +310,16 @@ async function askAi(setup, system, user) {
   });
   const body = await r.json().catch(() => null);
   if (!r.ok) throw new Error(aiError(body) || `the provider answered ${r.status}`);
-  const content = body?.choices?.[0]?.message?.content;
-  return typeof content === "string" ? content : Array.isArray(content) ? content.map((p) => p?.text ?? "").join("") : "";
+  const message = body?.choices?.[0]?.message;
+  const content = message?.content;
+  const text = typeof content === "string" ? content : Array.isArray(content) ? content.map((p) => p?.text ?? "").join("") : "";
+  if (!text && typeof message?.reasoning_content === "string" && message.reasoning_content)
+    throw new Error(
+      setup.provider === "nvidia"
+        ? `the model (${setup.model}) answered with its reasoning only — set NVIDIA_MODEL to an instruction model, for example nvidia/nemotron-3.5-bolt-e4b`
+        : `the model (${setup.model}) answered with its reasoning only — set AI_MODEL to an instruction model`,
+    );
+  return text;
 }
 
 /** Whether the CMS answers right now; a 5xx means it is not ready. */
@@ -329,19 +345,28 @@ async function requireSignIn(req, res) {
     json(res, 401, { error: "Sign in to Yes Cloud to use the server folder." });
     return null;
   }
+  let r;
   try {
-    const r = await fetch(`${CMS}/payload/users/me`, {
+    r = await fetch(`${CMS}/payload/users/me`, {
       headers: { Authorization: auth, Accept: "application/json" },
       signal: AbortSignal.timeout(5000),
     });
-    const body = await r.json().catch(() => null);
-    // Payload answers 200 with `user: null` for a missing or invalid token;
-    // status alone is not proof of a session.
-    if (r.ok && body?.user?.id) return body.user;
   } catch {
-    // the CMS is down: do not fall back to the old unauthenticated folder
+    // The CMS is down, which is not proof the session ended: keep the token
+    // and say the server is unavailable (a 401 here would sign the account out).
+    json(res, 503, { error: "Yes Cloud is starting or unavailable. Try again in a moment." });
+    return null;
   }
-  json(res, 401, { error: "Your Yes Cloud session has ended. Sign in again." });
+  const body = await r.json().catch(() => null);
+  // Payload answers 200 with `user: null` for a missing or invalid token;
+  // status alone is not proof of a session.
+  if (r.ok && body?.user?.id) return body.user;
+  if (r.ok || r.status === 401 || r.status === 403) {
+    json(res, 401, { error: "Your Yes Cloud session has ended. Sign in again." });
+    return null;
+  }
+  // A proxy error or a wrong CMS address: the session may still be good.
+  json(res, 503, { error: "Yes Cloud is starting or unavailable. Try again in a moment." });
   return null;
 }
 
@@ -464,6 +489,8 @@ async function api(req, res, url) {
       if (!text) return json(res, 502, { error: "the provider answered nothing" });
       return json(res, 200, { text });
     } catch (e) {
+      // the host's logs say why (a wrong model, a spent key), not just the page
+      console.error(`AI request failed (${setup.provider} ${setup.model || "?"}): ${e?.message ?? e}`);
       return json(res, 502, { error: String(e?.message ?? e) });
     }
   }

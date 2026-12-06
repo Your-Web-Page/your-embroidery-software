@@ -270,7 +270,7 @@ export interface State {
   set: (p: Partial<State>) => void;
   setToolOptions: <K extends keyof ToolOptions>(tool: K, patch: Partial<ToolOptions[K]>) => void;
   setPrefs: (patch: Partial<Prefs>) => void;
-  setLayout: (patch: Partial<Layout>) => void;
+  setLayout: (patch: Partial<Layout>, save?: boolean) => void;
   openSettings: (tab?: string) => void;
 }
 
@@ -816,9 +816,9 @@ export const useStore = create<State>((set, get) => ({
   },
   setDialog: (dialog) => set({ dialog }),
   set: (p) => set(p),
-  setLayout: (patch) => {
+  setLayout: (patch, save = true) => {
     const layout = { ...get().layout, ...patch };
-    saveLayout(layout);
+    if (save) saveLayout(layout);
     set({ layout });
   },
   setPrefs: (patch) => {

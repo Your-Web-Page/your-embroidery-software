@@ -1,4 +1,4 @@
-import { StrictMode } from "react";
+import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
 import "./styles.css";
@@ -10,6 +10,9 @@ import { setFabricDefaults } from "./lib/geometry";
 import { calibratedDefaults } from "./lib/calibration";
 import { newObjectDefaults } from "./lib/fabricPresets";
 import { ErrorBoundary } from "./components/ErrorBoundary";
+import { AuthGate } from "./components/AuthGate";
+import { accountsRequired } from "./lib/cloud";
+import { gateOpen, holdDroppedFile, setGateOpen, takeDroppedFile } from "./lib/pendingDrop";
 import { isTauri } from "./lib/platform";
 
 // New objects start from the design's fabric preset, if one is on, and the
@@ -50,10 +53,39 @@ if (isTauri)
   );
 document.documentElement.dataset.theme = useStore.getState().theme;
 
+/**
+ * The editor opens only after an account is signed in. A server started with
+ * its CMS off (CMS_DISABLE) is the exception: there are no accounts there, so
+ * it opens straight into the editor.
+ */
+function Root() {
+  const [accounts, setAccounts] = useState<boolean | null>(null);
+  useEffect(() => {
+    let live = true;
+    void accountsRequired().then((on) => {
+      if (!live) return;
+      setGateOpen(on);
+      setAccounts(on);
+      // Nothing to sign in to, so the editor opens now: a launch file, and one
+      // dropped while the health answer was pending, comes with it.
+      if (!on) {
+        void openLaunchFiles();
+        const held = takeDroppedFile();
+        if (held) void openDroppedFile(held);
+      }
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+  if (accounts === null) return <div className="boot-splash" aria-hidden="true" />;
+  return accounts ? <AuthGate /> : <App />;
+}
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <ErrorBoundary>
-      <App />
+      <Root />
     </ErrorBoundary>
   </StrictMode>,
 );
@@ -67,11 +99,12 @@ window.addEventListener("drop", (e) => {
   const f = e.dataTransfer?.files?.[0];
   if (!f || e.defaultPrevented) return;
   e.preventDefault();
-  if (!document.querySelector(".backdrop")) void openDroppedFile(f);
+  if (document.querySelector(".backdrop")) return;
+  // On the sign-in screen the account's workspace replaces the store after
+  // signing in, so the file waits there and opens with the account's designs.
+  if (gateOpen()) holdDroppedFile(f);
+  else void openDroppedFile(f);
 });
-
-// Desktop: a file Your Embroidery Software was opened with replaces the restored design.
-void openLaunchFiles();
 
 // dev builds, and production builds made with VITE_PERF=1 for profiling
 if (import.meta.env.DEV || import.meta.env.VITE_PERF) Object.assign(window, { __store: useStore, __engine: engine });

@@ -63,7 +63,7 @@ import { openDroppedFile } from "../lib/actions";
 import { normAngle } from "../lib/geometry";
 import { freshCopies } from "../lib/copies";
 import { replaceObject } from "../lib/docEdit";
-import { fitView, zoomAt } from "../lib/view";
+import { fitView, MAX_SCALE, MIN_SCALE, zoomAt, type View } from "../lib/view";
 import { transformBox, hitObject, isPathObject, nextName } from "./hit";
 import { Drag, handleHint } from "./drag";
 import { splitOverlay, liveFrame } from "./overlays";
@@ -98,6 +98,9 @@ export function Canvas() {
   const iRef = useRef<InteractiveOverlay>({});
   /** Split into satins: the line being dragged. */
   const splitLiveRef = useRef<{ a: Vec2; b: Vec2; dir: boolean } | null>(null);
+  /** Fingers on the canvas: two of them pinch-zoom and pan it (phones, tablets). */
+  const touchesRef = useRef(new Map<number, { x: number; y: number }>());
+  const pinchRef = useRef<{ a: number; b: number; dist: number; mid: { x: number; y: number }; view: View } | null>(null);
   const handlesRef = useRef<Handle[]>([]);
   const spaceRef = useRef(false);
   const rafRef = useRef(0);
@@ -1016,6 +1019,29 @@ export function Canvas() {
   const onPointerDown = (e: React.PointerEvent) => {
     const s = useStore.getState();
     const c = canvasRef.current!;
+    // Two fingers always zoom and pan, so a fingertip can still move the design
+    // around; a second finger during a tool's own stroke is ignored.
+    if (e.pointerType === "touch") {
+      const t = touchesRef.current;
+      t.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      // a drag the first finger has already changed something with is left alone
+      const d = dragRef.current;
+      const changing = !!d && "moved" in d && d.moved === true;
+      if (t.size === 2 && !changing) {
+        const [a, b] = [...t.entries()];
+        const r = c.getBoundingClientRect();
+        pinchRef.current = {
+          a: a[0],
+          b: b[0],
+          dist: Math.max(1, Math.hypot(b[1].x - a[1].x, b[1].y - a[1].y)),
+          mid: { x: (a[1].x + b[1].x) / 2 - r.left, y: (a[1].y + b[1].y) / 2 - r.top },
+          view: s.view,
+        };
+        dragRef.current = null;
+        return;
+      }
+      if (t.size > 1) return;
+    }
     try {
       c.setPointerCapture(e.pointerId);
     } catch {
@@ -1092,6 +1118,27 @@ export function Canvas() {
 
   const onPointerMove = (e: React.PointerEvent) => {
     const s = useStore.getState();
+    if (e.pointerType === "touch") touchesRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    // pinch: the point of the design between the fingers stays between them
+    const pinch = pinchRef.current;
+    if (pinch) {
+      const a = touchesRef.current.get(pinch.a);
+      const b = touchesRef.current.get(pinch.b);
+      if (!a || !b) {
+        pinchRef.current = null;
+      } else {
+        const r = canvasRef.current!.getBoundingClientRect();
+        const dist = Math.max(1, Math.hypot(b.x - a.x, b.y - a.y));
+        const mid = { x: (a.x + b.x) / 2 - r.left, y: (a.y + b.y) / 2 - r.top };
+        const scale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, pinch.view.scale * (dist / pinch.dist)));
+        s.setView({
+          scale,
+          ox: mid.x - ((pinch.mid.x - pinch.view.ox) / pinch.view.scale) * scale,
+          oy: mid.y - ((pinch.mid.y - pinch.view.oy) / pinch.view.scale) * scale,
+        });
+        return;
+      }
+    }
     const p = toMm(e);
     if (s.showDensity) setDensityHover(p);
     const d = dragRef.current;
@@ -1297,6 +1344,14 @@ export function Canvas() {
 
   const onPointerUp = (e: React.PointerEvent) => {
     const s = useStore.getState();
+    if (e.pointerType === "touch") touchesRef.current.delete(e.pointerId);
+    const pinch = pinchRef.current;
+    if (pinch) {
+      // a finger of the pinch lifted: the gesture is over, no stitch is placed
+      if (pinch.a === e.pointerId || pinch.b === e.pointerId) pinchRef.current = null;
+      dragRef.current = null;
+      return;
+    }
     const d = dragRef.current;
     dragRef.current = null;
     // the drag's transform is done: the plan follows the document again

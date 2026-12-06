@@ -17,6 +17,7 @@ import { Btn, Dialog, fmtTime, Num, Seg, SelectBox, TextInput } from "./ui";
 import { FrameButtons, MachineOptions } from "./MachineOptions";
 import { cutterOf, DEFAULT_CUT_OVER, uncutTrims } from "../lib/cuts";
 import { safeSetItem } from "../lib/storage";
+import { AnchorGrid } from "./AnchorGrid";
 
 const FORMAT_HINT: Record<string, string> = {
   pes: "Brother, Baby Lock",
@@ -349,6 +350,18 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
             {machine.frames.length > 0 && <FrameButtons frames={machine.frames} isOn={(f) => sameHoop(f)} onPick={pickHoop} />}
           </section>
 
+          {hasStitches && (
+            <section className="xp-sec">
+              <OriginChoice />
+            </section>
+          )}
+
+          {hasStitches && (
+            <section className="xp-sec">
+              <StopPositionChoice stops={stats?.stops ?? 0} />
+            </section>
+          )}
+
           <section className="xp-sec">
             <h4>Format</h4>
             <Seg
@@ -438,8 +451,6 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
               </>
             )}
             {pictureKinds.length > 0 && <PictureOptionsPanel kinds={pictureKinds} pics={pics} set={setPics} />}
-            {hasStitches && <OriginChoice />}
-            {hasStitches && <StopPositionChoice stops={stats?.stops ?? 0} />}
             {hasStitches && <RepeatOptions opts={repeat} set={setRepeat} width={stats?.width ?? 0} height={stats?.height ?? 0} />}
           </section>
         </div>
@@ -561,17 +572,18 @@ function MachineColours({ colours, fmt }: { colours: MachineColorInfo[]; fmt: st
 
 /** Where the design sits in the machine file: its centre (the usual), or a chosen point — e.g. the top-left corner. */
 function OriginChoice() {
-  const origin = useStore((s) => s.doc.options?.origin);
+  const doc = useStore((s) => s.doc);
+  const origin = doc.options?.origin;
   const commit = useStore((s) => s.commit);
   const set = (o: [number, number] | undefined) => commit((d) => ({ ...d, options: { ...(d.options ?? defaultDesignOptions()), origin: o } }));
-  const corner = (): [number, number] | null => {
-    const d = useStore.getState().doc;
-    const b = unionBoxes(d.objects.filter((o) => o.visible).map((o) => objectBoundsCached(o)));
-    return b ? [+b.x.toFixed(2), +b.y.toFixed(2)] : null;
-  };
+  // the visible design's box: the nine places the picker offers
+  const box = useMemo(() => unionBoxes(doc.objects.filter((o) => o.visible).map((o) => objectBoundsCached(o))), [doc]);
+  const corner = (): [number, number] | null => (box ? [+box.x.toFixed(2), +box.y.toFixed(2)] : null);
   return (
     <>
-      <h4 title="Where the machine places the needle at the start of the design">Origin</h4>
+      <h4 title="Where the machine places the needle at the start of the design — the point your machine's laser marks when the file is loaded">
+        Origin — where the needle starts
+      </h4>
       <div className="seg seg-full">
         <button
           className={!origin ? "on" : ""}
@@ -591,16 +603,24 @@ function OriginChoice() {
           Point
         </button>
       </div>
-      {origin && (
-        <div className="xp-origin">
-          <label className="ctx-field" title="Horizontal needle start position in hoop coordinates (mm from left edge)">
-            X <Num value={origin[0]} unit="mm" step={1} onChange={(v) => set([v, origin[1]])} />
-          </label>
-          <label className="ctx-field" title="Vertical needle start position in hoop coordinates (mm from top edge)">
-            Y <Num value={origin[1]} unit="mm" step={1} onChange={(v) => set([origin[0], v])} />
-          </label>
-        </div>
-      )}
+      <div className="xp-origin-row">
+        <AnchorGrid value={origin} box={box} onPick={set} label="Origin on the design" />
+        {origin && (
+          <div className="xp-origin">
+            <label className="ctx-field" title="Horizontal needle start position in hoop coordinates (mm from left edge)">
+              X <Num value={origin[0]} unit="mm" step={1} onChange={(v) => set([v, origin[1]])} />
+            </label>
+            <label className="ctx-field" title="Vertical needle start position in hoop coordinates (mm from top edge)">
+              Y <Num value={origin[1]} unit="mm" step={1} onChange={(v) => set([origin[0], v])} />
+            </label>
+          </div>
+        )}
+      </div>
+      <p className="hint">
+        {origin
+          ? "A corner, side or the centre of the design sets both numbers; type a point of your own anytime."
+          : "Click the design's corner, side or centre to start the machine there instead of the middle; type a point of your own anytime."}
+      </p>
     </>
   );
 }
