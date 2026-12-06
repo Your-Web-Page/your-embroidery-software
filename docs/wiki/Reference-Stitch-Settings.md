@@ -1,6 +1,6 @@
 # Stitch settings reference
 
-The stitch settings live in **Properties ▸ Selection**, below the object's style. The panel shows the settings for the selected object's stitch type. With several objects of the same type selected, a change applies to all of them, and the slider previews live while you drag; releasing the drag makes one undo step.
+The stitch settings live in **Properties ▸ Selection** on the desktop, and in **Properties ▸ Object** on a phone (the first Properties tab is **Object** there), below the object's style. The panel shows the settings for the selected object's stitch type. With several objects of the same type selected, a change applies to all of them, and the slider previews live while you drag; releasing the drag makes one undo step.
 
 The bar at the top of the panel has three parts:
 

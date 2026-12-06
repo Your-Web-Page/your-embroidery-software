@@ -76,28 +76,28 @@ The full command list — including every submenu, shortcut and what it does —
 
 ## Tools and their words
 
-The tool labels differ a little between the desktop's Tools menu and the phone's rail. The behaviour and the options bar are the same.
+The desktop's Tools menu names the command; the phone rail is icon-only, and its tooltip and accessible name give the tool in hand. Most buttons open one tool directly. **Draw** holds **Pen**, **Curve** and **Freehand**; **Shapes** holds **Shape** and **Ellipse**; hold a family button, or tap its corner mark, for the others.
 
-| Desktop menu label  | Key     | Phone rail label | Where the phone keeps it                    |
-| ------------------- | ------- | ---------------- | ------------------------------------------- |
-| **Select**          | <kbd>V</kbd> | **Select**       | Its own button                              |
-| **Pan**             | <kbd>H</kbd> | **Pan**          | Its own button                              |
-| **Ruler**           | <kbd>M</kbd> | **Measure**      | Its own button                              |
-| **Edit nodes**      | <kbd>A</kbd> | **Nodes**        | Its own button                              |
-| **Cutter**          | <kbd>C</kbd> | **Cut**          | Its own button                              |
-| **Split into satins** | <kbd>K</kbd> | **Split**      | Its own button                              |
-| **Pen**             | <kbd>P</kbd> | **Pen**          | The **Draw** button                         |
-| **Curvature**       | <kbd>U</kbd> | **Curve**        | Hold **Draw** or tap its corner mark        |
-| **Freehand**        | <kbd>F</kbd> | **Freehand**     | Hold **Draw** or tap its corner mark        |
-| **Satin column**    | <kbd>S</kbd> | **Satin**        | Its own button                              |
-| **Shape**           | <kbd>R</kbd> | **Shape**        | The **Shapes** button                       |
-| **Ellipse**         | <kbd>E</kbd> | **Ellipse**      | Hold **Shapes** or tap its corner mark      |
-| **Lettering**       | <kbd>T</kbd> | **Lettering**    | Its own button                              |
-| **Gradient**        | <kbd>G</kbd> | **Gradient**     | Its own button                              |
-| **Stitch direction** | <kbd>D</kbd> | **Direction**   | Its own button                              |
-| **Shape builder**   | <kbd>B</kbd> | **Builder**      | Its own button                              |
+| Desktop menu label (key) | Phone button (tooltip) | Where the phone keeps it |
+| ------------------------ | ---------------------- | ------------------------ |
+| **Select** (<kbd>V</kbd>) | **Select** | Its own button |
+| **Pan** (<kbd>H</kbd>) | **Pan** | Its own button |
+| **Ruler** (<kbd>M</kbd>) | **Measure** | Its own button |
+| **Edit nodes** (<kbd>A</kbd>) | **Nodes** | Its own button |
+| **Cutter** (<kbd>C</kbd>) | **Cut** | Its own button |
+| **Split into satins** (<kbd>K</kbd>) | **Split** | Its own button |
+| **Pen** (<kbd>P</kbd>) | **Pen** | The **Draw** family; hold **Pen** or tap its corner for **Curve** and **Freehand** |
+| **Curvature** (<kbd>U</kbd>) | **Curve** | The **Draw** family; the button shows the tool in hand; hold it for **Pen** and **Freehand** |
+| **Freehand** (<kbd>F</kbd>) | **Freehand** | The **Draw** family; the button shows the tool in hand; hold it for **Pen** and **Curve** |
+| **Satin column** (<kbd>S</kbd>) | **Satin** | Its own button |
+| **Shape** (<kbd>R</kbd>) | **Shape** | The **Shapes** family; hold **Shape** or tap its corner for **Ellipse** |
+| **Ellipse** (<kbd>E</kbd>) | **Ellipse** | The **Shapes** family; the button shows the tool in hand; hold it for **Shape** |
+| **Lettering** (<kbd>T</kbd>) | **Lettering** | Its own button |
+| **Gradient** (<kbd>G</kbd>) | **Gradient** | Its own button |
+| **Stitch direction** (<kbd>D</kbd>) | **Direction** | Its own button |
+| **Shape builder** (<kbd>B</kbd>) | **Builder** | Its own button |
 
-**Import**, **Auto-digitize** and **Thread colours** are at the foot of the rail in both shells. On the desktop they are also in **File** and **Threads**; on the phone they are also in the command sheet.
+The rail is icon-only: its tooltip and the options bar use the tool label. **Draw** and **Shapes** are the two family titles behind the **Pen** and **Shape** buttons; hold the button or tap its corner mark and the flyout title is **Draw** or **Shapes**. All the other buttons open their one tool directly. **Import**, **Auto-digitize** and **Thread colours** are at the foot of the rail in both shells. On the desktop they are also in **File** and **Threads**; on the phone they are also in the command sheet.
 
 The options bar keeps the desktop's labels on both: the tool's stitch type, **Fill angle**, **Row spacing**, satin width, the shape, the font, and the selection's transform and stitch settings.
 

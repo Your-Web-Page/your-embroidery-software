@@ -4,6 +4,7 @@
 // every check mark and every disabled state is the desktop's.
 import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
 import { useEffect, useMemo, useRef } from "react";
+import { flattenMenuTree } from "../../lib/menuTree";
 import type { MenuItem } from "../menuModel";
 
 interface Command {
@@ -65,16 +66,20 @@ export function CommandSheet({
   const q = search.trim().toLowerCase();
 
   // every command with the path that leads to it: what a search looks at
-  const all = useMemo(() => {
-    const out: { path: string; command: Command }[] = [];
-    const walk = (items: MenuItem[], path: string[]) => {
-      const { commands, subs } = levelOf(items);
-      for (const c of commands) out.push({ path: path.join(" › "), command: c });
-      for (const s of subs) walk(s.items, [...path, s.label]);
-    };
-    for (const [name, items] of Object.entries(entries)) walk(items, [name]);
-    return out;
-  }, [entries]);
+  const all = useMemo(
+    () =>
+      flattenMenuTree(entries).flatMap(({ path, item }) => {
+        if (!item.run) return [];
+        const id = `${path.join(".")}.${item.label}`;
+        return [
+          {
+            path: path.join(" › "),
+            command: { id, label: item.label, hint: item.hint, checked: item.checked, disabled: item.disabled, run: item.run },
+          },
+        ];
+      }),
+    [entries],
+  );
 
   const found = useMemo(() => (q ? all.filter(({ path, command }) => searchOf(q, path, command)).slice(0, 60) : []), [all, q]);
 

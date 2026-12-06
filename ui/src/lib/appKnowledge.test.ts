@@ -74,6 +74,10 @@ const withReferences = buildAppKnowledge(
 check(withReferences.includes("REFERENCE LIBRARY") && withReferences.includes("Panel reference"), "reference pages are part of the prompt");
 check(withReferences.includes("Stitch processing holds the lock stitches"), "reference text is readable and stripped");
 check(withReferences.includes("above 900 px") && withReferences.includes("at 900 px or narrower"), "the prompt uses the app's breakpoint");
+check(
+  withReferences.includes("Properties ▸ Selection is Properties ▸ Object"),
+  "the reference library tells the model how to translate desktop names on a phone",
+);
 
 const plain = plainGuide(guide);
 check(!plain.includes("**") && !plain.includes("](") && !plain.includes("<kbd>"), "plainGuide strips emphasis, links and tags");

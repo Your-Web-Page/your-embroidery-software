@@ -50,7 +50,11 @@ Every row's right-click menu has group, ungroup, move to group, select same colo
 
 ## Properties panel
 
-The right panel has **Selection** and **Design** tabs, a **Search properties** box (<kbd>Ctrl</kbd>+<kbd>F</kbd>) and a rail of section icons.
+The right panel has **Selection**, **Design** and **AI** tabs, a **Search properties** box (<kbd>Ctrl</kbd>+<kbd>F</kbd>) and a rail of section icons. On a phone the same panel opens from the task bar as **Properties**: its first tab is **Object** (called **Selection** on the desktop), its second is **Design**, and the assistant is **AI** on the task bar rather than a third tab. This section uses the desktop tab names.
+
+### AI tab
+
+The assistant builds and edits the design, checks it, and answers where a tool, command or setting lives on either shell. It reads the current design and the app's own reference pages; suggestions that change the canvas are shown as actions before you apply them. The tab itself is not part of the saved design. On a phone open **AI** on the task bar.
 
 ### Selection tab
 

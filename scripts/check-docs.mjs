@@ -98,6 +98,82 @@ for (const id of aiIds) {
     bad++;
   }
 }
+
+// The phone tool table must use the tool label the rail button really shows
+// (the corner of a family button opens the other tools under the family title).
+const guidePage = readFileSync(join(WIKI, "Reference-Desktop-and-Phone.md"), "utf8");
+const toolsSource = readFileSync("ui/src/components/mobile/tools.ts", "utf8");
+const toolInfoBlock = /export const TOOL_INFO[^{]*\{([\s\S]*?)\n\};/.exec(toolsSource)?.[1] ?? "";
+const groupsBlock = /export const GROUPS[^{]*\{([\s\S]*?)\n\};/.exec(toolsSource)?.[1] ?? "";
+const toolLabels = new Map([...toolInfoBlock.matchAll(/^\s*(\w+): \{ label: "([^"]+)"/gm)].map((m) => [m[1], m[2]]));
+const toolRail = new Map();
+const groupTools = new Map();
+for (const m of groupsBlock.matchAll(/^\s*(\w+): \{ id: "[^"]+", label: "([^"]+)", tools: \[([^\]]+)\]/gm)) {
+  const tools = [...m[3].matchAll(/"([^"]+)"/g)].map((tool) => tool[1]);
+  groupTools.set(m[2], tools);
+  for (const tool of tools) toolRail.set(tool, m[2]);
+}
+const desktopTool = {
+  Select: "select",
+  Pan: "pan",
+  Ruler: "ruler",
+  "Edit nodes": "node",
+  Cutter: "cut",
+  "Split into satins": "split",
+  Pen: "pen",
+  Curvature: "curve",
+  Freehand: "freehand",
+  "Satin column": "satin",
+  Shape: "rect",
+  Ellipse: "ellipse",
+  Lettering: "text",
+  Gradient: "gradient",
+  "Stitch direction": "guides",
+  "Shape builder": "builder",
+};
+const toolSection = /## Tools and their words([\s\S]*?)(?=\n## )/.exec(guidePage)?.[1] ?? "";
+const toolRows = toolSection.split("\n").filter((line) => line.startsWith("|") && !/^\|\s*-/.test(line) && !line.includes("Desktop menu label"));
+if (!toolLabels.size || !toolRail.size) {
+  console.log("PHONE TOOLS: the mobile tool labels are missing");
+  bad++;
+}
+const seenTools = new Set();
+for (const row of toolRows) {
+  const cells = row
+    .split("|")
+    .slice(1, -1)
+    .map((cell) => cell.trim());
+  const desktop = /\*\*([^*]+)\*\*/.exec(cells[0] ?? "")?.[1];
+  const button = /\*\*([^*]+)\*\*/.exec(cells[1] ?? "")?.[1];
+  const where = cells[2] ?? "";
+  const key = desktop ? desktopTool[desktop] : undefined;
+  if (!key) {
+    console.log(`PHONE TOOLS: no tool key for the table row “${desktop ?? row}”`);
+    bad++;
+    continue;
+  }
+  seenTools.add(key);
+  if (button !== toolLabels.get(key)) {
+    console.log(`PHONE TOOLS ${desktop}: button says “${button ?? ""}”, the app says “${toolLabels.get(key) ?? ""}”`);
+    bad++;
+  }
+  const family = toolRail.get(key);
+  const siblings = groupTools.get(family) ?? [];
+  if (siblings.length > 1) {
+    for (const name of [family, ...siblings.filter((tool) => tool !== key).map((tool) => toolLabels.get(tool) ?? tool)]) {
+      if (!where.includes(name)) {
+        console.log(`PHONE TOOLS ${desktop}: the family route does not name “${name}”`);
+        bad++;
+      }
+    }
+  }
+}
+for (const key of toolLabels.keys()) {
+  if (!seenTools.has(key)) {
+    console.log(`PHONE TOOLS: the mobile tool “${key}” is not in the table`);
+    bad++;
+  }
+}
 for (const file of pages) {
   const name = file.replace(/\.md$/, "");
   if (!order.includes(name)) {

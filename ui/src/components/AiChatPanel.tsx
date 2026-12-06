@@ -29,10 +29,10 @@ interface ChatMsg {
   applied?: boolean;
 }
 
-const QUICK_PROMPTS = [
-  { label: "Build a circular badge", prompt: "Build a circular badge in the centre of the hoop with a satin border" },
-  { label: "Add 'Welcome' lettering", prompt: "Add 'Welcome' lettering in the centre of the hoop" },
-  { label: "Optimise stitch order", prompt: "Optimise the stitch order of this design" },
+const QUICK_PROMPTS: { label: string; prompt: string; offline?: boolean }[] = [
+  { label: "Build a circular badge", prompt: "Build a circular badge in the centre of the hoop with a satin border", offline: true },
+  { label: "Add 'Welcome' lettering", prompt: "Add 'Welcome' lettering in the centre of the hoop", offline: true },
+  { label: "Optimise stitch order", prompt: "Optimise the stitch order of this design", offline: true },
   { label: "Check density & fabric", prompt: "Review this design's stitch count, fabric preset, and suggest improvements" },
   { label: "Find a setting", prompt: "Where do I change the hoop and the fabric on this device? Where are they on the other shell?" },
 ];
@@ -41,6 +41,8 @@ const SYSTEM_PROMPT = `You are the built-in Embroidery Agent inside Your Embroid
 You help with two kinds of request:
 1. Designing, editing and troubleshooting machine embroidery. Keep replies concise and practical.
 2. Explaining the app itself: where a tool, command, setting, panel or dialog is, what it does, and its exact label on this device and on the other shell. The APP KNOWLEDGE section below is authoritative for these answers. Use it before your general knowledge, keep its labels exact, and never invent a control that is not there.
+
+The chat shows your reply as plain text: use short paragraphs and simple "-" lists, not Markdown tables, headings or bold.
 
 When the user asks you to build or modify the design, you may include a single JSON code block at the end of your reply with an array of actions:
 \`\`\`json
@@ -284,11 +286,12 @@ export function AiChatPanel() {
           <div className="ai-welcome">
             <h4>Embroidery AI Agent</h4>
             <p>
-              Ask the agent to build shapes, lettering, or badges, check density &amp; fabric, optimise your stitch order, or explain where any tool, setting or
-              command lives — on this device and on the other shell.
+              {setup === null
+                ? "Quick build commands work offline. Connect an AI provider to ask about stitch density, fabric, or where any tool, setting or command lives on this device and the other shell."
+                : "Ask the agent to build shapes, lettering, or badges, check density & fabric, optimise your stitch order, or explain where any tool, setting or command lives — on this device and on the other shell."}
             </p>
             <div className="ai-prompts">
-              {QUICK_PROMPTS.map((q) => (
+              {QUICK_PROMPTS.filter((q) => q.offline || setup).map((q) => (
                 <Btn key={q.label} size="small" icon={<Wand2 size={12} />} onClick={() => void send(q.prompt)}>
                   {q.label}
                 </Btn>

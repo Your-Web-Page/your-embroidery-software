@@ -112,7 +112,10 @@ export function buildAppKnowledge(
     `APP GUIDE — the in-app page "Desktop and phone reference":
 ${plainGuide(guide)}`,
     references.length
-      ? [`REFERENCE LIBRARY — the app's in-app reference pages:`, ...references.map((page) => `### ${page.title}\n${plainGuide(page.body)}`)].join("\n\n")
+      ? [
+          `REFERENCE LIBRARY — the app's in-app reference pages. They use the desktop tab and menu names unless a page says otherwise: on a phone, Properties ▸ Selection is Properties ▸ Object and a menu route starts at ☰ Menu; the guide above has the phone controls.`,
+          ...references.map((page) => `### ${page.title}\n${plainGuide(page.body)}`),
+        ].join("\n\n")
       : "",
     `COMPLETE MENU CATALOG — ${commands} commands built from the live menus. The labels, hints, shortcuts and disabled reasons are the app's own words.`,
     commandCatalog(menus),
