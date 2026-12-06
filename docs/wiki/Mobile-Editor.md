@@ -106,7 +106,7 @@ The task bar at the bottom holds the panels, as a studio app keeps its panels wi
 | **Properties** | The selection's settings, or the whole design, with **Object** and **Design** tabs                                                               |
 | **Colour**     | Opens **Thread colours** over the canvas                                                                                                         |
 | **History**    | Every change since the design opened; tap a step to go back to it                                                                                |
-| **AI**         | The AI assistant, to ask about the design or let it suggest stitches                                                                             |
+| **AI**         | The AI assistant: ask about the design, or where any tool, setting or command lives on this phone and on the desktop                              |
 
 One panel is open at a time, and it floats over the canvas instead of pushing the design aside. Its tabs stay at the top, the chevron grows it over half the screen, and its × closes it — as does the task bar button that opened it. Tapping another panel button replaces the open panel. On a short landscape window the panel moves to the right of the canvas and the canvas makes room for it, so the design stays in view.
 
@@ -174,4 +174,5 @@ While the **Issues** tab is open, its markers appear on the canvas, exactly as o
 - [A tour of the editor](Tour-of-the-Editor.md) describes the desktop workspace these controls mirror.
 - [Panel reference](Reference-Panels.md) lists every panel and bar, section by section.
 - [Menu and command reference](Reference-Menus.md) lists every command in every menu, including the stitch-out and Optimise controls.
+- [Desktop and phone reference](Reference-Desktop-and-Phone.md) puts every area, tool and label beside its desktop counterpart.
 - [Drawing and stitch types](Drawing-and-Stitch-Types.md) explains when to use each tool.

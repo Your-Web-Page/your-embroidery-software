@@ -232,7 +232,7 @@ function TaskButton({ panel, icon, label, active, onClick }: { panel: PanelName;
             ? "Properties — the selection's settings, or the whole design"
             : panel === "history"
               ? "History — every change since the design opened; tap a step to go back to it"
-              : "AI assistant — ask about the design, or let it suggest stitches"
+              : "AI assistant — ask about the design or the app, or let it suggest stitches"
       }
     >
       <span className="mtask-icon">{icon}</span>

@@ -1,0 +1,103 @@
+// What the assistant knows about the app itself: the guide's desktop/phone map
+// and every command in the menus, with its exact label, hint, shortcut and
+// current availability. Pure formatting, so the test can run it in Node.
+
+export type Shell = "desktop" | "phone";
+
+/** The parts of a menu item the knowledge needs (the icons and actions are left out). */
+export interface KnowledgeItem {
+  label: string;
+  hint?: string;
+  kbd?: string;
+  disabled?: boolean;
+  disabledHint?: string;
+  checked?: boolean;
+  sub?: KnowledgeMenu[];
+}
+
+export type KnowledgeMenu = KnowledgeItem | "-";
+
+interface FlatCommand {
+  path: string[];
+  item: KnowledgeItem;
+}
+
+/** Every runnable command, with the path that leads to it. */
+export function flattenKnowledge(menus: Record<string, KnowledgeMenu[]>): FlatCommand[] {
+  const out: FlatCommand[] = [];
+  const walk = (items: KnowledgeMenu[], path: string[]) => {
+    for (const item of items) {
+      if (item === "-") continue;
+      if (item.sub) walk(item.sub, [...path, item.label]);
+      else out.push({ path, item });
+    }
+  };
+  for (const [menu, items] of Object.entries(menus)) walk(items, [menu]);
+  return out;
+}
+
+/** The guide's Markdown as readable plain text: no images, link targets or tags. */
+export function plainGuide(markdown: string): string {
+  return markdown
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/<\/?kbd>/g, "")
+    .replace(/^#{1,6}\s+/gm, "")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+/**
+ * The full command catalog, grouped by menu. Each line carries the whole menu
+ * path (the same path on both shells), the exact label, what it does, its
+ * shortcut and, when it cannot run right now, the reason the app gives.
+ */
+export function commandCatalog(menus: Record<string, KnowledgeMenu[]>): string {
+  const flat = flattenKnowledge(menus);
+  const groups = new Map<string, string[]>();
+  for (const { path, item } of flat) {
+    const [menu, ...rest] = path;
+    const name = menu ?? "Other";
+    const where = [...rest, item.label].join(" ▸ ");
+    const details = [
+      item.hint,
+      item.kbd ? `shortcut ${item.kbd}` : "",
+      item.checked ? "on now" : "",
+      item.disabled ? `unavailable in this state${item.disabledHint ? `: ${item.disabledHint}` : ""}` : "",
+    ].filter(Boolean);
+    const line = `- ${name} ▸ ${where}${details.length ? ` — ${details.join(" · ")}` : ""}`;
+    const group = groups.get(name) ?? [];
+    group.push(line);
+    groups.set(name, group);
+  }
+  return [...groups].map(([menu, lines]) => [`### ${menu}`, ...lines].join("\n")).join("\n\n");
+}
+
+/**
+ * The prompt section for one shell. `menus` is the live menu model, so labels,
+ * hints, shortcuts and disabled reasons are the app's own words; `guide` is
+ * the "Desktop and phone reference" page.
+ */
+export function buildAppKnowledge(platform: Shell, menus: Record<string, KnowledgeMenu[]>, guide: string): string {
+  const commands = flattenKnowledge(menus).length;
+  const phone = platform === "phone";
+  return [
+    `APP KNOWLEDGE — the current app, its two shells, every command and the words it uses.`,
+    `CURRENT ENVIRONMENT: ${phone ? "phone / small tablet (mobile touch shell)" : "desktop (wide window)"}.`,
+    `The app is called "Your Embroidery Software". The same design, commands and settings run in both shells: a desktop workspace above 860 px and a touch shell at 860 px or narrower.`,
+    `HOW TO READ A LOCATION: the path after each command is shared. On the desktop it is Menu bar ▸ path ▸ label. On a phone it is ☰ Menu ▸ path ▸ label, and the same label can be typed into "Search every command". Direct controls (the tool rail, task bar, canvas corners, zoom pill, player and layer-row buttons) are described in the guide below and often get there faster.`,
+    `ANSWERING THE USER:
+- When asked where something is, give the current environment's route first, with the exact label. If the other shell differs, add one short sentence with its route. If the user names a shell, answer for that shell instead.
+- Use the guide's direct controls before a menu path when they are the natural route on the current shell.
+- Keep the app's exact wording: do not rename menus, labels, tabs, panels or buttons.
+- You cannot see the user's screen. If an answer depends on what is open or selected, say what you know and ask which panel, tool or selection they have.
+- If a function is not in the guide or the catalog, do not invent it: say you cannot find it in this version and point to ☰ Menu / Help ▸ Docs (desktop: Help ▸ Docs) or the command search.
+- The design context below is the user's current design; use it for design advice, but do not claim to see the canvas.`,
+    `APP GUIDE — the in-app page "Desktop and phone reference":
+${plainGuide(guide)}`,
+    `COMPLETE MENU CATALOG — ${commands} commands built from the live menus. The labels, hints, shortcuts and disabled reasons are the app's own words.`,
+    commandCatalog(menus),
+    `END OF APP KNOWLEDGE.`,
+  ].join("\n\n");
+}

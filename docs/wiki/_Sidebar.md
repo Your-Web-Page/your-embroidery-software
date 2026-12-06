@@ -5,6 +5,7 @@
 - [Getting started](Getting-Started.md)
 - [Tour of the editor](Tour-of-the-Editor.md)
 - [The mobile editor](Mobile-Editor.md)
+- [Desktop and phone reference](Reference-Desktop-and-Phone.md)
 
 **Design**
 

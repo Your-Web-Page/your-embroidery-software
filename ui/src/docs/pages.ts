@@ -25,6 +25,7 @@ const ORDER = [
   "Production-Tools",
   "Export-and-Print",
   "Auto-Digitize",
+  "Reference-Desktop-and-Phone",
   "Reference-Menus",
   "Reference-Panels",
   "Reference-Stitch-Settings",

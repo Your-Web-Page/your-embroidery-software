@@ -405,7 +405,7 @@ function Inspector({ mainRef, stacked }: { mainRef: MainRef; stacked?: boolean }
                 AI
               </>
             ),
-            title: "Ask the AI agent to build or edit your embroidery design",
+            title: "Ask the AI agent to build or edit your embroidery design, or where any feature lives",
           },
         ]}
         actions={

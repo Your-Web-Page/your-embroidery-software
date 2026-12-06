@@ -33,6 +33,7 @@ Look here when you know what you want to change but not where it lives.
 
 | Page                                                          | What it lists                                                                           |
 | ------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| [Desktop and phone reference](Reference-Desktop-and-Phone.md) | Every function and exact label, with where it lives on the desktop and on a phone       |
 | [Menu and command reference](Reference-Menus.md)              | Every command in every menu, its shortcut and what it does                              |
 | [Panel reference](Reference-Panels.md)                        | The title bar, panels, tabs, bars and dialogs, section by section                       |
 | [Stitch settings reference](Reference-Stitch-Settings.md)     | The settings for each fill method, satins, lines, appliqué, cross stitch, 3D and ripple |

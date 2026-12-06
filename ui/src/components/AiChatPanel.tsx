@@ -5,6 +5,7 @@ import { Send, Sparkles, Trash2, Wand2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { optimizeOrder } from "../lib/actions";
 import { aiAsk, aiLabel, aiSetup, type AiSetup } from "../lib/ai";
+import { appKnowledge, currentShell } from "../lib/appKnowledge";
 import { defaultFill, defaultRunning, defaultSatin, ellipsePath, rectPath, uid } from "../lib/geometry";
 import { createTextAt } from "../lib/textOps";
 import { useScrollHint } from "../lib/useScrollHint";
@@ -33,10 +34,14 @@ const QUICK_PROMPTS = [
   { label: "Add 'Welcome' lettering", prompt: "Add 'Welcome' lettering in the centre of the hoop" },
   { label: "Optimise stitch order", prompt: "Optimise the stitch order of this design" },
   { label: "Check density & fabric", prompt: "Review this design's stitch count, fabric preset, and suggest improvements" },
+  { label: "Find a setting", prompt: "Where do I change the hoop and the fabric on this device? Where are they on the other shell?" },
 ];
 
 const SYSTEM_PROMPT = `You are the built-in Embroidery Agent inside Your Embroidery Software.
-Help the user design, edit, and troubleshoot machine embroidery. Keep replies concise and practical.
+You help with two kinds of request:
+1. Designing, editing and troubleshooting machine embroidery. Keep replies concise and practical.
+2. Explaining the app itself: where a tool, command, setting, panel or dialog is, what it does, and its exact label on this device and on the other shell. The APP KNOWLEDGE section below is authoritative for these answers. Use it before your general knowledge, keep its labels exact, and never invent a control that is not there.
+
 When the user asks you to build or modify the design, you may include a single JSON code block at the end of your reply with an array of actions:
 \`\`\`json
 [
@@ -225,7 +230,10 @@ export function AiChatPanel() {
       }
 
       const s = useStore.getState();
+      const platform = currentShell();
       const ctx = {
+        environment: platform,
+        viewport: `${window.innerWidth} × ${window.innerHeight}`,
         design: s.doc.name,
         hoopMm: [s.doc.hoop.width, s.doc.hoop.height],
         fabric: s.doc.fabric,
@@ -238,7 +246,7 @@ export function AiChatPanel() {
         .map((m) => `${m.role === "user" ? "User" : "Assistant"}: ${m.text}`)
         .join("\n\n");
       const userPrompt = `Current design context: ${JSON.stringify(ctx)}${history ? `\n\nRecent conversation:\n${history}` : ""}\n\nUser request: ${prompt}`;
-      const raw = await aiAsk({ system: SYSTEM_PROMPT, user: userPrompt });
+      const raw = await aiAsk({ system: `${SYSTEM_PROMPT}\n\n${appKnowledge(platform)}`, user: userPrompt });
       const { cleanText, actions } = extractActions(raw);
       setMessages((m) => [...m, { id: uid(), role: "assistant", text: cleanText || "Ready to apply.", actions: actions.length ? actions : undefined }]);
     } catch (e) {
@@ -275,7 +283,10 @@ export function AiChatPanel() {
         {messages.length === 0 ? (
           <div className="ai-welcome">
             <h4>Embroidery AI Agent</h4>
-            <p>Ask the agent to build shapes, lettering, or badges, check density &amp; fabric, or optimise your stitch order.</p>
+            <p>
+              Ask the agent to build shapes, lettering, or badges, check density &amp; fabric, optimise your stitch order, or explain where any tool, setting or
+              command lives — on this device and on the other shell.
+            </p>
             <div className="ai-prompts">
               {QUICK_PROMPTS.map((q) => (
                 <Btn key={q.label} size="small" icon={<Wand2 size={12} />} onClick={() => void send(q.prompt)}>
@@ -324,7 +335,7 @@ export function AiChatPanel() {
 
       <div className="ai-composer">
         <TextArea
-          placeholder="Ask the agent to build or edit…"
+          placeholder="Ask about the design or the app…"
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => {

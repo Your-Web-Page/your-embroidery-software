@@ -2,6 +2,8 @@
 
 ![The editor](images/editor-light.webp)
 
+On a phone or a small tablet the same editor gets a touch shell; see [the mobile editor](Mobile-Editor.md) and the side-by-side [desktop and phone reference](Reference-Desktop-and-Phone.md).
+
 From top to bottom, the window has:
 
 1. **Menu bar**: File, Edit, Object, Path, Stitch, Threads, View, Tools and Help. On the right are save, undo and redo buttons and a magnifier that opens the command palette.

@@ -2,6 +2,8 @@
 
 Every command in Yes lives in one of the nine menus. The same commands are searchable by name in the **command palette** (<kbd>Ctrl</kbd>+<kbd>K</kbd>), and most of them also appear when you right-click an object or the canvas.
 
+For where a command and its panel or button sit in each shell, and for the exact label a phone uses, see [Desktop and phone reference](Reference-Desktop-and-Phone.md). Every command below is at **Menu bar ▸ Menu** on the desktop and at **☰ ▸ Menu** on a phone, with the same label.
+
 Shortcuts are written for Windows and Linux. On macOS, use <kbd>⌘</kbd> instead of <kbd>Ctrl</kbd>. A command that needs a selection is disabled when nothing suitable is selected; hover it and the tooltip says what to select. **Shift**-click adds to a selection, and <kbd>Ctrl</kbd>-click picks one object inside a group.
 
 ## File
