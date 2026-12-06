@@ -2,6 +2,7 @@ name: Mini
 on:
   push:
     branches: [main]
+    paths: ["zz-never/**"]
 permissions:
   contents: read
 jobs:
