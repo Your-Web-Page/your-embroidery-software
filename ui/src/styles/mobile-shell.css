@@ -927,11 +927,6 @@
   white-space: nowrap;
 }
 
-.mitem-check {
-  flex: none;
-  color: var(--accent-text);
-}
-
 /* the mark a toggled command shows, held in place so names line up */
 .mtick {
   display: inline-flex;
@@ -995,12 +990,6 @@
 
 .mchip:hover:not(:disabled) {
   border-color: var(--muted);
-}
-
-.mchip.on {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--accent-fg);
 }
 
 .mchip:disabled {

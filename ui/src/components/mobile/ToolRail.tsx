@@ -22,6 +22,7 @@ interface Flyout {
 
 export function ToolRail() {
   const tool = useStore((s) => s.tool);
+  const dialog = useStore((s) => s.dialog);
   const [flyout, setFlyout] = useState<Flyout | null>(null);
   const attach = useScrollHint<HTMLDivElement>();
   const group = flyout ? GROUPS[flyout.id] : null;
@@ -36,6 +37,10 @@ export function ToolRail() {
   }, [flyout]);
   // Android's Back closes the tool list before anything under it
   useAndroidBack(() => setFlyout(null), flyout !== null);
+  // a dialog opens over everything; the tool list steps aside
+  useEffect(() => {
+    if (dialog) setFlyout(null);
+  }, [dialog]);
 
   return (
     <nav className="mrail" aria-label="Tools">

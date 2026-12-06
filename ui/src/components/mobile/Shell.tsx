@@ -14,7 +14,7 @@
 // The desktop shell (menu bar, rails, docked panels, bottom bar) is not mounted
 // on a phone; dialogs are the desktop's own, full screen.
 import { ChevronDown, History, Layers, Menu, Redo2, Save, Share2, SlidersHorizontal, Sparkles, Undo2 } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Spool } from "../../icons/stitch";
 import { saveDocument } from "../../lib/actions";
 import { useAndroidBack } from "../../lib/androidBack";
@@ -22,6 +22,7 @@ import { useHold } from "../../lib/useHold";
 import { useStore } from "../../store";
 import { ContextBar } from "../Bars";
 import { buildMenus } from "../menuModel";
+import { useWindowTitle } from "../WindowControls";
 import { CommandSheet } from "./CommandSheet";
 import { DocumentsSheet } from "./DocumentsSheet";
 import { PanelDeck, type PanelName } from "./PanelDeck";
@@ -33,6 +34,7 @@ type Sheet = "commands" | "designs" | null;
 export function MobileShell({ canvas }: { canvas: ReactNode }) {
   const doc = useStore((s) => s.doc);
   const saved = useStore((s) => s.saved);
+  const dialog = useStore((s) => s.dialog);
   const past = useStore((s) => s.past.length);
   const future = useStore((s) => s.future.length);
   const [sheet, setSheet] = useState<Sheet>(null);
@@ -43,6 +45,7 @@ export function MobileShell({ canvas }: { canvas: ReactNode }) {
   const [nameDraft, setNameDraft] = useState("");
   // the desktop's menus as they are right now (what is checked, what is off)
   const entries = buildMenus();
+  useWindowTitle(`${doc.name || "Untitled"}${saved ? "" : " •"} — Your Embroidery Software`);
   const close = () => {
     setSheet(null);
     setPanel(null);
@@ -52,12 +55,24 @@ export function MobileShell({ canvas }: { canvas: ReactNode }) {
   const toggleSheet = (next: Exclude<Sheet, null>) => {
     setPanel(null);
     setSheet((s) => (s === next ? null : next));
+    // the menu and its search start over, whether the sheet opens or closes
+    setMenu(null);
+    setSearch("");
   };
   // a command's submenu steps back before the sheet itself closes
   const closeFront = () => {
     if (menu) setMenu(null);
     else close();
   };
+
+  // a dialog is the front layer on a phone: the panels and sheets under it close
+  useEffect(() => {
+    if (!dialog) return;
+    setPanel(null);
+    setSheet(null);
+    setMenu(null);
+    setSearch("");
+  }, [dialog]);
 
   // Android's Back closes the sheet or panel in front, not the app (lib/androidBack)
   useAndroidBack(closeFront, sheet !== null || panel !== null);
