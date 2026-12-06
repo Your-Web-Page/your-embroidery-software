@@ -20,6 +20,7 @@ import {
   ImagePlus,
   Lock,
   Move,
+  MoreHorizontal,
   Trash2,
   Type,
   Unlock,
@@ -112,7 +113,8 @@ interface LayerCtl {
   fold: (group: string, folded: boolean) => void;
   showGroup: (key: string, only?: boolean) => void;
   /** Right-click a row: its menu. */
-  menu: (key: string, e: React.MouseEvent) => void;
+  /** Open a row's action menu at a point: a right-click, a long press, or its ••• button. */
+  menu: (key: string, at: { x: number; y: number; preventDefault?: () => void }) => void;
   /** The row's connection mark: the Trim / Jump / Sew menu of what follows it. */
   linkMenu: (id: string, e: React.MouseEvent) => void;
   /** Sewing details: lock stitches at one end of the objects on or off, stop after one, an issue shown in Issues. */
@@ -354,7 +356,7 @@ const LayerRow = memo(function LayerRow({
     <div
       className={`layer ${detailed ? "detailed" : ""} ${depth ? "member" : ""} ${sel ? "sel" : ""} ${o.visible ? "" : "hidden-obj"} ${drop ? `drop-${drop}` : ""}`}
       style={depth ? ({ "--depth": depth } as CSSProperties) : undefined}
-      onContextMenu={(e) => ctl.menu(rowKey, e)}
+      onContextMenu={(e) => ctl.menu(rowKey, { x: e.clientX, y: e.clientY, preventDefault: () => e.preventDefault() })}
       onClick={(e) => ctl.select(rowKey, e)}
       draggable
       onDragStart={(e) => {
@@ -443,6 +445,18 @@ const LayerRow = memo(function LayerRow({
       >
         <ChevronDown size={14} />
       </button>
+      <button
+        className="mini layer-menu"
+        title={`Actions for ${o.name} — group, select same, show only this, lock or delete`}
+        aria-label={`Actions for ${o.name}`}
+        onClick={(e) => {
+          e.stopPropagation();
+          const b = e.currentTarget.getBoundingClientRect();
+          ctl.menu(rowKey, { x: b.left, y: b.bottom + 2 });
+        }}
+      >
+        <MoreHorizontal size={14} />
+      </button>
       {detailed && <SewLine sew={sew} ids={ids} hidden={!o.visible} tiesOn={tiesOn} ctl={ctl} />}
     </div>
   );
@@ -480,7 +494,7 @@ const GroupHeader = memo(function GroupHeader({
     <div
       className={`layer group-head ${r.depth ? "member" : ""} ${sel === "all" ? "sel" : sel === "some" ? "part" : ""} ${r.visible === "none" ? "hidden-obj" : ""} ${drop ? `drop-${drop}` : ""}`}
       style={r.depth ? ({ "--depth": r.depth } as CSSProperties) : undefined}
-      onContextMenu={(e) => ctl.menu(r.key, e)}
+      onContextMenu={(e) => ctl.menu(r.key, { x: e.clientX, y: e.clientY, preventDefault: () => e.preventDefault() })}
       tabIndex={0}
       aria-label={`${ROLE_LABEL[r.role]} ${r.name}, ${r.count} ${r.count === 1 ? "object" : "objects"}, ${r.folded ? "folded" : "unfolded"}`}
       onClick={(e) => ctl.select(r.key, e)}
@@ -606,6 +620,18 @@ const GroupHeader = memo(function GroupHeader({
       >
         <ChevronDown size={14} />
       </button>
+      <button
+        className="mini layer-menu"
+        title={`Actions for ${what} — rename, fold, group, select same, show only this, lock or delete`}
+        aria-label={`Actions for the ${what}`}
+        onClick={(e) => {
+          e.stopPropagation();
+          const b = e.currentTarget.getBoundingClientRect();
+          ctl.menu(r.key, { x: b.left, y: b.bottom + 2 });
+        }}
+      >
+        <MoreHorizontal size={14} />
+      </button>
     </div>
   );
 });
@@ -710,10 +736,10 @@ export function LayersPanel() {
         if (only) s().commit((d) => solo(d, r.ids));
         else setAll(r.ids, () => ({ visible: r.visible !== "all" }));
       },
-      menu: (key, e) => {
+      menu: (key, at) => {
         const r = row(key);
         if (!r) return;
-        e.preventDefault();
+        at.preventDefault?.();
         // the row's objects become the selection unless they are in it already
         const sel = s().selection;
         if (!r.ids.every((id) => sel.includes(id))) s().select(r.ids);
@@ -784,7 +810,7 @@ export function LayersPanel() {
           "-",
           { label: "Delete", kbd: "Del", run: () => s().deleteSelection() },
         ];
-        cur.current.setMenu({ x: e.clientX, y: e.clientY, items });
+        cur.current.setMenu({ x: at.x, y: at.y, items });
       },
       linkMenu: (id, e) => {
         const r = (e.currentTarget as HTMLElement).getBoundingClientRect();

@@ -35,7 +35,7 @@ The app switches to this workspace when the window is 860 px wide or less, and b
 
 ## The top bar
 
-- **Menu** (☰) opens every menu the desktop's menu bar has — File, Edit, Object, Path, Stitch, Threads, View, Tools and Help — with the same commands, check marks and disabled states. It also holds the actions the desktop keeps around its canvas: the stitch-out player and its video, Follow the needle, playback speed, the Optimise steps, screen calibration and the panels. Type in **Search every command** to find one by name or by the menu it lives in.
+- **Menu** (☰) opens every menu the desktop's menu bar has — File, Edit, Object, Path, Stitch, Threads, View, Tools and Help — with the same commands, check marks and disabled states. It also holds the actions the desktop keeps around its canvas: the stitch-out player and its video, Follow the needle, the player's start and end, playback speed, the Optimise steps, screen calibration and the panels. Type in **Search every command** to find one by name or by the menu it lives in.
 - **The design's name** is editable: tap it and type. A dot beside it means the design has changes that are not in a file yet.
 - **The chevron** beside the name opens **Designs**: the designs open in this session, and **New design**, **Save**, **Close this design**, **Files** and **Yes Cloud**.
 - **Undo** and **Redo** are one tap each; hold either one to step through several changes without lifting your finger.
@@ -56,7 +56,7 @@ Every command has one home, and the phone's **Menu** shows the same nine menus a
 | **Path** | Join, break and close paths; convert a path to satin, fill or running; path effects; simplify; node actions; cutwork segmentation |
 | **Stitch** | Appliqué, gradients, cross stitch and knockdowns; basting; test swatches and fabric calibration; **Optimise stitch order**, **What Optimise may change** and **AI optimise…**; hidden stitching; cleanup; Troubleshoot |
 | **Threads** | **Thread colours** (its crosshair selects a thread's objects); select the active thread's objects; fit the design to My threads and revert it; match a chart; merge similar colours; remove unused colours |
-| **View** | The three view modes and the finished piece; **Show** (jumps, pins, underlay, grid, fabric, grid spacing and the **density map**); **Stitch colours** and **Only the active colour**; snapping; the zoom menu, including **Calibrate the screen…**; the **stitch-out player**, **Record stitch-out video**, **Follow the needle** and **Playback speed**; the panels; the theme; shortcut hints |
+| **View** | The three view modes and the finished piece; **Show** (jumps, pins, underlay, grid, fabric, grid spacing and the **density map**); **Stitch colours** and **Only the active colour**; snapping; the zoom menu, including **Calibrate the screen…**; the **stitch-out player**, **Record stitch-out video**, **Follow the needle**, **Playback speed**, **Stitch-out: to the start** and **to the end**; the panels; the theme; shortcut hints |
 | **Tools** | All 16 drawing and editing tools, with their desktop shortcuts |
 | **Help** | The guide; the command palette; the shortcut sheet; the Ink/Stitch reference; optional downloads; licences; About |
 
@@ -102,7 +102,7 @@ The task bar at the bottom holds the panels, as a studio app keeps its panels wi
 
 | Panel          | What it shows                                                                                                                                    |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Layers**     | Every object in stitch order, with **Layers** and **Issues** tabs; the badge counts the objects and the Issues tab counts what needs checking   |
+| **Layers**     | Every object in stitch order, with **Layers** and **Issues** tabs; the badge counts the objects and the Issues tab counts what needs checking. The **•••** on a row (or a press-and-hold) opens its actions: group, select same, show only this, lock and delete |
 | **Properties** | The selection's settings, or the whole design, with **Object** and **Design** tabs                                                               |
 | **Colour**     | Opens **Thread colours** over the canvas                                                                                                         |
 | **History**    | Every change since the design opened; tap a step to go back to it                                                                                |
@@ -142,7 +142,7 @@ While the **Issues** tab is open, its markers appear on the canvas, exactly as o
 | Context bar                           | The options bar under the top bar                     |
 | Tool rail                             | The same tools, grouped behind a hold                 |
 | Docked Layers / Issues and Properties | Floating panels from the task bar                     |
-| Bottom bar: swatches, zoom, stats, Animate and Video | The rail's colour pair and **Threads ▸ Select the active thread's objects**, the zoom pill and the size readout; **View** has the stitch-out player, its video, Follow and playback speed |
+| Bottom bar: swatches, zoom, stats, Animate and Video | The rail's colour pair and **Threads ▸ Select the active thread's objects**, the zoom pill and the size readout; **View** has the stitch-out player, its video, Follow, playback speed, and **to the start / to the end** |
 | Title bar: fabric and hoop, Optimise | **Properties ▸ Design** for fabric and hoop; **Stitch** for **Optimise stitch order** and **What Optimise may change** |
 | Keyboard shortcuts                    | Touch, pen and the hold gestures                      |
 | Hints line                            | Not shown                                             |
@@ -155,12 +155,14 @@ While the **Issues** tab is open, its markers appear on the canvas, exactly as o
 | The hoop, fabric, basting or machine   | **Properties ▸ Design**             |
 | An object's thread or stitch settings | **Properties ▸ Object**             |
 | What sews on top of what               | **Layers**                          |
+| Group, lock, delete or show only a layer | **Layers**, then **•••** on its row (or press and hold it) |
 | A sewing problem                       | **Layers ▸ Issues**                 |
 | A thread colour or a spool             | The thread colours in the rail, or **Colour** |
 | An earlier version of the design       | **History**                         |
 | Preferences, export, files or the guide | **Menu**                            |
 | What Optimise may change               | **Stitch ▸ What Optimise may change** |
 | The stitch-out player or a video       | **View ▸ Stitch-out player** or **View ▸ Record stitch-out video** |
+| The start or end of the stitch-out     | **View ▸ Stitch-out: to the start** or **View ▸ Stitch-out: to the end** |
 | The playback speed or Follow the needle | **View ▸ Playback speed** or **View ▸ Follow the needle** |
 | The density map, stitch colours or the active colour | **View**                            |
 | A zoom level or the screen calibration | **View**, in the zoom section      |
