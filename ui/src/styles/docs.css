@@ -9,6 +9,29 @@
   max-height: 640px;
 }
 
+/* A phone has no room for a contents column beside the page: the page picker
+   and search sit above it instead. */
+.docs-compact {
+  display: none;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--sp-1-5);
+  margin-bottom: var(--sp-2);
+}
+
+.docs-compact .docs-search {
+  margin-bottom: 0;
+}
+
+.docs-picker {
+  max-width: 45%;
+  padding: var(--sp-1) var(--sp-1-5);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--bg);
+  color: var(--text);
+  font-size: var(--fs-sm);
+}
+
 .docs-list,
 .docs-body {
   min-height: 0;
@@ -194,4 +217,25 @@
 .md-missing {
   color: var(--faint);
   font-style: italic;
+}
+
+@media (max-width: 700px) {
+  .docs {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    height: 100%;
+    max-height: none;
+  }
+
+  .docs-compact {
+    display: grid;
+  }
+
+  .docs-list {
+    display: none;
+  }
+
+  .docs-body {
+    padding-right: 0;
+  }
 }
