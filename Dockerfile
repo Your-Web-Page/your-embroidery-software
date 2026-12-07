@@ -73,6 +73,8 @@ FROM node:22.23.5-bookworm-slim
 WORKDIR /app
 COPY --from=build /app/ui/dist ./ui/dist
 COPY server ./server
+# the release naming rule, which server/cloud.mjs imports (one name per build)
+COPY --from=build /app/scripts/release-name.mjs ./scripts/release-name.mjs
 
 # SERVER_URL is the address people type. It defaults to the local address, so
 # `docker run -p 8080:80` works over plain HTTP with no setup; behind Dokploy
