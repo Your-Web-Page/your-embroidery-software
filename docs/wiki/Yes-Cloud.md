@@ -60,7 +60,7 @@ Open `http://localhost:8080`. This computer needs no TLS and no web server in fr
 
 Dokploy runs the same image and ends HTTPS for it, so no separate reverse proxy is needed:
 
-1. Create a **Docker Image** service with the image the Deploy workflow publishes, `ghcr.io/Your-Web-Page/your-embroidery-software:latest` (use your fork's owner if you forked), container port **80**, and a volume mounted at `/data`.
+1. Create a **Docker Image** service with the image the CI's deploy job publishes, `ghcr.io/Your-Web-Page/your-embroidery-software:latest` (use your fork's owner if you forked), container port **80**, and a volume mounted at `/data`.
 2. Add the environment variables from the `.env` example above. Set `SERVER_URL` to the exact public address, with `https://` and no trailing slash.
 3. In **Domains**, add your domain, point it at port 80 and turn on HTTPS (Let's Encrypt).
 4. If you use a health check, use `/api/health`.

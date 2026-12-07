@@ -78,55 +78,85 @@ for (const name of order) {
   }
 }
 
-// The guide and reference pages the AI asks for by id must be real pages.
+// The assistant receives the whole in-app guide, not a hand-picked subset.
 const knowledge = readFileSync("ui/src/lib/appKnowledgeFormat.ts", "utf8");
+const appKnowledge = readFileSync("ui/src/lib/appKnowledge.ts", "utf8");
 const guideId = /GUIDE_PAGE_ID = "([^"]+)"/.exec(knowledge)?.[1];
-const referenceBlock = /REFERENCE_PAGE_IDS = \[([\s\S]*?)\]/.exec(knowledge)?.[1] ?? "";
-const aiIds = [guideId, ...[...referenceBlock.matchAll(/"([a-z0-9-]+)"/g)].map((m) => m[1])].filter(Boolean);
-const pageIds = new Set(pages.map((file) => file.replace(/\.md$/i, "").toLowerCase()));
 if (!guideId) {
-  console.log("AI PAGE: the guide page id is missing");
+  console.log("AI DOCS: the guide page id is missing");
+  bad++;
+} else if (!pages.some((file) => file.replace(/\.md$/i, "").toLowerCase() === guideId.toLowerCase())) {
+  console.log(`AI DOCS ${guideId}: no such page`);
   bad++;
 }
-if (!referenceBlock.trim()) {
-  console.log("AI PAGE: the reference page ids are missing");
+if (!appKnowledge.includes("DOC_PAGES")) {
+  console.log("AI DOCS: the assistant does not read every in-app documentation page");
   bad++;
 }
-for (const id of aiIds) {
-  if (!pageIds.has(id.toLowerCase())) {
-    console.log(`AI PAGE ${id}: no such page`);
-    bad++;
-  }
+if (!knowledge.includes("COMPLETE DOCUMENTATION")) {
+  console.log("AI DOCS: the complete documentation prompt section is missing");
+  bad++;
 }
-for (const id of aiIds.slice(1)) {
-  const file = pages.find((page) => page.replace(/\.md$/i, "").toLowerCase() === id.toLowerCase());
-  if (file && !readFileSync(join(WIKI, file), "utf8").includes("Reference-Desktop-and-Phone.md")) {
-    console.log(`AI PAGE ${id}: does not link to the desktop and phone reference`);
-    bad++;
+if (/REFERENCE_PAGE_IDS/.test(appKnowledge) || /REFERENCE_PAGE_IDS/.test(knowledge)) {
+  console.log("AI DOCS: a hand-picked reference list is still used instead of the full guide");
+  bad++;
+}
+
+// The menu reference must follow the menu model: every top-level menu gets its
+// own section, and every top-level command label appears in that reference. This
+// is what catches a new menu (or a renamed command) that the guide never gained.
+const menuSource = readFileSync("ui/src/components/menuModel.ts", "utf8");
+const menuBlock = menuSource.slice(menuSource.indexOf("  return {"), menuSource.lastIndexOf("\n  };"));
+const menuParts = menuBlock.split(/^    (\w+): \[/gm);
+const menuKeys = menuParts.filter((_, i) => i % 2 === 1);
+const menuReference = readFileSync(join(WIKI, "Reference-Menus.md"), "utf8");
+const desktopReference = readFileSync(join(WIKI, "Reference-Desktop-and-Phone.md"), "utf8");
+const mobileReference = readFileSync(join(WIKI, "Mobile-Editor.md"), "utf8");
+if (menuKeys.length < 2) {
+  console.log("MENU DOCS: the menu model's top-level menus could not be read");
+  bad++;
+} else {
+  for (let i = 1; i < menuParts.length; i += 2) {
+    const key = menuParts[i];
+    const body = menuParts[i + 1] ?? "";
+    if (!menuReference.includes(`\n## ${key}\n`)) {
+      console.log(`MENU DOCS: ${key} has no section in Reference-Menus.md`);
+      bad++;
+    }
+    const row = new RegExp(`^\\|\\s*\\*\\*${key}\\*\\*\\s*\\|`, "m");
+    if (!row.test(desktopReference) || !row.test(mobileReference)) {
+      console.log(`MENU DOCS: ${key} is missing from the desktop or phone menu table`);
+      bad++;
+    }
+    const labels = [...new Set([...body.matchAll(/^\s{6,8}label: "([^"]+)"/gm)].map((m) => m[1]))];
+    for (const label of labels) {
+      if (!menuReference.includes(label)) {
+        console.log(`MENU DOCS ${key}: “${label}” is missing from Reference-Menus.md`);
+        bad++;
+      }
+    }
   }
 }
 
-// The phone tool table must use the tool label the rail button really shows
-// (the corner of a family button opens the other tools under the family title).
+// The phone tool table must use the tool label the drawer really shows, and
+// route every tool through the canvas menu (there is no phone tool rail).
 const guidePage = readFileSync(join(WIKI, "Reference-Desktop-and-Phone.md"), "utf8");
 const toolsSource = readFileSync("ui/src/components/mobile/tools.ts", "utf8");
 const toolInfoBlock = /export const TOOL_INFO[^{]*\{([\s\S]*?)\n\};/.exec(toolsSource)?.[1] ?? "";
-const groupsBlock = /export const RAIL_GROUPS[^{]*\{([\s\S]*?)\n\};/.exec(toolsSource)?.[1] ?? "";
+const groupsBlock = /export const TOOL_GROUPS[^=]*= \[([\s\S]*?)\n\];/.exec(toolsSource)?.[1] ?? "";
 const moreBlock = /export const MORE_TOOLS[^{]*\{([\s\S]*?)\};/.exec(toolsSource)?.[1] ?? "";
 const toolLabels = new Map([...toolInfoBlock.matchAll(/^\s*(\w+): \{ label: "([^"]+)"/gm)].map((m) => [m[1], m[2]]));
-const toolRail = new Map();
-const groupTools = new Map();
-for (const m of groupsBlock.matchAll(/^\s*(\w+): \{ id: "[^"]+", label: "([^"]+)", tools: \[([^\]]+)\]/gm)) {
+const groupByTool = new Map();
+for (const m of groupsBlock.matchAll(
+  /\{ id: "[^"]+", label: (?:TOOL_INFO\.(\w+)\.label|"([^"]+)"), hint: (?:"[^"]*"|TOOL_INFO\.\w+\.hint), tools: \[([^\]]+)\] \}/g,
+)) {
   const tools = [...m[3].matchAll(/"([^"]+)"/g)].map((tool) => tool[1]);
-  groupTools.set(m[2], tools);
-  for (const tool of tools) toolRail.set(tool, m[2]);
+  const group = m[2] ?? toolLabels.get(m[1]) ?? m[1];
+  for (const tool of tools) groupByTool.set(tool, group);
 }
 const moreLabel = /label: "([^"]+)"/.exec(moreBlock)?.[1] ?? "";
 const moreTools = [...(/tools: \[([^\]]+)\]/.exec(moreBlock)?.[1] ?? "").matchAll(/"([^"]+)"/g)].map((tool) => tool[1]);
-if (moreLabel && moreTools.length) {
-  groupTools.set(moreLabel, moreTools);
-  for (const tool of moreTools) toolRail.set(tool, moreLabel);
-}
+for (const tool of moreTools) groupByTool.set(tool, moreLabel);
 const desktopTool = {
   Select: "select",
   Pan: "pan",
@@ -147,8 +177,8 @@ const desktopTool = {
 };
 const toolSection = /## Tools and their words([\s\S]*?)(?=\n## )/.exec(guidePage)?.[1] ?? "";
 const toolRows = toolSection.split("\n").filter((line) => line.startsWith("|") && !/^\|\s*-/.test(line) && !line.includes("Desktop menu label"));
-if (!toolLabels.size || !toolRail.size) {
-  console.log("PHONE TOOLS: the mobile tool labels are missing");
+if (!toolLabels.size || groupByTool.size < toolLabels.size) {
+  console.log("PHONE TOOLS: the mobile tool labels or drawer groups are missing");
   bad++;
 }
 const seenTools = new Set();
@@ -171,15 +201,14 @@ for (const row of toolRows) {
     console.log(`PHONE TOOLS ${desktop}: button says “${button ?? ""}”, the app says “${toolLabels.get(key) ?? ""}”`);
     bad++;
   }
-  const family = toolRail.get(key);
-  const siblings = groupTools.get(family) ?? [];
-  if (siblings.length > 1) {
-    for (const name of [family, ...siblings.filter((tool) => tool !== key).map((tool) => toolLabels.get(tool) ?? tool)]) {
-      if (!where.includes(name)) {
-        console.log(`PHONE TOOLS ${desktop}: the family route does not name “${name}”`);
-        bad++;
-      }
-    }
+  if (!where.includes("Canvas menu") || !where.includes("Tools")) {
+    console.log(`PHONE TOOLS ${desktop}: the route does not start from Canvas menu ▸ Tools`);
+    bad++;
+  }
+  const group = groupByTool.get(key);
+  if (!group || !where.includes(group)) {
+    console.log(`PHONE TOOLS ${desktop}: the route does not name the “${group ?? "missing"}” drawer group`);
+    bad++;
   }
 }
 for (const key of toolLabels.keys()) {

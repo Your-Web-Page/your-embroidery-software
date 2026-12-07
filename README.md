@@ -98,7 +98,7 @@ npm run desktop:build     # installers for your OS (.deb, .rpm and AppImage on L
 
 The editor opens on a sign-in screen and needs the server; without it you cannot create an account or open the editor.
 
-The signed Windows portable ZIP is built by the [Portable (signed)](.github/workflows/portable.yml) workflow, which refuses to publish an unsigned app. The [Building from source](docs/wiki/Building-from-Source.md#signed-windows-portable-build-ci) page lists the certificate secrets it needs.
+The Windows portable `.exe` is built by the [CI](.github/workflows/ci.yml) workflow. The [Building from source](docs/wiki/Building-from-Source.md) page covers the toolchain, tests and release process.
 
 The [Building from source](docs/wiki/Building-from-Source.md) page covers the details: Linux libraries, the command-line tool, tests, and how to refresh the bundled fonts, the logo and these screenshots.
 

@@ -13,7 +13,7 @@ Yes's documentation is a single set of Markdown pages in [`wiki/`](wiki/). They 
 | -------------------------------------------------- | ------------------------------------------------------- |
 | [Getting started](wiki/Getting-Started.md)         | Running Yes and stitching a first design in ten minutes |
 | [A tour of the editor](wiki/Tour-of-the-Editor.md) | The canvas, panels, views, tools and command palette    |
-| [The mobile editor](wiki/Mobile-Editor.md)         | The phone and tablet workspace: rail, options and panels |
+| [The mobile editor](wiki/Mobile-Editor.md)         | The phone and tablet workspace: canvas menu, options, task bar and panels |
 | [FAQ and troubleshooting](wiki/FAQ.md)             | Common questions, fixes and where the data lives        |
 
 ## Designing
@@ -23,6 +23,7 @@ Yes's documentation is a single set of Markdown pages in [`wiki/`](wiki/). They 
 | [Drawing and stitch types](wiki/Drawing-and-Stitch-Types.md) | The drawing tools and every stitch type, with when to use each                 |
 | [Auto-digitize](wiki/Auto-Digitize.md)                       | Pictures to stitches, presets, colours, cross stitch                           |
 | [Lettering](wiki/Lettering.md)                               | Embroidery fonts, your own TTF/OTF fonts, arcs and text on a path, batch names |
+| [Create and finishing tools](wiki/Create.md)                 | Monograms, frames, quilting, in-the-hoop projects, photo stitch, logo styles, Smart edit |
 | [Threads and colours](wiki/Threads-and-Colours.md)           | Thread charts, My threads, colour matching, gradients                          |
 
 ## Making it sew
@@ -31,6 +32,7 @@ Yes's documentation is a single set of Markdown pages in [`wiki/`](wiki/). They 
 | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
 | [Production tools](wiki/Production-Tools.md)                       | Fabric presets, appliqué, knockdown, basting, hidden stitching, optimising, test swatches |
 | [Export and print](wiki/Export-and-Print.md)                       | Machine-format export, the pre-flight check, job sheets and videos                       |
+| [DST workshop](wiki/DST-Workshop.md)                               | Record-level edits, needles, QC, comparison and writing a repaired DST                   |
 | [Machine and hoop reference](wiki/Reference-Machines-and-Hoops.md) | Machine presets, stitch-out settings, hoop shapes and custom hoops, dividing for hoops    |
 
 ## Reference
@@ -55,7 +57,7 @@ Yes's documentation is a single set of Markdown pages in [`wiki/`](wiki/). They 
 
 ## Writing and checking the docs
 
-The pages follow [`WRITING_GUIDE.md`](WRITING_GUIDE.md): British English (except _digitize_), sentence case, `▸` for menu paths, and an em dash for asides. New pages are picked up automatically by the in-app guide; their order comes from `ORDER` in [`ui/src/docs/pages.ts`](../ui/src/docs/pages.ts).
+The pages follow [`WRITING_GUIDE.md`](WRITING_GUIDE.md): British English (except _digitize_), sentence case, `▸` for menu paths, and an em dash for asides. New pages are picked up automatically by the in-app guide; their order comes from `ORDER` in [`ui/src/docs/pages.ts`](../ui/src/docs/pages.ts). The AI assistant also reads every page, in that order, along with the live menu catalog, so editing a page updates its answers without a separate knowledge file.
 
 When you add or rename a page, update the links in [`wiki/Home.md`](wiki/Home.md), [`wiki/_Sidebar.md`](wiki/_Sidebar.md) and this index; the page also needs an entry in `ORDER`. Pictures live in [`wiki/images/`](wiki/images/) and are written `images/name.webp`.
 

@@ -12,12 +12,14 @@
 - [Drawing and stitch types](Drawing-and-Stitch-Types.md)
 - [Auto-digitize](Auto-Digitize.md)
 - [Lettering](Lettering.md)
+- [Create and finishing tools](Create.md)
 - [Threads and colours](Threads-and-Colours.md)
 
 **Make it**
 
 - [Production tools](Production-Tools.md)
 - [Export and print](Export-and-Print.md)
+- [DST workshop](DST-Workshop.md)
 
 **Server**
 

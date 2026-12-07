@@ -58,7 +58,7 @@ Use a pre-digitized embroidery font made for small sizes, and a finer thread. Th
 ## The app
 
 **How do I find a command?**
-Press <kbd>Ctrl</kbd>+<kbd>K</kbd> and type. Press <kbd>?</kbd> for every keyboard shortcut.
+On the desktop, press <kbd>Ctrl</kbd>+<kbd>K</kbd> and type. On a phone, open **☰ Menu** and use **Search every command**. Press <kbd>?</kbd> for every keyboard shortcut.
 
 **Something looks wrong. How do I reset Yes?**
 **Preferences ▸ Editing ▸ Reset every tool's settings**, **Preferences ▸ Digitizer ▸ Reset digitizer settings** and **Preferences ▸ Files & data ▸ Reset preferences** each reset one area. **View ▸ Panels ▸ Reset panel layout** puts the panels back where they started.
@@ -67,7 +67,7 @@ Press <kbd>Ctrl</kbd>+<kbd>K</kbd> and type. Press <kbd>?</kbd> for every keyboa
 They do the same things. A few features depend on the browser: the **System fonts** tab needs a browser that can list local fonts, and **Video** needs one that can record (MediaRecorder). The desktop app uses your system's file dialogs, saves straight back to your file, and opens designs and pictures you double-click or open with Yes.
 
 **Is there a phone or tablet version?**
-Not yet. Tauri can build for Android and iOS, but the mobile apps are still experimental.
+Yes. At 860 px wide or narrower, the editor uses its touch shell: the canvas fills the screen, the tools and view modes are in the **Canvas menu** beside the zoom pill, and the panels open from the task bar. Tauri can also build Android and iOS apps, which are still experimental.
 
 **I found a bug or have an idea.**
 Please open an issue on GitHub, with the design file if you can.

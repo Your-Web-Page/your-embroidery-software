@@ -16,7 +16,7 @@ The top of the dialog shows the stitch count, colours, size and time. A **pre-fl
 
 ### Which format?
 
-DST is the common commercial embroidery format and the default. It stores the stitches and every colour change, and machines from Tajima, Brother, Janome, Melco, Pfaff, Singer, Barudan and others can read it — sometimes through their own software or a USB stick. It stores **no thread colours**: the machine stops at each colour change and asks for the next thread, and the dialog's colour sequence is the loading order.
+DST is the common commercial embroidery format and the default. It stores the stitches and every colour change, and machines from Tajima, Brother, Janome, Melco, Pfaff, Singer, Barudan and others can read it — sometimes through their own software or a USB stick. It stores **no thread colours**: the machine stops at each colour change and asks for the next thread, and the dialog's colour sequence is the loading order. For record-level checks and repairs, use the [DST workshop](DST-Workshop.md).
 
 The other formats follow their maker's convention:
 

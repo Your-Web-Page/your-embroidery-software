@@ -174,7 +174,7 @@ Yes uses **British English** consistently across the UI:
 
 Use one canonical name for each concept everywhere in menus, panels, tooltips, and the command palette:
 
-- **Auto-digitize** (tool rail, welcome card, menu `Auto-digitize picture…`)
+- **Auto-digitize** (tool rail or phone Tools drawer, welcome card, menu `Auto-digitize picture…`)
 - **Vector view / Stitch view / Realistic view**
 - **Command palette** (`Ctrl+K`)
 - **Direction guides** (for satin angle bars; mention _"rungs"_ only when explaining two-rail conversion)

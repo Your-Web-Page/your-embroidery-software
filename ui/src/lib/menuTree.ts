@@ -1,5 +1,5 @@
 // Walking a menu tree into full paths. The desktop menu bar, the phone command
-// sheet and the assistant all read the same nine menus, so the path logic has
+// sheet and the assistant all read the same ten menus, so the path logic has
 // one owner here.
 
 export interface FlatMenu<T> {

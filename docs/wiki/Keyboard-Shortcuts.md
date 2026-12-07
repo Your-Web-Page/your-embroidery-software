@@ -2,7 +2,7 @@
 
 Press <kbd>?</kbd> in Yes to see this list in the app, with a filter box. On a Mac, <kbd>Ctrl</kbd> is <kbd>⌘</kbd>. Can't find a command? Press <kbd>Ctrl</kbd>+<kbd>K</kbd> and type its name.
 
-On a phone the same keys work with a hardware keyboard attached. Without one, the touch equivalents are the tool rail, the options bar, the task bar, **☰ Menu** and the canvas gestures; see [Desktop and phone reference](Reference-Desktop-and-Phone.md).
+On a phone the same keys work with a hardware keyboard attached. Without one, the touch equivalents are the canvas menu beside the zoom pill, the options bar, the task bar, **☰ Menu** and the canvas gestures; see [Desktop and phone reference](Reference-Desktop-and-Phone.md).
 
 ![The Keyboard shortcuts dialog](images/shortcuts.webp)
 

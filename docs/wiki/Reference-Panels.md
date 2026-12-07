@@ -29,7 +29,7 @@ The context bar changes with what you are doing. It is the fastest way to the se
 
 ## Canvas and view controls
 
-The canvas shows the hoop and the design with rulers. The buttons at its top-right switch the view:
+The canvas shows the hoop and the design with rulers. On the desktop, the buttons at its top-right switch the view; on a phone, the **Canvas menu** beside the zoom pill holds the same controls. Either shell also has them in **View**:
 
 - **Vector** (<kbd>1</kbd>): clean shapes, best for drawing.
 - **Stitch** (<kbd>2</kbd>): every stitch and needle point.
@@ -56,7 +56,7 @@ The right panel has **Selection**, **Design** and **AI** tabs, a **Search proper
 
 ### AI tab
 
-The assistant builds and edits the design, checks it, and answers where a tool, command or setting lives on either shell. It reads the current design and the app's own reference pages; suggestions that change the canvas are shown as actions before you apply them. The tab itself is not part of the saved design. On a phone open **AI** on the task bar.
+The assistant builds and edits the design, checks it, and answers where a tool, command or setting lives on either shell. It reads the current design, every page of the in-app guide and the live menu catalog; suggestions that change the canvas are shown as actions before you apply them. The tab itself is not part of the saved design. On a phone open **AI** on the task bar.
 
 ### Selection tab
 
@@ -120,6 +120,7 @@ Dialogs are windows over the canvas; <kbd>Esc</kbd> closes them. The most-used o
 | Dialog             | Opens from                                                                 |
 | ------------------ | -------------------------------------------------------------------------- |
 | Export             | **Export**, File ▸ Export embroidery…, <kbd>Ctrl</kbd>+<kbd>E</kbd>        |
+| DST workshop       | File ▸ DST workshop…                                              |
 | Thread colours     | The spool button, Threads ▸ Thread colours…, or double-clicking a swatch   |
 | Fonts              | The font name in the lettering context bar                                 |
 | Preferences        | Edit ▸ Preferences…, <kbd>Ctrl</kbd>+<kbd>,</kbd>                          |
@@ -129,6 +130,8 @@ Dialogs are windows over the canvas; <kbd>Esc</kbd> closes them. The most-used o
 | Keyboard shortcuts | <kbd>?</kbd> or Help ▸ Keyboard shortcuts                                  |
 | History            | Edit ▸ History…                                                            |
 | Files              | Opens automatically from Save and Open when Yes's server folder is running |
+
+The **Create**, **Quilting**, **Photo stitch**, **In-the-hoop**, **Lettering & logo styles**, **Batch export**, **Customer mockup**, **Appliqué cutting file**, **Specialty stitching** and **Smart edit** dialogs are walked through in [Create menu and finishing tools](Create.md).
 
 ### Export dialog
 

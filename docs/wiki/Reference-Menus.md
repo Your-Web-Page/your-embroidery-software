@@ -1,6 +1,6 @@
 # Menu and command reference
 
-Every command in Yes lives in one of the nine menus. The same commands are searchable by name in the **command palette** (<kbd>Ctrl</kbd>+<kbd>K</kbd>), and most of them also appear when you right-click an object or the canvas.
+Every command in Yes lives in one of the ten menus. The same commands are searchable by name in the **command palette** (<kbd>Ctrl</kbd>+<kbd>K</kbd>), and most of them also appear when you right-click an object or the canvas.
 
 For where a command and its panel or button sit in each shell, and for the exact label a phone uses, see [Desktop and phone reference](Reference-Desktop-and-Phone.md). Every command below is at **Menu bar ▸ Menu** on the desktop and at **☰ ▸ Menu** on a phone, with the same label.
 
@@ -24,7 +24,10 @@ Shortcuts are written for Windows and Linux. On macOS, use <kbd>⌘</kbd> instea
 | Save as…                      | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> | Saves a copy under another name                                                                                                                                                        |
 | Yes Cloud…                    | —                                             | Shows your account, saves this design to the server, and opens or deletes saved designs. See [Yes Cloud](Yes-Cloud.md)                                                                 |
 | Export embroidery…            | <kbd>Ctrl</kbd>+<kbd>E</kbd>                  | Opens the Export dialog; the design is written in the format chosen there (DST by default)                                                                                                |
+| DST workshop…                 | —                                             | Edits the machine records themselves: trim profiles, stitch-level changes, needles, preflight, playback and file comparison. See [DST workshop](DST-Workshop.md)                          |
 | Export each group as ZIP…     | —                                             | Writes one DST per top-level group in one ZIP (divided designs, colourways, customers)                                                                                                  |
+| Batch export formats…         | —                                             | Writes one design in several machine formats at once and saves them together in a ZIP                                                                                                  |
+| Customer mockup…              | —                                             | Places the design on the built-in shirt or a garment photo and saves a PNG                                                                                                              |
 | Print / PDF…                  | <kbd>Ctrl</kbd>+<kbd>P</kbd>                  | Opens the print dialog for client and operator job sheets                                                                                                                              |
 
 ## Edit
@@ -78,6 +81,20 @@ Shortcuts are written for Windows and Linux. On macOS, use <kbd>⌘</kbd> instea
 | Combine shapes ▸ Divide into regions              | —                                                                                 | Explodes the overlaps into separate objects                                                             |
 | Combine shapes ▸ Shape builder                    | <kbd>B</kbd>                                                                      | Drag across overlaps to merge them; <kbd>Alt</kbd>+drag deletes pieces                                  |
 
+## Create
+
+| Command                            | What it does                                                                                                       |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Monogram library…                  | Builds one to three editable initials with a classic, oval, diamond or crest layout and an optional ornament frame  |
+| Border & frame…                    | Draws a satin, wreath, scrollwork, geometric or scalloped frame around the selection or the hoop                    |
+| Quilting designer…                 | Adds echo quilting lines or a meander fill inside selected closed shapes                                            |
+| In-the-hoop project…               | Starts a bag tag, bookmark, key fob, coaster or luggage tag with placement, tack-down, hardware marks and a rim      |
+| Photo stitch…                      | Turns a photograph into a bounded thread mosaic, one editable fill per colour                                       |
+| Lettering & logo styles…           | Saves a finished logo's stitching and threads, then applies the recipe to a later selection                         |
+| Fabric presets & compensation…     | Opens the design's fabric settings so new objects start from that fabric's density, underlay and pull compensation  |
+
+[Create menu and finishing tools](Create.md) walks through every dialog and its settings.
+
 ## Path
 
 | Command                                                                                               | What it does                                                                                                                                                                                                       |
@@ -112,6 +129,8 @@ Shortcuts are written for Windows and Linux. On macOS, use <kbd>⌘</kbd> instea
 | Command                                                       | What it does                                                          |
 | ------------------------------------------------------------- | --------------------------------------------------------------------- |
 | Make appliqué                                                 | Turns the selection into a placement line, tack-down and cover border |
+| Appliqué cutting file…                                        | Writes the appliqué fabric pieces as SVG or DXF for a cutting machine; the stitches stay in the design |
+| Specialty stitching…                                          | Makes chenille or moss textures, or adds sequin, cording or boring guides |
 | Knockdown…                                                    | Adds a light netting under the design for towels, fleece and velvet   |
 | Cross stitch shapes…                                          | Converts selected fills into a cross-stitch grid                      |
 | Gradient ▸ Colour blending                                    | Fades the fill's colour into a second thread colour                   |
@@ -125,6 +144,9 @@ Shortcuts are written for Windows and Linux. On macOS, use <kbd>⌘</kbd> instea
 | Remove hidden stitching                                       | Turns hidden-stitch removal on or off                                 |
 | Show hidden stitching                                         | Hatches the stitches that removal leaves out, on the canvas           |
 | Clean up tiny objects                                         | Deletes specks and empty shapes that won't stitch cleanly             |
+| Reduce stitch count…                                          | Makes dense fills and satins sparser, with exact before and after counts |
+| Fix tiny objects…                                             | Enlarges shapes too small to stitch and removes empty paths           |
+| Cap design mode…                                              | Pre-distorts a design for a cap crown and tightens it for pile        |
 | Troubleshoot…                                                 | Opens the Issues tab                                                  |
 
 ## Threads
@@ -186,6 +208,7 @@ The menu lists every tool with its key: **Select** <kbd>V</kbd>, **Pan** <kbd>H<
 | Docs (<kbd>F1</kbd>)                            | Opens this guide inside the app, with a search box across every page             |
 | Command palette… (<kbd>Ctrl</kbd>+<kbd>K</kbd>) | Finds and runs any menu command by name                                          |
 | Keyboard shortcuts (<kbd>?</kbd>)               | The searchable shortcut list                                                     |
+| Check for updates…                              | Looks for a newer build and downloads it                                         |
 | Ink/Stitch documentation                        | Opens the external stitch-method reference                                       |
 | Optional downloads…                             | Opens **Preferences ▸ Downloads** for the non-commercial fonts and thread charts |
 | Licences…                                       | Every bundled font, package and crate with its licence                           |

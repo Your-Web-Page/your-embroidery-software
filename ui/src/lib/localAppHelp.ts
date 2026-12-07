@@ -80,7 +80,7 @@ const TOPICS: Topic[] = [
   {
     match: /\b(zoom|fit)\b/i,
     desktop: "the zoom button in the bottom bar; the mouse wheel, + or −",
-    phone: "the zoom pill at the bottom: −, the zoom readout, + and Fit",
+    phone: "the zoom pill at the bottom: −, the zoom readout, +, Fit and the ⋯ Canvas menu",
   },
   {
     match: /\b(grid|snap|snapping)\b/i,
@@ -114,59 +114,69 @@ const TOPICS: Topic[] = [
     phone: "the task bar's Layers, Properties, Colour, History and AI buttons",
   },
   {
+    match: /\b(vector view|stitch view|realistic view|view modes?|finished piece)\b/i,
+    desktop: "the buttons in the canvas's top-right corner, or View",
+    phone: "the ⋯ Canvas menu beside the zoom pill, or ☰ Menu ▸ View",
+  },
+  {
+    match: /\b(tools? drawer|drawing tools?|pick a tool|change tools?)\b/i,
+    desktop: "the tool rail on the left, or the Tools menu",
+    phone: "the ⋯ Canvas menu beside the zoom pill ▸ Tools",
+  },
+  {
     match: /\b(split|split into satins)\b/i,
     desktop: "Tools ▸ Split into satins (K)",
-    phone: "the Split button on the rail",
+    phone: "Canvas menu ▸ Tools ▸ More tools ▸ Split",
   },
   {
     match: /\b(shape builder|builder)\b/i,
     desktop: "Tools ▸ Shape builder (B)",
-    phone: "the Builder button on the rail",
+    phone: "Canvas menu ▸ Tools ▸ More tools ▸ Builder",
   },
   {
     match: /\b(stitch direction|direction guides?)\b/i,
     desktop: "Tools ▸ Stitch direction (D)",
-    phone: "the Direction button on the rail",
+    phone: "Canvas menu ▸ Tools ▸ More tools ▸ Direction",
   },
   {
     match: /\b(pen|curvature|curve|freehand)\b/i,
     desktop: "Tools ▸ Pen / Curvature / Freehand",
-    phone: "the Pen, Curve or Freehand button in the Draw family",
+    phone: "Canvas menu ▸ Tools ▸ Draw ▸ Pen, Curve or Freehand",
   },
   {
     match: /\b(shape|ellipse)\b/i,
     desktop: "Tools ▸ Shape / Ellipse",
-    phone: "the Shape or Ellipse button in the Shapes family",
+    phone: "Canvas menu ▸ Tools ▸ Shapes ▸ Shape or Ellipse",
   },
   {
     match: /\b(cutter|cut tool)\b/i,
     desktop: "Tools ▸ Cutter (C)",
-    phone: "the Cut button on the rail",
+    phone: "Canvas menu ▸ Tools ▸ More tools ▸ Cut",
   },
   {
     match: /\b(satin column|satin tool)\b/i,
     desktop: "Tools ▸ Satin column (S)",
-    phone: "the Satin button on the rail",
+    phone: "Canvas menu ▸ Tools ▸ Satin",
   },
   {
     match: /\b(lettering|text tool)\b/i,
     desktop: "Tools ▸ Lettering (T)",
-    phone: "the Lettering button on the rail",
+    phone: "Canvas menu ▸ Tools ▸ Lettering",
   },
   {
     match: /\b(gradient tool|gradient)\b/i,
     desktop: "Tools ▸ Gradient (G)",
-    phone: "the Gradient button on the rail",
+    phone: "Canvas menu ▸ Tools ▸ Gradient",
   },
   {
     match: /\b(edit nodes|nodes tool)\b/i,
     desktop: "Tools ▸ Edit nodes (A)",
-    phone: "the Nodes button on the rail",
+    phone: "Canvas menu ▸ Tools ▸ Nodes",
   },
   {
     match: /\b(ruler|measure tool)\b/i,
     desktop: "Tools ▸ Ruler (M)",
-    phone: "the Measure button on the rail",
+    phone: "Canvas menu ▸ Tools ▸ More tools ▸ Measure",
   },
 ];
 

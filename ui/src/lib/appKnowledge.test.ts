@@ -1,5 +1,5 @@
-// The assistant's app knowledge: every command, both shells and the guide text
-// (npm run test:match appKnowledge).
+// The assistant's app knowledge: every command, both shells and the full guide
+// text (npm run test:match appKnowledge).
 
 import { buildAppKnowledge, commandCatalog, flattenKnowledge, plainGuide, type KnowledgeMenu } from "./appKnowledgeFormat";
 
@@ -55,7 +55,7 @@ check(phone.includes("Menu bar ▸ path ▸ label") && phone.includes("☰ Menu 
 check(phone.includes("give the current environment's route first"), "the prompt tells the model which shell to answer for first");
 check(phone.includes("APP GUIDE") && phone.includes("Desktop and phone reference"), "the guide page is part of the prompt");
 check(phone.includes("The tool rail is at the left"), "the guide text is readable in the prompt");
-check(!phone.includes("REFERENCE LIBRARY"), "no empty reference library is left in the prompt");
+check(!phone.includes("COMPLETE DOCUMENTATION"), "no empty documentation section is left in the prompt");
 check(phone.includes("See the menu reference"), "guide links keep their words");
 check(!phone.includes("![") && !phone.includes("](images/") && !phone.includes("<kbd>"), "guide pictures, image targets and tags are stripped");
 check(!phone.includes("# Desktop and phone reference"), "guide headings are plain text");
@@ -65,19 +65,29 @@ const desktop = buildAppKnowledge("desktop", menus, guide);
 check(desktop.includes("CURRENT ENVIRONMENT: desktop"), "the prompt names the desktop shell");
 check(desktop.includes("COMPLETE MENU CATALOG — 4 commands"), "the desktop prompt has the same complete catalog");
 
-const withReferences = buildAppKnowledge(
+const withDocumentation = buildAppKnowledge(
   "phone",
   menus,
   guide,
-  [{ title: "Panel reference", body: "# Panel reference\n**Stitch processing** holds the lock stitches." }],
+  [
+    { title: "Panel reference", body: "# Panel reference\n**Stitch processing** holds the lock stitches." },
+    { title: "Production tools", body: "# Production tools\n**Knockdown** prepares towels and fleece." },
+  ],
   900,
 );
-check(withReferences.includes("REFERENCE LIBRARY") && withReferences.includes("Panel reference"), "reference pages are part of the prompt");
-check(withReferences.includes("Stitch processing holds the lock stitches"), "reference text is readable and stripped");
-check(withReferences.includes("above 900 px") && withReferences.includes("at 900 px or narrower"), "the prompt uses the app's breakpoint");
 check(
-  withReferences.includes("Properties ▸ Selection is Properties ▸ Object"),
-  "the reference library tells the model how to translate desktop names on a phone",
+  withDocumentation.includes("COMPLETE DOCUMENTATION") && withDocumentation.includes("Panel reference"),
+  "the complete documentation is part of the prompt",
+);
+check(
+  withDocumentation.includes("Production tools") && withDocumentation.includes("Knockdown prepares towels and fleece"),
+  "every documentation page is carried, not just the reference pages",
+);
+check(withDocumentation.includes("Stitch processing holds the lock stitches"), "documentation text is readable and stripped");
+check(withDocumentation.includes("above 900 px") && withDocumentation.includes("at 900 px or narrower"), "the prompt uses the app's breakpoint");
+check(
+  withDocumentation.includes("Properties ▸ Selection is Properties ▸ Object"),
+  "the documentation tells the model how to translate desktop names on a phone",
 );
 
 const plain = plainGuide(guide);

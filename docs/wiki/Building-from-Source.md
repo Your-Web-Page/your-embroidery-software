@@ -52,20 +52,19 @@ A database an earlier version kept in `cms/` (Payload's `payload.db`) is brought
 
 ## What the CI builds
 
-Every push to `main` (and **Actions ▸ Deploy ▸ Run workflow**) builds Yes for the browser, Android and Windows, plus the container image, each in its own job, none waiting for another. Open the run and download what you need under **Artifacts**:
+Every push to `main` (and **Actions ▸ CI ▸ Run workflow**) builds Yes for Windows and Android, plus the container image, each in its own job, none waiting for another. Open the run and download what you need under **Artifacts**:
 
-| Artifact                | Job                         | What it is                                                                                                                                                        |
-| ----------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `yes-web`               | Browser build               | The editor as static files in a ZIP, for `server/main.mjs` or another host that sends the two headers                                                                |
-| `yes-android`           | Android app (debug APK)     | A **debug** APK for a tablet or phone; it installs beside the desktop app, and a store release would need a keystore the CI does not have                           |
-| `yes-nsis`              | Windows setup (.exe)        | The installer people double-click (NSIS)                                                                                                                           |
-| container image         | Container image             | `ghcr.io/<owner>/your-embroidery-software:latest` (also `:main` and `:sha-<short>`), run by Dokploy or `docker-compose.yml`                                          |
+| Artifact        | Job                         | What it is                                                                                                                                                        |
+| --------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `yes-windows`   | Windows app (portable .exe) | The portable Windows executable, named `Yes-<version>-windows-x64.exe`                                                                                             |
+| `yes-android`   | Android app (signed APK)    | A signed APK for a tablet or phone; it installs beside the desktop app                                                                                             |
+| container image | Container image             | `ghcr.io/<owner>/your-embroidery-software:latest` (also `:main` and `:sha-<short>`), run by Dokploy or `docker-compose.yml`                                          |
 
-The Windows portable app is the signed one: the **Portable (signed)** workflow builds it, signs it and verifies the signature (see below). It runs on a tag or by hand, and with every push when `PORTABLE_ON_DEPLOY` is `true`. The deploy builds no unsigned copy, so a push carries one Windows app only.
+The Windows job builds with `npx tauri build --no-bundle`: it produces the portable `.exe`, not an installer. `npm run desktop:build` builds the local installers (NSIS on Windows) when you need one. The CI does not hold a Windows code-signing certificate, so the portable executable is unsigned (see below).
 
 The Android job generates the mobile project (`src-tauri/gen/android`) in the runner, so no Android scaffolding is committed. It builds one APK for every architecture with the Tauri CLI's SDK 37 and NDK 29.0.13846066, on JDK 17. Before the build it makes sure the generated manifest carries `android.permission.INTERNET`: the phone dials the embroidery machine itself, over its own Wi-Fi, so the APK cannot reach a machine without it.
 
-**Nothing here needs an administrator.** The Windows setup installs for the current user (`bundle.windows.nsis.installMode` is `currentUser` in `src-tauri/tauri.conf.json`), so it never raises an elevation prompt; the portable build runs from the folder it is unpacked into; the bridge for the browser build listens on `127.0.0.1` only, which Windows Firewall does not ask about; and the APK asks for `INTERNET`, which every phone grants at install time. There is no MSI: a Windows Installer package is per-machine and would need an administrator, so the CI does not build one.
+**Nothing here needs an administrator.** The portable Windows build runs from the folder it is unpacked into; the local NSIS installer from `npm run desktop:build` installs for the current user (`bundle.windows.nsis.installMode` is `currentUser` in `src-tauri/tauri.conf.json`), so it never raises an elevation prompt; the bridge for the browser build listens on `127.0.0.1` only, which Windows Firewall does not ask about; and the APK asks for `INTERNET`, which every phone grants at install time. There is no MSI: a Windows Installer package is per-machine and would need an administrator, so the CI does not build one.
 
 ## Publishing an update
 
@@ -82,7 +81,7 @@ The same name is used on the GitHub Release, in the server's release folder and 
 **A release publishes itself to the app.** When a push to `main` has entries under `[Unreleased]` in `CHANGELOG.md`:
 
 1. Bump `version` in `src-tauri/tauri.conf.json` and add the change to `CHANGELOG.md`. The release tag, the shell's `getVersion()` and the update check all read that version.
-2. Push. The CI builds and signs the two builds, makes the GitHub Release `v<version>` with them (and `SHA256SUMS.txt`), deploys the server, and then publishes both builds to the server's releases.
+2. Push. The CI builds the portable Windows app, builds and signs the Android APK, makes the GitHub Release `v<version>` with them (and `SHA256SUMS.txt`), deploys the server, and then publishes both builds to the server's releases.
 3. Devices are offered the update on their next start, and under **Help ▸ Check for updates…**. A version answered "Later" is offered again once the phone or computer restarts the next day.
 
 An automatic build (no changelog entries, tag `v<version>-build.<n>`) goes to GitHub and the run's artifacts only: it is never offered to devices.
@@ -113,31 +112,16 @@ The app checks on launch and under **Help ▸ Check for updates…** in the app 
 
 Both always show the system's own prompt: nothing installs silently. A page in a browser is already the newest build, so there the button downloads the file instead.
 
-## Signed Windows portable build (CI)
+## Windows portable build (CI)
 
-The **Portable (signed)** workflow builds the portable Windows app and refuses to publish it unsigned:
+The Windows job in the **CI** workflow builds the portable app and uploads it:
 
-- **Actions ▸ Portable (signed) ▸ Run workflow** builds `Yes.exe`, signs it with your code-signing certificate, verifies the signature with `signtool verify /pa`, checks the copy inside the packed ZIP, and uploads `Yes-<version>-windows-x64-portable.zip` with `SHA256SUMS.txt` to the run.
-- A tag such as `v0.3.4` does the same and attaches both files to that GitHub Release. The tag must match the version in `src-tauri/tauri.conf.json`.
-- A short preflight job checks the tag and the certificate before anything is built; the build job has no secrets, and the signing job uses the `release` environment (add required reviewers there to approve each signing; private repositories need a plan that supports that rule). The unsigned executable is handed between jobs as an internal artifact and is never published as the portable.
-- The Deploy workflow adds that signed portable to a push when `PORTABLE_ON_DEPLOY` is `true` and the signing secrets are set; it builds no unsigned copy.
+- **Actions ▸ CI ▸ Run workflow** runs `npx tauri build --no-bundle`, stages the executable as `Yes-<version>-windows-x64.exe` with `scripts/release-name.mjs`, and uploads the `yes-windows` artifact.
+- A tag such as `v0.3.4` builds it in the same run; the **GitHub Release** job attaches the `.exe` and `SHA256SUMS.txt` to the release. The tag must match the version in `src-tauri/tauri.conf.json`.
+- The executable is **not code-signed** in CI. Windows SmartScreen may warn on first download until the file has reputation; an EV certificate avoids that warning. To ship a signed installer, sign it in your own release process or build it locally with `npm run desktop:build` and your certificate.
+- The portable build needs Windows 10 or 11 with the WebView2 runtime (Windows 11 includes it). Unpack it in a folder you can write to and run `Yes.exe`; it keeps its settings and autosave on that device.
 
-Add these repository secrets under **Settings ▸ Secrets and variables ▸ Actions**:
-
-| Secret                    | What it is                                                       |
-| ------------------------- | ---------------------------------------------------------------- |
-| `WINDOWS_CERT_PFX_BASE64` | Your Authenticode code-signing certificate (PFX), base64-encoded |
-| `WINDOWS_CERT_PASSWORD`   | The PFX password                                                 |
-
-Optionally set the repository variable `WINDOWS_CERT_SUBJECT` to text that must appear in the certificate's subject (your company name); a different certificate then fails the run instead of publishing under the wrong name. Set `PORTABLE_ON_DEPLOY` to `true` to build the signed portable with every push to `main` (the Deploy workflow skips it otherwise).
-
-To make the base64 value in PowerShell:
-
-```powershell
-[Convert]::ToBase64String([IO.File]::ReadAllBytes("yes.pfx")) | Set-Clipboard
-```
-
-A missing or unusable certificate fails the preflight before anything is built, and a failed signature stops the run before the ZIP is written. Use an exportable PFX: certificates held on a hardware token cannot be read by the workflow. The ZIP needs Windows 10 or 11 with the WebView2 runtime (Windows 11 includes it). A standard code-signing certificate may still show a SmartScreen warning until the download has reputation; an EV certificate is recognised immediately.
+The publish job publishes the same portable `.exe` to the app's own update feed after a versioned release, and the Android APK beside it.
 
 ## Tests
 
