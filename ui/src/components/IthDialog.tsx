@@ -1,0 +1,195 @@
+// In-the-hoop templates: pick a project, adjust its size and options, see the
+// real placement/tack-down/rim geometry and the operator steps, then add the
+// whole template to the design in one undo step.
+
+import { useState } from "react";
+import { buildIth, ITH_TEMPLATES, ithPresetSize, type IthOptions, type IthTemplate } from "../lib/ith";
+import { flatten } from "../lib/geometry";
+import { useStore } from "../store";
+import type { DesignObject } from "../types";
+import { Btn, Dialog, Num, Row, Seg, SelectBox, Toggle } from "./ui";
+
+function pathData(o: DesignObject): string {
+  return o.paths
+    .map((sp) => {
+      const pts = flatten(sp, 7);
+      if (!pts.length) return "";
+      return `M${pts.map((p) => `${p[0].toFixed(2)},${p[1].toFixed(2)}`).join("L")}${sp.closed ? "Z" : ""}`;
+    })
+    .join(" ");
+}
+
+const previewStroke = (o: DesignObject, color: string): { stroke: string; dash?: string; width: number } => {
+  if (o.name === "Placement outline") return { stroke: "var(--muted, #888)", dash: "1.5 1.5", width: 0.45 };
+  if (o.name === "Tack-down line") return { stroke: "#c08b2e", dash: "2 1.3", width: 0.4 };
+  if (o.name === "Hardware mark") return { stroke: "#9a5b3c", dash: "0.8 0.8", width: 0.35 };
+  if (o.name === "Centre guideline") return { stroke: "var(--muted, #888)", dash: "3 2", width: 0.3 };
+  return { stroke: color, width: o.stitch.type === "satin" ? Math.max(1.5, o.stitch.width) : 0.45 };
+};
+
+export function IthDialog({ onClose }: { onClose: () => void }) {
+  const doc = useStore((s) => s.doc);
+  const first = ITH_TEMPLATES[0];
+  const [template, setTemplate] = useState<IthTemplate>(first.id);
+  const [width, setWidth] = useState(() => ithPresetSize(first, doc, 3).width);
+  const [height, setHeight] = useState(() => ithPresetSize(first, doc, 3).height);
+  const [borderWidth, setBorderWidth] = useState(3);
+  const [placement, setPlacement] = useState(true);
+  const [hardware, setHardware] = useState(first.hardware);
+  const [guideline, setGuideline] = useState(false);
+  const [thread, setThread] = useState(doc.threads[0]?.id ?? "");
+  const opts: IthOptions = { template, width, height, borderWidth, thread, placement, hardware, guideline };
+  const built = buildIth(doc, opts);
+  const preset = ITH_TEMPLATES.find((p) => p.id === template) ?? first;
+  const chosenThread = doc.threads.some((t) => t.id === thread) ? thread : (doc.threads[0]?.id ?? "");
+  const color = doc.threads.find((t) => t.id === chosenThread)?.color ?? "#1f2a56";
+  const view = { x: built.box.x - 5, y: built.box.y - 5, w: built.box.w + 10, h: built.box.h + 10 };
+
+  const choose = (id: IthTemplate) => {
+    const p = ITH_TEMPLATES.find((x) => x.id === id) ?? first;
+    const size = ithPresetSize(p, doc, borderWidth);
+    setTemplate(id);
+    setWidth(size.width);
+    setHeight(size.height);
+    setHardware(p.hardware);
+  };
+
+  const resetSize = () => {
+    const size = ithPresetSize(preset, doc, borderWidth);
+    setWidth(size.width);
+    setHeight(size.height);
+  };
+
+  const apply = () => {
+    const s = useStore.getState();
+    const made = buildIth(s.doc, opts);
+    if (!made.objects.length) return s.toast("Nothing was made for this template", "error");
+    s.addObjects(made.objects, made.threads);
+    s.select(made.objects.map((o) => o.id));
+    s.toast(`${preset.label} template added · ${made.objects.length} objects`, "success");
+    onClose();
+  };
+
+  return (
+    <Dialog
+      wide
+      title="In-the-hoop project"
+      onClose={onClose}
+      footer={
+        <>
+          <span className="hint">
+            {Math.round(built.box.w * 10) / 10} × {Math.round(built.box.h * 10) / 10} mm · {built.objects.length} objects
+          </span>
+          <div className="spacer" />
+          <Btn onClick={onClose}>Cancel</Btn>
+          <Btn
+            variant="primary"
+            disabled={!built.fits || !built.objects.length}
+            onClick={apply}
+            title={built.fits ? "Add the template and its sewing steps" : "The template is larger than the hoop"}
+          >
+            Add template
+          </Btn>
+        </>
+      }
+    >
+      <div className="dialog-split">
+        <div>
+          <Row label="Project">
+            <Seg value={template} options={ITH_TEMPLATES.map((p) => [p.id, p.label, p.hint] as const)} onChange={choose} full />
+          </Row>
+          <p className="hint" style={{ marginTop: 0 }}>
+            {preset.hint}
+          </p>
+          <Row label="Width" title="Finished width of the project, before the satin rim">
+            <Num value={width} unit="mm" step={1} min={20} max={190} digits={0} onChange={(v) => setWidth(Math.max(20, Math.round(v)))} />
+          </Row>
+          <Row label="Height" title="Finished height of the project, before the satin rim">
+            <Num value={height} unit="mm" step={1} min={20} max={190} digits={0} onChange={(v) => setHeight(Math.max(20, Math.round(v)))} />
+          </Row>
+          <Row label="Rim width" title="Width of the finishing satin border that seals the edge">
+            <Num value={borderWidth} unit="mm" step={0.5} min={1.5} max={6} onChange={setBorderWidth} />
+          </Row>
+          <Row label="Placement outline" title="Sew a line first, stop, and place the fabric inside it">
+            <Toggle on={placement} onChange={setPlacement} />
+          </Row>
+          <Row label="Hardware mark" title="Mark an eyelet / split-ring position near the top">
+            <Toggle on={hardware} onChange={setHardware} />
+          </Row>
+          <Row label="Centre guideline" title="A light vertical line to help place a name or monogram">
+            <Toggle on={guideline} onChange={setGuideline} />
+          </Row>
+          <Row label="Thread">
+            {doc.threads.length ? (
+              <SelectBox value={doc.threads.some((t) => t.id === thread) ? thread : doc.threads[0].id} onChange={(e) => setThread(e.target.value)}>
+                {doc.threads.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name}
+                    {t.code ? ` (${t.code})` : ""}
+                  </option>
+                ))}
+              </SelectBox>
+            ) : (
+              <span className="hint">A new ITH thread will be added</span>
+            )}
+          </Row>
+          <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 4 }}>
+            <Btn size="small" onClick={resetSize} title="Use the project's standard size again" disabled={width === preset.width && height === preset.height}>
+              Reset size
+            </Btn>
+            <span className="hint">Centred in the current hoop.</span>
+          </div>
+          {!built.fits && (
+            <p className="hint warn">
+              This project does not fit the current hoop. Reduce its width or height, choose a smaller project, or use a larger hoop. The template is still
+              previewed at its real size so you can check the proportions.
+            </p>
+          )}
+          <div style={{ marginTop: 12 }}>
+            <strong style={{ fontSize: 13 }}>Operator steps</strong>
+            <ol style={{ margin: "6px 0 0", paddingLeft: 20, fontSize: 12, lineHeight: 1.5 }}>
+              {built.steps.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
+          </div>
+        </div>
+        <div>
+          <div style={{ border: "1px solid var(--line)", borderRadius: 8, background: "var(--canvas, var(--bg))", padding: 6 }}>
+            <svg
+              viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`}
+              width="100%"
+              height={290}
+              preserveAspectRatio="xMidYMid meet"
+              role="img"
+              aria-label="In-the-hoop template preview"
+            >
+              {built.objects.map((o) => {
+                const st = previewStroke(o, color);
+                return (
+                  <path
+                    key={o.id}
+                    d={pathData(o)}
+                    fill="none"
+                    stroke={st.stroke}
+                    strokeWidth={st.width}
+                    strokeDasharray={st.dash}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                );
+              })}
+            </svg>
+          </div>
+          <p className="hint" style={{ marginBottom: 0 }}>
+            Placement is dashed grey, tack-down amber, hardware brown and the finishing rim in the selected thread. The hoop is {Math.round(doc.hoop.width)} ×{" "}
+            {Math.round(doc.hoop.height)} mm.
+          </p>
+          <p className="hint" style={{ marginTop: 8 }}>
+            The tack-down and hardware objects stop the machine so the operator can place or trim fabric. The finishing satin rim is sewn last.
+          </p>
+        </div>
+      </div>
+    </Dialog>
+  );
+}

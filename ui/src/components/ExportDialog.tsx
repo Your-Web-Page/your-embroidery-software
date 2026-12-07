@@ -1,10 +1,10 @@
-// Export: DST only, with the design's machine and frame, origination, stops,
-// repeats and the pre-flight checks. Imports remain broad; this dialog writes
-// exactly one machine format.
+// Export: the design's machine, frame, origination, stops, repeats, format and
+// the pre-flight checks. DST is the default; PES, PEC, JEF, EXP, VP3, XXX,
+// U01, TBF and SEW are the other machine files the engine writes.
 
 import { AlertTriangle, CheckCircle2, XCircle } from "lucide-react";
 import { exportStitchFile } from "../lib/exportFiles";
-import { dstFileName, EXPORT_FORMAT, EXPORT_FORMAT_HINT, EXPORT_FORMAT_LABEL, EXPORT_FORMAT_NOTE } from "../lib/exportPolicy";
+import { DEFAULT_EXPORT_FORMAT, EXPORT_FORMATS, exportFormatInfo, stitchFileName, type ExportFormat } from "../lib/exportPolicy";
 import { RepeatOptions, StopPositionChoice } from "./ExportExtras";
 import { SendToMachinePanel } from "./SendToMachinePanel";
 import { useEffect, useMemo, useState } from "react";
@@ -22,6 +22,8 @@ import { AnchorGrid } from "./AnchorGrid";
 export function ExportDialog({ onClose }: { onClose: () => void }) {
   const doc = useStore((s) => s.doc);
   const plan = useStore((s) => s.plan);
+  const planning = useStore((s) => s.planning);
+  const planError = useStore((s) => s.planError);
   const stats = plan?.stats;
   // oval / round frames: how far the stitches reach, the design centred in the frame
   const reach = useMemo<OvalReach | undefined>(() => {
@@ -51,6 +53,10 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
   const sameHoop = (f: { width: number; height: number; radius?: number; shape?: "rect" | "oval" }) =>
     doc.hoop.width === f.width && doc.hoop.height === f.height && Math.abs(hoopRadius(doc.hoop) - hoopRadius(f)) < 0.5;
   const [name, setName] = useState(doc.name || "design");
+  const [format, setFormat] = useState<ExportFormat>(DEFAULT_EXPORT_FORMAT);
+  const [formatProblem, setFormatProblem] = useState<string | null>(null);
+  // starts true with a live plan: the first writer check has not run yet
+  const [formatChecking, setFormatChecking] = useState(() => !!stats?.stitches);
   const [colours, setColours] = useState<MachineColorInfo[] | null>(null);
   // repeats: next to each other with a 5 mm gap by default
   const [repeat, setRepeat] = useState<ExportOptions>(() => ({
@@ -62,19 +68,48 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
   const hasStitches = !!stats?.stitches;
   const copies = (repeat.xRepeats ?? 1) * (repeat.yRepeats ?? 1);
   const opts = useMemo<ExportOptions>(() => ({ ...repeat }), [repeat]);
+  // A dry run through the real writer: a format that cannot hold the design
+  // says so here, before the save.
+  useEffect(() => {
+    let live = true;
+    setFormatProblem(null);
+    if (!stats?.stitches || planning) {
+      setFormatChecking(false);
+      return;
+    }
+    setFormatChecking(true);
+    const t = setTimeout(() => {
+      engine
+        .exportStitch(doc, format, opts)
+        .then(() => {
+          if (!live) return;
+          setFormatProblem(null);
+          setFormatChecking(false);
+        })
+        .catch((e: Error) => {
+          if (!live) return;
+          setFormatProblem(e.message);
+          setFormatChecking(false);
+        });
+    }, 250);
+    return () => {
+      live = false;
+      clearTimeout(t);
+    };
+  }, [doc, format, opts, stats?.stitches, planning]);
   // what the machine will show for each colour block
   useEffect(() => {
     let live = true;
     setColours(null);
     if (!stats?.stitches) return;
     engine
-      .machineColors(doc)
+      .machineColors(doc, format)
       .then((c) => live && setColours(c))
       .catch(() => live && setColours([]));
     return () => {
       live = false;
     };
-  }, [doc, stats?.stitches]);
+  }, [doc, stats?.stitches, format]);
 
   const box = unionBoxes(doc.objects.filter((o) => o.visible).map(objectBounds));
   const outsideHoop =
@@ -92,7 +127,8 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
           return false;
         })()));
   const fileName = cleanFileName(name, machine.fileNames);
-  const saveName = dstFileName(fileName);
+  const fmt = exportFormatInfo(format);
+  const saveName = stitchFileName(fileName, format);
   // the plan as it goes into the file (long stitches split at the machine's
   // limit, repeats, frame out on stops): its numbers are the file's
   const [filePlan, setFilePlan] = useState<{ key: string; plan: PlanData } | null>(null);
@@ -139,15 +175,25 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
     outsideHoop: outsideHoop && copies === 1,
     reach: copies === 1 ? reach : undefined,
     cuts: exported || plan ? { cutter: cutterOf(doc.machine), uncut: exported ? (exported.uncut?.count ?? 0) : (plan!.uncut?.count ?? 0) * copies } : undefined,
+    format,
+    planning,
+    planError,
+    formatError: formatProblem,
   });
   const errors = checks.filter((c) => c.level === "error").length;
   const warnings = checks.filter((c) => c.level === "warn").length;
-  const exportDisabled = !hasStitches;
+  const exportDisabled = !hasStitches || planning || formatChecking || !!formatProblem;
   const exportTitle = !hasStitches
-    ? "Add stitched objects to the design before exporting"
-    : errors
-      ? "The machine will probably reject this file — review the problems on the right"
-      : undefined;
+    ? planning
+      ? "The engine is planning the stitches…"
+      : "Add stitched objects to the design before exporting"
+    : formatChecking
+      ? "Checking that the chosen format can hold this design…"
+      : formatProblem
+        ? "The chosen format cannot hold this design — choose another format"
+        : errors
+          ? "The machine will probably reject this file — review the problems on the right"
+          : undefined;
   /** The design's machine: its preset sets the stitch-out and time values too (as in Design ▸ Machine). */
   const pickMachine = (id: string) => {
     const p = presetById(id);
@@ -172,7 +218,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
     }));
   const doExport = () => {
     onClose();
-    void exportStitchFile(opts, fileName);
+    void exportStitchFile(opts, fileName, format);
   };
   const icon = (l: CheckLevel) => (l === "ok" ? <CheckCircle2 size={15} /> : l === "warn" ? <AlertTriangle size={15} /> : <XCircle size={15} />);
 
@@ -184,14 +230,30 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
       onClose={onClose}
       footer={
         <>
-          <span className={`xp-verdict ${errors ? "error" : warnings ? "warn" : "ok"}`}>
-            {icon(errors ? "error" : warnings ? "warn" : "ok")}
-            {errors ? `${errors} problem${errors === 1 ? "" : "s"}` : warnings ? `${warnings} note${warnings === 1 ? "" : "s"}` : "Ready for the machine"}
+          <span className={`xp-verdict ${planning || formatChecking ? "ok" : errors ? "error" : warnings ? "warn" : "ok"}`}>
+            {icon(planning || formatChecking ? "ok" : errors ? "error" : warnings ? "warn" : "ok")}
+            {planning
+              ? "Planning stitches…"
+              : formatChecking
+                ? "Checking the format…"
+                : errors
+                  ? `${errors} problem${errors === 1 ? "" : "s"}`
+                  : warnings
+                    ? `${warnings} note${warnings === 1 ? "" : "s"}`
+                    : "Ready for the machine"}
           </span>
           <div className="spacer" />
           <Btn onClick={onClose}>Cancel</Btn>
           <Btn variant="primary" className={errors ? "danger" : ""} disabled={exportDisabled} onClick={doExport} title={exportTitle}>
-            {errors ? "Export anyway" : `Export ${saveName}`}
+            {planning
+              ? "Planning stitches…"
+              : formatChecking
+                ? "Checking format…"
+                : formatProblem
+                  ? "Cannot write this format"
+                  : errors
+                    ? "Export anyway"
+                    : `Export ${saveName}`}
           </Btn>
         </>
       }
@@ -223,23 +285,32 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
 
           <section className="xp-sec">
             <h4>Format</h4>
-            <div className="xp-format-one" title={EXPORT_FORMAT_HINT}>
-              <b>{EXPORT_FORMAT_LABEL}</b>
-              <span>{EXPORT_FORMAT_HINT}</span>
-            </div>
-            <p className="hint">{EXPORT_FORMAT_NOTE}</p>
+            <SelectBox
+              value={format}
+              onChange={(e) => {
+                setFormatChecking(true);
+                setFormat(e.target.value as ExportFormat);
+              }}
+              title={`The machine file to write — ${fmt.hint}`}
+            >
+              {EXPORT_FORMATS.map((f) => (
+                <option key={f.id} value={f.id}>
+                  {f.label} — {f.name}
+                </option>
+              ))}
+            </SelectBox>
+            <p className="hint">{fmt.note}</p>
           </section>
 
           <section className="xp-sec">
             <h4>File</h4>
             <label className="xp-name">
               <TextInput value={name} onChange={(e) => setName(e.target.value)} spellCheck={false} aria-label="Export file name" />
-              <span className="stat">.{EXPORT_FORMAT}</span>
+              <span className="stat">.{fmt.ext}</span>
             </label>
             {fileName !== name.trim() && (
               <p className="hint">
-                Saved as “{saveName}”
-                {machine.fileNames === "brother" ? " — Brother machines hide files with spaces or special characters" : ""}
+                Saved as “{saveName}”{machine.fileNames === "brother" ? " — Brother machines hide files with spaces or special characters" : ""}
               </p>
             )}
             {hasStitches && <RepeatOptions opts={repeat} set={setRepeat} width={stats?.width ?? 0} height={stats?.height ?? 0} />}
@@ -280,10 +351,22 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
               </div>
             ))}
           </div>
-          {colours && colours.length > 0 && <MachineColours colours={colours} />}
+          {colours && colours.length > 0 && <MachineColours colours={colours} note={fmt.note} />}
           <section className="xp-sec xp-send">
             <h4>Send to machine</h4>
-            <SendToMachinePanel name={saveName} opts={opts} />
+            <SendToMachinePanel
+              name={saveName}
+              opts={opts}
+              format={format}
+              disabled={!!formatProblem || formatChecking}
+              disabledReason={
+                formatChecking
+                  ? "Checking whether the chosen format can hold this design…"
+                  : formatProblem
+                    ? `${formatProblem} Choose another format before sending.`
+                    : undefined
+              }
+            />
           </section>
         </div>
       </div>
@@ -291,24 +374,35 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
   );
 }
 
-/** DST carries stitches and colour changes but no thread colours: the order to load them. */
-function MachineColours({ colours }: { colours: MachineColorInfo[] }) {
+/** The colour sequence the chosen format stores, and what to load in the machine. */
+function MachineColours({ colours, note }: { colours: MachineColorInfo[]; note: string }) {
   return (
     <div className="exp-colours">
       <div className="exp-colours-head">
         <b>Colour sequence on the machine</b>
-        <span className="stat">DST stores no thread colours: the machine stops at every change — load the threads in this order.</span>
+        <span className="stat">{note}</span>
       </div>
       <div className="exp-colours-list">
-        {colours.map((c) => (
-          <div key={c.block} className="exp-colour">
-            <span className="ec-n">{c.block + 1}</span>
-            <i style={{ background: c.color }} />
-            <span className="ec-name" title={[c.brand, c.code, c.name].filter(Boolean).join(" ")}>
-              {[c.brand, c.code].filter(Boolean).join(" ")} <span className="stat">{c.name}</span>
-            </span>
-          </div>
-        ))}
+        {colours.map((c) => {
+          const shown = c.shown && !c.exact ? c.shown : null;
+          return (
+            <div key={c.block} className="exp-colour">
+              <span className="ec-n">{c.block + 1}</span>
+              <i style={{ background: c.color }} title={`Design thread: ${[c.brand, c.code, c.name].filter(Boolean).join(" ")}`} />
+              {shown && (
+                <i
+                  className="ec-shown"
+                  style={{ background: shown.color }}
+                  title={`Machine table: ${[shown.brand, shown.code, shown.name].filter(Boolean).join(" ")}`}
+                />
+              )}
+              <span className="ec-name" title={[c.brand, c.code, c.name].filter(Boolean).join(" ")}>
+                {[c.brand, c.code].filter(Boolean).join(" ")} <span className="stat">{c.name}</span>
+                {shown && <span className="stat"> · machine {[shown.brand, shown.code].filter(Boolean).join(" ")}</span>}
+              </span>
+            </div>
+          );
+        })}
       </div>
     </div>
   );

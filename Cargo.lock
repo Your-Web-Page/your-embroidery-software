@@ -5120,6 +5120,7 @@ dependencies = [
  "serde_json",
  "wasm-bindgen",
  "yes-core",
+ "yes-formats",
 ]
 
 [[package]]

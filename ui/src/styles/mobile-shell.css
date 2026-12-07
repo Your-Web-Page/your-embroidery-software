@@ -1,7 +1,8 @@
 /* The phone's own shell (components/mobile/): the canvas as large as the
    window allows, with the controls a hand reaches for — the design and its
-   commands along the top, the tool's options under them, the tools in a rail
-   beside the canvas, and the panels on a task bar within reach of the thumb.
+   commands along the top, the tool's options under them, the canvas with its
+   tools-and-view menu beside the zoom, and the panels on a task bar within
+   reach of the thumb.
    It is only mounted at or below 860 px (App picks the shell with the same
    breakpoint). */
 
@@ -191,6 +192,23 @@
   border-bottom: 0;
 }
 
+/* Keep both fill controls in view beside the fixed Delete at every phone
+   width: a desktop context field is wider than its two- or three-character
+   value needs, and the compact width also works at 320. */
+@media (max-width: 700px) {
+  .moptions .contextbar {
+    gap: var(--sp-0-5);
+    padding: 0 var(--sp-1);
+  }
+  .moptions .ctx-field {
+    gap: var(--sp-0-5);
+    padding: 0 var(--sp-0-5);
+  }
+  .moptions .ctx-field .num {
+    width: 53px;
+  }
+}
+
 /* a More tool has no rail name of its own; say which one is in hand */
 .mtool {
   display: flex;
@@ -233,7 +251,9 @@
   background: var(--border);
 }
 
-@media (max-width: 330px) {
+/* Below this width, the Delete label would take the space the fill controls
+   need; the trash icon remains and its tooltip names the action. */
+@media (max-width: 370px) {
   .mdelete span {
     display: none;
   }
@@ -241,14 +261,16 @@
   .mdelete {
     padding: 0 var(--sp-2);
   }
+}
 
+@media (max-width: 330px) {
   /* the narrowest phone gives the design name its room; Export stays in File */
   .mexport {
     display: none;
   }
 }
 
-/* ---------------- body: rail and canvas ---------------- */
+/* ---------------- body: canvas ---------------- */
 
 .mbody {
   display: flex;
@@ -256,47 +278,8 @@
   min-height: 0;
 }
 
-/* the tools button: the rail collapsed into one target at the canvas's edge */
-.mtools-btn {
-  position: absolute;
-  top: 50%;
-  left: var(--sp-2);
-  z-index: 3;
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  padding: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--r-md);
-  background: var(--bg-3);
-  box-shadow: var(--shadow);
-  color: var(--text);
-  transform: translateY(-50%);
-}
-
-.mtools-btn:hover,
-.mtools-btn[aria-expanded="true"] {
-  border-color: var(--muted);
-}
-
-.mtools-btn:active {
-  background: var(--bg-2);
-}
-
-/* the corner chevron says the button opens a list, not just picks the tool */
-.mtools-mark {
-  position: absolute;
-  right: 4px;
-  bottom: 4px;
-  color: var(--muted);
-  pointer-events: none;
-}
-
-/* the start screen and the stitch-out player own the canvas while they show it;
-   an empty design has nothing to zoom, and the pill sat on the start cards */
-.mcanvas:has(.empty-hint) .mtools-btn,
-.mcanvas:has(> .stitchout) .mtools-btn,
+/* the start screen owns the canvas while it shows it; an empty design has
+   nothing to zoom, and the pill sat on the start cards */
 .mcanvas:has(.empty-hint) .mzoom {
   display: none;
 }
@@ -321,11 +304,6 @@
 .mcanvas:has(> .stitchout) .mzoom,
 .mcanvas:has(> .stitchout) .msize {
   display: none;
-}
-
-/* the floating view modes and the start cards sit inside the canvas */
-.mcanvas .viewmodes {
-  top: var(--sp-2);
 }
 
 /* the zoom pill, clear of the thumb and above the task bar */
@@ -371,6 +349,13 @@
 .mzoom-pct:hover,
 .mzoom-fit:hover {
   background: var(--bg-2);
+}
+
+/* the menu beside the zoom controls: tools, view modes and Finished piece */
+.mzoom-menu {
+  display: grid;
+  place-items: center;
+  padding: 0;
 }
 
 .mzoom-sep {

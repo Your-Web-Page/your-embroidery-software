@@ -4,6 +4,8 @@ import { activeThreadOf, useStore } from "../store";
 import type { DesignObject, StitchDocument, Vec2 } from "../types";
 import { DEFAULT_FONT, fontLabel, loadFont } from "./fonts";
 import { uid } from "./geometry";
+import { calibratedDefaults } from "./calibration";
+import { withPullComp } from "./fabricPresets";
 import { flattenSubPath } from "./bezier";
 import { DEFAULT_TEXT, generateText, members, type TextSpec } from "./text";
 import { batchFileName, fontSampleText } from "./letteringTools";
@@ -82,8 +84,10 @@ export async function createTextAt(p: Vec2, content = "Text", patch: Partial<Tex
     useStore.getState().toast(`${fontLabel(spec.font)} doesn't have characters for “${content}” — using ${fontLabel(DEFAULT_FONT)}`);
     objs = await generateText(await withPalette({ ...spec, font: DEFAULT_FONT, palette: undefined }));
   }
-  useStore.getState().addObjects(objs);
-  useStore.getState().select(objs.map((o) => o.id));
+  const store = useStore.getState();
+  objs = withPullComp(objs, store.doc, calibratedDefaults(store.doc.fabric));
+  store.addObjects(objs);
+  store.select(objs.map((o) => o.id));
   return spec.group;
 }
 
@@ -266,6 +270,8 @@ async function layoutEdit(group: string, { patch, live, also }: Edit, again: boo
     return false;
   }
   const s = useStore.getState();
+  // the fabric's pull compensation on the new satins, appliqués and fills, as new objects get
+  objs = withPullComp(objs, s.doc, calibratedDefaults(s.doc.fabric));
   const old = members(s.doc.objects, group);
   if (old.length !== before.length || old.some((o, i) => o !== before[i])) {
     // deleted, undone or another design: the edit no longer applies
@@ -320,7 +326,8 @@ export async function createLettering(content: string, anchor: Vec2, size: numbe
   };
   let objs = await generateText(await withPalette(spec));
   if (!objs.length && spec.font !== DEFAULT_FONT) objs = await generateText(await withPalette({ ...spec, font: DEFAULT_FONT, palette: undefined }));
-  return objs;
+  const s = useStore.getState();
+  return withPullComp(objs, s.doc, calibratedDefaults(s.doc.fabric));
 }
 
 /**
@@ -397,7 +404,7 @@ export async function batchLettering(
     const { index, text } = texts[i];
     progress?.(i, texts.length);
     try {
-      const objs = await generateText({ ...spec, content: text, role: undefined, colorIndex: undefined });
+      const objs = withPullComp(await generateText({ ...spec, content: text, role: undefined, colorIndex: undefined }), doc, calibratedDefaults(doc.fabric));
       if (!objs.length) throw new Error("font doesn't have these characters");
       const one = { ...doc, name: text.split("\n")[0], objects: [...rest.slice(0, at), ...objs, ...rest.slice(at)] };
       files.push({ name: batchFileName(index, text, EXPORT_FORMAT), bytes: await engine.exportDst(one) });

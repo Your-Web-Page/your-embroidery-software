@@ -33,7 +33,9 @@ import type {
   ViewMode,
 } from "./types";
 import { mapObjects } from "./lib/docEdit";
-import { byHand } from "./lib/fabricPresets";
+import { applyPullComp, byHand } from "./lib/fabricPresets";
+import { calibratedDefaults } from "./lib/calibration";
+import { fitRecent, isRecentEmpty, MAX_RECENT, mergeRecent, RECENT_BUDGET, SAMPLE_TAB_RECENT_ID, type RecentDesign } from "./lib/recent";
 
 export type StitchPatch = { type?: StitchParams["type"] } & Record<string, unknown>;
 
@@ -69,11 +71,23 @@ export type DialogName =
   | "rebuild"
   | "files"
   | "history"
+  | "dstworkshop"
   | "docs"
   | "updates"
   | "cloud"
   | "groupexport"
   | "rename"
+  | "appliquecut"
+  | "specialty"
+  | "photo"
+  | "monogram"
+  | "border"
+  | "quilt"
+  | "ith"
+  | "smartedit"
+  | "styles"
+  | "batchexport"
+  | "mockup"
   | null;
 
 export interface SplitDraft {
@@ -140,6 +154,12 @@ function loadToolOptions(): ToolOptions {
 
 export interface State {
   doc: StitchDocument;
+  /** The start screen is up: recent designs, new and open; the open designs stay in their tabs behind it. */
+  home: boolean;
+  /** Designs shown on the start screen, newest first (one list per account). */
+  recent: RecentDesign[];
+  /** The start-screen row this tab came from (undefined when it is only inferred, null when it has none). */
+  recentId?: string | null;
   selection: string[];
   tool: Tool;
   viewMode: ViewMode;
@@ -237,11 +257,13 @@ export interface State {
   // actions
   setDoc: (doc: StitchDocument, opts?: { history?: boolean; keepSelection?: boolean }) => void;
   /** Open a design in a new tab; the shown one stays as it is (with its history). */
-  newTab: (doc?: StitchDocument, filePath?: string | null) => void;
+  /** `recentId` names the row it owns; null starts a design with a row of its own (no same-name merge). */
+  newTab: (doc?: StitchDocument, filePath?: string | null, dirty?: boolean, recentId?: string | null) => void;
   switchTab: (id: string) => void;
   closeTab: (id: string) => void;
   /** Rename a tab, and the design it shows. */
-  renameTab: (id: string, name: string) => void;
+  /** Rename a tab; `oldName` lets a title-bar edit update its start-screen row on blur. */
+  renameTab: (id: string, name: string, oldName?: string) => void;
   /** Reopen the designs an earlier session had (the autosave), in fresh tabs. */
   restoreTabs: (docs: TabSave[], active: string | null) => void;
   checkpoint: () => void;
@@ -273,6 +295,8 @@ export interface State {
   setFabric: (f: Fabric) => void;
   toast: (text: string, kind?: Toast["kind"]) => void;
   setDialog: (d: DialogName) => void;
+  /** Show the start screen without closing any design. */
+  showStart: () => void;
   set: (p: Partial<State>) => void;
   setToolOptions: <K extends keyof ToolOptions>(tool: K, patch: Partial<ToolOptions[K]>) => void;
   setPrefs: (patch: Partial<Prefs>) => void;
@@ -326,15 +350,19 @@ const VIEW_FIELDS = [
 const savedView: Partial<Pick<State, (typeof VIEW_FIELDS)[number]>> = loadJson(VIEW_KEY, {});
 const DOC_KEY = "yes.autosave";
 const DIRTY_KEY = "yes.autosave.dirty";
+const RECENT_KEY = "yes.recentDesigns";
 // The recovery copy belongs to the signed-in account, so two people sharing a
 // browser do not open each other's tabs. Set before loadAutosave/flushAutosave.
 let autosaveOwner = "";
 export function setAutosaveOwner(id: string | null): void {
   const clean = id ? id.replace(/[^a-zA-Z0-9_-]/g, "_") : "";
   autosaveOwner = clean ? `.${clean}` : "";
+  // the start screen's recents belong to the account too
+  useStore.setState({ recent: loadRecent() });
 }
 const docKey = () => `${DOC_KEY}${autosaveOwner}`;
 const dirtyKey = () => `${DIRTY_KEY}${autosaveOwner}`;
+const recentKey = () => `${RECENT_KEY}${autosaveOwner}`;
 // when this device last wrote the recovery copy: an older copy in Yes Cloud must not replace it
 const EDITED_KEY = "yes.autosave.edited.";
 const editedKey = () => `${EDITED_KEY}${autosaveOwner}`;
@@ -361,6 +389,7 @@ interface TabMemory {
   historyTrimmed: boolean;
   saved: boolean;
   filePath: string | null;
+  recentId?: string | null;
   selection: string[];
   activeThread: string | null;
   view: View;
@@ -371,6 +400,10 @@ export interface TabSave {
   id: string;
   doc: StitchDocument;
   dirty: boolean;
+  /** The file it is saved to, when it has one. */
+  filePath?: string | null;
+  /** The start-screen row it owns, when it has one. */
+  recentId?: string | null;
 }
 
 const tabMemory = new Map<string, TabMemory>();
@@ -386,10 +419,14 @@ const tabSnapshot = (s: State): TabMemory => ({
   historyTrimmed: s.historyTrimmed,
   saved: s.saved,
   filePath: s.filePath,
+  recentId: s.recentId,
   selection: s.selection,
   activeThread: s.activeThread,
   view: s.view,
 });
+
+/** The plan of each document the editor planned (side views and tab switches reuse it instead of planning again). */
+export const planOf = new WeakMap<StitchDocument, PlanData>();
 
 /**
  * What a tab puts back in the store: its design, history and place on the
@@ -404,10 +441,11 @@ const shownTab = (m: TabMemory, anim: State["anim"]) => ({
   historyTrimmed: m.historyTrimmed,
   saved: m.saved,
   filePath: m.filePath,
+  recentId: m.recentId,
   selection: m.selection,
   activeThread: m.activeThread,
   view: m.view,
-  plan: null,
+  plan: planOf.get(m.doc) ?? null,
   planning: false,
   planError: null,
   anim: { ...anim, playing: false, index: null },
@@ -437,7 +475,7 @@ function tabsToSave(s: State): TabSave[] {
   const tabs: TabSave[] = [];
   for (const id of s.tabs) {
     const m = id === s.activeTab ? tabSnapshot(s) : tabMemory.get(id);
-    if (m) tabs.push({ id, doc: m.doc, dirty: !m.saved });
+    if (m) tabs.push({ id, doc: m.doc, dirty: !m.saved, filePath: m.filePath, recentId: m.recentId });
   }
   return tabs;
 }
@@ -460,6 +498,9 @@ export const activeThreadOf = (s: { activeThread: string | null; doc: StitchDocu
 
 export const useStore = create<State>((set, get) => ({
   doc: emptyDoc(),
+  // a launch lands on the start screen; the autosave's designs are open behind it
+  home: true,
+  recent: loadRecent(),
   selection: [],
   tool: "select",
   viewMode: "vector",
@@ -473,6 +514,7 @@ export const useStore = create<State>((set, get) => ({
   historyTrimmed: false,
   saved: true,
   filePath: null,
+  recentId: SAMPLE_TAB_RECENT_ID,
   cloudSaved: true,
   tabs: [FIRST_TAB],
   activeTab: FIRST_TAB,
@@ -532,7 +574,7 @@ export const useStore = create<State>((set, get) => ({
       saved: false,
     });
   },
-  newTab: (doc0, filePath = null) => {
+  newTab: (doc0, filePath = null, dirty = false, recentIdArg) => {
     const s = get();
     // a new design gets a name no other tab has
     let doc = doc0 ?? emptyDoc();
@@ -543,29 +585,39 @@ export const useStore = create<State>((set, get) => ({
     // the tab on screen keeps its place in the tab strip (a closed one is not kept)
     if (s.tabs.includes(s.activeTab)) tabMemory.set(s.activeTab, tabSnapshot(s));
     const id = nextTabId();
-    tabMemory.set(id, {
+    const opened: TabMemory = {
       doc: followGuides(settleTexts(syncClones(doc))),
       past: [],
       future: [],
       historyTrimmed: false,
-      saved: true,
+      saved: !dirty,
       filePath,
+      recentId: recentIdArg,
       selection: [],
       activeThread: null,
       // a design opened over the shown one starts at the same place on the canvas
       view: s.view,
-    });
+    };
+    // the tab owns this row from now on: its name and path can change without
+    // another design of the same name taking its place
+    opened.recentId = rememberRecent(opened.doc, opened.filePath, !opened.saved, Date.now(), false, recentIdArg);
+    tabMemory.set(id, opened);
     pendingCheckpoint = null;
-    set({ tabs: [...s.tabs, id], activeTab: id, ...shownTab(tabMemory.get(id)!, s.anim) });
+    set({ home: false, tabs: [...s.tabs, id], activeTab: id, ...shownTab(opened, s.anim) });
   },
   switchTab: (id) => {
     const s = get();
-    if (id === s.activeTab || !s.tabs.includes(id)) return;
+    if (!s.tabs.includes(id)) return;
+    // the start screen can show the design that is already the tab on screen
+    if (id === s.activeTab) {
+      if (s.home) set({ home: false });
+      return;
+    }
     const m = tabMemory.get(id);
     if (!m) return;
     tabMemory.set(s.activeTab, tabSnapshot(s));
     pendingCheckpoint = null;
-    set({ activeTab: id, ...shownTab(m, s.anim) });
+    set({ home: false, activeTab: id, ...shownTab(m, s.anim) });
   },
   closeTab: (id) => {
     const s = get();
@@ -573,6 +625,8 @@ export const useStore = create<State>((set, get) => ({
     // a design with changes not in a file is asked about before its tab closes
     const closing = id === s.activeTab ? tabSnapshot(s) : tabMemory.get(id);
     if (closing && !closing.saved && closing.doc.objects.length && !confirm(`Close "${closing.doc.name}"? Its changes aren't in a file.`)) return;
+    // closing a design keeps it on the start screen, in its own row
+    if (closing) rememberRecent(closing.doc, closing.filePath, !closing.saved, Date.now(), false, closing.recentId);
     tabMemory.delete(id);
     const tabs = s.tabs.filter((t) => t !== id);
     if (id !== s.activeTab) {
@@ -585,6 +639,7 @@ export const useStore = create<State>((set, get) => ({
     if (!tabs.length) {
       set({ tabs });
       get().newTab();
+      set({ home: true });
       return;
     }
     const next = tabs[Math.min(s.tabs.indexOf(id), tabs.length - 1)];
@@ -593,21 +648,30 @@ export const useStore = create<State>((set, get) => ({
     pendingCheckpoint = null;
     set({ tabs, activeTab: next, ...shownTab(m, s.anim) });
   },
-  renameTab: (id, name) => {
+  renameTab: (id, name, oldName) => {
     const s = get();
     if (!s.tabs.includes(id)) return;
     const trimmed = name.trim() || "Untitled";
     // the name is saved into the file, so a renamed design has changes to save
     // (a name that didn't change is not one)
     if (id === s.activeTab) {
-      if (s.doc.name === trimmed) return;
+      if (s.doc.name === trimmed) {
+        if (oldName && oldName !== trimmed) renameRecent(oldName, trimmed, s.filePath, s.recentId);
+        return;
+      }
       set({ doc: { ...s.doc, name: trimmed }, saved: false });
+      renameRecent(s.doc.name, trimmed, s.filePath, s.recentId);
       return;
     }
     const m = tabMemory.get(id);
-    if (!m || m.doc.name === trimmed) return;
+    if (!m) return;
+    if (m.doc.name === trimmed) {
+      if (oldName && oldName !== trimmed) renameRecent(oldName, trimmed, m.filePath, m.recentId);
+      return;
+    }
     tabMemory.set(id, { ...m, doc: { ...m.doc, name: trimmed }, saved: false });
     set({ tabs: [...s.tabs] });
+    renameRecent(m.doc.name, trimmed, m.filePath, m.recentId);
   },
   restoreTabs: (docs, active) => {
     // nothing kept: one fresh design, as on a first launch
@@ -632,7 +696,8 @@ export const useStore = create<State>((set, get) => ({
         future: [],
         historyTrimmed: false,
         saved: !d.dirty,
-        filePath: null,
+        filePath: d.filePath ?? null,
+        recentId: d.recentId,
         selection: [],
         activeThread: null,
         view: get().view,
@@ -819,13 +884,19 @@ export const useStore = create<State>((set, get) => ({
     set({ doc: { ...d, threads: [...d.threads, t] } });
     return id;
   },
-  setFabric: (fabric) => get().commit((d) => ({ ...d, fabric })),
+  setFabric: (fabric) =>
+    get().commit((d) => {
+      if (fabric === d.fabric) return d;
+      // the design's own pull compensation is an override: it stays until reset
+      return applyPullComp({ ...d, fabric }, calibratedDefaults(fabric));
+    }),
   toast: (text, kind = "info") => {
     const id = Date.now() + Math.random();
     set({ toasts: [...get().toasts, { id, text, kind }] });
     setTimeout(() => set({ toasts: get().toasts.filter((t) => t.id !== id) }), kind === "error" ? 6000 : 3500);
   },
   setDialog: (dialog) => set({ dialog }),
+  showStart: () => set({ home: true, dialog: null }),
   set: (p) => set(p),
   setLayout: (patch, save = true) => {
     const layout = { ...get().layout, ...patch };
@@ -845,27 +916,18 @@ export const useStore = create<State>((set, get) => ({
   },
 }));
 
-/** The plan of each document the editor planned (side views reuse it instead of planning again). */
-export const planOf = new WeakMap<StitchDocument, PlanData>();
-
-// Re-plan whenever the document changes (latest wins inside the client): on
-// the next frame, so a burst of changes in one frame plans once, without a
-// fixed delay on every edit.
-let planFrame: unknown = 0;
-const nextFrame = (f: () => void): unknown => (typeof requestAnimationFrame === "function" ? requestAnimationFrame(f) : setTimeout(f, 0));
+// Re-plan whenever the document changes (latest wins inside the client). A task
+// rather than an animation frame: a background tab throttles or stops rAF,
+// which left a restored design showing "No stitches" and Export disabled until
+// it was focused again.
+let planFrame: ReturnType<typeof setTimeout> | 0 = 0;
 let lastPlanned: StitchDocument | null = null;
 /** Same document for the engine (reference pictures are not stitched). */
 const sameForEngine = (a: StitchDocument | null, b: StitchDocument) =>
   !!a && (Object.keys(b) as (keyof StitchDocument)[]).every((k) => k === "references" || a[k] === b[k]) && Object.keys(a).length === Object.keys(b).length;
-useStore.subscribe((s) => {
-  // a drag moves the stitches it has; the plan follows when it ends
-  if (s.live) return;
-  if (s.doc === lastPlanned) return;
-  const skip = sameForEngine(lastPlanned, s.doc);
-  lastPlanned = s.doc;
-  if (skip) return;
+function schedulePlan() {
   if (planFrame) return;
-  planFrame = nextFrame(() => {
+  planFrame = setTimeout(() => {
     planFrame = 0;
     const doc = useStore.getState().doc;
     useStore.setState({ planning: true });
@@ -880,7 +942,20 @@ useStore.subscribe((s) => {
       .catch((e: Error) => {
         if (e.message !== "superseded" && useStore.getState().doc === doc) useStore.setState({ planning: false, planError: e.message });
       });
-  });
+  }, 0);
+}
+useStore.subscribe((s) => {
+  // a drag moves the stitches it has; the plan follows when it ends
+  if (s.live) return;
+  if (s.doc === lastPlanned) {
+    // a tab switch can clear the plan while the design object stays the same
+    if (!s.plan && !s.planning && s.doc.objects.length) schedulePlan();
+    return;
+  }
+  const skip = sameForEngine(lastPlanned, s.doc);
+  lastPlanned = s.doc;
+  if (skip) return;
+  schedulePlan();
 });
 
 // The density model follows the plan while the map is on (one request at a
@@ -935,7 +1010,7 @@ window.addEventListener("focus", () => {
   backAt = Date.now();
   const s = useStore.getState();
   // the design here has reached the server, so this device has nothing newer to keep
-  if (s.cloudSaved && !s.live && !s.editingText && !s.drafting && autosaveOwner) cloudSync.cloudAutosavePickUp();
+  if (s.cloudSaved && !s.home && !s.live && !s.editingText && !s.drafting && autosaveOwner) cloudSync.cloudAutosavePickUp();
 });
 
 let autosaveWarned = false;
@@ -1009,13 +1084,20 @@ export function loadAutosave(): { tabs: TabSave[]; active: string | null } | nul
     const parsed: unknown = JSON.parse(raw);
     const held = parsed && typeof parsed === "object" && Array.isArray((parsed as { tabs?: unknown }).tabs);
     // an autosave from when one design was kept on its own
-    const saved: { id?: unknown; doc?: unknown; dirty?: unknown }[] = held
-      ? (parsed as { tabs: { id?: unknown; doc?: unknown; dirty?: unknown }[] }).tabs
+    const saved: { id?: unknown; doc?: unknown; dirty?: unknown; filePath?: unknown; recentId?: unknown }[] = held
+      ? (parsed as { tabs: { id?: unknown; doc?: unknown; dirty?: unknown; filePath?: unknown; recentId?: unknown }[] }).tabs
       : [{ doc: parsed, dirty: localStorage.getItem(dirtyKey()) === "1" }];
     const tabs: TabSave[] = [];
     for (const t of saved) {
       const checked = checkDoc(t.doc, emptyDoc());
-      if (checked) tabs.push({ id: typeof t.id === "string" ? t.id : "", doc: checked.doc, dirty: t.dirty === true });
+      if (checked)
+        tabs.push({
+          id: typeof t.id === "string" ? t.id : "",
+          doc: checked.doc,
+          dirty: t.dirty === true,
+          filePath: typeof t.filePath === "string" ? t.filePath : null,
+          recentId: typeof t.recentId === "string" ? t.recentId : t.recentId === null ? null : undefined,
+        });
     }
     if (!tabs.length) return null;
     const active = held ? (parsed as { active?: unknown }).active : null;
@@ -1029,6 +1111,139 @@ export function loadAutosave(): { tabs: TabSave[]; active: string | null } | nul
 export const tabName = (s: State, id: string) => (id === s.activeTab ? s.doc.name : (tabMemory.get(id)?.doc.name ?? "Untitled"));
 /** Whether a tab has changes not in a file yet. */
 export const tabDirty = (s: State, id: string) => !itemSaved(s, id);
+
+// ---------------------------------------------------------------------------
+// The start screen's recent designs (one list per account, like the autosave).
+
+/** A recent design as the table shows it: the snapshot and, while its tab is open, the tab. */
+export interface OpenDesign {
+  tabId: string;
+  doc: StitchDocument;
+  filePath: string | null;
+  dirty: boolean;
+  recentId?: string | null;
+}
+
+/** The designs open in tabs, in tab order (the shown one too). */
+export function openDesigns(s: State = useStore.getState()): OpenDesign[] {
+  return s.tabs.flatMap((id) => {
+    const m = id === s.activeTab ? tabSnapshot(s) : tabMemory.get(id);
+    return m ? [{ tabId: id, doc: m.doc, filePath: m.filePath, dirty: !m.saved, recentId: m.recentId }] : [];
+  });
+}
+
+/**
+ * After a design is opened over the start screen's blank tab, drop that blank
+ * tab: one design, not an untouched one behind it. Only the single shown tab
+ * is dropped, and only while it is empty, saved and has no file.
+ */
+export function dropPlaceholderTab(before: State): void {
+  const s = useStore.getState();
+  if (before.tabs.length !== 1 || before.doc.objects.length || !before.saved || before.filePath) return;
+  if (s.tabs.length > 1 && before.activeTab !== s.activeTab) s.closeTab(before.activeTab);
+}
+
+function loadRecent(): RecentDesign[] {
+  try {
+    const raw = localStorage.getItem(recentKey());
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    const recent: RecentDesign[] = [];
+    for (const value of parsed) {
+      if (!value || typeof value !== "object") continue;
+      const e = value as Partial<RecentDesign>;
+      const checked = checkDoc(e.doc, emptyDoc());
+      const filePath = typeof e.filePath === "string" ? e.filePath : null;
+      const dirty = e.dirty === true;
+      // an empty design is still a document when it has a file or unsaved changes
+      if (!checked || isRecentEmpty(checked.doc, filePath, dirty)) continue;
+      recent.push({
+        id: typeof e.id === "string" ? e.id : `r${recent.length}`,
+        filePath,
+        dirty,
+        savedAt: typeof e.savedAt === "number" && e.savedAt > 0 ? e.savedAt : Date.now(),
+        doc: checked.doc,
+      });
+      if (recent.length === MAX_RECENT) break;
+    }
+    return recent;
+  } catch {
+    return [];
+  }
+}
+
+let recentTrimmed = false;
+let recentWriteWarned = false;
+
+/** Store the list within the recent budget. Returns what was kept. */
+function persistRecent(list: RecentDesign[]): RecentDesign[] {
+  const fitted = fitRecent(list);
+  if (safeSetItem(recentKey(), JSON.stringify(fitted))) {
+    recentWriteWarned = false;
+    return fitted;
+  }
+  // global quota: try a smaller slice before leaving local storage untouched
+  for (const budget of [RECENT_BUDGET / 2, RECENT_BUDGET / 4, 100_000]) {
+    const smaller = fitRecent(list, budget);
+    if (safeSetItem(recentKey(), JSON.stringify(smaller))) {
+      recentWriteWarned = false;
+      return smaller;
+    }
+  }
+  // a blocked storage still has the list this session; say it won't survive
+  if (!recentWriteWarned) {
+    recentWriteWarned = true;
+    useStore.getState().toast("Recent designs couldn't be saved on this device. Save a design to a file to keep it.", "error");
+  }
+  return fitted;
+}
+
+/** Put a design at the top of the start screen, in its own row when it has one. */
+export function rememberRecent(
+  doc: StitchDocument,
+  filePath: string | null = null,
+  dirty = false,
+  at = Date.now(),
+  adoptUnsaved = false,
+  targetId?: string | null,
+): string | null {
+  const list = loadRecent();
+  const merged = mergeRecent(list, doc, filePath, at, undefined, dirty, adoptUnsaved, targetId);
+  // a blank placeholder is not a row; an existing row keeps its id
+  if (merged === list) return null;
+  const next = persistRecent(merged);
+  if (next.length < merged.length && !recentTrimmed) {
+    recentTrimmed = true;
+    useStore.getState().toast("Older recent designs were dropped to make room for this one.", "info");
+  }
+  useStore.setState({ recent: next });
+  return next[0]?.id ?? null;
+}
+
+/** A Save: the design's own row takes the path, or gets a new row if it has none. */
+export function rememberSavedDesign(doc: StitchDocument, filePath: string, recentId?: string | null): string | null {
+  return rememberRecent(doc, filePath, false, Date.now(), true, recentId);
+}
+
+/** Remove a design from the start screen; its file, and any open tab, stay. */
+export function forgetRecent(id: string): void {
+  const next = loadRecent().filter((e) => e.id !== id);
+  persistRecent(next);
+  useStore.setState({ recent: next });
+}
+
+/** A renamed design keeps its own row (and its place) on the start screen. */
+function renameRecent(oldName: string, name: string, filePath: string | null, id?: string | null): void {
+  const list = loadRecent();
+  const next = list.map((e) => {
+    const same = id !== undefined ? id !== null && e.id === id : (filePath && e.filePath === filePath) || (!filePath && !e.filePath && e.doc.name === oldName);
+    return same ? { ...e, doc: { ...e.doc, name } } : e;
+  });
+  if (next.every((e, i) => e === list[i])) return;
+  persistRecent(next);
+  useStore.setState({ recent: next });
+}
 
 export const selectedObjects = (s: State) => s.doc.objects.filter((o) => s.selection.includes(o.id));
 export const threadOf = (doc: StitchDocument, id: string) => doc.threads.find((t) => t.id === id);

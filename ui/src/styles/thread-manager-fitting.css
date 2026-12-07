@@ -11,6 +11,7 @@
   background: var(--bg-2);
   font-size: var(--fs-sm);
   color: var(--muted);
+  white-space: nowrap;
 }
 .tm-stats b {
   color: var(--text);
@@ -206,4 +207,61 @@
   width: 20px;
   height: 20px;
   border: 0;
+}
+
+/* At phone widths the stats need their own row, the fit controls wrap, and a
+ * thread row gives its actions a second row so the editable fields keep a
+ * usable width instead of forcing a horizontal scrollbar. */
+@media (max-width: 700px) {
+  .tm-top {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+  .tm-stats {
+    flex: 1 1 100%;
+  }
+  .tm-top-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-1);
+    flex: 1 1 auto;
+    white-space: nowrap;
+  }
+  .tm-fitbar {
+    flex-wrap: wrap;
+  }
+  .tm-fit-label {
+    flex: none;
+    white-space: nowrap;
+  }
+  .tm-fitbar > .select {
+    flex: 1 1 140px;
+    min-width: 0;
+    max-width: none;
+  }
+  .tm-fitbar .spacer {
+    display: none;
+  }
+  .tm-fitbar > .tm-quality {
+    flex: 1 1 100%;
+  }
+  .tm-revert {
+    margin-left: auto;
+  }
+  .tm-revert:disabled {
+    display: none;
+  }
+  .tm-list {
+    overflow-x: hidden;
+  }
+  .tm-row {
+    grid-template-columns: 40px minmax(0, 1fr);
+  }
+  .tm-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+  .tm-head {
+    gap: var(--sp-0-5);
+  }
 }

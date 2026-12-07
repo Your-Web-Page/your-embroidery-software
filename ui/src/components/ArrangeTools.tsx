@@ -35,6 +35,7 @@ import { applyMat, objectBounds, unionBoxes } from "../lib/geometry";
 import { useStore } from "../store";
 import type { DesignObject, Vec2 } from "../types";
 import { Dialog, Num, Row, Seg, Toggle, Btn } from "./ui";
+import { RAISED_MIN_WIDTH, RELIEF_OPTIONS, type Relief } from "../lib/relief";
 import { loadMerged, safeSetItem } from "../lib/storage";
 
 /** Align / distribute / mirror buttons for the context bar. */
@@ -346,8 +347,9 @@ interface OutlineSettings {
   width: number;
   bridge: number;
   outerOnly: boolean;
+  relief: Relief;
 }
-const OUTLINE_DEFAULTS: OutlineSettings = { kind: "triple", offset: 1.5, width: 3, bridge: 0, outerOnly: false };
+const OUTLINE_DEFAULTS: OutlineSettings = { kind: "triple", offset: 1.5, width: 3, bridge: 0, outerOnly: false, relief: "flat" };
 const loadOutline = (): OutlineSettings => {
   return loadMerged(OUTLINE_KEY, OUTLINE_DEFAULTS);
 };
@@ -375,7 +377,7 @@ export function OutlineDialog({ onClose }: { onClose: () => void }) {
       safeSetItem(OUTLINE_KEY, JSON.stringify(next));
       return next;
     });
-  const opt: OutlineOptions = { kind: o.kind, offset: o.offset, width: o.width, thread, behind, bridge: o.bridge, outerOnly: o.outerOnly };
+  const opt: OutlineOptions = { kind: o.kind, offset: o.offset, width: o.width, thread, behind, bridge: o.bridge, outerOnly: o.outerOnly, relief: o.relief };
 
   // live preview: the outline object itself, with its stitches
   useEffect(() => {
@@ -483,6 +485,16 @@ export function OutlineDialog({ onClose }: { onClose: () => void }) {
           <Num value={o.width} unit="mm" step={0.1} min={0.5} max={12} onChange={(v) => set({ width: v })} />
         </Row>
       )}
+      {o.kind === "satin" && (
+        <Row label="Relief" title="Flat on the fabric; Raised, built up from inner layers under the border; or Raised over foam, sewn over a foam sheet">
+          <Seg
+            full
+            value={o.relief}
+            options={RELIEF_OPTIONS}
+            onChange={(relief) => set(relief === "raised" && o.width < RAISED_MIN_WIDTH ? { relief, width: RAISED_MIN_WIDTH } : { relief })}
+          />
+        </Row>
+      )}
       <Row
         label="Bridge gaps"
         title="Closes gaps between separate pieces (up to twice this distance) and fills narrow notches so one border wraps around everything — set to 0 to follow every gap"
@@ -498,6 +510,18 @@ export function OutlineDialog({ onClose }: { onClose: () => void }) {
       <Row label="Sew it first" title="Place the new object behind the selection in stitch order (for backings and appliqué) instead of on top (for borders)">
         <Toggle on={behind} onChange={setBehind} />
       </Row>
+      {o.kind === "satin" && o.relief === "raised" && (
+        <p className="hint">
+          Raised: inner layers under the border lift it off the fabric, so it needs at least {RAISED_MIN_WIDTH} mm of width to rise. Change the layers and their
+          thread in the satin's 3D settings afterwards.
+        </p>
+      )}
+      {o.kind === "satin" && o.relief === "foam" && (
+        <p className="hint">
+          Raised over foam: the machine stops first so you can lay a foam sheet, then sews a denser border over it. Sew it last, and tear the rest of the foam
+          away afterwards.
+        </p>
+      )}
       {pieces > 1 && patchKind ? (
         <p className="hint warn">
           {pieces} separate outlines: parts of the art don't touch{o.outerOnly ? "" : " or have holes"}. For one patch border, raise Bridge gaps

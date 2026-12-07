@@ -7,8 +7,9 @@
 //
 // Needs ImageMagick (`magick`) for the WebP conversion and `rsvg-convert` for
 // the test picture. Each shot starts in a fresh browser profile, so it sees the
-// sample design ("Mountain badge") and default settings. The app's store is
-// imported from the dev server (/src/store.ts) to set views and selections.
+// sample design ("Mountain badge") and default settings. The start screen is
+// dismissed before each shot. The app's store is imported from the dev server
+// (/src/store.ts) to set views and selections.
 
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, rmSync } from "node:fs";
@@ -155,6 +156,7 @@ for (const name of names) {
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
   await p.goto(URL, { waitUntil: "networkidle" });
+  await run(p, `useStore.getState().set({ home: false })`);
   await waitPlan(p);
   await wait(p, 800);
   try {

@@ -26,6 +26,7 @@ import {
 import { freshCopies, placeCopies, threadsOf } from "./copies";
 import { layerSetOf, oneLayerEach, pastedStitchDoc, plainGroupOf, plainLayerStitch } from "./fillLayers";
 import { gridDoc, type GridOptions } from "./grid";
+import { reliefBlocks, type Relief } from "./relief";
 
 type Mat = [number, number, number, number, number, number];
 
@@ -302,6 +303,8 @@ export interface OutlineOptions {
   bridge?: number;
   /** Only the outer edge — no outlines around holes. */
   outerOnly?: boolean;
+  /** Satin border: flat on the fabric, raised from inner layers, or over foam. */
+  relief?: Relief;
 }
 
 /** Pieces and holes smaller than this (mm²) are not outlined: too small to sew. */
@@ -325,7 +328,7 @@ export async function outlineObject(doc: StitchDocument, ids: string[], opt: Out
       : opt.kind === "applique"
         ? { type: "applique", ...defaultApplique(), coverWidth: opt.width }
         : opt.kind === "satin"
-          ? { type: "satin", ...defaultSatin(), width: opt.width, multi: true }
+          ? { type: "satin", ...defaultSatin(), width: opt.width, multi: true, ...reliefBlocks(opt.relief) }
           : { type: "running", ...defaultRunning(), beanRepeats: opt.kind === "triple" ? 2 : 0 };
   const name = { running: "Outline", triple: "Outline", satin: "Border", fill: "Backing", applique: "Appliqué" }[opt.kind];
   return {

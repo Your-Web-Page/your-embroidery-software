@@ -1,5 +1,9 @@
 import type {
   DensityField,
+  DstPattern,
+  DstReadResult,
+  DstStitch,
+  DstWriteOptions,
   DigitizeOptions,
   DigitizePreview,
   DigitizeResult,
@@ -31,6 +35,15 @@ const withCuts =
 
 /** The document as the engine reads it: reference pictures stay in the UI. */
 const engineJson = (doc: StitchDocument) => JSON.stringify(doc.references ? { ...doc, references: undefined } : doc);
+
+/** Every export carries the design's DST trim profile, including group and batch exports. */
+const withDstProfile = (doc: StitchDocument, opts: ExportOptions): ExportOptions => ({
+  ...opts,
+  dstTrimJumps: doc.machine.dstTrimJumps ?? 3,
+  dstTrimSize: doc.machine.dstTrimSize ?? 0.2,
+  dstTerminator: doc.machine.dstTerminator ?? false,
+  dstPad: doc.machine.dstPad ?? false,
+});
 
 /** A region of the Shape Builder: its rings and the objects covering it. */
 export interface ShapeRegion {
@@ -161,9 +174,13 @@ class EngineClient {
   optimize(doc: StitchDocument, opts: Record<string, unknown> = {}) {
     return this.call<OptimizeReport>("optimize", [engineJson(doc), JSON.stringify(opts)]);
   }
-  /** DST bytes: the only design export the editor offers. */
+  /** A machine file: `format` is "dst" (default), "pes", "jef", … — see lib/exportPolicy. */
+  exportStitch(doc: StitchDocument, format = "dst", opts: ExportOptions = {}) {
+    return this.call<Uint8Array>("export", [engineJson(doc), format, JSON.stringify(withDstProfile(doc, opts))]);
+  }
+  /** DST bytes (calibration, lettering batches, group export). */
   exportDst(doc: StitchDocument, opts: ExportOptions = {}) {
-    return this.call<Uint8Array>("export", [engineJson(doc), JSON.stringify(opts)]);
+    return this.exportStitch(doc, "dst", opts);
   }
   /** The plan as it goes into a file (repeats, frame out on stops) — pictures of the export. */
   exportPlan(doc: StitchDocument, opts: ExportOptions = {}) {
@@ -196,9 +213,9 @@ class EngineClient {
   stitchOutline(doc: StitchDocument, ids: string[], params: { buffer: number; inset: number; smoothness: number; threshold: number }) {
     return this.call<{ id: string; paths: SubPath[] }[]>("stitchOutline", [engineJson(doc), JSON.stringify(ids), JSON.stringify(params)]);
   }
-  /** What the machine will show for each colour block of the DST. */
-  machineColors(doc: StitchDocument, opts: ExportOptions = {}) {
-    return this.call<MachineColorInfo[]>("machineColors", [engineJson(doc), JSON.stringify(opts)]);
+  /** What the machine will show for each colour block of `format`. */
+  machineColors(doc: StitchDocument, format = "dst", opts: ExportOptions = {}) {
+    return this.call<MachineColorInfo[]>("machineColors", [engineJson(doc), format, JSON.stringify(opts)]);
   }
   importSvg(text: string) {
     return this.call<{ document: StitchDocument; warnings: string[]; texts?: SvgText[] }>("importSvg", [text]);
@@ -208,6 +225,18 @@ class EngineClient {
   }
   importEmbroidery(bytes: Uint8Array, filename: string) {
     return this.call<StitchDocument>("importEmbroidery", [bytes, filename]);
+  }
+  /** Raw DST records and the header/damage report (the DST workshop). */
+  readDst(bytes: Uint8Array) {
+    return this.call<DstReadResult>("readDst", [bytes]);
+  }
+  /** The actual 3-byte records, before trim runs are folded into trim commands. */
+  readDstRaw(bytes: Uint8Array) {
+    return this.call<DstStitch[]>("readDstRaw", [bytes]);
+  }
+  /** Write raw DST records with a machine trim profile and optional end padding. */
+  writeDst(pattern: DstPattern, opts: DstWriteOptions = {}) {
+    return this.call<Uint8Array>("writeDst", [JSON.stringify(pattern), JSON.stringify(opts)]);
   }
   digitize(bytes: Uint8Array, opts: Partial<DigitizeOptions>) {
     return this.call<DigitizeResult>("digitize", [bytes, JSON.stringify(opts)]);

@@ -11,6 +11,13 @@ You can do any of these:
 - **File ▸ Auto-digitize picture…**, or the Auto-digitize button at the bottom of the tool rail
 - the **Auto-digitize** card on an empty design
 - open, drop or paste a picture (PNG, JPG, WEBP, BMP or GIF). Yes asks whether to use it as a reference to trace, or to digitize it.
+- take a photo with the device camera: **Camera…** in the dialog's footer.
+
+## Camera
+
+**Camera…** opens the device camera. Fill the frame with the artwork, keep the camera square to it and avoid shadows, then **Take picture**. The still goes through the same digitizer as a chosen image: the colour settings, previews and **Add to design** all work the same way.
+
+Camera access needs the desktop app or a secure browser page (localhost or HTTPS). In the browser, allow the camera when it asks; if it is refused, choose or paste an image instead.
 
 ## Pick a preset
 
@@ -51,7 +58,7 @@ When you're happy, click **Add to design**. Use the menu next to the button to c
 
 ![The digitized cactus in the realistic view](images/digitize-result.webp)
 
-The result is ordinary Yes objects, one per region, so you can change any stitch type, colour or shape afterwards. It's worth a look at the **Issues** tab, which flags things like borders that cross themselves.
+The result is ordinary Yes objects, one per region, so you can change any stitch type, colour or shape afterwards. Digitized satins and fills start from your fabric's pull compensation (**Design ▸ Fabric & thread ▸ Pull comp.**), as drawn ones do. It's worth a look at the **Issues** tab, which flags things like borders that cross themselves.
 
 ## Cross stitch from a picture
 

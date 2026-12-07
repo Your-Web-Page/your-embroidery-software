@@ -4,6 +4,7 @@ import App from "./App";
 import "./styles.css";
 import { flushAutosave, loadAutosave, tabsWithChanges, useStore } from "./store";
 import { sampleDocument } from "./sample";
+import { SAMPLE_TAB_RECENT_ID } from "./lib/recent";
 import { engine } from "./engine/client";
 import { openDroppedFile, openLaunchFiles } from "./lib/actions";
 import { setFabricDefaults } from "./lib/geometry";
@@ -16,8 +17,8 @@ import { gateOpen, holdDroppedFile, setGateOpen, takeDroppedFile } from "./lib/p
 import { isTauri } from "./lib/platform";
 import { listenAndroidBack } from "./lib/androidBack";
 
-// New objects start from the design's fabric preset, if one is on, and the
-// fabric's calibrated numbers on top (Calibrate fabric…).
+// New objects start from the fabric's pull compensation, the design's preset,
+// if one is on, and the fabric's calibrated numbers on top (Calibrate fabric…).
 setFabricDefaults(() => {
   const doc = useStore.getState().doc;
   return newObjectDefaults(doc, calibratedDefaults(doc.fabric));
@@ -25,10 +26,12 @@ setFabricDefaults(() => {
 
 // Restore the last session (when autosave is on), every design in its own
 // tab, or open the sample design on first launch. A restored design with
-// changes not in a file stays unsaved.
+// changes not in a file stays unsaved. Either way the start screen is first;
+// its table shows these designs and can open them again.
 const restored = useStore.getState().prefs.autosave ? loadAutosave() : null;
 if (restored) useStore.getState().restoreTabs(restored.tabs, restored.active);
-else useStore.setState({ doc: sampleDocument(), saved: true, past: [], future: [] });
+else useStore.setState({ doc: sampleDocument(), saved: true, recentId: SAMPLE_TAB_RECENT_ID, past: [], future: [] });
+useStore.setState({ home: true });
 // leaving: the last edits go into the autosave (it waits 600 ms after an edit)
 window.addEventListener("pagehide", () => void flushAutosave());
 window.addEventListener("beforeunload", () => void flushAutosave());
@@ -113,6 +116,24 @@ window.addEventListener("drop", (e) => {
   if (gateOpen()) holdDroppedFile(f);
   else void openDroppedFile(f);
 });
+
+// A desktop window painted before its fonts and icons were ready keeps those
+// parts as they were drawn: plain squares where icons go, the menu's labels
+// overlapping, and the right of the window left unpainted by a frame that came
+// before it was its final size. Once the fonts are in, a resize of one pixel
+// and back makes the web view paint the whole page again. The browser draws
+// its page whole, so this is only for the app.
+if (isTauri) {
+  const repaint = () => {
+    const s = document.documentElement.style;
+    s.setProperty("--boot-repaint", "0px");
+    requestAnimationFrame(() => requestAnimationFrame(() => s.removeProperty("--boot-repaint")));
+  };
+  void (document.fonts?.ready ?? Promise.resolve()).then(() => {
+    // two frames on, so the first painted frame is already there to replace
+    requestAnimationFrame(() => requestAnimationFrame(repaint));
+  });
+}
 
 // dev builds, and production builds made with VITE_PERF=1 for profiling
 if (import.meta.env.DEV || import.meta.env.VITE_PERF) Object.assign(window, { __store: useStore, __engine: engine });

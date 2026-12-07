@@ -1,7 +1,7 @@
 // Calibrate a fabric: sew a swatch without pull compensation, measure it, and
 // save what new objects on that fabric start from (lib/calibration).
 
-import { applyPresetToObjects, presetUpdates } from "../lib/fabricPresets";
+import { applyPresetToObjects, presetUpdates, startingPull } from "../lib/fabricPresets";
 import { ArrowLeft, ArrowRight, Check, Download, Ruler, RotateCcw, TriangleAlert } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { DesignView } from "../canvas/DesignView";
@@ -38,6 +38,8 @@ export function CalibrateDialog({ onClose }: { onClose: () => void }) {
   const doc = useStore((s) => s.doc);
   const fabricColor = useStore((s) => s.fabricColor);
   const [fabric, setFabric] = useState<Fabric>(doc.fabric);
+  // what new objects currently start from on this fabric, before a calibration
+  const standard = startingPull({ fabric, options: doc.options });
   const saved = calibrationFor(fabric);
   const [step, setStep] = useState<Step>(0);
   const [raw, setRaw] = useState<Record<string, string>>({});
@@ -304,7 +306,7 @@ export function CalibrateDialog({ onClose }: { onClose: () => void }) {
                       {
                         label: "Pull compensation",
                         value: mm(result.satin.pullComp),
-                        was: saved?.satin?.pullComp ?? 0.2,
+                        was: saved?.satin?.pullComp ?? standard.satin,
                         why: `Sewn ${mm(BAR_W - result.satin.shrink)} wide for ${BAR_W} drawn: the column is widened by that much in total.`,
                       },
                       {
@@ -328,7 +330,7 @@ export function CalibrateDialog({ onClose }: { onClose: () => void }) {
                       {
                         label: "Pull compensation",
                         value: `${mm(result.fill.pullComp)} each side`,
-                        was: saved?.fill?.pullComp ?? 0,
+                        was: saved?.fill?.pullComp ?? standard.fill,
                         why: `Sewn ${mm(DISC - result.fill.shrink)} along the rows for ${DISC} drawn: every row reaches that much further.`,
                       },
                       {
@@ -352,8 +354,8 @@ export function CalibrateDialog({ onClose }: { onClose: () => void }) {
           {canSave && (
             <div className="cal-apply">
               <p>
-                Saved for <b>{info.label}</b> on this device. New satins and fills on {info.label.toLowerCase()} start from these numbers; you can still change
-                them per object.
+                Saved for <b>{info.label}</b> on this device. New satins, appliqués and fills on {info.label.toLowerCase()} start from these numbers; an
+                appliqué cover takes the satin's pull compensation. You can still change them per object.
               </p>
               {affected > 0 && (
                 <label className="cal-toggle">

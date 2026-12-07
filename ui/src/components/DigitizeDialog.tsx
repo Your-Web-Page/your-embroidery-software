@@ -1,6 +1,7 @@
 import {
   Ban,
   Brush,
+  Camera,
   Clipboard,
   Contrast,
   Eye,
@@ -65,6 +66,8 @@ import { CROSS_DEFAULTS, crossStitchDesign, type CrossSettings } from "../lib/cr
 import { DIGITIZE_KEYS } from "../lib/digitizeStorage";
 import { CROSS_KINDS } from "./CrossStitchAssistant";
 import { emptyDoc, useStore } from "../store";
+import { calibratedDefaults } from "../lib/calibration";
+import { withPullComp } from "../lib/fabricPresets";
 import {
   REGION_REASON,
   type ColorInfo,
@@ -81,6 +84,7 @@ import { ChartSelect } from "./ThreadPicker";
 import { RegionEditor, regionAt } from "./RegionEditor";
 import { chartLabel, loadChart } from "../lib/threads";
 import { CheckBox, Dialog, fmtTime, Num, Row, Seg, Slider, Toggle, Btn, SelectBox } from "./ui";
+import { CameraCapture } from "./CameraCapture";
 import { loadMerged, safeSetItem } from "../lib/storage";
 
 type Rgb = [number, number, number];
@@ -675,10 +679,18 @@ function useDigitize(onClose: () => void) {
     };
   }, [result, overrides]);
 
+  // digitized satins, appliqués and fills get the fabric's pull compensation, as new objects do
+  const prepared = useMemo(
+    () =>
+      recoloured
+        ? { ...recoloured, objects: withPullComp(recoloured.objects, { fabric: doc.fabric, options: doc.options }, calibratedDefaults(doc.fabric)) }
+        : null,
+    [recoloured, doc.fabric, doc.options],
+  );
   // the result as a design: what the previews show and the plan is made of
   const previewDoc = useMemo(
-    () => (recoloured ? { ...emptyDoc(), fabric: doc.fabric, options: doc.options, threads: recoloured.threads, objects: recoloured.objects } : null),
-    [recoloured, doc.fabric, doc.options],
+    () => (prepared ? { ...emptyDoc(), fabric: doc.fabric, options: doc.options, threads: prepared.threads, objects: prepared.objects } : null),
+    [prepared, doc.fabric, doc.options],
   );
   // stitch plan of the (recoloured) result — object geometry is cached by the engine
   const planRun = useRef(0);
@@ -936,8 +948,8 @@ function useDigitize(onClose: () => void) {
           : "Add this digitized embroidery centred in the hoop";
 
   const add = () => {
-    if (!recoloured?.objects.length) return;
-    const result = recoloured;
+    if (!prepared?.objects.length) return;
+    const result = prepared;
     const s = useStore.getState();
     const box = unionBoxes(result.objects.map(objectBounds));
     let dx = box ? doc.hoop.width / 2 - (box.x + box.w / 2) : 0;
@@ -1155,6 +1167,7 @@ type Digitize = ReturnType<typeof useDigitize>;
 
 export function DigitizeDialog({ onClose }: { onClose: () => void }) {
   const v = useDigitize(onClose);
+  const [camera, setCamera] = useState(false);
   const {
     doc,
     fabricColor,
@@ -1200,6 +1213,7 @@ export function DigitizeDialog({ onClose }: { onClose: () => void }) {
     previewDoc,
     colors,
     pick,
+    loadBytes,
     pasteFromClipboard,
     onDrop,
     heightMm,
@@ -1218,239 +1232,260 @@ export function DigitizeDialog({ onClose }: { onClose: () => void }) {
     ph,
   } = v;
   return (
-    <Dialog
-      live
-      xwide
-      title="Auto-digitize image"
-      onClose={onClose}
-      footerClass="dz-foot"
-      footer={
-        <>
-          <Btn onClick={pick} title="Open a PNG, JPG, WebP, BMP or GIF image from your computer">
-            <ImageUp size={14} /> Choose image…
-          </Btn>
-          <Btn variant="subtle" onClick={pasteFromClipboard} title={`Paste an image from the clipboard (${PASTE_KEY} works too)`}>
-            <Clipboard size={14} /> Paste
-          </Btn>
-          <div className="spacer" />
-          <SelectBox
-            value={placement}
-            onChange={(e) => setPlacement(e.target.value as "add" | "replace")}
-            aria-label="Placement"
-            title="Choose whether to add the digitized objects into your current design or replace it"
-          >
-            <option value="add">Add to design (centred)</option>
-            <option value="replace">Replace current design</option>
-          </SelectBox>
-          <Btn onClick={onClose}>Cancel</Btn>
-          <Btn variant="primary" disabled={addDisabled} title={addTitle} onClick={add}>
-            {placement === "replace" ? "Replace design" : "Add to design"}
-          </Btn>
-        </>
-      }
-    >
-      <div className="dz" onDragOver={(e) => e.preventDefault()} onDrop={onDrop}>
-        <div className="dz-side">
-          <div className="dz-steps" role="tablist">
-            {panes.map((p) => {
-              const n = paneChanges(p.id);
-              return (
-                <button key={p.id} role="tab" aria-selected={pane === p.id} className={pane === p.id ? "on" : ""} title={p.hint} onClick={() => setPane(p.id)}>
-                  {p.icon}
-                  <span>{p.label}</span>
-                  {n > 0 && <i className={p.id === "ai" ? "count" : "dot"}>{p.id === "ai" ? n : ""}</i>}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="dz-pane" key={pane}>
-            {pane === "style" && <StylePane v={v} />}
-
-            {pane === "colours" && <ColoursPane v={v} />}
-
-            {pane === "shapes" && <ShapesPane v={v} />}
-
-            {pane === "lines" && <LinesPane v={v} />}
-
-            {pane === "cross" && <CrossPane v={v} />}
-
-            {pane === "stitches" && <StitchesPane v={v} />}
-
-            {pane === "ai" && <AiPane v={v} />}
-          </div>
-
-          <div className="dz-side-foot">
-            <Btn
-              variant="subtle"
-              size="small"
-              disabled={!paneChanges(pane)}
-              onClick={() => resetPane(pane)}
-              title="Reset settings on this tab back to defaults"
+    <>
+      <Dialog
+        live
+        xwide
+        title="Auto-digitize image"
+        onClose={onClose}
+        footerClass="dz-foot"
+        footer={
+          <>
+            <Btn onClick={pick} title="Open a PNG, JPG, WebP, BMP or GIF image from your computer">
+              <ImageUp size={14} /> Choose image…
+            </Btn>
+            <Btn variant="subtle" onClick={pasteFromClipboard} title={`Paste an image from the clipboard (${PASTE_KEY} works too)`}>
+              <Clipboard size={14} /> Paste
+            </Btn>
+            <Btn variant="subtle" onClick={() => setCamera(true)} title="Take a photo with this device's camera">
+              <Camera size={14} /> Camera…
+            </Btn>
+            <div className="spacer" />
+            <SelectBox
+              value={placement}
+              onChange={(e) => setPlacement(e.target.value as "add" | "replace")}
+              aria-label="Placement"
+              title="Choose whether to add the digitized objects into your current design or replace it"
             >
-              <RotateCcw size={12} /> Reset {PANES.find((p) => p.id === pane)?.label.toLowerCase()}
+              <option value="add">Add to design (centred)</option>
+              <option value="replace">Replace current design</option>
+            </SelectBox>
+            <Btn onClick={onClose}>Cancel</Btn>
+            <Btn variant="primary" disabled={addDisabled} title={addTitle} onClick={add}>
+              {placement === "replace" ? "Replace design" : "Add to design"}
             </Btn>
-            <div className="spacer" />
-            <Btn variant="subtle" size="small" onClick={() => setSettings(presetSettings("logo"))} title="Reset all digitizer settings back to defaults">
-              Reset all
-            </Btn>
-          </div>
-        </div>
-
-        <div className="dz-main">
-          <div className="dz-tabs">
-            <Seg value={tab} options={PREVIEW_TABS} onChange={(id) => setTab(id)} />
-            {tab === "stitches" && (
-              <Seg
-                value={stitchLook}
-                options={
-                  [
-                    ["realistic", "Realistic", "3D thread preview on the current fabric"],
-                    ["stitch", "Stitch", "Flat stitch lines"],
-                  ] as const
-                }
-                onChange={(v) => setStitchLook(v)}
-              />
-            )}
-            <div className="spacer" />
-            {busy && (
-              <span className="stat" style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                <span className="dot-pulse" /> {busy}
-              </span>
-            )}
-          </div>
-          <div ref={boxRef} className={`dz-box ${tab === "colours" ? "checker" : ""}`}>
-            {pickRole && img && (tab === "original" || tab === "colours") && (
-              <div className="dz-pickbar">
-                <Pipette size={13} /> Click colours to make them <b>{ROLES.find((r) => r.id === pickRole)?.label.toLowerCase()}</b>
-                <Btn size="small" onClick={() => setPickRole(null)}>
-                  Done
-                </Btn>
-              </div>
-            )}
-            {!img ? (
-              <button className="dz-empty" onClick={pick}>
-                <ImageUp size={28} />
-                <b>Drop, paste or choose an image</b>
-                <span>PNG, JPG, WebP, BMP or GIF — logos and flat artwork work best</span>
-              </button>
-            ) : error ? (
-              <div className="hint" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8, padding: 16, textAlign: "center" }}>
-                <span style={{ color: "var(--accent)" }}>{error}</span>
-                <span style={{ display: "flex", gap: 6 }}>
-                  <Btn size="small" onClick={() => (setError(null), setRetryKey((k) => k + 1))}>
-                    Try again
-                  </Btn>
-                  <Btn variant="subtle" size="small" onClick={() => setError(null)}>
-                    Dismiss
-                  </Btn>
-                </span>
-              </div>
-            ) : tab === "original" && samMode && bmp ? (
-              <SamCanvas bmp={bmp} sam={sam} mask={curMask} pts={samPts} masks={masks} w={pw} h={ph} onPick={samClick} />
-            ) : tab === "original" && wantMap && edgeKind === wantMap && edgeMap && !eyedropper ? (
-              <PreviewCanvas
-                draw={(ctx, dpr) => {
-                  const t = document.createElement("canvas");
-                  t.width = edgeMap.width;
-                  t.height = edgeMap.height;
-                  t.getContext("2d")!.putImageData(edgeMapImage(edgeMap), 0, 0);
-                  const W = ctx.canvas.width;
-                  const H = ctx.canvas.height;
-                  const ar = bmp ? bmp.height / bmp.width : 0.75;
-                  const k = Math.min((W - 24 * dpr) / 1, (H - 24 * dpr) / ar);
-                  ctx.drawImage(t, (W - k) / 2, (H - k * ar) / 2, k, k * ar);
-                }}
-                w={pw}
-                h={ph}
-              />
-            ) : tab === "original" ? (
-              <img
-                ref={imgRef}
-                src={img.url}
-                alt={img.name}
-                onClick={onOriginalClick}
-                style={{ cursor: eyedropper ? "crosshair" : "default", maxWidth: "100%", maxHeight: "100%" }}
-              />
-            ) : tab === "colours" ? (
-              preview && <RegionEditor preview={preview} overrides={overrides} edits={regionEdits} w={pw} h={ph} onToggle={toggleRegion} />
-            ) : tab === "stitches" ? (
-              plan && previewDoc ? (
-                <DesignView doc={previewDoc} plan={plan} mode={stitchLook} fabricColor={fabricColor} />
-              ) : (
-                !busy && (
-                  <span className="hint" style={{ padding: 16, textAlign: "center" }}>
-                    {colors.every((c) => c.background)
-                      ? "Nothing to stitch — every colour is left out. Turn a colour back on under Colours."
-                      : output === "cross"
-                        ? "Nothing to stitch — no cells met the coverage threshold. Try a smaller cell size or lower Coverage under Crosses."
-                        : "Nothing to stitch — all shapes were filtered out. Try lowering Min. region under Shapes or increasing the design size."}
-                  </span>
-                )
-              )
-            ) : (
-              previewDoc && (
-                <DesignView doc={previewDoc} plan={plan} mode="vector" fabricColor={fabricColor} gridStep={output === "cross" ? cross.cell : undefined} />
-              )
-            )}
-          </div>
-          {tab === "colours" && preview && (
-            <div className="dz-legend">
-              <span>
-                <i className="hatch" /> left out
-              </span>
-              <span>
-                <i className="keep" /> you stitched
-              </span>
-              <span>
-                <i className="drop" /> you left out
-              </span>
-              <span className="stat">Click an area to flip it · {ALT_KEY}-click: the whole colour</span>
+          </>
+        }
+      >
+        <div className="dz" onDragOver={(e) => e.preventDefault()} onDrop={onDrop}>
+          <div className="dz-side">
+            <div className="dz-steps" role="tablist">
+              {panes.map((p) => {
+                const n = paneChanges(p.id);
+                return (
+                  <button
+                    key={p.id}
+                    role="tab"
+                    aria-selected={pane === p.id}
+                    className={pane === p.id ? "on" : ""}
+                    title={p.hint}
+                    onClick={() => setPane(p.id)}
+                  >
+                    {p.icon}
+                    <span>{p.label}</span>
+                    {n > 0 && <i className={p.id === "ai" ? "count" : "dot"}>{p.id === "ai" ? n : ""}</i>}
+                  </button>
+                );
+              })}
             </div>
-          )}
-          <div className="dz-stats">
-            {preview && removedShare > 0.002 && tab !== "colours" && (
-              <button className="dz-notice" onClick={() => setTab("colours")} title="Show what is left out and edit it">
-                <b>{(removedShare * 100).toFixed(0)}%</b> left out · review
-              </button>
-            )}
-            {result && (
-              <>
+
+            <div className="dz-pane" key={pane}>
+              {pane === "style" && <StylePane v={v} />}
+
+              {pane === "colours" && <ColoursPane v={v} />}
+
+              {pane === "shapes" && <ShapesPane v={v} />}
+
+              {pane === "lines" && <LinesPane v={v} />}
+
+              {pane === "cross" && <CrossPane v={v} />}
+
+              {pane === "stitches" && <StitchesPane v={v} />}
+
+              {pane === "ai" && <AiPane v={v} />}
+            </div>
+
+            <div className="dz-side-foot">
+              <Btn
+                variant="subtle"
+                size="small"
+                disabled={!paneChanges(pane)}
+                onClick={() => resetPane(pane)}
+                title="Reset settings on this tab back to defaults"
+              >
+                <RotateCcw size={12} /> Reset {PANES.find((p) => p.id === pane)?.label.toLowerCase()}
+              </Btn>
+              <div className="spacer" />
+              <Btn variant="subtle" size="small" onClick={() => setSettings(presetSettings("logo"))} title="Reset all digitizer settings back to defaults">
+                Reset all
+              </Btn>
+            </div>
+          </div>
+
+          <div className="dz-main">
+            <div className="dz-tabs">
+              <Seg value={tab} options={PREVIEW_TABS} onChange={(id) => setTab(id)} />
+              {tab === "stitches" && (
+                <Seg
+                  value={stitchLook}
+                  options={
+                    [
+                      ["realistic", "Realistic", "3D thread preview on the current fabric"],
+                      ["stitch", "Stitch", "Flat stitch lines"],
+                    ] as const
+                  }
+                  onChange={(v) => setStitchLook(v)}
+                />
+              )}
+              <div className="spacer" />
+              {busy && (
+                <span className="stat" style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                  <span className="dot-pulse" /> {busy}
+                </span>
+              )}
+            </div>
+            <div ref={boxRef} className={`dz-box ${tab === "colours" ? "checker" : ""}`}>
+              {pickRole && img && (tab === "original" || tab === "colours") && (
+                <div className="dz-pickbar">
+                  <Pipette size={13} /> Click colours to make them <b>{ROLES.find((r) => r.id === pickRole)?.label.toLowerCase()}</b>
+                  <Btn size="small" onClick={() => setPickRole(null)}>
+                    Done
+                  </Btn>
+                </div>
+              )}
+              {!img ? (
+                <button className="dz-empty" onClick={pick}>
+                  <ImageUp size={28} />
+                  <b>Drop, paste or choose an image</b>
+                  <span>PNG, JPG, WebP, BMP or GIF — logos and flat artwork work best</span>
+                </button>
+              ) : error ? (
+                <div className="hint" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8, padding: 16, textAlign: "center" }}>
+                  <span style={{ color: "var(--accent)" }}>{error}</span>
+                  <span style={{ display: "flex", gap: 6 }}>
+                    <Btn size="small" onClick={() => (setError(null), setRetryKey((k) => k + 1))}>
+                      Try again
+                    </Btn>
+                    <Btn variant="subtle" size="small" onClick={() => setError(null)}>
+                      Dismiss
+                    </Btn>
+                  </span>
+                </div>
+              ) : tab === "original" && samMode && bmp ? (
+                <SamCanvas bmp={bmp} sam={sam} mask={curMask} pts={samPts} masks={masks} w={pw} h={ph} onPick={samClick} />
+              ) : tab === "original" && wantMap && edgeKind === wantMap && edgeMap && !eyedropper ? (
+                <PreviewCanvas
+                  draw={(ctx, dpr) => {
+                    const t = document.createElement("canvas");
+                    t.width = edgeMap.width;
+                    t.height = edgeMap.height;
+                    t.getContext("2d")!.putImageData(edgeMapImage(edgeMap), 0, 0);
+                    const W = ctx.canvas.width;
+                    const H = ctx.canvas.height;
+                    const ar = bmp ? bmp.height / bmp.width : 0.75;
+                    const k = Math.min((W - 24 * dpr) / 1, (H - 24 * dpr) / ar);
+                    ctx.drawImage(t, (W - k) / 2, (H - k * ar) / 2, k, k * ar);
+                  }}
+                  w={pw}
+                  h={ph}
+                />
+              ) : tab === "original" ? (
+                <img
+                  ref={imgRef}
+                  src={img.url}
+                  alt={img.name}
+                  onClick={onOriginalClick}
+                  style={{ cursor: eyedropper ? "crosshair" : "default", maxWidth: "100%", maxHeight: "100%" }}
+                />
+              ) : tab === "colours" ? (
+                preview && <RegionEditor preview={preview} overrides={overrides} edits={regionEdits} w={pw} h={ph} onToggle={toggleRegion} />
+              ) : tab === "stitches" ? (
+                plan && previewDoc ? (
+                  <DesignView doc={previewDoc} plan={plan} mode={stitchLook} fabricColor={fabricColor} />
+                ) : (
+                  !busy && (
+                    <span className="hint" style={{ padding: 16, textAlign: "center" }}>
+                      {colors.every((c) => c.background)
+                        ? "Nothing to stitch — every colour is left out. Turn a colour back on under Colours."
+                        : output === "cross"
+                          ? "Nothing to stitch — no cells met the coverage threshold. Try a smaller cell size or lower Coverage under Crosses."
+                          : "Nothing to stitch — all shapes were filtered out. Try lowering Min. region under Shapes or increasing the design size."}
+                    </span>
+                  )
+                )
+              ) : (
+                previewDoc && (
+                  <DesignView doc={previewDoc} plan={plan} mode="vector" fabricColor={fabricColor} gridStep={output === "cross" ? cross.cell : undefined} />
+                )
+              )}
+            </div>
+            {tab === "colours" && preview && (
+              <div className="dz-legend">
                 <span>
-                  <b>{result.objects.length}</b> object{result.objects.length === 1 ? "" : "s"}
-                </span>
-                <span className="stat">
-                  {output === "cross" && crossed
-                    ? `${crossed.crosses.toLocaleString()} cross${crossed.crosses === 1 ? "" : "es"} · ${crossed.cols} × ${crossed.rows} cells`
-                    : `${counts.fill} fill${counts.fill === 1 ? "" : "s"} · ${counts.satin} satin${counts.satin === 1 ? "" : "s"} · ${counts.running} running`}
+                  <i className="hatch" /> left out
                 </span>
                 <span>
-                  <b>{result.threads.length}</b> thread{result.threads.length === 1 ? "" : "s"}
+                  <i className="keep" /> you stitched
                 </span>
-              </>
-            )}
-            {stats && (
-              <>
                 <span>
-                  <b>{stats.stitches.toLocaleString()}</b> stitch{stats.stitches === 1 ? "" : "es"}
+                  <i className="drop" /> you left out
                 </span>
-                <span title="Estimated sewing time">
-                  <b>{fmtTime(stats.seconds)}</b>
+                <span className="stat">Click an area to flip it · {ALT_KEY}-click: the whole colour</span>
+              </div>
+            )}
+            <div className="dz-stats">
+              {preview && removedShare > 0.002 && tab !== "colours" && (
+                <button className="dz-notice" onClick={() => setTab("colours")} title="Show what is left out and edit it">
+                  <b>{(removedShare * 100).toFixed(0)}%</b> left out · review
+                </button>
+              )}
+              {result && (
+                <>
+                  <span>
+                    <b>{result.objects.length}</b> object{result.objects.length === 1 ? "" : "s"}
+                  </span>
+                  <span className="stat">
+                    {output === "cross" && crossed
+                      ? `${crossed.crosses.toLocaleString()} cross${crossed.crosses === 1 ? "" : "es"} · ${crossed.cols} × ${crossed.rows} cells`
+                      : `${counts.fill} fill${counts.fill === 1 ? "" : "s"} · ${counts.satin} satin${counts.satin === 1 ? "" : "s"} · ${counts.running} running`}
+                  </span>
+                  <span>
+                    <b>{result.threads.length}</b> thread{result.threads.length === 1 ? "" : "s"}
+                  </span>
+                </>
+              )}
+              {stats && (
+                <>
+                  <span>
+                    <b>{stats.stitches.toLocaleString()}</b> stitch{stats.stitches === 1 ? "" : "es"}
+                  </span>
+                  <span title="Estimated sewing time">
+                    <b>{fmtTime(stats.seconds)}</b>
+                  </span>
+                </>
+              )}
+              {preview && (
+                <span className={tooBig ? "warn" : ""} title={tooBig ? `Larger than the ${doc.hoop.name} hoop` : undefined}>
+                  <b>
+                    {widthMm.toFixed(0)} × {heightMm.toFixed(0)}
+                  </b>{" "}
+                  mm{tooBig ? " ⚠" : ""}
                 </span>
-              </>
-            )}
-            {preview && (
-              <span className={tooBig ? "warn" : ""} title={tooBig ? `Larger than the ${doc.hoop.name} hoop` : undefined}>
-                <b>
-                  {widthMm.toFixed(0)} × {heightMm.toFixed(0)}
-                </b>{" "}
-                mm{tooBig ? " ⚠" : ""}
-              </span>
-            )}
+              )}
+            </div>
           </div>
         </div>
-      </div>
-    </Dialog>
+      </Dialog>
+      {camera && (
+        <CameraCapture
+          onClose={() => setCamera(false)}
+          onCapture={(bytes) => {
+            setCamera(false);
+            loadBytes("camera photo", bytes);
+          }}
+        />
+      )}
+    </>
   );
 }
 

@@ -12,6 +12,7 @@ import { OutlineDialog, RepeatDialog } from "./ArrangeTools";
 import { ConvertDialog } from "./ConvertTools";
 import { useMemo, useState } from "react";
 import { CommandPalette } from "./CommandPalette";
+import { pending } from "../lib/actions";
 import { useStore } from "../store";
 import { Btn, Dialog, TextInput } from "./ui";
 import { DigitizeDialog } from "./DigitizeDialog";
@@ -25,10 +26,22 @@ import { ShapeEffectsDialog } from "./ShapeEffects";
 import { FilesDialog } from "./FilesDialog";
 import { AiOptimizeDialog } from "./AiOptimizeDialog";
 import { HistoryDialog } from "./HistoryDialog";
+import { DstWorkshopDialog } from "./DstWorkshopDialog";
 import { DocsDialog } from "./DocsDialog";
 import { UpdatesDialog } from "./UpdatesDialog";
 import { GroupExportDialog } from "./GroupExportDialog";
 import { RenameDialog } from "./RenameDialog";
+import { AppliqueCutDialog } from "./AppliqueCutDialog";
+import { SpecialtyDialog } from "./SpecialtyDialog";
+import { PhotoStitchDialog } from "./PhotoStitchDialog";
+import { MonogramDialog } from "./MonogramDialog";
+import { BorderDialog } from "./BorderDialog";
+import { QuiltDialog } from "./QuiltDialog";
+import { IthDialog } from "./IthDialog";
+import { SmartEditDialog } from "./SmartEditDialog";
+import { StyleTemplatesDialog } from "./StyleTemplatesDialog";
+import { BatchExportDialog } from "./BatchExportDialog";
+import { MockupDialog } from "./MockupDialog";
 
 const IS_MAC = typeof navigator !== "undefined" && navigator.platform.toLowerCase().includes("mac");
 const fmtKeys = (s: string) =>
@@ -263,7 +276,19 @@ export function Dialogs() {
     case "export":
       return <ExportDialog onClose={close} />;
     case "digitize":
-      return <DigitizeDialog onClose={close} />;
+      return (
+        <DigitizeDialog
+          onClose={() => {
+            // an image opened from the start screen: cancelling goes back to the
+            // start screen, not to the blank tab it was going to fill
+            const s = useStore.getState();
+            const cancelled = pending.imageNew && !s.doc.objects.length;
+            pending.imageNew = false;
+            close();
+            if (cancelled) s.set({ home: true });
+          }}
+        />
+      );
     case "ai":
       return <AiOptimizeDialog onClose={close} />;
     case "fonts":
@@ -284,6 +309,8 @@ export function Dialogs() {
       return <FilesDialog />;
     case "history":
       return <HistoryDialog onClose={close} />;
+    case "dstworkshop":
+      return <DstWorkshopDialog onClose={close} />;
     case "docs":
       return <DocsDialog onClose={close} />;
     case "updates":
@@ -314,6 +341,28 @@ export function Dialogs() {
       return <ScreenDialog onClose={close} />;
     case "crossstitch":
       return <CrossStitchDialog onClose={close} />;
+    case "appliquecut":
+      return <AppliqueCutDialog onClose={close} />;
+    case "specialty":
+      return <SpecialtyDialog onClose={close} />;
+    case "photo":
+      return <PhotoStitchDialog onClose={close} />;
+    case "monogram":
+      return <MonogramDialog onClose={close} />;
+    case "border":
+      return <BorderDialog onClose={close} />;
+    case "quilt":
+      return <QuiltDialog onClose={close} />;
+    case "ith":
+      return <IthDialog onClose={close} />;
+    case "smartedit":
+      return <SmartEditDialog onClose={close} />;
+    case "styles":
+      return <StyleTemplatesDialog onClose={close} />;
+    case "batchexport":
+      return <BatchExportDialog onClose={close} />;
+    case "mockup":
+      return <MockupDialog onClose={close} />;
     default:
       return null;
   }

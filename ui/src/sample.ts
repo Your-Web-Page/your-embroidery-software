@@ -1,5 +1,5 @@
 import { defaultDesignOptions, defaultFill, defaultRunning, defaultSatin, ellipsePath, smoothPath, uid } from "./lib/geometry";
-import { emptyDoc, useStore } from "./store";
+import { dropPlaceholderTab, emptyDoc, useStore } from "./store";
 import type { DesignObject, StitchDocument, StitchParams, SubPath, Thread, Vec2 } from "./types";
 import { fit } from "./lib/zoom";
 
@@ -166,6 +166,9 @@ export function sampleDocument(): StitchDocument {
 
 export function loadSample() {
   // the sample opens in a tab of its own: the design on screen stays as it is
-  useStore.getState().newTab(sampleDocument());
+  const before = useStore.getState();
+  // a new row of its own: opening the sample never overwrites an edited sample's row
+  before.newTab(sampleDocument(), null, false, null);
+  dropPlaceholderTab(before);
   setTimeout(() => fit("hoop"), 0);
 }

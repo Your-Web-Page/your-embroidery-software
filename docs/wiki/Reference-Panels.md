@@ -9,7 +9,7 @@ For the same controls on a phone, see [Desktop and phone reference](Reference-De
 The bar under the menus belongs to the current design:
 
 - **Design name**: click to rename. A dot beside **Edited** means there are changes not in a file yet.
-- **Fabric** preset: the fabric of this design. It tunes density and underlay; the recommended backing, topping, needle and smallest text appear under **Design ▸ Fabric & thread**.
+- **Fabric** preset: the fabric of this design. It tunes density, underlay and the starting pull compensation; the recommended backing, topping, needle and smallest text appear under **Design ▸ Fabric & thread**.
 - **Hoop** preset: the frame this design is hooped in. **Manage hoops…** at the end of the list opens your hoop list.
 - **Optimise**: reorders the objects for fewer colour changes and less travel. The arrow beside it opens the steps it may change.
 - **Export**: opens the Export dialog (<kbd>Ctrl</kbd>+<kbd>E</kbd>).
@@ -84,7 +84,7 @@ With **nothing selected**, the tab explains where settings live. Click the compa
 | Section               | What it holds                                                                                                                                     |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Hoop**              | Preset, width and height, square / rounded / oval corners, **Fit to design**, **Manage hoops…**, **Fabric inside**                                |
-| **Fabric & thread**   | Fabric, preset (Ink/Stitch, Yes, NOVAstitch), thread weight, and the recommended backing, topping, needle and smallest text; **Calibrate fabric** |
+| **Fabric & thread**   | Fabric, pull compensation, preset (Fabric defaults, Yes, NOVAstitch), thread weight, and the recommended backing, topping, needle and smallest text; **Calibrate fabric** |
 | **Hidden stitching**  | The switch, the stitch saving, **Show on canvas**, overlap under the top, what hides stitching, what is removed, and the per-object list          |
 | **Stitch processing** | Basting (none, box or contour), knockdown, **Avoid holes**, **Hide travel**                                                                       |
 | **Machine**           | Machine preset and its facts, and buttons that use one of the machine's frames as the design hoop                                                 |
@@ -132,11 +132,11 @@ Dialogs are windows over the canvas; <kbd>Esc</kbd> closes them. The most-used o
 
 ### Export dialog
 
-The left column sets up the file, the right shows what it will contain. [Export and print](Export-and-Print.md) explains the DST output and the checks; this is the field guide.
+The left column sets up the file, the right shows what it will contain. [Export and print](Export-and-Print.md) explains the machine formats and the checks; this is the field guide.
 
 - **Machine**: the design's machine (the same value as **Design ▸ Machine**). Picking one changes the machine settings, not the hoop or the format. Its **frames** are buttons; picking one makes that frame the design hoop and the check measures against it.
-- **Format**: **.DST** — the only design export format. Imports are separate and still accept every supported format.
-- **File**: the name, saved as `.dst`. Brother machines hide names with spaces or special characters, so the dialog cleans them and says so.
+- **Format**: **DST** by default, or PES, PEC, JEF, EXP, VP3, XXX, U01, TBF or SEW. The note under the list says what the chosen format stores about thread colours. Imports are separate and still accept every supported format.
+- **File**: the name, saved with the chosen format's extension. Brother machines hide names with spaces or special characters, so the dialog cleans them and says so.
 - **Origin — where the needle starts**: **Centre** puts the design's centre on the needle start, the usual choice. **Point** starts from a fixed hoop coordinate, defaulting to the design's top-left corner. The nine-square picker sets both numbers to a corner, the middle of a side or the centre of the design — clicking a square switches Origin to **Point** — and X and Y take a point of your own whenever you like. Arrow keys walk the squares once one has focus.
 - **End point — frame out on stops**: **Stay** leaves the hoop in place at a stop; **Move to point** sends it to a hoop coordinate (top centre by default) so you can place appliqué fabric or foam, then brings it back. Its nine-square picker offers the hoop's own corners, sides and centre — clicking a square switches to **Move to point** — and the coordinates stay editable. Arrow keys walk the squares once one has focus.
 - **Repeats**: copies **across** and **down** in one file, with a **Step** distance between them. Each colour sews all copies before the next colour. The dialog warns when copies overlap.
@@ -188,7 +188,7 @@ Hold a real ruler, or a bank card, against the screen and stretch the ruler in t
 
 ### Outlines & offsets
 
-Choose **Run**, **Triple run**, **Satin border**, **Backing fill** or **Appliqué**. **Offset** is the distance outside the selection (negative insets); satin and appliqué set a **Width** or **Cover width**. **Bridge gaps** wraps one border around separate pieces, **Outer edge only** skips holes, **Colour** picks the thread, and **Sew it first** puts a backing or appliqué behind the design instead of a border on top. A live preview shows the result before **Create**.
+Choose **Run**, **Triple run**, **Satin border**, **Backing fill** or **Appliqué**. **Offset** is the distance outside the selection (negative insets); satin and appliqué set a **Width** or **Cover width**. A satin border also sets its **Relief**: **Flat** on the fabric, **Raised** from inner layers under the border (it needs 6 mm of width to rise), or **Raised over foam**. **Bridge gaps** wraps one border around separate pieces, **Outer edge only** skips holes, **Colour** picks the thread, and **Sew it first** puts a backing or appliqué behind the design instead of a border on top. A live preview shows the result before **Create**.
 
 ### Convert shapes
 

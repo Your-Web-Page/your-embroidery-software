@@ -23,16 +23,16 @@ yes digitize <image> <out> [--colors N] [--width MM]
 yes formats
 ```
 
-The input file extension decides the format when reading. Output is deliberately narrower: **DST for a machine file**, or `.yes` for an editable project. Every other format is import-only, just as in the editor. The tool refuses an output extension it does not write instead of silently producing a file the app can no longer export.
+The input file extension decides the format when reading. Output is **DST** (the default), PES, PEC, JEF, EXP, VP3, XXX, U01, TBF or SEW for a machine file, or `.yes` for an editable project — the same formats the editor writes. Other formats are import-only. The tool refuses an output extension it does not write instead of silently producing a file the app can no longer export.
 
 ### convert
 
-Converts anything Yes reads into a DST or a `.yes` project. For example:
+Converts anything Yes reads into a machine file or a `.yes` project. For example:
 
 ```bash
 yes convert design.svg design.dst       # Ink/Stitch SVG → DST
-yes convert logo.pes logo.dst           # Brother PES → DST
-yes convert badge.yes badge.dst         # editable project → DST
+yes convert logo.pes logo.jef           # Brother PES → Janome JEF
+yes convert badge.yes badge.pes         # editable project → Brother PES
 yes convert logo.dst logo.yes           # machine file → editable project
 ```
 
@@ -93,7 +93,7 @@ The hoop is sized to fit the design. For presets, line art, AI helpers or cross 
 
 ### formats
 
-Lists every format, with whether it can be read, written, or both. The tool only writes DST (and `.yes` projects); other machine formats show **read** only:
+Lists every format, with whether it can be read, written, or both. The tool writes DST, PES, PEC, JEF, EXP, VP3, XXX, U01, TBF, SEW and `.yes` projects; the other machine formats show **read** only:
 
 ```text
 $ yes formats

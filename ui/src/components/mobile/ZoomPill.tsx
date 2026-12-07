@@ -1,14 +1,17 @@
 // The zoom pill at the canvas's bottom corner and the size readout near it:
-// the whole hoop one tap away, and what the design will sew. Undo and redo in
-// the top bar step through while held, as the zoom buttons did before.
+// the whole hoop one tap away, what the design will sew, and the canvas menu
+// holding the tools and view modes. Undo and redo in the top bar step through
+// while held, as the zoom buttons did before.
+import type { RefObject } from "react";
 import { KEY_ZOOM, actualZoom, fit, zoomBy, zoomPercent } from "../../lib/zoom";
 import { useStore } from "../../store";
 import { fmtTime } from "../ui";
+import { CanvasMenu } from "./CanvasMenu";
 
-export function ZoomPill() {
+export function ZoomPill({ onTools, menuButtonRef }: { onTools: () => void; menuButtonRef?: RefObject<HTMLButtonElement | null> }) {
   const pct = useStore((s) => zoomPercent(actualZoom(s.view.scale, s.prefs.screenPxPerMm)));
   return (
-    <div className="mzoom" role="toolbar" aria-label="Zoom">
+    <div className="mzoom" role="toolbar" aria-label="Canvas tools and zoom">
       <button className="mzoom-btn" onClick={() => zoomBy(1 / KEY_ZOOM)} aria-label="Zoom out" title="Zoom out">
         −
       </button>
@@ -22,6 +25,8 @@ export function ZoomPill() {
       <button className="mzoom-fit" onClick={() => fit("design")} aria-label="Fit the design" title="Fit the design — the whole design on screen">
         Fit
       </button>
+      <span className="mzoom-sep" aria-hidden />
+      <CanvasMenu onTools={onTools} buttonRef={menuButtonRef} />
     </div>
   );
 }

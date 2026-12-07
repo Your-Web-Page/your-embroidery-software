@@ -13,8 +13,10 @@ import { patternSatin, SATIN_PATTERNS, type SatinPattern, type ZigzagPattern } f
 import { applies, applyPlan, DEFAULT_CONVERT, planConversion, UNDERLAYS, type ConvertId, type ConvertOptions, type ConvertPlan } from "../lib/convertActions";
 import { Dialog, Num, Row, Seg, Slider, Toggle, useDismiss, Btn } from "./ui";
 import { safeSetItem } from "../lib/storage";
+import { defaultSatin } from "../lib/geometry";
 
-const KEY = "yes.convert";
+// v2: a new fill → satin conversion starts from the fabric's pull compensation
+const KEY = "yes.convert.v2";
 let pending: ConvertId | null = null;
 
 /** Open the Convert dialog on one conversion. */
@@ -374,7 +376,14 @@ export function ConvertDialog({ onClose }: { onClose: () => void }) {
                 </div>
               </Row>
               <Row label="Pull compensation" title="Stitches the satin columns slightly wider to counter thread tension pulling the fabric inwards">
-                <Num value={o.fillToSatin.pullComp} unit="mm" step={0.05} min={-10} max={10} onChange={(v) => set("fillToSatin", { pullComp: v })} />
+                <Num
+                  value={o.fillToSatin.pullComp ?? defaultSatin().pullComp}
+                  unit="mm"
+                  step={0.05}
+                  min={-10}
+                  max={10}
+                  onChange={(v) => set("fillToSatin", { pullComp: v })}
+                />
               </Row>
               <Row label="Keep" title="Choose what stays in the design alongside the new satin columns">
                 <Seg

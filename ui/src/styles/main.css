@@ -158,6 +158,14 @@
   font-size: var(--fs-sm);
   line-height: 1.35;
 }
+/* a wider stage can keep the cards larger and still hold two per row: 124 px
+   turns the 379 px stage's unbalanced 3 + 1 into an even 2 × 2 */
+@container (min-width: 340px) {
+  .empty-hint .card {
+    flex-basis: 124px;
+  }
+}
+
 .empty-hint .card:hover {
   border-color: var(--accent);
 }

@@ -6,16 +6,23 @@ import type { DesignObject, Fabric, StitchDocument, StitchParams, SubPath } from
 import { INK_SATIN, INK_TATAMI } from "./inkDefaults";
 import {
   applyPresetToObjects,
+  applyPullComp,
   byHand,
+  FABRIC_PULL,
   handEditedKeys,
   handEditsOffPreset,
   newObjectDefaults,
   objectsOffPreset,
   presetUpdates,
   presetValues,
+  pullDefaults,
+  pullUpdates,
   resetHandEdits,
+  startingPull,
+  withPullComp,
   withDefaults,
 } from "./fabricPresets";
+import { defaultApplique, setFabricDefaults } from "./geometry";
 
 let failed = 0;
 const check = (ok: boolean, msg: string) => {
@@ -40,14 +47,26 @@ const docOf = (fabric: Fabric, presetSet?: "yes" | "nova", objects: DesignObject
     options: presetSet ? { presetSet } : undefined,
   }) as unknown as StitchDocument;
 
-// off by default: Ink/Stitch's values, no pull compensation
-check(JSON.stringify(newObjectDefaults(docOf("knit"), {})) === "{}", "no preset: new objects keep Ink/Stitch's values");
+// every fabric starts from its own pull compensation
+for (const fabric of Object.keys(FABRIC_PULL) as Fabric[]) {
+  const d = newObjectDefaults(docOf(fabric), {});
+  check(near(d.satin?.pullComp, FABRIC_PULL[fabric] * 2), `no preset: ${fabric} satins start at ${FABRIC_PULL[fabric] * 2} mm across`);
+  check(near(d.fill?.pullComp, FABRIC_PULL[fabric]), `no preset: ${fabric} fills get ${FABRIC_PULL[fabric]} mm each side`);
+}
+check(
+  near(FABRIC_PULL.cotton, 0.2) && near(FABRIC_PULL.knit, 0.35) && near(FABRIC_PULL.fleece, 0.4) && near(FABRIC_PULL.leather, 0),
+  "the table keeps Wilcom's cotton, T-shirt, fleece and leather values, each side",
+);
+check(
+  near(newObjectDefaults(docOf("cotton"), {}).satin?.pullComp, 0.4) && near(newObjectDefaults(docOf("cotton"), {}).fill?.pullComp, 0.2),
+  "Wilcom's 0.20 mm each side: 0.40 mm across a cotton satin, 0.20 mm each side of its fills",
+);
 check(near(newObjectDefaults(docOf("knit"), { satin: { pullComp: 0.3 } }).satin?.pullComp, 0.3), "no preset: a calibration still gives its pull compensation");
 
 // Yes
 const f = newObjectDefaults(docOf("knit", "yes"), {});
 check(near(f.satin?.pullComp, 0.35) && f.satin?.centerWalk === true, "Yes on knit: satins 0.35 mm pull compensation, centre-walk underlay");
-check(near(f.fill?.pullComp, 0.15) && near(f.fill?.rowSpacing, 0.4), "Yes on knit: fills 0.15 mm, 0.4 mm rows");
+check(near(f.fill?.pullComp, 0.15) && near(f.fill?.rowSpacing, 0.4), "Yes on knit: fills 0.15 mm each side, 0.4 mm rows");
 check(near(newObjectDefaults(docOf("cotton", "yes"), {}).satin?.pullComp, 0.2), "Yes on cotton: 0.2 mm on satins");
 check(!("rowSpacing" in presetValues("yes", "cotton", { ...tatami(), method: "contour" } as StitchParams)), "Yes: row spacing only on tatami");
 
@@ -57,7 +76,7 @@ check(
   near(n.satin?.pullComp, 1) && n.satin?.contourUnderlay === true && near(n.satin?.contourInset, 0.5),
   "NOVAstitch on knit: 1 mm pull compensation, contour underlay 0.5 mm in",
 );
-check(near(n.fill?.pullComp, 1) && near(n.fill?.expand, 0.4), "NOVAstitch on knit: fills 1 mm, 0.4 mm overlap");
+check(near(n.fill?.pullComp, 1) && near(n.fill?.expand, 0.4), "NOVAstitch on knit: fills 1 mm each side, 0.4 mm overlap");
 check(presetValues("nova", "knit", satin(1.5)).contourUnderlay === false, "NOVAstitch: no contour underlay on satins under 2 mm");
 check(near(newObjectDefaults(docOf("cotton", "nova"), {}).fill?.expand, 0.2), "NOVAstitch on cotton: 0.2 mm overlap");
 
@@ -83,8 +102,8 @@ check(near(st(applied, "l").pullComp, 0), "a locked object stays as it is");
 check(!objectsOffPreset(applied, {}).length && applyPresetToObjects(applied, {}) === applied, "applied twice: nothing more to do");
 const back = applyPresetToObjects({ ...applied, options: undefined }, {});
 check(
-  near(st(back, "s").pullComp, 0) && st(back, "s").contourUnderlay === false && near(st(back, "t").expand, 0),
-  "back to no preset: Ink/Stitch's values again",
+  near(st(back, "s").pullComp, FABRIC_PULL.pique * 2) && st(back, "s").contourUnderlay === false && near(st(back, "t").expand, 0),
+  "back to no preset: the fabric's pull compensation again",
 );
 
 // values set by hand stay
@@ -152,6 +171,57 @@ check(
 );
 check(near(st(c2, "t").expand, 0.5) && near(st(c2, "t").pullComp, 0.2), "calibration: the fill's expand on the preset's overlap");
 check(near(st(c2, "s").pullComp, 0.6), "calibration: a value set by hand stays");
+
+// the design's own pull compensation, and the values on the objects already there
+const pullDoc = (fabric: Fabric, objects: DesignObject[], own?: number) =>
+  ({ ...docOf(fabric, undefined, objects), options: own === undefined ? undefined : { fabricPullComp: own } }) as unknown as StitchDocument;
+const pullObjs = [obj("a", satin(3)), obj("b", tatami()), obj("l", satin(3), { locked: true })];
+const pd = pullDoc("knit", pullObjs);
+check(near(startingPull(pd).satin, 0.7), "knit's satins start at 0.70 mm across, Wilcom's 0.35 mm each side");
+check(pullUpdates(pd, {}).join() === "a,b", "objects at 0 differ from the fabric's value; the locked one is left out");
+const pulled = applyPullComp(pd, {});
+check(near(st(pulled, "a").pullComp, 0.7) && near(st(pulled, "b").pullComp, 0.35), "applied: a satin gets both sides together, a fill 0.35 mm each side");
+check(near(st(pulled, "l").pullComp, 0), "a locked object stays as it is");
+check(applyPullComp(pulled, {}) === pulled, "applied twice: nothing more to do");
+const handPull = byHand({ ...obj("h", satin(3)), stitch: { ...satin(3), pullComp: 0.9 } as StitchParams }, ["pullComp"]);
+const hd = pullDoc("knit", [handPull]);
+check(
+  pullUpdates(hd, {}).length === 0 && near(st(applyPullComp(hd, {}, { resetHandEdits: true }), "h").pullComp, 0.7),
+  "a value set by hand stays until a reset",
+);
+const ownDoc = pullDoc("knit", [obj("a", satin(3))], 0.6);
+check(
+  near(pullDefaults(ownDoc, {}).satin, 0.6) && near(pullDefaults(ownDoc, { satin: { pullComp: 0.3 }, fill: { pullComp: 0.2 } as never }).satin, 0.6),
+  "the design's own value wins over the fabric and a calibration",
+);
+check(
+  near(newObjectDefaults(ownDoc, { satin: { pullComp: 0.3 }, fill: { pullComp: 0.2 } as never }).fill?.pullComp, 0.3),
+  "the design's own value also sets the fills, not the calibration's",
+);
+const made = withPullComp([obj("a", satin(3)), obj("b", tatami())], pullDoc("fleece", []), {});
+check(
+  near(st({ objects: made } as StitchDocument, "a").pullComp, 0.8) && near(st({ objects: made } as StitchDocument, "b").pullComp, 0.4),
+  "objects the engine made get the fabric's values (0.40 mm each side on fleece)",
+);
+const appl = (pullComp: number): StitchParams => ({ type: "applique", pullComp }) as StitchParams;
+check(
+  near(newObjectDefaults(pullDoc("knit", []), {}).applique?.pullComp, 0.7) &&
+    near(st({ objects: withPullComp([obj("ap", appl(0))], pullDoc("knit", []), {}) } as StitchDocument, "ap").pullComp, 0.7),
+  "appliqué covers get the satin's pull compensation too",
+);
+const applHand = byHand(obj("ap", appl(0.5)), ["pullComp"]);
+check(
+  handEditedKeys(applHand).join() === "pullComp" && !pullUpdates(pullDoc("knit", [applHand]), {}).length,
+  "an appliqué cover's pull compensation set by hand stays",
+);
+const applReset = resetHandEdits(pullDoc("knit", [applHand]), ["ap"], {});
+check(
+  near(st(applReset, "ap").pullComp, 0.7) && !handEditedKeys(obOf(applReset, "ap")).length,
+  "reset: an appliqué cover goes back to the fabric's pull compensation",
+);
+setFabricDefaults(() => newObjectDefaults(docOf("knit"), {}));
+check(near(defaultApplique().pullComp, 0.7), "a new appliqué cover starts from the satin's pull compensation");
+setFabricDefaults(() => ({}));
 
 console.log(failed ? `${failed} FAILED` : "all passed");
 if (failed) throw new Error(`${failed} fabric preset checks failed`);

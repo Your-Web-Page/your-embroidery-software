@@ -86,7 +86,7 @@ If you don't know where something is, press <kbd>Ctrl</kbd>+<kbd>K</kbd> and typ
 
 - **Appearance**: light or dark theme, plus a highlight colour (Yes violet, Crimson, Orange, Teal, Green, Blue, Raspberry, Graphite or your own).
 - **Editing**: snapping, and how far the arrow keys nudge.
-- **Export**: the DST output, and the machine and hoop for new designs.
+- **Export**: the machine formats Export offers, and the machine and hoop for new designs.
 - **Threads**: colour matching and your own threads.
 - **Digitizer**: its settings and the on-device AI.
 - **Downloads**: optional fonts and thread charts Yes can't include, each with its licence and a one-click **Accept & download**, plus a list of what's included and under which licences.

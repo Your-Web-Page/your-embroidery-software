@@ -35,7 +35,7 @@ Prefer a real desktop app? Run `npm run desktop:build`. On Linux this gives you 
 
 ## 2. Meet the sample design
 
-After you create an account or sign in, the first time you open Yes you'll see **Mountain badge**, a small sample design in a 100 × 100 mm hoop. It uses several stitch types: a sunburst fill for the sun, a spiral fill for the lake, a satin ring and running-stitch birds. It's there for you to play with.
+After you create an account or sign in, Yes opens on its start screen. The sample design, **Mountain badge**, is in the **Recent designs** table; choose it (or **Open the sample design**) to start exploring. It is a small badge in a 100 × 100 mm hoop: a sunburst fill for the sun, a spiral fill for the lake, a satin ring and running-stitch birds. The same screen starts a blank design, opens a project or brings in artwork, and keeps recently used designs on this device.
 
 ![The sample design](images/editor-light.webp)
 
@@ -67,7 +67,7 @@ You can also just start drawing with the tools on the left: <kbd>P</kbd> for a r
 
 ## 4. Set up the fabric and hoop
 
-The bar under the menus has a **Fabric** picker (Cotton, Denim, Knit / Jersey, Towel / Terry, Cap / Structured and more) and a **Hoop** picker. The fabric preset adjusts density and underlay for the whole design; pull compensation stays off until you calibrate the fabric or choose a preset with it. It also suggests a backing, a topping and a needle under **Design ▸ Fabric & thread**.
+The bar under the menus has a **Fabric** picker (Cotton, Denim, Knit / Jersey, Towel / Terry, Cap / Structured and more) and a **Hoop** picker. The fabric sets density, underlay and the starting pull compensation for the whole design; adjust **Pull comp.** under **Design ▸ Fabric & thread**, or calibrate the fabric to measure it for your setup. It also suggests a backing, a topping and a needle under **Design ▸ Fabric & thread**.
 
 The Hoop picker lists frames by brand, including large industrial frames (400 × 400 up to 1200 × 400 mm). For any other frame, type its width and height under **Design ▸ Hoop**, or choose **Fit to the design** to put a custom hoop round the whole design. **Manage hoops…** adds your own hoops and groups to the picker, changes any of them — click a hoop to set its size, its name or its shape (square, rounded square or oval) — and removes the ones you don't use; **Reset to default** brings the bundled frames back. A file larger than the hoop says so when it opens. **Fabric inside** (also **View ▸ Show ▸ Fabric in the hoop**) turns the fabric colour inside the hoop off, leaving only its outline in the vector and stitch views.
 
@@ -75,12 +75,12 @@ The Hoop picker lists frames by brand, including large industrial frames (400 ×
 
 1. Look at the **Issues** tab next to _Layers_. It points out problems like a border that crosses itself or text that's too small, and often offers a one-click fix.
 2. Click **Optimise** to reorder the design for fewer colour changes and jumps.
-3. Click **Export** (<kbd>Ctrl</kbd>+<kbd>E</kbd>), pick your machine, and save the DST.
+3. Click **Export** (<kbd>Ctrl</kbd>+<kbd>E</kbd>), pick your machine and format, and save the machine file.
 
 The Export dialog runs a pre-flight check. It warns you if the design doesn't fit the hoop or the machine's stitch or colour-change limits. More in [Export and print](Export-and-Print.md).
 
 ## 6. Save your project
 
-Save with <kbd>Ctrl</kbd>+<kbd>S</kbd>. Yes saves a `.yes` project file, which keeps all your shapes, stitch settings and lettering editable. A DST only holds the finished stitches, so keep the project file too.
+Save with <kbd>Ctrl</kbd>+<kbd>S</kbd>. Yes saves a `.yes` project file, which keeps all your shapes, stitch settings and lettering editable. A machine file only holds the finished stitches, so keep the project file too.
 
 **Next:** take the [tour of the editor](Tour-of-the-Editor.md).

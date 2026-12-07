@@ -406,7 +406,7 @@ function ThreadRow({
           disabled={!others.length}
           onChange={(e) => e.target.value && mergeThreads([t.id], e.target.value)}
         >
-          <option value="">Merge…</option>
+          <option value="">Merge</option>
           {others.map((o) => (
             <option key={o.id} value={o.id}>
               {o.name}
@@ -755,10 +755,11 @@ export function ThreadManager({ onClose }: { onClose: () => void }) {
             </span>
           )}
         </div>
-        <Btn size="small" title="Reorder objects to minimise colour changes and jumps while preserving stacking order" onClick={optimizeOrder}>
+        <Btn className="tm-top-btn" size="small" title="Reorder objects to minimise colour changes and jumps while preserving stacking order" onClick={optimizeOrder}>
           <SewOrder size={13} /> Optimise stitch order
         </Btn>
         <Btn
+          className="tm-top-btn"
           variant="subtle"
           size="small"
           title="Sort the thread list below in the order colours are sewn (does not alter stitch order)"
@@ -827,6 +828,7 @@ export function ThreadManager({ onClose }: { onClose: () => void }) {
           </span>
         )}
         <Btn
+          className="tm-revert"
           variant="subtle"
           size="small"
           disabled={!fittedIds.length}

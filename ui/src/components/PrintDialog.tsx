@@ -109,6 +109,7 @@ export function PrintDialog({ onClose }: { onClose: () => void }) {
         handTrims: plan.uncut?.count,
         overview: pictures.overview,
         blockPictures: pictures.blocks,
+        needles: doc.needles ?? [],
         materials: [
           ["Hoop", doc.hoop.name],
           ["Fabric", fabric.label],
@@ -121,7 +122,7 @@ export function PrintDialog({ onClose }: { onClose: () => void }) {
       { title, client, purchaseOrder: po, notes, date: new Date() },
       s,
     );
-  }, [plan, pictures, blocks, doc.name, doc.fabric, doc.hoop.name, doc.options?.threadWeight, title, client, po, notes, s]);
+  }, [plan, pictures, blocks, doc.name, doc.fabric, doc.hoop.name, doc.needles, doc.options?.threadWeight, title, client, po, notes, s]);
 
   // the preview: pages zoomed to the box width, the frame as tall as its pages
   useEffect(() => {

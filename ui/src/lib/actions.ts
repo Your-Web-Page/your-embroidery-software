@@ -1,7 +1,7 @@
 import { engine, type SvgText } from "../engine/client";
 import { machineById, presetById } from "./machines";
 import { conjugate, makeClone } from "./clones";
-import { emptyDoc, useStore } from "../store";
+import { dropPlaceholderTab, emptyDoc, rememberSavedDesign, useStore } from "../store";
 import type { DesignObject, StitchDocument } from "../types";
 import { objectBounds, transformObject, translateMat, unionBoxes, uid } from "./geometry";
 import { fitObjects } from "./fitHoop";
@@ -26,13 +26,15 @@ const PROJECT_EXT = ["yes"];
 
 function loadDoc(doc: StitchDocument, path: string | null) {
   const s = useStore.getState();
+  const before = s;
   // a design from a file: the fields every part of the app reads are there
   const checked = checkDoc(doc, emptyDoc());
   if (!checked) throw new Error("the file isn't a Yes design");
   if (checked.dropped)
     s.toast(`${checked.dropped} damaged object${checked.dropped === 1 ? " was" : "s were"} left out — the rest of the design opened`, "error");
-  // it opens in a tab of its own: the design on screen stays as it is
-  s.newTab(checked.doc, path);
+  // it opens in a tab of its own: the design on screen stays as it is. Without
+  // a file path it gets a fresh recents row, never a same-name design's row.
+  s.newTab(checked.doc, path, false, path ? undefined : null);
   s.set({
     selection: [],
     nodeSel: [],
@@ -40,6 +42,7 @@ function loadDoc(doc: StitchDocument, path: string | null) {
     activeThread: null,
     anim: { ...s.anim, index: null, playing: false },
   });
+  dropPlaceholderTab(before);
   setTimeout(() => fit("hoop"), 0);
 }
 
@@ -50,7 +53,9 @@ export function confirmDiscard(): boolean {
 }
 
 export function newDocument() {
-  useStore.getState().newTab(newDesign());
+  const before = useStore.getState();
+  before.newTab(newDesign());
+  dropPlaceholderTab(before);
 }
 
 /** An empty design on the machine and hoop chosen for new designs (Preferences ▸ Export). */
@@ -68,17 +73,24 @@ export function newDesign() {
 }
 
 /** `launch`: a file Yes was opened with replaces the design (once it has loaded; the user was asked already). */
-async function handleBytes(name: string, path: string | null, bytes: Uint8Array, mode: "open" | "import" | "launch") {
+async function handleBytes(name: string, path: string | null, bytes: Uint8Array, mode: "open" | "openNew" | "import" | "launch") {
   const s = useStore.getState();
   const ext = name.split(".").pop()?.toLowerCase() ?? "";
   try {
     if (IMAGE_EXT.includes(ext)) {
+      pending.imageNew = mode === "openNew";
+      if (mode === "openNew") {
+        // the artwork gets a tab of its own, not the design behind the start screen
+        s.newTab();
+        dropPlaceholderTab(s);
+      } else s.set({ home: false });
       pending.image = { name, bytes };
       s.setDialog("digitize");
       return true;
     }
     // thread lists: apply their colours to the design
     if (THREAD_LIST_EXT.includes(ext)) {
+      s.set({ home: false });
       Object.assign(pendingThreadList, { name, bytes });
       s.setDialog("threadlist");
       return true;
@@ -96,11 +108,12 @@ async function handleBytes(name: string, path: string | null, bytes: Uint8Array,
       doc = await engine.importEmbroidery(bytes, name);
     }
     // a design opens in a new tab; only a file Yes was started with replaces the restored one
-    if (mode === "launch" || (mode === "open" && (PROJECT_EXT.includes(ext) || !s.doc.objects.length))) {
+    if (mode === "launch" || mode === "openNew" || (mode === "open" && (PROJECT_EXT.includes(ext) || !s.doc.objects.length))) {
       if (mode === "launch" && !confirmDiscard()) return false;
       loadDoc(doc, PROJECT_EXT.includes(ext) ? path : null);
     } else {
       // merge into the current design, centred in the hoop
+      s.set({ home: false });
       const box = unionBoxes(doc.objects.map(objectBounds));
       const dx = box ? s.doc.hoop.width / 2 - (box.x + box.w / 2) : 0;
       const dy = box ? s.doc.hoop.height / 2 - (box.y + box.h / 2) : 0;
@@ -131,14 +144,15 @@ export async function openDocumentBytes(name: string, bytes: Uint8Array): Promis
   return handleBytes(name, null, bytes, "open");
 }
 
-export async function openDocument() {
+/** `asNew` opens even a machine or SVG file in a tab of its own (the start screen's Open design). */
+export async function openDocument(asNew = false) {
   const f = await pickFile([
     { name: "All supported", extensions: ["yes", "svg", ...MACHINE_EXT, ...IMAGE_EXT] },
     { name: "Yes project", extensions: ["yes"] },
     { name: "SVG artwork", extensions: ["svg"] },
     { name: "Embroidery files", extensions: MACHINE_EXT },
   ]);
-  if (f) await handleBytes(f.name, f.path, f.bytes, "open");
+  if (f) await handleBytes(f.name, f.path, f.bytes, asNew ? "openNew" : "open");
 }
 
 /** The file picker; a file that can't be read says so. */
@@ -151,9 +165,9 @@ async function pickFile(filters: Parameters<typeof openFile>[0]) {
   }
 }
 
-export async function importFile() {
+export async function importFile(asNew = false) {
   const f = await pickFile([{ name: "Artwork & embroidery", extensions: ["svg", ...MACHINE_EXT, ...IMAGE_EXT] }]);
-  if (f) await handleBytes(f.name, f.path, f.bytes, "import");
+  if (f) await handleBytes(f.name, f.path, f.bytes, asNew ? "openNew" : "import");
 }
 
 /**
@@ -210,7 +224,8 @@ export async function saveDocument(saveAs = false): Promise<boolean> {
   // saved is what was written: edits made while the file was written stay unsaved
   // (what path is: a file on the desktop, or in the container's folder — lib/platform
   // saves straight back to it, and a plain browser asks again either way)
-  s.set({ saved: useStore.getState().doc === doc, filePath: path });
+  const recentId = rememberSavedDesign(doc, path, useStore.getState().recentId);
+  useStore.getState().set({ saved: useStore.getState().doc === doc, filePath: path, ...(recentId ? { recentId } : {}) });
   s.toast("Saved", "success");
   return true;
 }
@@ -348,9 +363,15 @@ export function fitInHoop() {
 
 /** Hand-off slots for dialogs opened by other parts of the UI. */
 /** What the digitizer opens with: a picture, and the output (shapes or cross stitch). */
-export const pending: { image: { name: string; bytes: Uint8Array } | null; output: "shapes" | "cross" | null } = {
+export const pending: {
+  image: { name: string; bytes: Uint8Array } | null;
+  output: "shapes" | "cross" | null;
+  /** The image was opened from the start screen into its own blank tab. */
+  imageNew: boolean;
+} = {
   image: null,
   output: null,
+  imageNew: false,
 };
 
 /** Open the digitizer, optionally set to an output (cross stitch from a picture). */

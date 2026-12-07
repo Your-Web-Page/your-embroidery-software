@@ -1,9 +1,21 @@
 // Fabric and thread of the design: the fabric preset with what its makers
 // recommend underneath and on top, the thread weight, and the hoop's shape.
 
-import { Circle, Ruler, Square, TriangleAlert } from "lucide-react";
+import { Circle, Ruler, Square, TriangleAlert, Undo2 } from "lucide-react";
 import { calibratedDefaults, calibrationFor } from "../lib/calibration";
-import { applyPresetToObjects, PRESET_SETS, presetSetOf, presetSummary, presetUpdates, type PresetSet } from "../lib/fabricPresets";
+import {
+  applyPresetToObjects,
+  applyPullComp,
+  FABRIC_PULL,
+  PRESET_SETS,
+  presetSetOf,
+  presetSummary,
+  presetUpdates,
+  pullDefaults,
+  pullUpdates,
+  startingPull,
+  type PresetSet,
+} from "../lib/fabricPresets";
 import { useMemo, useState } from "react";
 import { Fabric, Knockdown } from "../icons/stitch";
 import { defaultDesignOptions } from "../lib/geometry";
@@ -11,7 +23,7 @@ import { FABRICS, fabricInfo, fieldShape, fieldShapeRadius, THREAD_WEIGHTS, thre
 import { PILE } from "../lib/underlay";
 import { useStore } from "../store";
 import type { ThreadWeight } from "../types";
-import { Row, SelectBox, Btn } from "./ui";
+import { Btn, Num, Row, SelectBox } from "./ui";
 
 /** Square corners, curved corners or round ends of the design's hoop. */
 export function HoopShapeRow() {
@@ -57,19 +69,48 @@ export function MaterialSection() {
   const weight = threadWeightInfo(doc.options?.threadWeight);
   const setWeight = (w: ThreadWeight) => commit((d) => ({ ...d, options: { ...(d.options ?? defaultDesignOptions()), threadWeight: w } }));
   const preset = presetSetOf(doc);
+  const cal = calibratedDefaults(doc.fabric);
+  const pulls = pullDefaults(doc, cal);
+  const pull = pulls.satin;
+  const fillPull = pulls.fill;
+  const pullStart = startingPull(doc);
+  const fabricSide = FABRIC_PULL[doc.fabric];
+  const ownPull = typeof doc.options?.fabricPullComp === "number";
+  // what Reset goes back to: the calibration's value, else the fabric's (or preset's)
+  const resetPullTo = cal.satin?.pullComp ?? pullStart.satin;
+  const pendingPull = pullUpdates(doc, cal).length;
   // after a change of preset or fabric: offer the new values to the objects already in the design
   const [offered, setOffered] = useState(false);
   const setPreset = (v: PresetSet | "none") => {
     commit((d) => {
-      const { presetSet: _p, ...rest } = d.options ?? defaultDesignOptions();
+      const { presetSet: _p, fabricPullComp: _c, ...rest } = d.options ?? defaultDesignOptions();
       void _p;
-      return { ...d, options: v === "none" ? rest : { ...rest, presetSet: v } };
+      void _c;
+      return applyPullComp({ ...d, options: v === "none" ? rest : { ...rest, presetSet: v } }, calibratedDefaults(d.fabric));
     });
     setOffered(true);
   };
+  // the design's own pull compensation: saved with it, put on its satins, appliqués and fills at once
+  const setPull = (v: number) =>
+    commit((d) => applyPullComp({ ...d, options: { ...(d.options ?? defaultDesignOptions()), fabricPullComp: v } }, calibratedDefaults(d.fabric)));
+  const resetPull = () =>
+    commit((d) => {
+      if (!d.options || !("fabricPullComp" in d.options)) return d;
+      const { fabricPullComp: _p, ...rest } = d.options;
+      return applyPullComp({ ...d, options: rest }, calibratedDefaults(d.fabric));
+    });
+  const applyPull = () => {
+    const s = useStore.getState();
+    const n = pullUpdates(s.doc, calibratedDefaults(s.doc.fabric)).length;
+    s.commit((d) => applyPullComp(d, calibratedDefaults(d.fabric)));
+    s.toast(
+      `Pull compensation set on ${satinsAndFills(n)}: ${pull.toFixed(2)} mm across satins and appliqués, ${fillPull.toFixed(2)} mm each side of fills`,
+      "success",
+    );
+  };
   return (
     <>
-      <Row label="Fabric" title="Sets stitch density and underlay for the whole design — pick a preset or calibrate the fabric to set pull compensation">
+      <Row label="Fabric" title="Sets stitch density, underlay and the starting pull compensation for the whole design">
         <div className="mt-fabric">
           <SelectBox
             value={doc.fabric}
@@ -99,8 +140,38 @@ export function MaterialSection() {
         </div>
       </Row>
       <Row
+        label="Pull comp."
+        title={`Extra width sewn into satins, appliqué covers and fills so the thread's pull doesn't make them narrower than drawn. ${fabric.label}'s starting value is ${fabricSide.toFixed(2)} mm on each side (${(fabricSide * 2).toFixed(2)} mm across a satin; a fill gets ${fabricSide.toFixed(2)} mm each side).${preset ? ` The ${preset === "yes" ? "Yes" : "NOVAstitch"} preset uses its own pull compensation, shown above.` : ""} A fabric calibration is the starting point until you set this. Saved with the design`}
+      >
+        <div className="mt-pull">
+          <div className="mt-fabric">
+            <Num value={pull} step={0.05} min={0} max={2} unit="mm" onChange={setPull} />
+            {ownPull && (
+              <button
+                className="icon-btn"
+                aria-label="Use the fabric's pull compensation"
+                title={`Back to the starting value (${resetPullTo.toFixed(2)} mm)`}
+                onClick={resetPull}
+              >
+                <Undo2 size={13} />
+              </button>
+            )}
+          </div>
+          {pendingPull > 0 && (
+            <Btn
+              variant="subtle"
+              size="small"
+              title={`Puts ${pull.toFixed(2)} mm across satins and appliqués and ${fillPull.toFixed(2)} mm on each side of fills on the ${pendingPull} ${pendingPull === 1 ? "object" : "objects"} that differ; values set by hand stay (Undo restores them)`}
+              onClick={applyPull}
+            >
+              Use for all
+            </Btn>
+          )}
+        </div>
+      </Row>
+      <Row
         label="Preset"
-        title="Starting values for new satins and fills on this fabric — Ink/Stitch adds no pull compensation unless you calibrate the fabric"
+        title="Starting values for new satins, appliqués and fills on this fabric; the pull compensation above follows the fabric unless you set the design's own value"
       >
         <div className="mt-fabric">
           <SelectBox value={preset ?? "none"} onChange={(e) => setPreset(e.target.value as PresetSet | "none")}>
@@ -137,7 +208,8 @@ export function MaterialSection() {
         <p className="mt-effect">
           <Fabric size={12} /> {fabric.effect}
           {preset && ` · ${presetSummary(preset, doc.fabric)}`}
-          {calibrated && " · calibrated pull compensation for new objects"}
+          {!preset && ` · ${pull.toFixed(2)} mm pull compensation`}
+          {calibrated && !ownPull && " · calibrated pull compensation for new objects"}
           {weight.weight !== 40 && ` · spacing ×${(weight.spacing / 0.4).toFixed(2)} for ${weight.weight} wt`}
         </p>
         <dl className="mt-advice">
@@ -172,7 +244,7 @@ export function MaterialSection() {
   );
 }
 
-const satinsAndFills = (n: number) => `${n} ${n === 1 ? "satin or fill" : "satins and fills"}`;
+const satinsAndFills = (n: number) => `${n} ${n === 1 ? "satin, appliqué or fill" : "satins, appliqués and fills"}`;
 const handValues = (n: number) => `${n} ${n === 1 ? "value" : "values"} you set by hand`;
 
 /**

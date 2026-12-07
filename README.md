@@ -39,7 +39,7 @@ Under the hood is a fast stitch engine written in Rust. It's a port of the algor
 
 **Production tools.** These include knockdown stitches for towels and fleece, basting, and removing stitching hidden under other objects, with rules for what hides what, a preview on the canvas and per-object overrides. You can also optimise the stitch order for fewer jumps and colour changes, run test swatches, print job sheets and send a design straight to a machine on your network. Fabric presets set sensible density, underlay and pull compensation for you, and you can calibrate a fabric for your own setup by sewing and measuring one swatch.
 
-**Opens almost anything, exports DST.** Yes reads DST, PES, JEF, EXP, VP3, XXX, U01, SEW and 30 further formats (HUS, SHV, PCS, KSM, …). Every design leaves as DST; `.yes` projects and stitch-out videos are saved separately.
+**Opens almost anything, writes ten machine formats.** Yes reads DST, PES, JEF, EXP, VP3, XXX, U01, TBF, SEW and 30 further formats (HUS, SHV, PCS, KSM, …). Export writes DST (the default), PES, PEC, JEF, EXP, VP3, XXX, U01, TBF or SEW; `.yes` projects and stitch-out videos are saved separately.
 
 <table>
   <tr>
@@ -71,7 +71,7 @@ Under the hood is a fast stitch engine written in Rust. It's a port of the algor
 | [Lettering](docs/wiki/Lettering.md)                                     | Embroidery fonts, TTF/OTF fonts, text on an arc or a path            |
 | [Threads and colours](docs/wiki/Threads-and-Colours.md)                 | Thread charts, your own thread stash, gradients                      |
 | [Production tools](docs/wiki/Production-Tools.md)                       | Fabric, appliqué, knockdown, basting, optimising, test swatches      |
-| [Export and print](docs/wiki/Export-and-Print.md)                       | DST export, job sheets, videos                                      |
+| [Export and print](docs/wiki/Export-and-Print.md)                       | Machine-format export, job sheets, videos                           |
 | [Menu and command reference](docs/wiki/Reference-Menus.md)              | Every command, its shortcut and what it does                         |
 | [Panel reference](docs/wiki/Reference-Panels.md)                        | Every panel, tab, bar and dialog                                     |
 | [Stitch settings reference](docs/wiki/Reference-Stitch-Settings.md)     | The settings for each stitch type, method by method                  |

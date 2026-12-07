@@ -595,3 +595,75 @@
 .issue .lvl-info {
   color: var(--info-text);
 }
+
+/* Camera input for Auto-digitize: a still from the device camera, then the
+   same path as a chosen image. Above the dialog, below menus and toasts. */
+.dz-camera {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-dialog) + 5);
+  display: grid;
+  place-items: center;
+  padding: var(--sp-4);
+  background: var(--scrim);
+}
+.dz-camera-panel {
+  width: min(720px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--bg-3);
+  box-shadow: var(--shadow);
+}
+.dz-camera-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.dz-camera-head h3 {
+  margin: 0;
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-semibold);
+}
+.dz-camera-head .dialog-close {
+  margin-left: auto;
+}
+.dz-camera-video {
+  width: 100%;
+  max-height: min(56vh, 440px);
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  border-radius: var(--r-md);
+  background: var(--inverse);
+}
+.dz-camera-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+}
+.dz-camera-error {
+  margin: 0;
+  color: var(--danger-text);
+}
+@media (max-width: 760px) {
+  .dz-camera {
+    padding: 0;
+  }
+  .dz-camera-panel {
+    width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    border: 0;
+    border-radius: 0;
+    padding-top: calc(var(--sp-4) + env(safe-area-inset-top));
+    padding-bottom: calc(var(--sp-4) + env(safe-area-inset-bottom));
+  }
+  .dz-camera-video {
+    flex: 1;
+    max-height: none;
+  }
+}

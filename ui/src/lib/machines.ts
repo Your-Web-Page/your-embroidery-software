@@ -9,6 +9,7 @@
 
 import type { MachineSettings, PlanStats } from "../types";
 import { cutterOf, DEFAULT_CUT_OVER, type Cutter } from "./cuts";
+import { exportFormatInfo } from "./exportPolicy";
 
 export interface Frame {
   id: string;
@@ -610,6 +611,8 @@ export const INKSTITCH_DEFAULTS: MachineValues = {
   spm: 700,
   trimSeconds: 10,
   colorChangeSeconds: 10,
+  dstTrimJumps: 3,
+  dstTrimSize: 0.2,
 };
 
 /** Typical speed of a single-needle machine whose rated speed is unknown. */
@@ -632,6 +635,10 @@ export function profileValues(m: MachineProfile): MachineValues {
     spm: m.speed?.spm ?? TYPICAL_SPM,
     trimSeconds: multi ? 3 : 6,
     colorChangeSeconds: multi ? 4 : 40,
+    // Tajima-style commercial heads commonly expect a five-jump trim run; the
+    // single-needle machines use the interchange three-jump convention.
+    dstTrimJumps: m.brand === "Commercial" ? 5 : 3,
+    dstTrimSize: 0.2,
   };
 }
 
@@ -742,19 +749,70 @@ export function exportChecks(opts: {
   reach?: OvalReach;
   /** The machine's thread cutter and the trims it leaves uncut. */
   cuts?: { cutter: Cutter; uncut: number };
+  /** The machine format the file will be written in (DST, PES, …). */
+  format?: string;
+  /** The editor is still planning the design's stitches. */
+  planning?: boolean;
+  /** The last plan failed (the engine's message). */
+  planError?: string | null;
+  /** A dry run through the chosen writer failed (e.g. a PES limit). */
+  formatError?: string | null;
 }): ExportCheck[] {
   const { machine, frame, stats, hoop } = opts;
   const out: ExportCheck[] = [];
   if (!stats?.stitches) {
-    out.push({
-      id: "empty",
-      level: "error",
-      title: "No stitches",
-      detail: "The design has nothing to stitch yet.",
-    });
-    return out;
+    out.push(
+      opts.planning
+        ? {
+            id: "planning",
+            level: "ok",
+            title: "Planning stitches…",
+            detail: "The engine is working out the stitches; the checks will follow.",
+          }
+        : {
+            id: "empty",
+            level: "error",
+            title: "No stitches",
+            detail: "The design has nothing to stitch yet.",
+          },
+    );
   }
+  if (opts.planError) {
+    out.push({
+      id: "plan-error",
+      level: "error",
+      title: "The stitch plan failed",
+      detail: opts.planError,
+    });
+  }
+  if (!stats?.stitches) return out;
   const [w, h] = [stats.width, stats.height];
+  // The chosen file format against the machine's own list (the generic profile
+  // does not know one machine's formats).
+  if (opts.format && machine.id === "doc" && opts.format !== "dst") {
+    out.push({
+      id: "format-generic",
+      level: "warn",
+      title: `No machine selected for .${opts.format.toUpperCase()}`,
+      detail:
+        "The generic profile does not know which formats your machine reads. DST is read by nearly every machine; choose your machine, or check the file before sewing.",
+    });
+  } else if (opts.format && machine.id !== "doc" && !machine.formats.includes(opts.format)) {
+    out.push({
+      id: "format",
+      level: "warn",
+      title: `The ${machine.name} may not read .${opts.format.toUpperCase()}`,
+      detail: `It lists ${machine.formats.map((f) => `.${f.toUpperCase()}`).join(", ")}. DST is read by nearly every machine; pick one of the machine's formats unless you know it reads this one.`,
+    });
+  }
+  if (opts.formatError) {
+    out.push({
+      id: "format-writer",
+      level: "error",
+      title: "The chosen format cannot hold this design",
+      detail: `${opts.formatError} Choose another format, such as DST.`,
+    });
+  }
   // frame / field
   const area: Area =
     frame ??
@@ -861,11 +919,15 @@ export function exportChecks(opts: {
   };
   lim("stitches", "stitches", stats.stitches, machine.maxStitches);
   lim("colours", "colour changes", stats.colorChanges, machine.maxColorChanges);
-  out.push({
-    id: "nocolours",
-    level: "warn",
-    title: "No colours in the file",
-    detail: "The machine stops at every change; load the threads in the order listed below",
-  });
+  // The file's colour behaviour comes from the format table, not a guess:
+  // PES/JEF store a table colour, VP3/XXX/TBF the exact thread, DST/EXP/U01 none.
+  if (!opts.format || exportFormatInfo(opts.format).colors === "none") {
+    out.push({
+      id: "nocolours",
+      level: "warn",
+      title: "No colours in the file",
+      detail: "The machine stops at every change; load the threads in the order listed below",
+    });
+  }
   return out;
 }

@@ -6,10 +6,10 @@
 Yes. It's open source under the GPL-3.0-or-later, the same licence as Ink/Stitch, whose algorithms it builds on.
 
 **Which embroidery machines does it work with?**
-Designs leave Yes as **DST**, the common commercial format read by Tajima and most commercial machines, and by Brother, Janome, Melco, Pfaff, Singer, Barudan and others through their software or a USB stick. For files from elsewhere, Yes **imports** PES, PEC, JEF, EXP, VP3, XXX, U01, TBF, SEW and many more — only the export is limited to DST. See [Export and print](Export-and-Print.md).
+Designs leave Yes as **DST** by default, the common commercial format read by Tajima and most commercial machines, and by Brother, Janome, Melco, Pfaff, Singer, Barudan and others through their software or a USB stick. **Export** also writes PES, PEC, JEF, EXP, VP3, XXX, U01, TBF and SEW for machines that prefer their own file. For files from elsewhere, Yes **imports** every format it supports. See [Export and print](Export-and-Print.md).
 
 **Can I open my Ink/Stitch designs?**
-Yes. Ink/Stitch SVGs open with their stitch settings. Yes does not write SVG: every design export is DST.
+Yes. Ink/Stitch SVGs open with their stitch settings. Yes does not write SVG; **Export** writes machine files (DST, PES, PEC, JEF, EXP, VP3, XXX, U01, TBF and SEW).
 
 **Can I open embroidery files I bought?**
 Yes reads 40 machine formats. Machine files only contain stitches, not shapes, so you can recolour, resize a little, combine and re-export them. For real editing, **Path ▸ Convert ▸ Rebuild shapes from stitches…** turns the stitches back into editable shapes.
@@ -36,16 +36,16 @@ Machine files hold only stitches. Keep the `.yes` project. It keeps every shape,
 **My machine doesn't show the design, or rejects the file.**
 
 - Check that the design fits your machine's hoop. The Export dialog warns you if it doesn't.
-- The export is always DST. Check that your machine or its software reads DST; the Export dialog warns when the chosen machine profile says it does not.
-- DST stores no thread colours. The machine stops at every colour change; load the threads in the dialog's colour sequence. If your machine expects another format, import the DST into the software that came with it and save there.
+- Choose a format your machine or its software reads. DST is the default and the most widely read; PES, PEC, JEF, EXP, VP3, XXX, U01, TBF and SEW are in the Export dialog's **Format** list.
+- DST, EXP and U01 store no thread colours: the machine stops at every colour change, so load the threads in the dialog's colour sequence. PES, PEC, JEF and SEW store the nearest table colour; VP3, XXX and TBF store exact colours.
 - Choose the right machine in the Export dialog's **Machine** section, and check its stitch and colour-change limits.
 
 **The colours on my machine's screen are different.**
-DST stores no thread colours at all. The machine stops at every colour change and asks for the next thread; the Export dialog lists them in that order. Load the spool it asks for rather than expecting the screen to show your exact thread. The `.yes` project keeps the real threads for editing.
+It depends on the format. DST, EXP and U01 store no thread colours: the machine stops at every colour change and asks for the next thread, and the Export dialog lists them in that order. PES, PEC, JEF and SEW store the nearest colour in their maker's thread table. VP3, XXX and TBF store the exact colours. The `.yes` project keeps the real threads for editing.
 
 **The stitching puckers or the fabric shows through.**
 
-- Choose the right **Fabric** preset in the title bar. It sets density and underlay for that fabric. Pull compensation is off until you calibrate the fabric (next point), as in Ink/Stitch, or choose a fabric **Preset** with ready-made numbers (see [Production tools](Production-Tools.md#fabric-and-thread)).
+- Choose the right **Fabric** preset in the title bar. It sets density, underlay and the starting pull compensation for that fabric (Wilcom's values, on each side: 0.20 mm on cotton, 0.35 mm on T-shirts, 0.40 mm on fleece; a satin's setting is both sides together). Adjust it under **Design ▸ Fabric & thread ▸ Pull comp.**, or calibrate the fabric (next point) to measure your own (see [Production tools](Production-Tools.md#fabric-and-thread)).
 - Check the **Density map** (<kbd>Shift</kbd>+<kbd>D</kbd>) for areas that are too dense.
 - Use the recommended **backing** and **topping** (**Design ▸ Fabric & thread**).
 - **Calibrate the fabric** (the ruler button next to the fabric): sew one swatch, measure it, and new objects start from the pull compensation your setup needs (see [Production tools](Production-Tools.md#calibrate-a-fabric)).

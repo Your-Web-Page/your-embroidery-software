@@ -75,7 +75,7 @@ For borders, columns and lettering:
 | **S-stitch** | Short slanted stitches in an S rhythm, for a corded edge |
 | **Blanket**  | E-stitch / blanket stitch, for appliqué edges            |
 
-Satins have underlay (centre walk, contour, zig-zag), pull compensation and a width you set per point. **Path ▸ Convert** turns fills into satins, satins into centre lines and back again.
+Satins have underlay (centre walk, contour, zig-zag), pull compensation and a width you set per point. Pull compensation starts at your fabric's value for the satin, both sides together (**Design ▸ Fabric & thread**): adjust it per object here, or for the whole design there. A fill gets the each-side value. **Path ▸ Convert** turns fills into satins, satins into centre lines and back again.
 
 **3D satins.** The **3D** section of a satin's stitch options raises it off the fabric, in one of two ways from the Punch digitizing book:
 
@@ -83,6 +83,8 @@ Satins have underlay (centre walk, contour, zig-zag), pull compensation and a wi
 - **Layered**: 2 to 4 inner layers under the column, each 0.6 mm narrower than the next, so no stitch falls within 0.3 mm of one in the layer below. Only the narrowest layer has underlay. **Inner thread** sews the inner layers in another thread, for example polyester under a metallic: a colour change comes before the top layer. Under 6 mm wide the layers have no room to rise, and the Issues panel says so.
 
 The foam density, cap depth and layer step come from the NOVAstitch Designer fork. They are a starting point: check them on a test stitch-out.
+
+**Raised borders.** **Path ▸ Outlines & offsets…** gives its satin border the same **Relief** choices, so an edge round a design can be raised from layers or sewn over foam; the satin frame of **Border & frame** does too. Both make an ordinary satin, so its 3D settings are there to change afterwards.
 
 **Bisatin.** A column too wide for one stitch can be sewn as two columns half as wide: switch on **Bisatin** in its stitch options. The column's underlay goes down first. Then one half is sewn to the far end and the other half back to the start, with no trim between them. Each half has its own pull compensation, so they overlap in the middle and no gap opens. The Issues panel's _Satin too wide_ warning suggests it. Bisatin isn't in Ink/Stitch and doesn't combine with 3D. The idea comes from the NOVAstitch Designer fork.
 

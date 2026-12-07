@@ -48,7 +48,8 @@ export type UnderlayPreset = "auto" | "none" | "centre" | "edges" | "full";
 export interface FillToSatinOptions {
   /** Start and end at the first and last rung. */
   skipEndSection: boolean;
-  pullComp: number;
+  /** mm across the new satins; unset: the fabric's value. */
+  pullComp?: number;
   underlay: UnderlayPreset;
   /** none: remove fills and rungs · fills · all: keep fills and rungs · unused: keep the parts no rung crosses. */
   keep: "none" | "fills" | "all" | "unused";
@@ -77,7 +78,7 @@ export interface ConvertOptions {
 }
 
 export const DEFAULT_CONVERT: ConvertOptions = {
-  fillToSatin: { skipEndSection: false, pullComp: 0, underlay: "auto", keep: "unused" },
+  fillToSatin: { skipEndSection: false, underlay: "auto", keep: "unused" },
   fillToStroke: { deadEnd: 10, keepOriginal: false, closeGaps: false, output: "running" },
   satinToStroke: { keepSatin: false },
   satinToRails: { width: 3 },
@@ -230,7 +231,7 @@ export async function planFillToSatin(sel: DesignObject[], o: FillToSatinOptions
         f,
         r.satins.length > 1 ? `${f.name} satin ${i + 1}` : `${f.name} (satin)`,
         [railPath(s.rails[0]), railPath(s.rails[1]), ...s.rungs.map((g): SubPath => ({ closed: false, nodes: g.map((p) => ({ p })) }))],
-        satinStitch(f, { ...underlay, pullComp: o.pullComp }),
+        satinStitch(f, { ...underlay, ...(o.pullComp === undefined ? {} : { pullComp: o.pullComp }) }),
         group,
       ),
     );

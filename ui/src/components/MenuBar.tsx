@@ -262,7 +262,8 @@ export function Menu({
         ) : (
           <button
             key={i}
-            role="menuitem"
+            role={it.sub ? "menuitem" : it.checked == null ? "menuitem" : "menuitemcheckbox"}
+            aria-checked={it.checked == null ? undefined : it.checked}
             className={`menu-item ${it.sub ? "has-sub" : ""} ${openSub?.i === i ? "sub-open" : ""}`}
             disabled={it.disabled}
             title={it.disabled && it.disabledHint ? it.disabledHint : it.hint}

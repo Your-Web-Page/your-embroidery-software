@@ -7,6 +7,9 @@ import init, {
   exportSvg,
   importEmbroidery,
   importSvg,
+  readDst,
+  readDstRaw,
+  writeDst,
   outlineShapes,
   booleanShapes,
   shapeRegions,
@@ -16,7 +19,6 @@ import init, {
   convertShapes,
   readThreadList,
 } from "../wasm/pkg/yes_wasm.js";
-import { EXPORT_FORMAT } from "../lib/exportPolicy";
 
 type Req = { id: number; op: EngineOp; args: unknown[] };
 
@@ -74,13 +76,19 @@ const OPS = {
   readThreadList: json((_, a) => readThreadList(bytes(a, 0), s(a, 1))),
   optimize: json((e, a) => e.optimize(s(a, 0), opt(a, 1))),
   export: (e: StitchEngine, a: unknown[]): Out => {
-    const out = e.export(s(a, 0), EXPORT_FORMAT, opt(a, 1));
+    const out = e.export(s(a, 0), s(a, 1), opt(a, 2));
     return { result: out, transfer: [out.buffer] };
   },
-  machineColors: json((e, a) => e.machineColors(s(a, 0), EXPORT_FORMAT, opt(a, 1))),
+  machineColors: json((e, a) => e.machineColors(s(a, 0), s(a, 1), opt(a, 2))),
   importSvg: json((_, a) => importSvg(s(a, 0))),
   exportSvg: (_: StitchEngine, a: unknown[]): Out => ({ result: exportSvg(s(a, 0)) }),
   importEmbroidery: json((_, a) => importEmbroidery(bytes(a, 0), s(a, 1))),
+  readDst: json((_, a) => readDst(bytes(a, 0))),
+  readDstRaw: json((_, a) => readDstRaw(bytes(a, 0))),
+  writeDst: (_: StitchEngine, a: unknown[]): Out => {
+    const out = writeDst(s(a, 0), opt(a, 1));
+    return { result: out, transfer: [out.buffer] };
+  },
   digitize: json((_, a) => digitize(bytes(a, 0), s(a, 1))),
   digitizePreview: (_: StitchEngine, a: unknown[]): Out => {
     const r = digitizePreview(bytes(a, 0), s(a, 1)) as {

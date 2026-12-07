@@ -11,6 +11,7 @@ import { setGateOpen, takeDroppedFile } from "../lib/pendingDrop";
 import { cloudChangePassword, cloudLogin, cloudMe, cloudRegister, cloudServerUrl, setCloudServerUrl, signedIn, type CloudUser } from "../lib/cloud";
 import { storedCloudAccountKey } from "../lib/cloudAuth";
 import { cloudAutosaveAfterSignIn, cloudAutosaveForget } from "../lib/cloudSync";
+import { SAMPLE_TAB_RECENT_ID } from "../lib/recent";
 import { hydrateSettings } from "../lib/serverSettings";
 import { clearAutosave, flushAutosave, loadAutosave, setAutosaveOwner, useStore } from "../store";
 import { sampleDocument } from "../sample";
@@ -66,8 +67,10 @@ function restoreAccount(account: CloudUser): void {
   setAutosaveOwner(owner);
   // another account's cloud copy is not this one's
   cloudAutosaveForget();
-  const sample = { id: "sample", doc: sampleDocument(), dirty: false };
+  const sample = { id: "sample", doc: sampleDocument(), dirty: false, recentId: SAMPLE_TAB_RECENT_ID };
   useStore.getState().restoreTabs(restored ? restored.tabs : [sample], restored ? restored.active : sample.id);
+  // a sign-in is a new session: start at the start screen, with these designs open behind it
+  useStore.getState().set({ home: true });
   if (migrated) {
     flushAutosave();
     if (legacyOwner !== null) {

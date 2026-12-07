@@ -44,7 +44,7 @@ The bar at the top of the panel has three parts:
 | **Random length**                       | Varies stitch length by a percentage for a less mechanical look, with **Shuffle** for a new variation.                                                              |
 | **Gradient end**                        | Row spacing at the far end of the shape, for a density change across the fill. 0 turns it off.                                                                      |
 | **Even blend**                          | With a Gradient end, varies density rather than spacing so two opposite layers add up evenly.                                                                       |
-| **Pull comp.**                          | Extends each row at both ends by a fixed distance and a percentage of its length, countering fabric pull.                                                           |
+| **Pull comp.**                          | Extends each row at both ends by a fixed distance and a percentage of its length, countering fabric pull. Starts at the fabric's each-side value (Design ▸ Fabric & thread). |
 | **Travel stitch**                       | Length of hidden running stitches that travel inside the shape between sections.                                                                                    |
 | **Underpath**                           | Tatami only: travel inside the shape under rows sewn later instead of along the outline.                                                                            |
 | **Gap rows**                            | Tatami only: extra rows past the end of each section, so no gap opens on stretchy fabric. Always an even number.                                                    |
@@ -79,7 +79,7 @@ A satin column's geometry sets its width; a single-path satin also has a **Width
 | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | **Density**                         | Spacing presets: Open (0.6 mm), Normal (0.4 mm) and Dense (0.3 mm).                                                                       |
 | **Spacing**                         | Distance between side-to-side satin stitches; lower is denser and glossier.                                                               |
-| **Pull comp.** and **Pull comp. %** | Widen both sides by a fixed distance and by a share of the width, countering fabric pull.                                                 |
+| **Pull comp.** and **Pull comp. %** | Add the fixed distance across the satin, half on each side, and a share of the width, countering fabric pull. Starts at the fabric's value.                   |
 | **Split longer**                    | Splits stitches longer than this into parts so wide columns lie flat. 0 turns it off.                                                     |
 | **Short stitch**                    | On tight inner curves, shortens every other stitch by a percentage when neighbouring needle drops are closer than the distance threshold. |
 | **Push comp.**                      | Pulls the column's ends inwards slightly, since satin pushes the fabric outwards where it starts and ends.                                |
@@ -163,7 +163,7 @@ Appliqué is sewn in stages, each with its own section. **Free edge** skips the 
 | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | **Placement** | **Stitch length** and **Inset** — how far inside the edge the placement line sits, typically 1–1.5 mm.                                   |
 | **Tack-down** | **Stitch**, **Inset**, **Width** and **Spacing** — the stitch that holds the fabric before you trim it.                                  |
-| **Cover**     | **Stitch**, **Width**, **Spacing**, **Offset**, **Pull comp.**, **Underlay** and **Flip prongs** — the final edge that seals the fabric. |
+| **Cover**     | **Stitch**, **Width**, **Spacing**, **Offset**, **Pull comp.**, **Underlay** and **Flip prongs** — the final edge that seals the fabric. Pull comp. starts at the fabric's satin value. |
 
 **Machine stops** adds stops so you can trim, change thread or remove a hoop. See [Appliqué](Production-Tools.md) for the workflow.
 

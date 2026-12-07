@@ -1,9 +1,10 @@
-// Send to machine, inside Export: once the design is going out as DST the
+// Send to machine, inside Export: once the design has a machine file the
 // machine on the network is one click away. There is nothing to choose — the
-// address is found or typed, and Send puts the same DST Export writes onto the
-// machine over the controller's own protocol (port 222). The desktop app and
-// the Android app open the socket themselves; a hosted page uses the bridge on
-// a computer beside the machine (lib/machineLink).
+// address is found or typed, and Send puts the same file Export writes (in the
+// format chosen there) onto the machine over the controller's own protocol
+// (port 222). The desktop app and the Android app open the socket themselves;
+// a hosted page uses the bridge on a computer beside the machine
+// (lib/machineLink).
 
 import { CheckCircle2, Loader2, RefreshCw, Send, Terminal, WifiOff } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -27,7 +28,20 @@ function isAddress(text: string) {
   return /^\d{1,3}(\.\d{1,3}){3}$/.test(text) && text.split(".").every((part) => Number(part) <= 255);
 }
 
-export function SendToMachinePanel({ name, opts }: { name: string; opts: ExportOptions }) {
+export function SendToMachinePanel({
+  name,
+  opts,
+  format = "dst",
+  disabled = false,
+  disabledReason,
+}: {
+  name: string;
+  opts: ExportOptions;
+  format?: string;
+  /** The writer preflight failed: the same file would fail to send. */
+  disabled?: boolean;
+  disabledReason?: string;
+}) {
   const stitches = useStore((s) => s.plan?.stats.stitches ?? 0);
   const toast = useStore((s) => s.toast);
 
@@ -80,7 +94,7 @@ export function SendToMachinePanel({ name, opts }: { name: string; opts: ExportO
   }, [scan]);
 
   const host = ip.trim();
-  const canSend = !!stitches && transport !== null && transport !== "none" && !sending;
+  const canSend = !disabled && !!stitches && transport !== null && transport !== "none" && !sending;
 
   // Read what the machine holds as soon as it has an address: a file with this
   // name is found before sending, not after.
@@ -102,6 +116,7 @@ export function SendToMachinePanel({ name, opts }: { name: string; opts: ExportO
   }, [ip, name, transport, reload]);
 
   const send = async () => {
+    if (disabled) return;
     if (!isAddress(host)) {
       setError("Type the machine's address, like 192.168.2.43.");
       return;
@@ -111,7 +126,7 @@ export function SendToMachinePanel({ name, opts }: { name: string; opts: ExportO
     setResult(null);
     try {
       // the bytes Export would write, so what goes out is what was chosen
-      const bytes = await stitchFileBytes(useStore.getState().doc, opts);
+      const bytes = await stitchFileBytes(useStore.getState().doc, opts, format);
       // read the machine's list once more, so a name it holds is never reused
       let chosen = conflict ?? name;
       try {
@@ -160,7 +175,13 @@ export function SendToMachinePanel({ name, opts }: { name: string; opts: ExportO
           variant="primary"
           disabled={!canSend}
           onClick={() => void send()}
-          title={stitches ? `Send ${name} to the machine` : "This design has no stitches yet"}
+          title={
+            disabled
+              ? (disabledReason ?? "The chosen format cannot hold this design")
+              : stitches
+                ? `Send ${name} to the machine`
+                : "This design has no stitches yet"
+          }
         >
           {sending ? (
             <>

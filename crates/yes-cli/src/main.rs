@@ -39,16 +39,16 @@ fn load(path: &str) -> Result<Document, String> {
 
 fn save(doc: &Document, engine: &mut Engine, path: &str) -> Result<(), String> {
     let format = ext(path);
-    // One design export format, the same as the editor. Projects stay editable
-    // and are the other file this tool may write; imports can be any format.
+    // The same machine formats as the editor, plus editable projects; imports
+    // can be any format.
     if !writes(&format) {
-        return Err(format!("the command-line tool writes DST only (or .yes projects); .{format} is import-only"));
+        return Err(format!("the command-line tool cannot write .{format}; it writes DST, PES, PEC, JEF, EXP, VP3, XXX, U01, TBF and SEW, or .yes projects"));
     }
     let bytes = io::export(doc, engine, &format)?;
     std::fs::write(path, bytes).map_err(|e| format!("{path}: {e}"))
 }
 
-/// The files this tool may write: a DST export or an editable .yes project.
+/// The files this tool may write: a machine file or an editable .yes project.
 fn writes(format: &str) -> bool {
     io::can_write(format)
 }
@@ -142,13 +142,13 @@ fn run(args: Vec<String>) -> Result<(), String> {
         }
         Some("formats") => {
             for f in io::formats() {
-                // The tool reads every supported format and writes DST (or a .yes project).
+                // The tool reads every supported format and writes the machine formats (or a .yes project).
                 out!("{:<12} {:<28} {}{}", f.extension, f.name, if f.can_read { "read " } else { "     " }, if writes(&f.extension) { "write" } else { "" });
             }
         }
         _ => {
             eprintln!(
-                "yes{}\n\nUSAGE:\n  yes convert <in> <out>\n  yes info <file>\n  yes optimize <in> <out>\n  yes digitize <image> <out> [--colors N] [--width MM]\n  yes_formats",
+                "yes{}\n\nUSAGE:\n  yes convert <in> <out>\n  yes info <file>\n  yes optimize <in> <out>\n  yes digitize <image> <out> [--colors N] [--width MM]\n  yes formats",
                 env!("CARGO_PKG_VERSION")
             );
             return Err(String::new());
@@ -172,10 +172,11 @@ fn main() -> ExitCode {
 #[cfg(test)]
 mod tests {
     #[test]
-    fn writes_only_dst_and_projects() {
-        assert!(super::writes("dst"));
-        assert!(super::writes("yes"));
-        for other in ["json", "pes", "jef", "exp", "vp3", "xxx", "svg", "threadlist", "png"] {
+    fn writes_machine_formats_and_projects() {
+        for ext in ["dst", "pes", "pec", "jef", "exp", "vp3", "xxx", "u01", "tbf", "sew", "yes"] {
+            assert!(super::writes(ext), ".{ext} is a design export");
+        }
+        for other in ["json", "svg", "threadlist", "png", "hus", "csv"] {
             assert!(!super::writes(other), ".{other} must stay import-only");
         }
     }

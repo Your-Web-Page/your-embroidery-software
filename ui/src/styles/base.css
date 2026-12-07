@@ -56,6 +56,12 @@ input[type="range"]:focus-visible {
   }
 }
 
+/* boot.tsx sets this for one frame to make the window paint the whole page
+   again once its fonts are in (see there); it is only ever 0px or unset */
+body {
+  padding-right: var(--boot-repaint, 0px);
+}
+
 .app {
   display: grid;
   /* the window sets the width: a long bar scrolls or clips inside it rather

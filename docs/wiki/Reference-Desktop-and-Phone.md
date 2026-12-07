@@ -158,7 +158,7 @@ The desktop's Properties panel also has an **AI** tab. On a phone the AI is its 
 ## Files, dialogs and help
 
 - **Open, save and switch designs**: the desktop's design tabs and **File** menu; the phone's **Designs** drawer (open designs, **New design**, **Rename**, **Save**, **Close this design**, **Files**, **Yes Cloud**), opened by tapping the design's name; the **Save** icon and the **Export** button (on phones wider than 330 px; narrower phones export from **File** or the command sheet).
-- **Export**: **File ▸ Export embroidery…**, the title-bar **Export**, or the phone's **Export**. The dialog writes DST only and has the same pre-flight checks on both.
+- **Export**: **File ▸ Export embroidery…**, the title-bar **Export**, or the phone's **Export**. The dialog writes the chosen machine format (DST by default) and has the same pre-flight checks on both.
 - **Print**: **File ▸ Print / PDF…** on the desktop. On a phone the same command is in the command sheet and the sheet fills the screen.
 - **Preferences**: **Edit ▸ Preferences…** on the desktop; the same command in the phone's command sheet. The tabs are **Appearance**, **Editing**, **Export**, **Threads**, **Digitizer**, **Downloads**, **Files & data** and **Keyboard** in both.
 - **Dialogs**: Export, Print, Thread colours, History, Files, Yes Cloud, Digitizer, Hoop manager, Screen calibration, Licences and About open from the same commands in both. Dialogs are windows on the desktop; on a phone they fill the screen.

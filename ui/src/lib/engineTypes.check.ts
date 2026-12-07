@@ -36,7 +36,8 @@ export const engineTypesMatch = {
   densityField: ok<SameFields<Omit<U.DensityField, "cls"> & { class: unknown }, E.DensityField>>(),
   densityRamp: ok<SameFields<U.DensityRamp, E.DensityRamp>>(),
   densityStats: ok<SameFields<U.DensityStats, E.DensityStats>>(),
-  designOptions: ok<SameFields<U.DesignOptions, E.DesignOptions>>(),
+  // `fabricPullComp`: the design's pull compensation, which the editor puts on the objects' own settings (the engine reads those)
+  designOptions: ok<SameFields<U.DesignOptions, E.DesignOptions, "fabricPullComp">>(),
   ditherMethod: ok<SameUnion<U.DitherMethod, E.DitherMethod>>(),
   elementInfo: ok<SameFields<U.ElementInfo, E.ElementInfo>>(),
   fabric: ok<SameUnion<U.Fabric, E.Fabric>>(),
@@ -57,7 +58,8 @@ export const engineTypesMatch = {
   hoopShape: ok<SameUnion<U.HoopShape, E.HoopShape>>(),
   layeredOptions: ok<SameFields<U.LayeredOptions, E.LayeredOptions>>(),
   lockStyle: ok<SameUnion<U.LockStyle, E.LockStyle>>(),
-  machineSettings: ok<SameFields<U.MachineSettings, E.MachineSettings>>(),
+  // the editor's own: the DST trim profile, read when the design is exported to DST
+  machineSettings: ok<SameFields<U.MachineSettings, E.MachineSettings, "dstTrimJumps" | "dstTrimSize" | "dstTerminator" | "dstPad">>(),
   meanderPattern: ok<SameUnion<U.MeanderPattern, E.MeanderPattern>>(),
   meshNode: ok<SameFields<U.MeshNode, E.MeshNode>>(),
   motifKind: ok<SameUnion<U.MotifKind, E.MotifKind>>(),
@@ -84,7 +86,8 @@ export const engineTypesMatch = {
   threadSource: ok<SameFields<U.ThreadSource, E.ThreadSource>>(),
   transitionCurve: ok<SameUnion<U.TransitionCurve, E.TransitionCurve>>(),
   // the editor's own: reference pictures (never sent to the engine) and the layer groups' names and nesting
-  stitchDocument: ok<SameFields<U.StitchDocument, E.Document, "references" | "groupNames" | "groupParents">>(),
+  // the editor's own: reference pictures, layer groups, and the DST needle map (sidecar data, not stitches)
+  stitchDocument: ok<SameFields<U.StitchDocument, E.Document, "references" | "groupNames" | "groupParents" | "needles">>(),
   // the editor's own: the object's layer group, the lettering it belongs to, a line made by Auto-route, the digitiser's note
   designObject: ok<SameFields<U.DesignObject, E.Object, "group" | "text" | "routed" | "note">>(),
   pathNode: ok<SameFields<U.PathNode, E.Node>>(),

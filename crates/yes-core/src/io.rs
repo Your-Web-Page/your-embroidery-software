@@ -19,10 +19,12 @@ pub struct FormatDescriptor {
     pub machine: bool,
 }
 
-/// The formats this product may write: a DST design or an editable project.
-/// The engine keeps the other writers for internal round-trips and tests.
+/// The machine formats the editor and command line may write, plus the
+/// editable project. These are the writers that survive a write → read round
+/// trip in the engine's tests (see `crates/yes-core/tests/end_to_end.rs`).
+/// DST stays the default: it is the one every machine reads.
 pub fn can_write(extension: &str) -> bool {
-    matches!(extension, "dst" | "yes")
+    matches!(extension, "dst" | "pes" | "pec" | "jef" | "exp" | "vp3" | "xxx" | "u01" | "tbf" | "sew" | "yes")
 }
 
 pub fn formats() -> Vec<FormatDescriptor> {
@@ -30,9 +32,9 @@ pub fn formats() -> Vec<FormatDescriptor> {
         .iter()
         .map(|f| {
             let extension = f.extension.to_string();
-            // The editor and the command line export DST only. The other writers
-            // stay for tests and internal round-trips, but are not advertised.
-            let can_write = extension == "dst";
+            // The machine formats Export offers; read-only formats and the
+            // debug/thread-list dumps are not design exports.
+            let can_write = can_write(&extension) && extension != "yes";
             FormatDescriptor { extension, name: f.name.to_string(), can_read: f.can_read, can_write, machine: true }
         })
         .collect();
@@ -171,11 +173,37 @@ pub struct ExportOptions {
     pub y_repeats: u32,
     pub x_spacing: f64,
     pub y_spacing: f64,
+    /// DST trim profile: jumps in one trim sequence and their size (mm).
+    #[serde(default = "default_dst_trim_jumps")]
+    pub dst_trim_jumps: usize,
+    #[serde(default = "default_dst_trim_size")]
+    pub dst_trim_size: f64,
+    /// DST: append a Wilcom 0x1A terminator, and pad to a 512-byte boundary.
+    pub dst_terminator: bool,
+    pub dst_pad: bool,
+}
+
+fn default_dst_trim_jumps() -> usize {
+    3
+}
+
+fn default_dst_trim_size() -> f64 {
+    0.2
 }
 
 impl Default for ExportOptions {
     fn default() -> Self {
-        ExportOptions { pes_version: 1, x_repeats: 1, y_repeats: 1, x_spacing: 100.0, y_spacing: 100.0 }
+        ExportOptions {
+            pes_version: 1,
+            x_repeats: 1,
+            y_repeats: 1,
+            x_spacing: 100.0,
+            y_spacing: 100.0,
+            dst_trim_jumps: 3,
+            dst_trim_size: 0.2,
+            dst_terminator: false,
+            dst_pad: false,
+        }
     }
 }
 
@@ -200,7 +228,14 @@ pub fn export_plan(doc: &Document, engine: &mut Engine, opts: &ExportOptions) ->
 
 impl ExportOptions {
     fn write_options(&self) -> fmts::WriteOptions {
-        fmts::WriteOptions { pes_version: if self.pes_version == 6 { fmts::PesVersion::V6 } else { fmts::PesVersion::V1 }, ..Default::default() }
+        fmts::WriteOptions {
+            pes_version: if self.pes_version == 6 { fmts::PesVersion::V6 } else { fmts::PesVersion::V1 },
+            dst_trim_jumps: self.dst_trim_jumps,
+            dst_trim_size: self.dst_trim_size,
+            dst_terminator: self.dst_terminator,
+            dst_pad: self.dst_pad,
+            ..Default::default()
+        }
     }
 }
 

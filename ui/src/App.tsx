@@ -4,8 +4,9 @@ import { hideSelection, lockSelection, orderSelection, showAll, unlockAll } from
 import { DensityLegend } from "./components/DensityPanel";
 import { is2D, removeNodes, selectedGradient } from "./lib/gradient";
 import { TextEditorOverlay } from "./components/Lettering";
-import { Box, Mountain, PenTool, Scissors, Spline, Type, Upload } from "lucide-react";
-import { Digitize, StitchRunning } from "./icons/stitch";
+import { StartScreen } from "./components/StartScreen";
+import { Mountain, PenTool, Scissors, Type, Upload } from "lucide-react";
+import { Digitize } from "./icons/stitch";
 import { FluentProvider } from "@fluentui/react-components";
 import { useEffect, useMemo } from "react";
 import { Canvas } from "./canvas/Canvas";
@@ -38,6 +39,7 @@ import { averageSelectedNodes } from "./lib/nodeActions";
 import { pickLine, pickedLine } from "./lib/satinGuides";
 import { orientationLines, removeOrientationLine } from "./lib/satinSides";
 import { replaceObject } from "./lib/docEdit";
+import { finishedPieceTitle, VIEW_MODE_OPTIONS } from "./components/viewModeOptions";
 
 const TOOL_KEYS: Record<string, Tool> = {
   v: "select",
@@ -86,6 +88,24 @@ function useShortcuts() {
       }
       const mod = e.ctrlKey || e.metaKey;
       const k = e.key.toLowerCase();
+      // the start screen has no design to edit: only its own shortcuts work
+      if (s.home) {
+        if (mod && k === "n") {
+          e.preventDefault();
+          newDocument();
+        } else if (mod && k === "o") {
+          e.preventDefault();
+          void openDocument(true);
+        } else if (mod && k === "s") {
+          e.preventDefault();
+        } else if (mod && k === ",") {
+          e.preventDefault();
+          s.openSettings();
+        } else if (k === "?") {
+          s.setDialog("shortcuts");
+        }
+        return;
+      }
       if (mod && k === "g") {
         e.preventDefault();
         if (e.shiftKey) ungroupSelection();
@@ -231,41 +251,22 @@ export function ViewModes() {
   const finished = useStore((s) => s.finished);
   return (
     <div className="viewmodes" role="group" aria-label="View mode">
-      <button
-        className={`icon-btn ${mode === "vector" ? "on" : ""}`}
-        aria-label="Vector view"
-        aria-pressed={mode === "vector"}
-        title="Vector view (1) — clean shapes and outlines for drawing and editing"
-        onClick={() => set("vector")}
-      >
-        <Spline size={15} />
-      </button>
-      <button
-        className={`icon-btn ${mode === "stitch" ? "on" : ""}`}
-        aria-label="Stitch view"
-        aria-pressed={mode === "stitch"}
-        title="Stitch view (2) — individual stitch paths, needle points and stitch direction"
-        onClick={() => set("stitch")}
-      >
-        <StitchRunning size={15} />
-      </button>
-      <button
-        className={`icon-btn ${mode === "realistic" ? "on" : ""}`}
-        aria-label="Realistic view"
-        aria-pressed={mode === "realistic"}
-        title="Realistic view (3) — simulated thread sheen and fabric texture"
-        onClick={() => set("realistic")}
-      >
-        <Box size={15} />
-      </button>
+      {VIEW_MODE_OPTIONS.map(({ id, number, label, icon: Icon, hint }) => (
+        <button
+          key={id}
+          className={`icon-btn ${mode === id ? "on" : ""}`}
+          aria-label={label}
+          aria-pressed={mode === id}
+          title={`${label} (${number}) — ${hint}`}
+          onClick={() => set(id)}
+        >
+          <Icon size={15} />
+        </button>
+      ))}
       <span className="vsep" />
       <button
         className={`icon-btn ${finished ? "on" : ""}`}
-        title={
-          mode === "vector"
-            ? "Finished piece (4) — switch to Stitch or Realistic view to use it"
-            : "Finished piece (4) — hides the jump threads you snip by hand and the basting you pull out, as the piece looks when done"
-        }
+        title={finishedPieceTitle(mode)}
         aria-pressed={finished}
         disabled={mode === "vector"}
         onClick={() => useStore.getState().set({ finished: !finished })}
@@ -286,7 +287,7 @@ export function EmptyHint() {
   return (
     <div className="empty-hint">
       <div className="empty-title">Start a design</div>
-      {/* a phone hides the tool button while this hint is up, so it starts from the cards */}
+      {/* a phone hides the canvas tools menu while this hint is up, so it starts from the cards */}
       <div className="empty-lede">
         {narrow
           ? "Start from a picture, an embroidery file or a drawing — or drop a file here."
@@ -296,14 +297,14 @@ export function EmptyHint() {
         {narrow && (
           <button className="card" onClick={() => useStore.getState().setTool("pen")}>
             <PenTool size={18} />
-            <b>Draw</b>Sketch a path with the pen — every tool waits in the tool button.
+            <b>Draw</b>Sketch a path with the pen — the other tools are then in the canvas menu beside the zoom.
           </button>
         )}
         <button className="card" onClick={() => setDialog("digitize")}>
           <Digitize size={18} />
           <b>Auto-digitize</b>Turn a logo or picture into stitches.
         </button>
-        <button className="card" onClick={importFile}>
+        <button className="card" onClick={() => void importFile()}>
           <Upload size={18} />
           <b>Import</b>Open an SVG or embroidery file (PES, DST, JEF, EXP, VP3…).
         </button>
@@ -353,6 +354,7 @@ export function Toasts() {
 export default function App() {
   const theme = useStore((s) => s.theme);
   const showTabs = useStore((s) => s.tabs.length > 1);
+  const home = useStore((s) => s.home);
   useShortcuts();
   const accent = useStore((s) => s.prefs.accent);
   const fluentTheme = useMemo(() => getFluentTheme(theme, accent), [theme, accent]);
@@ -413,7 +415,7 @@ export default function App() {
     <div className="mstage">
       <Canvas />
       <TextEditorOverlay />
-      <ViewModes />
+      {!narrow && <ViewModes />}
       <DensityLegend />
       <PlanningIndicator />
       <EmptyHint />
@@ -421,7 +423,14 @@ export default function App() {
   );
   return (
     <FluentProvider theme={fluentTheme} style={{ height: "100%" }}>
-      {narrow ? (
+      {home ? (
+        <div className="app start-app">
+          <StartScreen />
+          <Dialogs />
+          <Toasts />
+          <TooltipHost />
+        </div>
+      ) : narrow ? (
         <div className="app mobile">
           <MobileShell
             canvas={

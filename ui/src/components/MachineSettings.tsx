@@ -165,6 +165,31 @@ export function MachineSettings() {
         </Row>
       </Section>
       <Section
+        title="DST file"
+        hint="DST has no trim command: a trim is a short run of jumps that returns to the same point. Different Tajima models expect different runs, so this profile is saved with the design and used for every DST export."
+      >
+        <Row label="Trim jumps" title="The run of jumps the machine reads as a trim; three is the interchange convention, some Tajima models trim on five.">
+          <SelectBox value={String(m.dstTrimJumps ?? 3)} onChange={(e) => up({ dstTrimJumps: Number(e.target.value) })}>
+            <option value="3">3 jumps — standard</option>
+            <option value="5">5 jumps — Tajima profile</option>
+            <option value="7">7 jumps</option>
+            <option value="9">9 jumps</option>
+          </SelectBox>
+        </Row>
+        <Row
+          label="Trim jump size"
+          title="Each jump in the trim run moves this far and returns. The run always nets zero, so the next stitch starts where it should."
+        >
+          <Num value={m.dstTrimSize ?? 0.2} unit="mm" step={0.1} min={0.1} max={2} onChange={(v) => up({ dstTrimSize: v })} />
+        </Row>
+        <Row label="Wilcom terminator" title="Append 0x1A after the DST end record: some transfer tools and older machines expect it.">
+          <Toggle on={!!m.dstTerminator} onChange={(v) => up({ dstTerminator: v })} />
+        </Row>
+        <Row label="Pad to 512 bytes" title="Zero-pad after the end record to a full 512-byte block for transfer tools that expect fixed-size files.">
+          <Toggle on={!!m.dstPad} onChange={(v) => up({ dstPad: v })} />
+        </Row>
+      </Section>
+      <Section
         title="Time estimates"
         hint="The rated top speed: dense designs with short stitches run slower. A one-needle machine waits for you to rethread at every colour change."
       >

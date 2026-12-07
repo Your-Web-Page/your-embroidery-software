@@ -32,6 +32,8 @@ mod u01;
 mod vp3;
 mod xxx;
 
+pub use dst::{inspect as inspect_dst, raw_records as dst_raw_records, DstHeader, DstInspection};
+
 pub use color::{delta_e76, nearest_index, red_mean_distance, srgb_to_lab};
 
 /// Stitch command bits used in [`Stitch::flags`].
@@ -451,7 +453,7 @@ pub fn machine_colors(p: &Pattern, f: Format, opts: &WriteOptions) -> Vec<Machin
 }
 
 /// Options for [`write_with_options`].
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone)]
 pub struct WriteOptions {
     /// PES version (default: 1, as Ink/Stitch).
     pub pes_version: PesVersion,
@@ -461,6 +463,32 @@ pub struct WriteOptions {
     pub long_stitch_as_jumps: bool,
     /// JEF header date as `YYYYMMDDHHMMSS`. Default: current UTC time (fixed date on wasm).
     pub date: Option<String>,
+    /// DST: jumps in a trim sequence (odd, 3–9; default 3). Three is the
+    /// interchange convention; some Tajima models trim on five.
+    pub dst_trim_jumps: usize,
+    /// DST: size of each trim jump (mm; default 0.2). The sequence starts and
+    /// ends at the stitch position, so it only asks the machine to cut.
+    pub dst_trim_size: f64,
+    /// DST: append the Wilcom-style `0x1A` byte after the end record.
+    pub dst_terminator: bool,
+    /// DST: pad after the end record with zero bytes to a 512-byte boundary.
+    /// Readers stop at the end record; this is for transfer tools that expect
+    /// fixed-size blocks.
+    pub dst_pad: bool,
+}
+
+impl Default for WriteOptions {
+    fn default() -> Self {
+        WriteOptions {
+            pes_version: PesVersion::V1,
+            long_stitch_as_jumps: false,
+            date: None,
+            dst_trim_jumps: 3,
+            dst_trim_size: 0.2,
+            dst_terminator: false,
+            dst_pad: false,
+        }
+    }
 }
 
 /// Encode `p` into the given format.

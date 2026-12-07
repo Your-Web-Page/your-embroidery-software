@@ -3,23 +3,11 @@
 // `layered` block). The stitches come from the core (stitches/foam.rs,
 // stitches/layered3d.rs).
 
+import { defaultFoam, defaultLayered, FOAM_DENSITY_FACTOR, FOAM_MAX_CONTOUR_PASSES, LAYERED3D_MAX_LAYERS, LAYERED3D_MIN_LAYERS } from "../lib/relief";
 import type { DesignObject, FoamOptions, LayeredOptions, SatinParams } from "../types";
 import type { StitchPatch } from "../store";
 import { useStore } from "../store";
 import { Num, Row, Section, Toggle, SelectBox } from "./ui";
-
-/** Contour passes over foam: 1 by default, 2 at most. */
-export const FOAM_MAX_CONTOUR_PASSES = 2;
-/** "40–50 % heavier" (Punch), read as density: 0.40 → 0.28 mm. */
-export const FOAM_DENSITY_FACTOR = 1.45;
-/** Inner layers of a layered 3D: 2 to 4. */
-export const LAYERED3D_MIN_LAYERS = 2;
-export const LAYERED3D_MAX_LAYERS = 4;
-/** Each inner layer this much narrower than the next, both sides together (0.3 mm a side). */
-export const LAYERED3D_SHRINK = 0.6;
-
-export const defaultFoam = (): FoamOptions => ({ contourPasses: 1, densityFactor: FOAM_DENSITY_FACTOR, caps: true });
-export const defaultLayered = (): LayeredOptions => ({ layers: LAYERED3D_MIN_LAYERS, underlayZigzagSpacing: 3, shrinkPerLayer: LAYERED3D_SHRINK });
 
 type Mode = "none" | "foam" | "layered";
 const modeOf = (st: SatinParams): Mode => (st.foam ? "foam" : st.layered ? "layered" : "none");

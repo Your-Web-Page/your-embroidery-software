@@ -64,8 +64,8 @@ fn every_machine_format_roundtrips() {
     let mut e = Engine::new();
     let n = e.plan(&d).stats(800.0, 6.0, 12.0).stitches;
     for f in io::formats().into_iter().filter(|f| f.machine && f.can_read) {
-        // `formats()` advertises DST as the only product export, but the import
-        // round-trip still exercises every machine writer the engine has (HUS is read-only).
+        // every machine writer the engine advertises is exercised, and every
+        // read-only format is skipped by the "not supported" arm.
         let bytes = match io::export(&d, &mut e, &f.extension) {
             Ok(bytes) => bytes,
             Err(err) if err.contains("not supported") => continue,
@@ -82,15 +82,19 @@ fn every_machine_format_roundtrips() {
 }
 
 #[test]
-fn only_dst_and_projects_are_writable() {
-    assert!(io::can_write("dst") && io::can_write("yes"));
-    assert!(!io::can_write("json") && !io::can_write("pes") && !io::can_write("svg"));
+fn machine_formats_are_writable() {
+    for extension in ["dst", "pes", "pec", "jef", "exp", "vp3", "xxx", "u01", "tbf", "sew"] {
+        assert!(io::can_write(extension), "{} is a design export", extension);
+    }
+    assert!(io::can_write("yes"));
+    assert!(!io::can_write("json") && !io::can_write("svg") && !io::can_write("hus") && !io::can_write("csv"));
     let formats = io::formats();
     for f in &formats {
-        let expected = f.extension == "dst" || f.extension == "yes";
+        let expected = f.extension == "yes" || (f.can_read && io::can_write(&f.extension) && f.extension != "yes");
         assert_eq!(f.can_write, expected, ".{} write flag", f.extension);
     }
-    assert!(!formats.iter().any(|f| f.machine && f.can_write && f.extension != "dst"));
+    assert!(formats.iter().any(|f| f.machine && f.can_write && f.extension == "pes"));
+    assert!(!formats.iter().any(|f| f.machine && f.can_write && f.extension == "hus"));
 }
 
 #[test]

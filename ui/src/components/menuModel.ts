@@ -39,6 +39,7 @@ import {
   Gauge,
   Grid2x2Check,
   Group,
+  House,
   ImagePlus,
   Import,
   Link2,
@@ -154,6 +155,7 @@ import type { Tool, ViewMode } from "../types";
 import { CONVERSIONS, openConvert } from "./ConvertTools";
 import { openKnockdown } from "./KnockdownDialog";
 import { openHoopSplit } from "./HoopSplitDialog";
+import { setSmartEditOpeningTool } from "./SmartEditDialog";
 import { openRoute } from "./RouteDialog";
 import { runCutwork } from "./CutworkPanel";
 import { EFFECTS, lineAsFillGuide, openEffect, pathCommand, simplifySelectionForStitching } from "./ShapeEffects";
@@ -290,6 +292,8 @@ export function buildMenus(): Record<string, MenuItem[]> {
 
   return {
     File: [
+      { label: "Start screen", icon: House, run: () => useStore.getState().showStart(), hint: "Recent designs, and ways to start or open one" },
+      "-",
       { label: "New design", icon: FilePlus, kbd: `${mod}N`, run: newDocument, hint: "Start a blank design in the default hoop" },
       { label: "Open…", icon: FolderOpen, kbd: `${mod}O`, run: openDocument, hint: "Open a saved .yes project or embroidery file" },
       { label: "Load sample design", icon: Mountain, run: loadSample, hint: "Open the mountain badge example to explore stitch settings" },
@@ -323,7 +327,13 @@ export function buildMenus(): Record<string, MenuItem[]> {
         icon: FileDown,
         kbd: `${mod}E`,
         run: () => s.setDialog("export"),
-        hint: "Export the design as a DST stitch file for your machine",
+        hint: "Export the design as a stitch file for your machine",
+      },
+      {
+        label: "DST workshop…",
+        icon: Gauge,
+        run: () => s.setDialog("dstworkshop"),
+        hint: "Edit the machine records themselves: trim profiles, stitch-level changes, needles, preflight, playback and file comparison",
       },
       {
         label: "Export each group as ZIP…",
@@ -331,6 +341,22 @@ export function buildMenus(): Record<string, MenuItem[]> {
         run: () => s.setDialog("groupexport"),
         disabled: !s.doc.objects.length,
         hint: "One DST per group — each hoop section of a divided design becomes its own file in a ZIP",
+        disabledHint: "Draw or open a design first",
+      },
+      {
+        label: "Batch export formats…",
+        icon: FileArchive,
+        run: () => s.setDialog("batchexport"),
+        disabled: !s.doc.objects.length,
+        hint: "Write one design to several machine formats at once and save them together in a ZIP",
+        disabledHint: "Draw or open a design first",
+      },
+      {
+        label: "Customer mockup…",
+        icon: ImagePlus,
+        run: () => s.setDialog("mockup"),
+        disabled: !s.doc.objects.length,
+        hint: "Place a realistic preview of the design on a garment photo or the built-in shirt, then save a PNG",
         disabledHint: "Draw or open a design first",
       },
       {
@@ -356,7 +382,7 @@ export function buildMenus(): Record<string, MenuItem[]> {
         label: "History…",
         icon: HistoryIcon,
         run: () => s.setDialog("history"),
-        hint: "Every change since the design opened, with what each one did — click a step to go back to it",
+        hint: "Every change in this editing session — click a step to restore it, or compare its stitches and colours with the design as it is now",
       },
       "-",
       {
@@ -732,6 +758,51 @@ export function buildMenus(): Record<string, MenuItem[]> {
         ],
       },
     ],
+    Create: [
+      {
+        label: "Monogram library…",
+        icon: Tag,
+        run: () => s.setDialog("monogram"),
+        hint: "Add one to three editable initials in a classic layout with an ornament frame",
+      },
+      {
+        label: "Border & frame…",
+        icon: PatchBorder,
+        run: () => s.setDialog("border"),
+        hint: "Generate a satin frame, leafy wreath, scrollwork, geometric edge or scalloped border around the design",
+      },
+      {
+        label: "Quilting designer…",
+        icon: DensityMap,
+        run: () => s.setDialog("quilt"),
+        hint: "Add echo quilting lines or a meander fill inside a selected shape",
+      },
+      {
+        label: "In-the-hoop project…",
+        icon: Hoop,
+        run: () => s.setDialog("ith"),
+        hint: "Start a bag tag, bookmark, key fob, coaster or luggage tag with placement, tack-down, hardware marks and a finishing rim",
+      },
+      {
+        label: "Photo stitch…",
+        icon: ImagePlus,
+        run: () => s.setDialog("photo"),
+        hint: "Turn a photograph into a bounded thread mosaic with one fill per colour",
+      },
+      "-",
+      {
+        label: "Lettering & logo styles…",
+        icon: Tag,
+        run: () => s.setDialog("styles"),
+        hint: "Save a stitching and thread recipe from a finished logo, then apply it to repeat orders",
+      },
+      {
+        label: "Fabric presets & compensation…",
+        icon: Ruler,
+        run: () => showDesign(),
+        hint: "Choose knit, towel, cap, leather or another fabric and start new objects from its density, underlay and pull compensation",
+      },
+    ],
     Path: [
       {
         label: "Effects",
@@ -889,6 +960,22 @@ export function buildMenus(): Record<string, MenuItem[]> {
         disabledHint: "Select one or more closed shapes first",
       },
       {
+        label: "Appliqué cutting file…",
+        icon: Scissors,
+        run: () => s.setDialog("appliquecut"),
+        disabled: !s.doc.objects.some((o) => o.stitch.type === "applique"),
+        hint: "Export the appliqué fabric pieces as SVG or DXF cut files for Cricut, Silhouette and other cutters",
+        disabledHint: "Make an appliqué first — this writes the fabric piece, not the placement or cover stitches",
+      },
+      {
+        label: "Specialty stitching…",
+        icon: Sparkles,
+        run: () => s.setDialog("specialty"),
+        disabled: !hasSel,
+        hint: "Chenille and moss surface textures, plus placement guides for sequin, cording and boring devices",
+        disabledHint: "Select one or more objects first",
+      },
+      {
         label: "Knockdown…",
         icon: Knockdown,
         run: () => openKnockdown(),
@@ -1004,6 +1091,39 @@ export function buildMenus(): Record<string, MenuItem[]> {
           const n = cleanupDocument(s.commit, s.doc);
           s.toast(n ? `Removed ${n} tiny or empty object${n > 1 ? "s" : ""}` : "Nothing to clean up — no tiny or empty objects found");
         },
+      },
+      {
+        label: "Reduce stitch count…",
+        icon: Gauge,
+        run: () => {
+          setSmartEditOpeningTool("reduce");
+          s.setDialog("smartedit");
+        },
+        disabled: !s.doc.objects.some((o) => o.stitch.type === "fill" || o.stitch.type === "satin" || o.stitch.type === "applique"),
+        hint: "Make dense fills and satins sparser and preview the exact stitch saving before applying it",
+        disabledHint: "Add a fill, satin or appliqué object first",
+      },
+      {
+        label: "Fix tiny objects…",
+        icon: Scaling,
+        run: () => {
+          setSmartEditOpeningTool("tiny");
+          s.setDialog("smartedit");
+        },
+        disabled: !s.doc.objects.length,
+        hint: "Enlarge objects too small to stitch cleanly about their centres, or remove empty shapes",
+        disabledHint: "Draw or open a design first",
+      },
+      {
+        label: "Cap design mode…",
+        icon: Ruler,
+        run: () => {
+          setSmartEditOpeningTool("cap");
+          s.setDialog("smartedit");
+        },
+        disabled: !hasSel,
+        hint: "Pre-distort selected shapes for the curved crown of a cap and adjust them for pile",
+        disabledHint: "Select the objects to compensate first",
       },
       { label: "Troubleshoot…", run: () => showIssues(), hint: "Open the Issues tab to review and fix anything that could sew poorly" },
     ],

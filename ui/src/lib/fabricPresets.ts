@@ -1,22 +1,33 @@
-// Fabric presets: per-fabric starting values the user can switch on for a
-// design. Without one (the default) new objects start from Ink/Stitch's
-// values: no pull compensation unless the fabric is calibrated.
+// Fabric presets and pull compensation: what new satins, appliqués and fills start from
+// on each fabric, and the values a design can put on the ones it already has.
 //
-//   Yes       Yes's values before 0.2.1: satins with centre-walk and
-//               automatic underlay and 0.2 mm pull compensation, tatami with
-//               0.4 mm rows and 3 mm stitches; the fabric adds pull
-//               compensation on stretchy and pile fabrics (from published
-//               digitizing guidance: T-shirt knit 0.35 mm, fleece 0.4 mm in
-//               total on a satin).
-//   NOVAstitch  the presets of the NOVAstitch Designer fork
-//               (effepol/NOVAstitch-designer, module e): pull compensation
-//               1 mm on knit and piqué, 0.5 mm on fleece; fills reach 0.4 mm
-//               under their neighbours on stretchy fabrics and caps, 0.2 mm on
-//               the others; contour underlay (0.5 mm in) on satins 2 mm and
-//               wider.
+// Pull compensation is extra width sewn into a shape so the thread's pull
+// does not make it finish narrower than drawn. Every fabric has a starting
+// value (FABRIC_PULL, mm on each side): Wilcom EmbroideryStudio's published
+// table gives 0.20 mm for cotton and drills, 0.35 mm for T-shirts and
+// 0.40 mm for fleece and jumpers; the fabrics it does not list take the usual
+// digitizing ranges (stable wovens 0.2, piqué 0.3–0.5, pile 0.4–0.45,
+// delicate sheers 0.15, leather and vinyl none). A satin's pull compensation
+// is both sides together, so its starting value is twice that; a fill's is
+// each side, the unit a fill's own pull compensation uses. A design can adjust
+// the value for itself (Design ▸ Fabric & thread ▸ Pull comp.); a fabric
+// calibration is the starting value otherwise, and its expand is added to the
+// preset's overlap.
 //
-// A fabric calibration still wins: its measured pull compensation replaces
-// the preset's, and its expand is added to the preset's overlap.
+//   Fabric defaults  the fabric's starting pull compensation, and automatic
+//                    underlay where fills are wide enough
+//   Yes              Yes's values before 0.2.1: centre-walk and automatic
+//                    underlay on satins, tatami rows 0.4 mm apart, and its
+//                    own pull compensation per fabric (0.2 mm on satins plus
+//                    more on stretchy and pile fabrics, from published
+//                    guidance: T-shirt knit 0.35 mm, fleece 0.4 mm)
+//   NOVAstitch       the presets of the NOVAstitch Designer fork
+//                    (effepol/NOVAstitch-designer, module e): pull
+//                    compensation 1 mm on knit and piqué, 0.5 mm on fleece,
+//                    none on the others; fills reach 0.4 mm under their
+//                    neighbours on stretchy fabrics and caps, 0.2 mm on the
+//                    others; contour underlay (0.5 mm in) on satins 2 mm and
+//                    wider.
 //
 // Settings set by hand stay: an edit in the stitch panels records the value
 // in the object's `handEdited`, and putting a preset or a calibration on the
@@ -34,13 +45,13 @@ export type PresetSet = "yes" | "nova";
 export const PRESET_SETS: { id: PresetSet | "none"; label: string; hint: string }[] = [
   {
     id: "none",
-    label: "Ink/Stitch (no compensation)",
-    hint: "Matches Ink/Stitch's stitch output — no pull compensation unless you calibrate the fabric; new fills get automatic underlay where they're wide enough",
+    label: "Fabric defaults",
+    hint: "Wilcom's starting pull compensation for the fabric, and automatic underlay where fills are wide enough",
   },
   {
     id: "yes",
-    label: "Yes",
-    hint: "Earlier defaults — centre-walk underlay on satins, 0.4 mm fill rows, and more pull compensation on stretchy and thick fabrics",
+    label: "Yes (older)",
+    hint: "Earlier defaults — centre-walk underlay on satins and 0.4 mm fill rows, with its own pull compensation",
   },
   {
     id: "nova",
@@ -49,7 +60,38 @@ export const PRESET_SETS: { id: PresetSet | "none"; label: string; hint: string 
   },
 ];
 
-/** Yes: pull compensation the fabric added to satins (on top of 0.2 mm) and fills (mm). */
+/**
+ * Wilcom EmbroideryStudio's starting pull compensation per fabric, mm on each
+ * side: 0.20 mm for cotton and drills, 0.35 mm for T-shirts, 0.40 mm for
+ * fleece and jumpers, 0.2–0.3 mm for lettering. The fabrics it does not list
+ * take the usual digitizing ranges: stable wovens and canvas 0.2, piqué 0.35,
+ * pile 0.4–0.45; organza and silk 0.15 (delicate, little body); leather and
+ * vinyl none, as every needle hole shows and extra width tears them. A satin's
+ * own setting is both sides together (twice this); a fill's is each side.
+ */
+export const FABRIC_PULL: Record<Fabric, number> = {
+  cotton: 0.2,
+  polyester: 0.2,
+  denim: 0.2,
+  knit: 0.35,
+  sheer: 0.15,
+  felt: 0.2,
+  towel: 0.45,
+  cap: 0.4,
+  fleece: 0.4,
+  pique: 0.35,
+  leather: 0,
+  canvas: 0.2,
+  silk: 0.15,
+};
+
+/** What a fill's pull compensation is, each side, for a satin's width added both sides together. */
+const perSide = (mm: number) => +(mm / 2).toFixed(3);
+const clampPull = (mm: number) => Math.max(0, Math.min(2, mm));
+const YES_SATIN = { centerWalk: true, underlayAuto: true, contourInset: 0.4, zigzagUnderlayInset: 0.6 };
+const YES_TATAMI = { rowSpacing: 0.4, maxStitchLength: 3, underlayInset: 0.3, underlayStitchLength: 3, underlayAuto: true };
+
+/** Yes: pull compensation the fabric added to satins (on top of 0.2 mm, both sides together) and fills (each side, mm). */
 const YES_PULL: Record<Fabric, number> = {
   cotton: 0,
   polyester: 0.1,
@@ -65,10 +107,8 @@ const YES_PULL: Record<Fabric, number> = {
   canvas: 0,
   silk: 0,
 };
-const YES_SATIN = { centerWalk: true, underlayAuto: true, contourInset: 0.4, zigzagUnderlayInset: 0.6 };
-const YES_TATAMI = { rowSpacing: 0.4, maxStitchLength: 3, underlayInset: 0.3, underlayStitchLength: 3, underlayAuto: true };
 
-/** NOVAstitch: pull compensation (satins and fills) and fill overlap (mm). */
+/** NOVAstitch: pull compensation (mm across a satin; fills get the same each side) and fill overlap (mm). */
 const NOVA: Record<Fabric, { pull: number; overlap: number }> = {
   cotton: { pull: 0, overlap: 0.2 },
   polyester: { pull: 0, overlap: 0.2 },
@@ -97,6 +137,48 @@ const INK_FILL: Record<string, unknown> = { ...INK_TATAMI, ...YES_NEW_FILL, expa
 
 export const presetSetOf = (doc: Pick<StitchDocument, "options">): PresetSet | undefined => doc.options?.presetSet;
 
+/** The design's own pull compensation (mm across a satin), when it was set. */
+export function ownPullComp(doc: Pick<StitchDocument, "options">): number | undefined {
+  const v = doc.options?.fabricPullComp;
+  return typeof v === "number" && Number.isFinite(v) ? clampPull(v) : undefined;
+}
+
+/** The fabric's (or preset's) starting pull compensation: the satin's total, the fill's each side. */
+function startingPullFor(set: PresetSet | undefined, fabric: Fabric): { satin: number; fill: number } {
+  if (set === "nova") return { satin: NOVA[fabric].pull, fill: NOVA[fabric].pull };
+  if (set === "yes") {
+    const extra = YES_PULL[fabric];
+    return { satin: +(0.2 + extra).toFixed(2), fill: extra };
+  }
+  const side = FABRIC_PULL[fabric];
+  return { satin: +(side * 2).toFixed(2), fill: side };
+}
+
+/** The design's starting pull compensation: the satin's total, the fill's each side. */
+export function startingPull(doc: Pick<StitchDocument, "options" | "fabric">): { satin: number; fill: number } {
+  return startingPullFor(presetSetOf(doc), doc.fabric);
+}
+
+/**
+ * The pull compensation new satins, appliqués and fills start from: the design's own
+ * value, else the fabric calibration's, else the fabric's (or preset's)
+ * starting value. The satin's is across its width; the fill's is each side.
+ */
+export function pullDefaults(doc: Pick<StitchDocument, "options" | "fabric">, calibrated: Calibrated): { satin: number; fill: number } {
+  const own = ownPullComp(doc);
+  if (own !== undefined) return { satin: own, fill: perSide(own) };
+  const start = startingPull(doc);
+  return { satin: calibrated.satin?.pullComp ?? start.satin, fill: calibrated.fill?.pullComp ?? start.fill };
+}
+
+/** `cal` without its pull compensation: the design's own value replaces it. */
+function withoutPull<T extends { pullComp?: number }>(cal: T | undefined): T | undefined {
+  if (!cal) return cal;
+  const { pullComp: _p, ...rest } = cal;
+  void _p;
+  return rest as T;
+}
+
 const isTatami = (st: StitchParams) => st.type === "fill" && (st.method ?? "tatami") === "tatami" && !st.gradient && !st.ramp;
 
 /** The settings a preset may set on this stitch (none on lines, appliqué …). */
@@ -106,37 +188,37 @@ function presetKeysOf(st: StitchParams): readonly string[] {
   return [];
 }
 
-/** What a preset gives an object with this stitch (a satin by its width): only the settings it sets. */
-export function presetValues(set: PresetSet | undefined, fabric: Fabric, st: StitchParams): Record<string, unknown> {
-  if (!set) return {};
+/**
+ * What a preset gives an object with this stitch (a satin by its width): only
+ * the settings it sets. The pull compensation is the caller's (the design's,
+ * a calibration's or the fabric's): `pulls.satin` is across a satin,
+ * `pulls.fill` each side.
+ */
+export function presetValues(set: PresetSet | undefined, fabric: Fabric, st: StitchParams, pulls = startingPullFor(set, fabric)): Record<string, unknown> {
   if (st.type === "satin") {
-    if (set === "yes") return { ...YES_SATIN, pullComp: +(0.2 + YES_PULL[fabric]).toFixed(2) };
-    return { pullComp: NOVA[fabric].pull, contourInset: 0.5, contourUnderlay: st.width >= NOVA_CONTOUR_FROM };
+    const preset = set === "yes" ? YES_SATIN : set === "nova" ? { contourInset: 0.5, contourUnderlay: st.width >= NOVA_CONTOUR_FROM } : {};
+    return { ...preset, pullComp: pulls.satin };
   }
   if (st.type === "fill") {
-    const tatami = isTatami(st);
-    if (set === "yes") return { ...(tatami ? YES_TATAMI : {}), pullComp: YES_PULL[fabric] };
-    return { pullComp: NOVA[fabric].pull, expand: NOVA[fabric].overlap };
+    const preset = set === "yes" ? (isTatami(st) ? YES_TATAMI : {}) : set === "nova" ? { expand: NOVA[fabric].overlap } : {};
+    return { ...preset, pullComp: pulls.fill };
   }
   return {};
 }
 
 /** In a few words, what the preset does on this fabric. */
 export function presetSummary(set: PresetSet | undefined, fabric: Fabric): string {
-  if (set === "yes") {
-    const extra = YES_PULL[fabric];
-    return `Yes preset: ${(0.2 + extra).toFixed(2)} mm pull compensation on satins${extra ? `, ${extra.toFixed(2)} mm on fills` : ""}, centre-walk underlay, 0.4 mm fill rows`;
-  }
+  if (set === "yes") return "Yes preset: centre-walk underlay, 0.4 mm fill rows";
   if (set === "nova") {
     const n = NOVA[fabric];
-    return `NOVAstitch preset: ${n.pull ? `${n.pull} mm pull compensation, ` : "no pull compensation, "}fills reach ${n.overlap} mm under their neighbours, contour underlay on satins from ${NOVA_CONTOUR_FROM} mm`;
+    return `NOVAstitch preset: fills reach ${n.overlap} mm under their neighbours, contour underlay on satins from ${NOVA_CONTOUR_FROM} mm`;
   }
   return "";
 }
 
-type Calibrated = { satin?: Partial<SatinParams>; fill?: Partial<FillParams> };
+type Calibrated = { satin?: Partial<SatinParams>; fill?: Partial<FillParams>; applique?: { pullComp: number } };
 
-/** The calibration on top of a preset's values: its pull compensation replaces the preset's, its expand adds to the overlap. */
+/** The calibration's other values on top of the preset's (its pull compensation is already in `pulls`); its expand adds to the overlap. */
 function withCalibration(v: Record<string, unknown>, cal: Partial<SatinParams> | Partial<FillParams> | undefined): Record<string, unknown> {
   if (!cal) return v;
   const out: Record<string, unknown> = { ...v, ...cal };
@@ -145,25 +227,29 @@ function withCalibration(v: Record<string, unknown>, cal: Partial<SatinParams> |
   return out;
 }
 
-/** What new satins and fills start from: the preset in force, then the fabric's calibration. */
+/** What new satins, appliqués and fills start from: the fabric's (or preset's) pull compensation, the design's own or the calibration's, and the preset's other values. */
 export function newObjectDefaults(doc: Pick<StitchDocument, "options" | "fabric">, calibrated: Calibrated): Calibrated {
   const set = presetSetOf(doc);
-  const satin = withCalibration(presetValues(set, doc.fabric, { type: "satin", ...INK_SATIN, width: 3 } as StitchParams), calibrated.satin);
-  const fill = withCalibration(presetValues(set, doc.fabric, { type: "fill", method: "tatami" } as StitchParams), calibrated.fill);
-  return {
-    ...(Object.keys(satin).length ? { satin: satin as Partial<SatinParams> } : {}),
-    ...(Object.keys(fill).length ? { fill: fill as Partial<FillParams> } : {}),
-  };
+  const pulls = pullDefaults(doc, calibrated);
+  // the design's own value replaces the calibration's
+  const cal = ownPullComp(doc) !== undefined ? { satin: withoutPull(calibrated.satin), fill: withoutPull(calibrated.fill) } : calibrated;
+  const satin = withCalibration(presetValues(set, doc.fabric, { type: "satin", ...INK_SATIN, width: 3 } as StitchParams, pulls), cal.satin);
+  const fill = withCalibration(presetValues(set, doc.fabric, { type: "fill", method: "tatami" } as StitchParams, pulls), cal.fill);
+  return { satin: satin as Partial<SatinParams>, fill: fill as Partial<FillParams>, applique: { pullComp: pulls.satin } };
 }
 
 type Values = Record<string, unknown>;
 
-/** The settings an object should hold under the preset in force (calibration on top); null: none for its stitch. */
+/** The settings an object should hold under the preset in force (calibration on top); null: none for its stitch. An appliqué cover takes the pull compensation only. */
 export function presetTarget(doc: Pick<StitchDocument, "options" | "fabric">, st: StitchParams, calibrated: Calibrated): Values | null {
+  if (st.type === "applique") return { pullComp: pullDefaults(doc, calibrated).satin };
   const keys = presetKeysOf(st);
   if (!keys.length) return null;
   const base = st.type === "satin" ? INK : INK_FILL;
-  const v = withCalibration(presetValues(presetSetOf(doc), doc.fabric, st), st.type === "satin" ? calibrated.satin : calibrated.fill);
+  const pulls = pullDefaults(doc, calibrated);
+  const own = ownPullComp(doc) !== undefined;
+  const cal = own ? withoutPull(st.type === "satin" ? calibrated.satin : calibrated.fill) : st.type === "satin" ? calibrated.satin : calibrated.fill;
+  const v = withCalibration(presetValues(presetSetOf(doc), doc.fabric, st, pulls), cal);
   const out: Values = {};
   for (const k of keys) out[k] = k in v ? v[k] : base[k];
   // the calibration's push compensation on satins
@@ -174,7 +260,7 @@ export function presetTarget(doc: Pick<StitchDocument, "options" | "fabric">, st
 /** `o` with the values its stitch holds for `keys` recorded as set by hand (the settings a preset or calibration may set; others aren't recorded). */
 export function byHand(o: DesignObject, keys: Iterable<string>): DesignObject {
   // the preset's settings, and the calibration's push compensation on satins
-  const own = o.stitch.type === "satin" ? [...SATIN_KEYS, "pushComp"] : presetKeysOf(o.stitch);
+  const own = o.stitch.type === "satin" ? [...SATIN_KEYS, "pushComp"] : o.stitch.type === "applique" ? ["pullComp"] : presetKeysOf(o.stitch);
   const st = o.stitch as unknown as Values;
   const add = [...keys].filter((k) => own.includes(k) && ["number", "boolean"].includes(typeof st[k]));
   if (!add.length) return o;
@@ -228,9 +314,9 @@ export interface PresetOptions {
 }
 
 /**
- * What putting the preset (calibration on top) on the design's unlocked satins
- * and fills changes: per object the values it gets and the records it loses,
- * and how many values set by hand stay as they are.
+ * What putting the preset (calibration on top) on the design's unlocked
+ * satins, appliqués and fills changes: per object the values it gets and the
+ * records it loses, and how many values set by hand stay as they are.
  */
 export function presetUpdates(doc: StitchDocument, calibrated: Calibrated, opts: PresetOptions = {}) {
   const changes = new Map<string, { values: Values; cleared: string[] }>();
@@ -239,7 +325,7 @@ export function presetUpdates(doc: StitchDocument, calibrated: Calibrated, opts:
     let t = presetTarget(doc, o.stitch, calibrated);
     if (o.locked || !t) continue;
     if (opts.calibrationOnly) {
-      const cal: Values = (o.stitch.type === "satin" ? calibrated.satin : calibrated.fill) ?? {};
+      const cal: Values = (o.stitch.type === "satin" || o.stitch.type === "applique" ? calibrated.satin : calibrated.fill) ?? {};
       t = Object.fromEntries(Object.entries(t).filter(([k]) => k in cal));
     }
     const hand = handEditedKeys(o).filter((k) => k in t);
@@ -255,12 +341,12 @@ export function presetUpdates(doc: StitchDocument, calibrated: Calibrated, opts:
   return { changes, kept };
 }
 
-/** The satins and fills in the design that don't hold the preset's values (with the calibration on top), the values set by hand aside unless `opts` says. */
+/** The satins, appliqués and fills in the design that don't hold the preset's values (with the calibration on top), the values set by hand aside unless `opts` says. */
 export function objectsOffPreset(doc: StitchDocument, calibrated: Calibrated, opts: PresetOptions = {}): string[] {
   return [...presetUpdates(doc, calibrated, opts).changes.keys()];
 }
 
-/** Every unlocked satin and fill given the preset's values (Ink/Stitch's where it sets none), the calibration on top; the values set by hand stay unless `opts` says. */
+/** Every unlocked satin, appliqué and fill given the preset's values (Ink/Stitch's where it sets none), the calibration on top; the values set by hand stay unless `opts` says. */
 export function applyPresetToObjects(doc: StitchDocument, calibrated: Calibrated, opts: PresetOptions = {}): StitchDocument {
   const { changes } = presetUpdates(doc, calibrated, opts);
   if (!changes.size) return doc;
@@ -278,6 +364,51 @@ export function applyPresetToObjects(doc: StitchDocument, calibrated: Calibrated
         : next;
     }),
   };
+}
+
+/** The satins, appliqués and fills in the design whose pull compensation differs from the design's value (calibration on top); locked ones and, unless `resetHandEdits`, values set by hand stay out. */
+export function pullUpdates(doc: StitchDocument, calibrated: Calibrated, opts: { resetHandEdits?: boolean } = {}): string[] {
+  const t = pullDefaults(doc, calibrated);
+  const wantOf = (st: StitchParams) => (st.type === "satin" || st.type === "applique" ? t.satin : st.type === "fill" ? t.fill : undefined);
+  return doc.objects
+    .filter((o) => {
+      if (o.locked) return false;
+      const want = wantOf(o.stitch);
+      if (typeof want !== "number") return false;
+      if (same((o.stitch as { pullComp?: number }).pullComp, want)) return false;
+      return !!opts.resetHandEdits || !handEditedKeys(o).includes("pullComp");
+    })
+    .map((o) => o.id);
+}
+
+/** The design's pull compensation put on its satins, appliqués and fills, one undo step; values set by hand stay unless `resetHandEdits`. */
+export function applyPullComp(doc: StitchDocument, calibrated: Calibrated, opts: { resetHandEdits?: boolean } = {}): StitchDocument {
+  const ids = new Set(pullUpdates(doc, calibrated, opts));
+  if (!ids.size) return doc;
+  const t = pullDefaults(doc, calibrated);
+  return {
+    ...doc,
+    objects: doc.objects.map((o) => {
+      if (!ids.has(o.id)) return o;
+      const want = o.stitch.type === "fill" ? t.fill : t.satin;
+      return withRecord(
+        { ...o, stitch: { ...o.stitch, pullComp: want } as StitchParams },
+        handEditedKeys(o).filter((k) => k !== "pullComp"),
+      );
+    }),
+  };
+}
+
+/** `objs` with the design's pull compensation on its satins, appliqués and fills (objects the engine makes: lettering, the digitizer). */
+export function withPullComp<T extends DesignObject>(objs: T[], doc: Pick<StitchDocument, "options" | "fabric">, calibrated: Calibrated): T[] {
+  const t = pullDefaults(doc, calibrated);
+  return objs.map((o) =>
+    o.stitch.type === "satin" || o.stitch.type === "applique"
+      ? { ...o, stitch: { ...o.stitch, pullComp: t.satin } }
+      : o.stitch.type === "fill"
+        ? { ...o, stitch: { ...o.stitch, pullComp: t.fill } }
+        : o,
+  );
 }
 
 /** The objects `ids` with their settings set by hand (`keys` of them, else all) back to the preset's values, no longer recorded. */

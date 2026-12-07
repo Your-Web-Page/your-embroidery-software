@@ -1,5 +1,6 @@
+import { useRef } from "react";
 import { Button as FluentButton } from "@fluentui/react-components";
-import { MoveHorizontal, Route, SlidersHorizontal } from "lucide-react";
+import { House, MoveHorizontal, Route, SlidersHorizontal } from "lucide-react";
 import {
   Digitize,
   Fabric as FabricIcon,
@@ -67,12 +68,30 @@ export function TitleBar() {
   const tabCount = useStore((s) => s.tabs.length);
   const hoops = useHoopList();
   const hoopIdx = hoopIndex(doc.hoop);
+  // a title-bar edit settles on blur, so its recent row is updated once, not per key
+  const nameAtFocus = useRef(doc.name);
+  const tabAtFocus = useRef(useStore.getState().activeTab);
   return (
     <div className="titlebar">
+      <button className="icon-btn home-btn" title="Start screen — recent designs" aria-label="Start screen" onClick={() => useStore.getState().showStart()}>
+        <House size={15} />
+      </button>
       <input
         className="docname"
         value={doc.name}
         onChange={(e) => useStore.getState().liveUpdate((d) => ({ ...d, name: e.target.value }))}
+        onFocus={() => {
+          const s = useStore.getState();
+          nameAtFocus.current = s.doc.name;
+          tabAtFocus.current = s.activeTab;
+        }}
+        onBlur={() => {
+          const s = useStore.getState();
+          if (s.activeTab === tabAtFocus.current) s.renameTab(s.activeTab, s.doc.name, nameAtFocus.current);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") e.currentTarget.blur();
+        }}
         spellCheck={false}
         aria-label="Design name"
         title="Design name — used as the default file name when saving and exporting"
@@ -136,7 +155,7 @@ export function TitleBar() {
         appearance="primary"
         size="small"
         onClick={() => setDialog("export")}
-        title="Run pre-flight checks and export a DST stitch file for your embroidery machine"
+        title="Run pre-flight checks and export a stitch file for your embroidery machine"
       >
         Export
       </FluentButton>
@@ -443,7 +462,7 @@ export function ToolRail() {
         ),
       )}
       <div className="grp-sep" />
-      <button className="icon-btn" aria-label="Import" title="Import SVG artwork, an embroidery file or a picture" onClick={importFile}>
+      <button className="icon-btn" aria-label="Import" title="Import SVG artwork, an embroidery file or a picture" onClick={() => void importFile()}>
         <Import size={17} />
       </button>
       <button className="icon-btn" aria-label="Auto-digitize" title="Auto-digitize a picture into embroidery stitches" onClick={() => setDialog("digitize")}>

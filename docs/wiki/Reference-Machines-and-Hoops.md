@@ -18,7 +18,7 @@ Choose it under **Design ▸ Machine ▸ Preset**, or in the **Machine** list of
 - the **frames** sold for it, each a button that makes that frame the design hoop,
 - notes on the model and the file names it expects.
 
-**Edited** and **Reset** appear when you change a value a preset set. Reset puts that preset's values back. The preset stores stitch-out settings, not the hoop: the hoop stays the design's, and picking a machine in Export changes the machine's settings, not the frame or the DST output. Use the machine's frame buttons, or **Design ▸ Hoop**, to change that.
+**Edited** and **Reset** appear when you change a value a preset set. Reset puts that preset's values back. The preset stores stitch-out settings, not the hoop: the hoop stays the design's, and picking a machine in Export changes the machine's settings, not the frame or the format you choose in Export. Use the machine's frame buttons, or **Design ▸ Hoop**, to change that.
 
 ### The presets
 
@@ -47,7 +47,7 @@ Under **Design ▸ Stitch-out**:
 
 **Time estimates** uses the speed, trim time and colour-change time in its own section. A one-needle machine waits for you to rethread, so its colour-change time is longer.
 
-The machine file itself is a DST written by the Export dialog, which also checks the design against the machine's field, stitch count and colour-change limits. See [Export and print](Export-and-Print.md).
+The machine file is written by the Export dialog in the format you choose (DST by default), and the dialog also checks the design against the machine's field, stitch count and colour-change limits. See [Export and print](Export-and-Print.md).
 
 ## The hoop
 

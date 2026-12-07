@@ -4,6 +4,7 @@
 use js_sys::{Float32Array, Object, Reflect, Uint32Array, Uint8Array};
 use wasm_bindgen::prelude::*;
 use yes_core::{io, optimize, svg, threads, Document, Engine};
+use yes_formats as fmts;
 
 fn err<E: std::fmt::Display>(e: E) -> JsValue {
     JsValue::from_str(&e.to_string())
@@ -397,6 +398,128 @@ pub fn export_svg(doc_json: &str) -> Result<String, JsValue> {
 pub fn import_embroidery(bytes: &[u8], filename: &str) -> Result<String, JsValue> {
     let doc = io::import(bytes, Some(filename)).map_err(err)?;
     to_json(&doc)
+}
+
+fn rgb_from_hex(s: &str) -> [u8; 3] {
+    let h = s.trim().trim_start_matches('#');
+    if h.len() < 6 || !h.is_ascii() {
+        return [0, 0, 0];
+    }
+    let v = u32::from_str_radix(&h[..6], 16).unwrap_or(0);
+    [(v >> 16) as u8, (v >> 8) as u8, v as u8]
+}
+
+/// Read the exact logical records of a DST plus its header and damage report.
+/// Returns JSON `{ pattern: { name, stitches: [{x,y,flags}], threads }, inspection }`.
+#[wasm_bindgen(js_name = readDst)]
+pub fn read_dst(bytes: &[u8]) -> Result<String, JsValue> {
+    let pattern = fmts::read(bytes, fmts::Format::Dst).map_err(err)?;
+    let inspection = fmts::inspect_dst(bytes);
+    let stitches: Vec<serde_json::Value> = pattern.stitches.iter().map(|s| serde_json::json!({ "x": s.x, "y": s.y, "flags": s.flags })).collect();
+    let threads: Vec<serde_json::Value> = pattern
+        .threads
+        .iter()
+        .map(|t| {
+            serde_json::json!({
+                "color": t.hex(),
+                "name": t.name,
+                "code": t.code,
+                "brand": t.brand,
+            })
+        })
+        .collect();
+    let h = &inspection.header;
+    let header = serde_json::json!({
+        "label": h.label,
+        "stitchCount": h.stitch_count,
+        "colorChanges": h.color_changes,
+        "plusX": h.plus_x,
+        "minusX": h.minus_x,
+        "plusY": h.plus_y,
+        "minusY": h.minus_y,
+        "ax": h.ax,
+        "ay": h.ay,
+    });
+    let inspection = serde_json::json!({
+        "header": header,
+        "headerBytes": inspection.header_bytes,
+        "actualRecords": inspection.actual_records,
+        "colorChanges": inspection.color_changes,
+        "hasEnd": inspection.has_end,
+        "trailingBytes": inspection.trailing_bytes,
+        "actualMinX": inspection.actual_min_x,
+        "actualMinY": inspection.actual_min_y,
+        "actualMaxX": inspection.actual_max_x,
+        "actualMaxY": inspection.actual_max_y,
+        "warnings": inspection.warnings,
+    });
+    Ok(serde_json::json!({ "pattern": { "name": pattern.name, "stitches": stitches, "threads": threads }, "inspection": inspection }).to_string())
+}
+
+/// The file's actual 3-byte records in millimetres, before trim runs are folded
+/// into logical trim commands. Used by the DST compare view.
+#[wasm_bindgen(js_name = readDstRaw)]
+pub fn read_dst_raw(bytes: &[u8]) -> String {
+    let records: Vec<serde_json::Value> = fmts::dst_raw_records(bytes).iter().map(|s| serde_json::json!({ "x": s.x, "y": s.y, "flags": s.flags })).collect();
+    serde_json::Value::Array(records).to_string()
+}
+
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+struct DstWriteOptions {
+    trim_jumps: usize,
+    trim_size: f64,
+    terminator: bool,
+    pad: bool,
+}
+
+impl Default for DstWriteOptions {
+    fn default() -> Self {
+        DstWriteOptions { trim_jumps: 3, trim_size: 0.2, terminator: false, pad: false }
+    }
+}
+
+/// Write raw DST records with the requested trim profile and end padding.
+/// `pattern_json` has `{name, stitches: [{x,y,flags}], threads: [{color,name,code,brand}]}`.
+#[wasm_bindgen(js_name = writeDst)]
+pub fn write_dst(pattern_json: &str, opts_json: &str) -> Result<Uint8Array, JsValue> {
+    #[derive(serde::Deserialize)]
+    struct P {
+        #[serde(default)]
+        name: String,
+        stitches: Vec<S>,
+        #[serde(default)]
+        threads: Vec<T>,
+    }
+    #[derive(serde::Deserialize)]
+    struct S {
+        x: f64,
+        y: f64,
+        #[serde(default)]
+        flags: u8,
+    }
+    #[derive(serde::Deserialize)]
+    struct T {
+        #[serde(default)]
+        color: String,
+        #[serde(default)]
+        name: String,
+        #[serde(default)]
+        code: String,
+        #[serde(default)]
+        brand: String,
+    }
+    let p: P = serde_json::from_str(pattern_json).map_err(err)?;
+    let o: DstWriteOptions = if opts_json.trim().is_empty() { DstWriteOptions::default() } else { serde_json::from_str(opts_json).map_err(err)? };
+    let pattern = fmts::Pattern {
+        name: p.name,
+        stitches: p.stitches.into_iter().map(|s| fmts::Stitch { x: s.x, y: s.y, flags: s.flags }).collect(),
+        threads: p.threads.into_iter().map(|t| fmts::Thread { rgb: rgb_from_hex(&t.color), name: t.name, code: t.code, brand: t.brand }).collect(),
+    };
+    let options =
+        fmts::WriteOptions { dst_trim_jumps: o.trim_jumps, dst_trim_size: o.trim_size, dst_terminator: o.terminator, dst_pad: o.pad, ..Default::default() };
+    let bytes = fmts::write_with_options(&pattern, fmts::Format::Dst, &options).map_err(err)?;
+    Ok(Uint8Array::from(&bytes[..]))
 }
 
 /// List supported formats as JSON.

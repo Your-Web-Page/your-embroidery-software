@@ -80,6 +80,8 @@ export function Num({
   min,
   max,
   digits = 2,
+  live = false,
+  disabled = false,
 }: {
   value: number;
   onChange: (v: number) => void;
@@ -88,6 +90,9 @@ export function Num({
   min?: number;
   max?: number;
   digits?: number;
+  /** Call onChange as the user types, not only on blur (for draft editors). */
+  live?: boolean;
+  disabled?: boolean;
 }) {
   const fmt = (v: number) => (Number.isFinite(v) ? String(+v.toFixed(digits)) : "");
   const [text, setText] = useState(fmt(value));
@@ -108,6 +113,7 @@ export function Num({
     <div className="num">
       <input
         value={text}
+        disabled={disabled}
         onFocus={(e) => {
           setFocus(true);
           e.currentTarget.select();
@@ -116,7 +122,16 @@ export function Num({
           setFocus(false);
           commit(e.currentTarget.value);
         }}
-        onChange={(e) => setText(e.target.value)}
+        onChange={(e) => {
+          const t = e.target.value;
+          setText(t);
+          if (!live) return;
+          let v = parseFloat(t.replace(",", "."));
+          if (!Number.isFinite(v)) return;
+          if (min != null) v = Math.max(min, v);
+          if (max != null) v = Math.min(max, v);
+          onChange(v);
+        }}
         onKeyDown={(e) => {
           if (e.key === "Enter") (e.target as HTMLInputElement).blur();
           if (e.key === "ArrowUp" || e.key === "ArrowDown") {

@@ -18,6 +18,25 @@
 .mt-fabric .icon-btn.on {
   border-color: var(--accent);
 }
+/* the pull field and its reset keep their width; Use for all sits below them
+   so the number stays readable however many objects differ */
+.mt-pull {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--sp-1);
+  width: 100%;
+}
+.mt-pull .mt-fabric {
+  flex: none;
+}
+.mt-pull .num {
+  flex: none;
+  width: 76px;
+}
+.mt-pull .btn {
+  align-self: flex-start;
+}
 .cal-top {
   display: flex;
   align-items: flex-start;

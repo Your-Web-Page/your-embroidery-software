@@ -30,7 +30,7 @@ The dialog has eight tabs. It stays open while you change settings, so you can s
 
 | Setting             | What it does                                                                                                                                                                                           |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Format**          | **.DST** — the only export format. This row is a reminder, not a choice                                                                                                                                 |
+| **Format**          | **DST** is the default; Export also writes PES, PEC, JEF, EXP, VP3, XXX, U01, TBF and SEW. This row is a reminder, not a choice; choose the format in the Export dialog                                      |
 | **Default machine** | The machine new designs start with. Each design keeps its own in **Design ▸ Machine**; picking a machine in the Export dialog updates the current design                                               |
 | **Hoop**            | The frame new designs start in, from that machine's frames. **Default (100 × 100 mm)** if none is chosen                                                                                               |
 

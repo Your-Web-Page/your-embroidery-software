@@ -1,6 +1,6 @@
 // The open designs, files and the cloud account: one drawer from the design's
 // name in the top bar.
-import { FolderOpen, Pencil, Plus, Save, X } from "lucide-react";
+import { FolderOpen, House, Pencil, Plus, Save, X } from "lucide-react";
 import { useState } from "react";
 import { newDesign, saveDocument } from "../../lib/actions";
 import { useScrollHint } from "../../lib/useScrollHint";
@@ -60,6 +60,9 @@ export function DocumentsSheet({ onClose }: { onClose: () => void }) {
           </button>
         ))}
         <div className="mchips wide">
+          <button className="mchip" onClick={() => leave(() => st.showStart())} title="Recent designs, and ways to start or open one">
+            <House size={15} /> Start screen
+          </button>
           <button
             className="mchip"
             onClick={() => {

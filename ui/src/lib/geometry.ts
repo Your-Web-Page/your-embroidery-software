@@ -21,7 +21,7 @@ export const uid = (p = "o") => `${p}${Date.now().toString(36)}${Math.random().t
 export const defaultRunning = (): RunningParams => ({ ...INK_RUNNING });
 
 /** Per-fabric starting numbers for new objects (fabric calibration); set once by the app. */
-let fabricDefaults: () => { satin?: Partial<SatinParams>; fill?: Partial<FillParams> } = () => ({});
+let fabricDefaults: () => { satin?: Partial<SatinParams>; fill?: Partial<FillParams>; applique?: { pullComp: number } } = () => ({});
 export const setFabricDefaults = (f: typeof fabricDefaults) => {
   fabricDefaults = f;
 };
@@ -61,8 +61,8 @@ export const defaultApplique = (): AppliqueParams => ({
   coverSpacing: 0.4,
   coverOffset: 0,
   coverUnderlay: true,
-  // no pull compensation unless a fabric calibration gives one
-  pullComp: 0,
+  // the fabric's pull compensation (a satin's, across the cover)
+  pullComp: fabricDefaults().applique?.pullComp ?? 0,
   flip: false,
   stops: true,
 });

@@ -81,10 +81,13 @@ export function cloudAutosaveStart(localEditedAt: number): void {
       if (Number.isFinite(remote) && remote <= (record ? Math.max(record.editedAt, localEditedAt) : localEditedAt)) return;
       if (!mayReplaceLocal()) return;
       const bytes = await cloudDownload(found);
+      // At launch the start screen stays up; the design joins its table as open.
+      const stayOnStart = useStore.getState().home;
       if (!(await openDocumentBytes(found.filename || `${found.title}.yes`, bytes))) return;
       useStore.getState().setDialog(null);
       claimCloudAutosave(found.title);
       cloudOpened(found);
+      if (stayOnStart) useStore.setState({ home: true });
       // what is on screen is this device's copy now: the next launch compares against it
       useStore.setState({ saved: true });
       flushAutosave();

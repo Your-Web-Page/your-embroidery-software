@@ -7,7 +7,7 @@ import { Digitize, Spool } from "../icons/stitch";
 import { useEffect, useState, type ReactNode } from "react";
 import { aiLabel, aiSetup, type AiSetup } from "../lib/ai";
 import { machineById } from "../lib/machines";
-import { EXPORT_FORMAT_LABEL, EXPORT_FORMAT_NOTE } from "../lib/exportPolicy";
+import { EXPORT_FORMATS, EXPORT_FORMAT_NOTE } from "../lib/exportPolicy";
 import { MachineOptions } from "./MachineOptions";
 import { DownloadsPanel } from "./DownloadsPanel";
 import { ACCENTS, APP_COLOR, DEFAULT_PREFS } from "../lib/prefs";
@@ -199,9 +199,9 @@ function ExportPrefs() {
   const machine = machineById(mid);
   return (
     <>
-      <Section title="Export" hint="Every design leaves as a DST; all supported embroidery formats still import.">
-        <Row label="Format" title="The only export format">
-          <b>{EXPORT_FORMAT_LABEL}</b>
+      <Section title="Export" hint="DST is the default; pick another machine format in Export. All supported embroidery formats still import.">
+        <Row label="Formats" title="The machine formats Export offers">
+          <b>{EXPORT_FORMATS.map((f) => f.label.slice(1)).join(", ")}</b>
         </Row>
         <p className="hint">{EXPORT_FORMAT_NOTE}</p>
       </Section>

@@ -530,6 +530,13 @@ export interface MachineSettings {
   cutter?: "trims" | "jumps" | "none";
   /** "jumps": the machine's jump trimming length (mm, 5 on Brother). */
   cutOver?: number;
+  /** DST trim profile: jumps in one trim sequence (3, 5, 7 or 9) and their size (mm). */
+  dstTrimJumps?: number;
+  dstTrimSize?: number;
+  /** Append the Wilcom-style 0x1A byte after the DST end record. */
+  dstTerminator?: boolean;
+  /** Pad a DST after its end record to a 512-byte boundary. */
+  dstPad?: boolean;
 }
 
 export type Basting = "none" | "box" | "contour";
@@ -563,8 +570,10 @@ export interface DesignOptions {
   avoidHoles?: boolean;
   /** A gap up to 12 mm that later stitching covers is sewn through, not trimmed (absent: on). Off: as Ink/Stitch. */
   hiddenTravel?: boolean;
-  /** Per-fabric starting values for new satins and fills (lib/fabricPresets.ts); none: Ink/Stitch's. */
+  /** Per-fabric starting values for new satins, appliqués and fills (lib/fabricPresets.ts); none: the fabric's. */
   presetSet?: "yes" | "nova";
+  /** The design's own pull compensation (mm added across a satin's width; a fill gets half on each side), overriding the fabric's starting value and a calibration. */
+  fabricPullComp?: number;
   /** Knockdown (laydown): a light net sewn first under the whole design to flatten pile. */
   knockdown?: boolean;
   knockdownOffset?: number;
@@ -604,6 +613,8 @@ export interface StitchDocument {
   groupNames?: Record<string, string>;
   /** Nested groups: the group each group sits in (absent: the top level). */
   groupParents?: Record<string, string>;
+  /** Needle number for each colour block of a DST (1-based; absent: not assigned). */
+  needles?: number[];
 }
 
 /** A reference picture on the canvas, for tracing. */
@@ -783,13 +794,71 @@ export interface MeanderTile {
   lines: [number, number, number, number][];
 }
 
-/** Machine export options (DST). */
+/** Machine export options (all machine formats). */
 export interface ExportOptions {
   /** Repeats side by side / below each other and their distance (mm) — Ink/Stitch ZIP "panelization". */
   xRepeats?: number;
   yRepeats?: number;
   xSpacing?: number;
   ySpacing?: number;
+  /** DST trim profile and end padding (from the design's machine settings). */
+  dstTrimJumps?: number;
+  dstTrimSize?: number;
+  dstTerminator?: boolean;
+  dstPad?: boolean;
+}
+
+/** One logical DST record: absolute position in mm, y down, and command bits. */
+export interface DstStitch {
+  x: number;
+  y: number;
+  flags: number;
+}
+
+/** A DST file as records, independent of the editable design. */
+export interface DstPattern {
+  name: string;
+  stitches: DstStitch[];
+  threads: Thread[];
+}
+
+/** Fixed-width fields of a DST header; null when the header is short or lacks one. */
+export interface DstHeader {
+  label: string;
+  stitchCount: number | null;
+  colorChanges: number | null;
+  plusX: number | null;
+  minusX: number | null;
+  plusY: number | null;
+  minusY: number | null;
+  ax: number | null;
+  ay: number | null;
+}
+
+export interface DstInspection {
+  header: DstHeader;
+  headerBytes: number;
+  actualRecords: number;
+  colorChanges: number;
+  hasEnd: boolean;
+  trailingBytes: number;
+  actualMinX: number;
+  actualMinY: number;
+  actualMaxX: number;
+  actualMaxY: number;
+  warnings: string[];
+}
+
+export interface DstReadResult {
+  pattern: DstPattern;
+  inspection: DstInspection;
+}
+
+export interface DstWriteOptions {
+  trimJumps?: number;
+  trimSize?: number;
+  terminator?: boolean;
+  pad?: boolean;
 }
 
 /** One entry (colour block) of a thread list file. */

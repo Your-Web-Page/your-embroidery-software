@@ -75,6 +75,18 @@ fn launch_files() -> Vec<String> {
     files_in(std::env::args_os(), None)
 }
 
+/// Brings the window to the front once it is focused or has just started (and
+/// on every launch while one runs, through the single-instance plugin above).
+/// A window that starts behind other windows keeps the page as it was first
+/// painted: icons drawn as squares, labels overlapping, and the right of the
+/// window unpainted when the frame that painted came before the window was its
+/// final size.
+#[cfg(desktop)]
+fn raise_window(w: &tauri::WebviewWindow) {
+    let _ = w.unminimize();
+    let _ = w.set_focus();
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let builder = tauri::Builder::default();
@@ -102,6 +114,13 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_opener::init())
+        .setup(|app| {
+            use tauri::Manager;
+            if let Some(w) = app.get_webview_window("main") {
+                raise_window(&w);
+            }
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             startup_files,
             save_file,

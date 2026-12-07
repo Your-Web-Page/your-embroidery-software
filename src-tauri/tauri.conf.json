@@ -15,7 +15,7 @@
         "title": "Your Embroidery Software",
         "width": 1440,
         "height": 900,
-        "minWidth": 900,
+        "minWidth": 1440,
         "minHeight": 600,
         "decorations": false,
         "shadow": true,

@@ -132,6 +132,8 @@ export interface SheetInput {
   blockPictures: string[];
   /** Fabric / stabiliser / needle advice. */
   materials: [string, string][];
+  /** Needle for each colour block in sewing order (DST assignments). */
+  needles?: (number | null)[];
 }
 
 /** The print sheet as an HTML document. */
@@ -190,7 +192,7 @@ ${input.materials.length ? `<dl class="materials">${input.materials.map(([k, v])
         (b, i) => `<tr>
   <td class="sw" style="background:${b.thread.color};color:${inkOn(b.thread.color)}">#${i + 1}</td>
   <td class="th"><img src="${input.blockPictures[i]}" alt="" style="width:${th}mm;height:${th}mm"></td>
-  <td><b>${esc(b.thread.name)}</b><span>rgb ${rgbOf(b.thread.color).join(", ")}</span><span>${esc(threadLabel(b.thread))}</span></td>
+  <td><b>${esc(b.thread.name)}</b><span>rgb ${rgbOf(b.thread.color).join(", ")}</span><span>${esc(threadLabel(b.thread))}</span><span>Needle ${input.needles?.[i] ?? "—"}</span></td>
   <td><span>${b.stitches.toLocaleString()} stitches</span><span>${b.threadM.toFixed(1)} m thread</span><span>${duration(blockSeconds(b, s))}</span></td>
   <td><span>${b.trims} trims</span><span>${b.stops} stops</span></td>
   <td class="notes">${esc(job.notes[i] ?? "").replace(/\n/g, "<br>")}</td>
@@ -198,7 +200,7 @@ ${input.materials.length ? `<dl class="materials">${input.materials.map(([k, v])
       )
       .join("");
     pages.push(`<section class="page">${head}
-<table class="opd"><thead><tr><th></th><th></th><th>Colour</th><th>Thread consumption</th><th>Stops and trims</th><th>Notes</th></tr></thead><tbody>
+<table class="opd"><thead><tr><th></th><th></th><th>Colour / needle</th><th>Thread consumption</th><th>Stops and trims</th><th>Notes</th></tr></thead><tbody>
 <tr class="sum"><td class="sw">##</td><td class="th"><img src="${input.overview}" alt="" style="width:${th}mm;height:${th}mm"></td>
 <td><span>Unique colours: ${colours}</span><span>Colour blocks: ${blocks.length}</span></td>
 <td><span>${input.width.toFixed(1)} × ${input.height.toFixed(1)} mm</span><span>${stitches.toLocaleString()} stitches</span><span>${total}</span></td>
