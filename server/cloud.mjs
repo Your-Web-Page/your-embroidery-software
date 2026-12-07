@@ -240,8 +240,9 @@ function releaseQuery(search) {
  *   dataDir     /data: designs, settings
  *   mediaDir    /data/media: saved designs and installers
  *   secret      SESSION_SECRET (PAYLOAD_SECRET, the old variable's name, is read too): signs the admin panel's cookie
+ *   apiKey      API_KEY, if set: a machine's key, which may do what an administrator's session may (CI uploads releases with it)
  */
-export function createCloud({ store, dataDir, mediaDir, secret }) {
+export function createCloud({ store, dataDir, mediaDir, secret, apiKey = "" }) {
   const designsDir = join(mediaDir, "designs");
   const releasesDir = join(mediaDir, "releases");
   // wrong passwords, per account, until the lock runs out; in memory only, so a restart clears them
@@ -278,6 +279,26 @@ export function createCloud({ store, dataDir, mediaDir, secret }) {
     const user = requireAccount(req);
     if (user.role !== "admin") throw new HttpError(403, "Only an administrator can do that.");
     return user;
+  }
+
+  /** Whether this request carries API_KEY as its `Authorization: Bearer <key>` (or JWT). */
+  function hasApiKey(req) {
+    const key = String(apiKey || "");
+    const sent = bearer(req.headers);
+    if (!key || !sent) return false;
+    // compared over digests, so neither the length nor the first wrong byte leaks in the time taken
+    const a = createHash("sha256").update(sent).digest();
+    const b = createHash("sha256").update(key).digest();
+    return timingSafeEqual(a, b);
+  }
+
+  /**
+   * An administrator, or a machine holding API_KEY. Without API_KEY set, only an
+   * administrator's session works, as before.
+   */
+  function requireAdminOrKey(req) {
+    if (hasApiKey(req)) return { id: "api-key", email: "api-key", role: "admin" };
+    return requireAdmin(req);
   }
 
   function accountFromBody(body) {
@@ -591,7 +612,7 @@ export function createCloud({ store, dataDir, mediaDir, secret }) {
   }
 
   async function createRelease(req, res) {
-    requireAdmin(req);
+    requireAdminOrKey(req);
     const type = String(req.headers["content-type"] || "");
     const boundary = /boundary=(?:"([^"]+)"|([^;]+))/i.exec(type);
     if (!/^multipart\/form-data/i.test(type) || !boundary) throw new HttpError(400, "Send the installer as a form with a file.");
@@ -620,7 +641,7 @@ export function createCloud({ store, dataDir, mediaDir, secret }) {
   }
 
   async function updateRelease(req, res, id) {
-    requireAdmin(req);
+    requireAdminOrKey(req);
     const doc = store.releases.get(id);
     if (!doc) throw new HttpError(404, "There is no such build.");
     const body = await readJson(req);
@@ -642,7 +663,7 @@ export function createCloud({ store, dataDir, mediaDir, secret }) {
   }
 
   async function removeRelease(req, res, id) {
-    requireAdmin(req);
+    requireAdminOrKey(req);
     const doc = store.releases.get(id);
     if (!doc) throw new HttpError(404, "There is no such build.");
     store.releases.remove(doc.id);
@@ -806,8 +827,10 @@ ${notice ? `<div class="notice">${esc(notice)}</div>` : ""}
     }
     // everything below needs the cookie; a form post with no cookie gets the form back
     // (a script signs in like an account and sends its session token instead: the CI publishes a build this way)
-    const script = String(req.headers.accept || "").includes("application/json");
-    if (script) requireAdmin(req);
+    const script = String(req.headers.accept || "").includes("application/json") || hasApiKey(req);
+    if (script) requireAdminOrKey(req);
+    // a wrong API_KEY is a refused script, not a page: the key is never asked for by a form
+    else if (req.headers.authorization && !hasApiKey(req)) return sendJson(res, 401, { message: "That API key was not accepted." });
     if (!script && !cookieEmail(req)) return adminLoginPage(res);
     // the panel's forms: /payload/admin/user/:id/role, …/project/:id/delete, …/release/:id/published, …/releases (upload)
     const [id, action] = [parts[1], parts[2]];

@@ -33,11 +33,16 @@ const HOST = process.env.HOST || "0.0.0.0";
 // admin panel's cookie: changing it only signs the panel out.
 const CMS_OFF = process.env.CMS_DISABLE === "true";
 const sessionSecret = process.env.SESSION_SECRET || process.env.PAYLOAD_SECRET || randomBytes(32).toString("base64");
+// a machine's key for the release uploads (CI), so no administrator's account is needed
+const apiKey = String(process.env.API_KEY || "").trim();
+if (apiKey && apiKey.length < 32) {
+  console.warn("API_KEY is shorter than 32 characters: use one like `openssl rand -base64 32`.");
+}
 if (!process.env.SESSION_SECRET && !process.env.PAYLOAD_SECRET) {
   console.warn("SESSION_SECRET is not set: a random one is used for the admin panel's cookie, so a restart signs it out.");
 }
 const MEDIA = resolve(process.env.MEDIA_DIR || join(DATA, "media"));
-const cloud = CMS_OFF ? null : createCloud({ store: openDatabase(databasePath(DATA)), dataDir: DATA, mediaDir: MEDIA, secret: sessionSecret });
+const cloud = CMS_OFF ? null : createCloud({ store: openDatabase(databasePath(DATA)), dataDir: DATA, mediaDir: MEDIA, secret: sessionSecret, apiKey });
 
 // What the editor opens and saves: designs, machine files, pictures to
 // digitize, fonts and thread lists, and the files it exports.

@@ -454,16 +454,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: The server's address and an administrator's account
+      - name: The server's address and its release key
         env:
           YES_SERVER_URL: ${{ vars.YES_SERVER_URL }}
-          YES_ADMIN_EMAIL: ${{ secrets.YES_ADMIN_EMAIL }}
-          YES_ADMIN_PASSWORD: ${{ secrets.YES_ADMIN_PASSWORD }}
+          YES_API_KEY: ${{ secrets.YES_API_KEY }}
         run: |
           set -euo pipefail
-          for name in YES_SERVER_URL YES_ADMIN_EMAIL YES_ADMIN_PASSWORD; do
+          for name in YES_SERVER_URL YES_API_KEY; do
             if [ -z "${!name}" ]; then
-              echo "::warning::$name is not set, so the new build is on GitHub but no app is offered it. Set the YES_SERVER_URL repository variable and the YES_ADMIN_EMAIL / YES_ADMIN_PASSWORD secrets."
+              echo "::warning::$name is not set, so the new build is on GitHub but no app is offered it. Set the YES_SERVER_URL repository variable and the YES_API_KEY secret (the server's API_KEY)."
               exit 0
             fi
           done
@@ -484,18 +483,12 @@ jobs:
       - name: Upload the Windows build, then the Android build
         if: env.PUBLISHING == '1'
         env:
-          YES_ADMIN_EMAIL: ${{ secrets.YES_ADMIN_EMAIL }}
-          YES_ADMIN_PASSWORD: ${{ secrets.YES_ADMIN_PASSWORD }}
+          YES_API_KEY: ${{ secrets.YES_API_KEY }}
         run: |
           set -euo pipefail
           server=$(node -e 'console.log(process.env.YES_SERVER_URL.replace(/\/+$/, "").replace(/\/payload$/, ""))')
           version=${TAG#v}
           notes=$(gh release view "$TAG" --json body --jq .body)
-          # the administrator's session, the same one the panel uses
-          token=$(curl -sS --fail-with-body "$server/payload/users/login" \
-            -H 'Content-Type: application/json' \
-            -d "{\"email\":\"$YES_ADMIN_EMAIL\",\"password\":\"$YES_ADMIN_PASSWORD\"}" \
-            | node -e 'let s="";process.stdin.on("data",(d)=>s+=d).on("end",()=>{const b=JSON.parse(s);if(!b.token){console.error(b.message||"no token");process.exit(1)}console.log(b.token)})')
           # Windows first: the desktop copy is where the designer works. The
           # version is the release's; the server names the file itself.
           for build in windows/*.exe android/*.apk; do
@@ -503,7 +496,7 @@ jobs:
             case "$build" in *.apk) platform=android ;; esac
             echo "Publishing $build as $platform $version"
             curl -sS --fail-with-body "$server/payload/admin/releases" \
-              -H "Authorization: JWT $token" \
+              -H "Authorization: Bearer $YES_API_KEY" \
               -F "file=@$build" \
               -F "version=$version" \
               -F "platform=$platform" \

@@ -91,13 +91,12 @@ An automatic build (no changelog entries, tag `v<version>-build.<n>`) goes to Gi
 
 Set these under **Settings ▸ Secrets and variables ▸ Actions**:
 
-| Kind     | Name                 | What it is                                                              |
-| -------- | -------------------- | ----------------------------------------------------------------------- |
-| Variable | `YES_SERVER_URL`      | the server's public address, such as `https://embroidery.yourwebpage.ca` |
-| Secret   | `YES_ADMIN_EMAIL`     | an administrator's sign-in email on that server                          |
-| Secret   | `YES_ADMIN_PASSWORD`  | that administrator's password                                           |
+| Kind     | Name            | What it is                                                               |
+| -------- | --------------- | ------------------------------------------------------------------------ |
+| Variable | `YES_SERVER_URL` | the server's public address, such as `https://embroidery.yourwebpage.ca` |
+| Secret   | `YES_API_KEY`    | the server's `API_KEY`: the same long random string                       |
 
-Without them, the publish step says so and skips: the release is on GitHub, and the builds are uploaded by hand in the admin panel instead.
+The key, not an account, does the upload: set `API_KEY` (any long random string, `openssl rand -base64 32`) in the server's environment, and the same value as the `YES_API_KEY` secret. The key may only publish, change and delete builds; it cannot sign in to the panel or read anyone's designs. Without `API_KEY` on the server, or without these two, the publish step says so and skips: the release is on GitHub, and the builds are uploaded by hand in the admin panel instead.
 
 The publish step signs in like the panel (`POST /payload/users/login` with the account's token) and posts each build to `/payload/admin/releases` with `Accept: application/json`. The version comes from the release tag and the platform from the file, so the file's name is all the step has to get right.
 
