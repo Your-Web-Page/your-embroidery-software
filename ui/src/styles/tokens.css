@@ -19,10 +19,12 @@
   --fabric-canvas: #f5f3ee;
   --border: #e0e0e0;
   --border-strong: #c8c8c8;
-  /* text: primary, secondary (AA 4.5:1 on every surface), tertiary (3:1, units and indices) */
+  /* a control's own edge (a field, a search box): 3:1 against its surface */
+  --border-control: #858585;
+  /* text: primary, secondary and tertiary all reach AA 4.5:1 on the surfaces */
   --text: #1a1a1a;
   --muted: #5c5c5c;
-  --faint: #767676;
+  --faint: #6b6b6b;
   /* brand: Windows 11 Fluent 2 Blue */
   --accent: #0067c0;
   --accent-hover: #005a9e;
@@ -79,6 +81,7 @@
   --fabric-canvas: #d6d6d0;
   --border: #363636;
   --border-strong: #484848;
+  --border-control: #7a7a7a;
   --text: #ffffff;
   --muted: #cccccc;
   --faint: #999999;

@@ -28,17 +28,32 @@ export function DesignTabs() {
     state.renameTab(id, draft);
     setEditing(null);
   };
+  // ← → between the tabs, Home / End to either end (the focus follows the tab
+  // that is shown, so Tab then leaves the strip)
+  const move = (i: number) => {
+    const next = state.tabs[(i + state.tabs.length) % state.tabs.length];
+    state.switchTab(next);
+    requestAnimationFrame(() => document.getElementById(`design-tab-${next}`)?.focus());
+  };
 
   return (
-    <div className="design-tabs" role="tablist" aria-label="Open designs">
+    <div
+      className="design-tabs"
+      role="tablist"
+      aria-label="Open designs"
+      onKeyDown={(e) => {
+        if ((e.target as HTMLElement).getAttribute("role") !== "tab") return;
+        const i = state.tabs.indexOf(state.activeTab);
+        if (e.key === "ArrowRight") move(i + 1);
+        else if (e.key === "ArrowLeft") move(i - 1);
+        else if (e.key === "Home") move(0);
+        else if (e.key === "End") move(state.tabs.length - 1);
+        else return;
+        e.preventDefault();
+      }}
+    >
       {state.tabs.map((id) => (
-        <div
-          key={id}
-          className={`dt-tab${id === state.activeTab ? " on" : ""}`}
-          role="tab"
-          aria-selected={id === state.activeTab}
-          ref={id === state.activeTab ? activeRef : undefined}
-        >
+        <div key={id} className={`dt-tab${id === state.activeTab ? " on" : ""}`} role="presentation" ref={id === state.activeTab ? activeRef : undefined}>
           {editing === id ? (
             <input
               className="dt-name"
@@ -54,7 +69,11 @@ export function DesignTabs() {
             />
           ) : (
             <button
+              id={`design-tab-${id}`}
               className="dt-pick"
+              role="tab"
+              aria-selected={id === state.activeTab}
+              tabIndex={id === state.activeTab ? 0 : -1}
               onClick={() => state.switchTab(id)}
               onDoubleClick={() => begin(id)}
               title={`${tabName(state, id)} — double-click to rename`}
@@ -65,7 +84,11 @@ export function DesignTabs() {
           )}
           <button
             className="dt-close"
-            onClick={() => state.closeTab(id)}
+            onClick={(e) => {
+              state.closeTab(id);
+              // a keyboard close leaves the focus on the design that is shown
+              if (e.detail === 0) requestAnimationFrame(() => document.getElementById(`design-tab-${useStore.getState().activeTab}`)?.focus());
+            }}
             title={`Close ${tabName(state, id)} (Ctrl+W)`}
             aria-label={`Close ${tabName(state, id)}`}
           >

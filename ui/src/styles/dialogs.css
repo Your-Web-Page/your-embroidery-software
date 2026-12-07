@@ -19,6 +19,11 @@
   box-shadow: var(--shadow);
   overflow: hidden;
 }
+/* the dialog itself takes the focus when it opens (screen readers announce it);
+   Tab then moves to its controls, so it needs no ring of its own */
+.dialog:focus {
+  outline: none;
+}
 .dialog.wide {
   width: min(860px, calc(100vw - 32px));
 }

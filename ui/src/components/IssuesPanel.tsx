@@ -104,7 +104,15 @@ export function IssuesPanel() {
           <div
             key={i.id}
             className={`issue ${rowSelected(i) ? "sel" : ""}`}
+            role="button"
+            tabIndex={0}
             onClick={() => locate(i)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                locate(i);
+              }
+            }}
             title={o ? "Click to select the object and centre this problem on the canvas" : "Click to centre this problem on the canvas"}
           >
             <SeverityIcon level={i.level} />

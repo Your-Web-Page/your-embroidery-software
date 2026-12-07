@@ -325,8 +325,9 @@
 .mzoom-btn,
 .mzoom-pct,
 .mzoom-fit {
-  min-width: 32px;
-  height: 32px;
+  /* a thumb target: 44 px, the phone's smallest comfortable one */
+  min-width: 44px;
+  height: 44px;
   padding: 0 var(--sp-1-5);
   border: 0;
   border-radius: var(--r-sm);
@@ -337,7 +338,7 @@
 }
 
 .mzoom-pct {
-  min-width: 48px;
+  min-width: 56px;
   font-weight: var(--fw-semibold);
 }
 

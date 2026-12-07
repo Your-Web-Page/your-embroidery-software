@@ -115,7 +115,7 @@ export function CommandSheet({
     );
 
   return (
-    <div className="msheet cmdsheet" role="dialog" aria-label="Commands">
+    <div className="msheet cmdsheet" role="dialog" aria-modal="true" aria-label="Commands">
       <div className="msheet-head">
         <button className="mbtn" onClick={back} aria-label={menu ? "Back" : "Close"}>
           {menu ? <ChevronLeft size={19} /> : <X size={18} />}

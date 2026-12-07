@@ -17,6 +17,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useId,
   useRef,
   useState,
   type ButtonHTMLAttributes,
@@ -30,6 +31,45 @@ import { useScrollHint } from "../lib/useScrollHint";
 import { loadJson, safeSetItem } from "../lib/storage";
 
 const modKey = typeof navigator !== "undefined" && /Mac/.test(navigator.platform) ? "⌘" : "Ctrl";
+
+/** The label of the Row a control sits in: its accessible name when it has none of its own. */
+const RowLabel = createContext<string | null>(null);
+function useRowLabel(): string | undefined {
+  return useContext(RowLabel) ?? undefined;
+}
+
+/** The controls a dialog can reach: visible and enabled. */
+export function focusableIn(root: HTMLElement): HTMLElement[] {
+  return [
+    ...root.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    ),
+  ].filter((el) => el.getClientRects().length > 0);
+}
+
+/**
+ * Keeps Tab inside `root` (a dialog or a sheet): the focus wraps from the last
+ * control to the first and back. Returns whether it moved the focus.
+ */
+export function trapTab(e: React.KeyboardEvent, root: HTMLElement | null): boolean {
+  if (e.key !== "Tab" || !root) return false;
+  const f = focusableIn(root);
+  if (!f.length) return false;
+  const first = f[0];
+  const last = f[f.length - 1];
+  const here = document.activeElement as HTMLElement | null;
+  if (e.shiftKey && (here === first || here === root || !here || !root.contains(here))) {
+    e.preventDefault();
+    last.focus();
+    return true;
+  }
+  if (!e.shiftKey && (here === last || !here || !root.contains(here))) {
+    e.preventDefault();
+    first.focus();
+    return true;
+  }
+  return false;
+}
 
 /** Fluent 2 Button wrapper that preserves compact editor sizing and `.btn` class hooks. */
 export function Btn({
@@ -49,27 +89,32 @@ export function Btn({
 
 /** Fluent 2 Select wrapper. */
 export function SelectBox({ size = "small", ...props }: SelectProps) {
-  return <FluentSelect size={size} {...props} />;
+  const row = useRowLabel();
+  return <FluentSelect size={size} {...props} aria-label={props["aria-label"] ?? row} />;
 }
 
 /** Fluent 2 Input wrapper. */
 export function TextInput({ size = "small", ref, ...props }: InputProps & { ref?: Ref<HTMLInputElement> }) {
-  return <FluentInput ref={ref} size={size} {...props} />;
+  const row = useRowLabel();
+  return <FluentInput ref={ref} size={size} {...props} aria-label={props["aria-label"] ?? row} />;
 }
 
 /** Fluent 2 Textarea wrapper. */
 export function TextArea({ size = "small", ...props }: TextareaProps) {
-  return <FluentTextarea size={size} {...props} />;
+  const row = useRowLabel();
+  return <FluentTextarea size={size} {...props} aria-label={props["aria-label"] ?? row} />;
 }
 
 /** Fluent 2 Checkbox wrapper. */
 export function CheckBox({ size = "medium", ...props }: CheckboxProps) {
-  return <FluentCheckbox size={size} {...props} />;
+  const row = useRowLabel();
+  return <FluentCheckbox size={size} {...props} aria-label={props["aria-label"] ?? row} />;
 }
 
 /** Fluent 2 Slider wrapper. */
 export function RangeSlider({ size = "small", ...props }: SliderProps) {
-  return <FluentSlider size={size} {...props} />;
+  const row = useRowLabel();
+  return <FluentSlider size={size} {...props} aria-label={props["aria-label"] ?? row} />;
 }
 
 export function Num({
@@ -94,6 +139,7 @@ export function Num({
   live?: boolean;
   disabled?: boolean;
 }) {
+  const row = useRowLabel();
   const fmt = (v: number) => (Number.isFinite(v) ? String(+v.toFixed(digits)) : "");
   const [text, setText] = useState(fmt(value));
   const [focus, setFocus] = useState(false);
@@ -113,6 +159,7 @@ export function Num({
     <div className="num">
       <input
         value={text}
+        aria-label={row}
         disabled={disabled}
         onFocus={(e) => {
           setFocus(true);
@@ -168,11 +215,13 @@ export function Slider({
   unit?: string;
   digits?: number;
 }) {
+  const row = useRowLabel();
   const [live, setLive] = useState<number | null>(null);
   return (
     <div className="slider-row">
       <FluentSlider
         size="small"
+        aria-label={row}
         min={min}
         max={max}
         step={step}
@@ -240,12 +289,13 @@ export function Seg<T extends string | number | boolean>({
   className?: string;
   style?: React.CSSProperties;
 }) {
+  const row = useRowLabel();
   return (
     <div
       className={`seg${full ? " seg-full" : ""}${disabled ? " disabled" : ""}${className ? ` ${className}` : ""}`}
       style={style}
       role="group"
-      aria-label={label}
+      aria-label={label ?? row}
     >
       {options.map(([id, text, title]) => (
         <FluentButton
@@ -265,18 +315,22 @@ export function Seg<T extends string | number | boolean>({
 }
 
 export function Toggle({ on, onChange, title }: { on: boolean; onChange: (v: boolean) => void; title?: string }) {
-  return <FluentSwitch checked={on} title={title} onChange={(_, data) => onChange(data.checked)} />;
+  const row = useRowLabel();
+  return <FluentSwitch checked={on} title={title} aria-label={row} onChange={(_, data) => onChange(data.checked)} />;
 }
 
 /** A labelled setting; `mark` sits after the label (e.g. the set-by-hand marker, components/HandEdits). */
 export function Row({ label, children, title, mark, className }: { label: string; children: ReactNode; title?: string; mark?: ReactNode; className?: string }) {
+  const id = useId();
   return (
     <div className={`row${className ? ` ${className}` : ""}`} title={title}>
-      <label>
+      <label id={id}>
         {label}
         {mark}
       </label>
-      <div>{children}</div>
+      <div role="group" aria-labelledby={id}>
+        <RowLabel.Provider value={label}>{children}</RowLabel.Provider>
+      </div>
     </div>
   );
 }
@@ -371,11 +425,24 @@ export function Dialog({
 }) {
   const mv = useMovable(`dialog:${title.split(" — ")[0]}`);
   const attachBody = useScrollHint<HTMLDivElement>();
+  const box = useRef<HTMLDivElement>(null);
+  const returnTo = useRef<HTMLElement | null>(null);
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   }, [onClose]);
+  // A dialog is a modal: remember what had the focus, put it inside (unless a
+  // field already took it), keep Tab within, and give the focus back on close.
+  useEffect(() => {
+    returnTo.current = document.activeElement as HTMLElement | null;
+    const el = box.current;
+    if (el && !el.contains(document.activeElement)) el.focus({ preventScroll: true });
+    return () => {
+      const prev = returnTo.current;
+      if (prev && document.contains(prev)) prev.focus({ preventScroll: true });
+    };
+  }, []);
   return (
     <div
       className={`backdrop ${live ? "live" : ""}`}
@@ -406,10 +473,18 @@ export function Dialog({
       }
     >
       <div
+        ref={box}
         className={`dialog ${wide ? "wide" : ""} ${xwide ? "xwide" : ""}`}
         role="dialog"
+        aria-modal="true"
         aria-label={title}
         data-movable
+        tabIndex={-1}
+        onKeyDown={(e) => {
+          // an inner dialog handles its own Tab first
+          if (e.defaultPrevented) return;
+          trapTab(e, box.current);
+        }}
         style={mv.moved ? { transform: `translate(${mv.off[0]}px, ${mv.off[1]}px)` } : undefined}
       >
         <div className="dialog-head" {...mv.grip} title="Drag to move · double-click to return to the centre">

@@ -52,12 +52,34 @@ export function MenuBar() {
 
   const menus = buildMenus();
   const names = Object.keys(menus);
+  const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+  const showMenu = (name: string, el: HTMLElement) => {
+    const r = el.getBoundingClientRect();
+    setPos({ x: r.left, y: r.bottom + 2 });
+    setOpen(name);
+  };
+  // closing from the keyboard or a command gives the focus back to the menu's button
+  const closeMenu = (focus: boolean) => {
+    const at = open ? names.indexOf(open) : -1;
+    setOpen(null);
+    if (!focus || at < 0) return;
+    requestAnimationFrame(() => {
+      // a command may have opened a dialog in the meantime: that keeps the focus
+      const active = document.activeElement;
+      if (!active || active === document.body) buttons.current[at]?.focus();
+    });
+  };
   // keyboard: ← → between menus, ↑ ↓ within, → / Enter into a submenu, Esc closes
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       const i = names.indexOf(open);
-      if (e.key === "Escape") return setOpen(null);
+      if (e.key === "Escape") {
+        const btn = ref.current?.querySelectorAll<HTMLButtonElement>(".menu-btn")[i];
+        setOpen(null);
+        btn?.focus();
+        return;
+      }
       if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && !(document.activeElement as HTMLElement)?.closest(".menu-sub")) {
         const btn = ref.current?.querySelectorAll<HTMLButtonElement>(".menu-btn")[(i + (e.key === "ArrowRight" ? 1 : names.length - 1)) % names.length];
         if (btn && !(e.key === "ArrowRight" && (document.activeElement as HTMLElement)?.classList.contains("has-sub"))) {
@@ -88,22 +110,42 @@ export function MenuBar() {
   return (
     <div className={`menubar ${isTauri ? "titlebar" : ""} ${focused ? "" : "inactive"}`} ref={ref} data-tauri-drag-region>
       <img className="app-mark" src="/icon.svg" alt="" draggable={false} data-tauri-drag-region />
-      <div className="menus">
-        {names.map((name) => (
+      <div className="menus" role="menubar" aria-label="Main menu">
+        {names.map((name, i) => (
           <button
             key={name}
+            ref={(el) => {
+              buttons.current[i] = el;
+            }}
+            role="menuitem"
+            aria-haspopup="menu"
+            aria-expanded={open === name}
+            aria-controls={open === name ? `menu-${name}` : undefined}
             className={`menu-btn ${open === name ? "open" : ""}`}
             onPointerDown={(e) => {
-              const r = e.currentTarget.getBoundingClientRect();
-              setPos({ x: r.left, y: r.bottom + 2 });
-              setOpen(open === name ? null : name);
+              if (open === name) closeMenu(false);
+              else showMenu(name, e.currentTarget);
             }}
             onPointerEnter={(e) => {
-              if (open && open !== name) {
-                const r = e.currentTarget.getBoundingClientRect();
-                setPos({ x: r.left, y: r.bottom + 2 });
-                setOpen(name);
+              if (open && open !== name) showMenu(name, e.currentTarget);
+            }}
+            onKeyDown={(e) => {
+              // Enter, Space or ↓ opens it on its first item; ← → walk the bar
+              if (e.key === "Enter" || e.key === " " || e.key === "ArrowDown") {
+                e.preventDefault();
+                e.stopPropagation();
+                showMenu(name, e.currentTarget);
+              } else if (!open && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
+                e.preventDefault();
+                const step = e.key === "ArrowRight" ? 1 : names.length - 1;
+                buttons.current[(i + step) % names.length]?.focus();
               }
+            }}
+            // a click with detail 0 comes from the keyboard or a screen reader
+            onClick={(e) => {
+              if (e.detail !== 0) return;
+              if (open === name) closeMenu(true);
+              else showMenu(name, e.currentTarget);
             }}
           >
             {name}
@@ -147,7 +189,7 @@ export function MenuBar() {
         <Search size={15} />
       </button>
       <WindowControls />
-      {open && menus[open] && <Menu key={open} items={menus[open]} x={pos.x} y={pos.y} onClose={() => setOpen(null)} />}
+      {open && menus[open] && <Menu key={open} id={`menu-${open}`} items={menus[open]} x={pos.x} y={pos.y} onClose={() => closeMenu(true)} />}
     </div>
   );
 }
@@ -165,11 +207,14 @@ export function Menu({
   up,
   onClose,
   onBack,
+  id,
 }: {
   items: MenuItem[];
   x: number;
   y: number;
   alt?: number;
+  /** Ties the menu to the button that opened it (aria-controls). */
+  id?: string;
   /** Opens upwards: `y` is where it ends (a button in the bottom bar). */
   up?: boolean;
   onClose: () => void;
@@ -233,6 +278,7 @@ export function Menu({
   return createPortal(
     <div
       ref={ref}
+      id={id}
       className={`menu ${onBack ? "menu-sub" : ""}`}
       role="menu"
       style={{ left: place.x, top: place.y, maxHeight: limit }}

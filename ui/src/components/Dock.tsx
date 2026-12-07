@@ -62,8 +62,7 @@ export function ScenePanel() {
           </SelectBox>
         </Row>
         <div className="grid2">
-          <div className="row" title="Hoop sewing area width in mm">
-            <label>W</label>
+          <Row label="W" title="Hoop sewing area width in mm">
             <Num
               value={doc.hoop.width}
               unit="mm"
@@ -71,9 +70,8 @@ export function ScenePanel() {
               min={20}
               onChange={(v) => commit((d) => ({ ...d, hoop: { ...d.hoop, width: v, name: "Custom" } }))}
             />
-          </div>
-          <div className="row" title="Hoop sewing area height in mm">
-            <label>H</label>
+          </Row>
+          <Row label="H" title="Hoop sewing area height in mm">
             <Num
               value={doc.hoop.height}
               unit="mm"
@@ -81,7 +79,7 @@ export function ScenePanel() {
               min={20}
               onChange={(v) => commit((d) => ({ ...d, hoop: { ...d.hoop, height: v, name: "Custom" } }))}
             />
-          </div>
+          </Row>
         </div>
         <HoopShapeRow />
         <Row label="Custom size" title="Any frame: type its width and height above, or fit a hoop round the whole design">

@@ -570,6 +570,11 @@
 .issue:hover {
   background: var(--bg-2);
 }
+/* an issue row reached with Tab (Enter or Space centres it) */
+.issue:focus-visible {
+  outline: 2px solid var(--select);
+  outline-offset: -2px;
+}
 /* an issue of a selected object (as a selected row in Layers) */
 .issue.sel {
   background: var(--accent-soft);

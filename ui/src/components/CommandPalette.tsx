@@ -9,6 +9,7 @@ import { commandScore as score } from "../lib/commandSearch";
 import { useStore } from "../store";
 import { buildMenus, flattenMenus, type MenuEntry } from "./menuModel";
 import { loadJson, safeSetItem } from "../lib/storage";
+import { trapTab } from "./ui";
 
 const RECENT_KEY = "yes.palette.recent";
 const recent = (): string[] => {
@@ -40,6 +41,9 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
   const [at, setAt] = useState(0);
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  // where the focus was before Ctrl+K, to give it back on close
+  const returnTo = useRef<HTMLElement | null>(null);
   const all = useMemo(() => flattenMenus(buildMenus()), []);
   const results = useMemo(() => {
     const rec = recent();
@@ -50,7 +54,16 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
       .sort((a, b) => b.score - a.score)
       .slice(0, 60);
   }, [all, q]);
-  useEffect(() => input.current?.focus(), []);
+  useEffect(() => {
+    returnTo.current = document.activeElement as HTMLElement | null;
+    input.current?.focus();
+    return () => {
+      const prev = returnTo.current;
+      // a command may have opened a dialog: the dialog keeps the focus
+      const active = document.activeElement;
+      if (prev && document.contains(prev) && (!active || active === document.body)) prev.focus({ preventScroll: true });
+    };
+  }, []);
   useEffect(() => setAt(0), [q]);
   useEffect(() => {
     list.current?.querySelector(".palette-item.on")?.scrollIntoView({ block: "nearest" });
@@ -68,7 +81,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="palette-back" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="palette" role="dialog" aria-label="Command palette">
+      <div ref={box} className="palette" role="dialog" aria-modal="true" aria-label="Command palette" onKeyDown={(e) => trapTab(e, box.current)}>
         <div className="palette-input">
           <Search size={16} />
           <input

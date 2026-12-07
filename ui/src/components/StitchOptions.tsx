@@ -526,14 +526,12 @@ function FillOptions({ e, st }: { e: Edit; st: Extract<StitchParams, { type: "fi
       )}
       {(st.method === "radial" || st.method === "circular") && (
         <div className="grid2">
-          <div className="row" title="Horizontal centre inside the shape (0 = left edge, 0.5 = middle, 1 = right edge)">
-            <label>Centre X</label>
+          <Row label="Centre X" title="Horizontal centre inside the shape (0 = left edge, 0.5 = middle, 1 = right edge)">
             <Num value={st.center[0]} step={0.05} min={0} max={1} onChange={(v) => up({ center: [v, st.center[1]] })} />
-          </div>
-          <div className="row" title="Vertical centre inside the shape (0 = top edge, 0.5 = middle, 1 = bottom edge)">
-            <label>Centre Y</label>
+          </Row>
+          <Row label="Centre Y" title="Vertical centre inside the shape (0 = top edge, 0.5 = middle, 1 = bottom edge)">
             <Num value={st.center[1]} step={0.05} min={0} max={1} onChange={(v) => up({ center: [st.center[0], v] })} />
-          </div>
+          </Row>
         </div>
       )}
       <Section

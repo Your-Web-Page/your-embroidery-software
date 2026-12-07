@@ -255,22 +255,48 @@ function PanelTabs<T extends string>({
   value,
   onChange,
   actions,
+  label,
+  idPrefix,
+  panelId,
 }: {
   tabs: { id: T; label: ReactNode; title?: string }[];
   value: T;
   onChange: (v: T) => void;
   actions?: ReactNode;
+  /** Names the tab list for screen readers. */
+  label: string;
+  /** Every tab and panel gets its DOM id from this (`<idPrefix>-<id>-tab`). */
+  idPrefix: string;
+  /** The panel a tab shows, when it has one (a body with role="tabpanel"). */
+  panelId?: (id: T) => string | undefined;
 }) {
+  const move = (i: number) => {
+    const t = tabs[(i + tabs.length) % tabs.length];
+    onChange(t.id);
+    // the tab is re-rendered with tabindex 0: put the focus there in the next frame
+    requestAnimationFrame(() => document.getElementById(`${idPrefix}-${t.id}-tab`)?.focus());
+  };
   return (
-    <div className="ptabs" role="tablist">
-      {tabs.map((t) => (
+    <div className="ptabs" role="tablist" aria-label={label}>
+      {tabs.map((t, i) => (
         <button
           key={t.id}
+          id={`${idPrefix}-${t.id}-tab`}
           role="tab"
           aria-selected={value === t.id}
+          aria-controls={panelId?.(t.id)}
+          tabIndex={value === t.id ? 0 : -1}
           className={`ptab${value === t.id ? " on" : ""}`}
           title={t.title}
           onClick={() => onChange(t.id)}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowRight") move(i + 1);
+            else if (e.key === "ArrowLeft") move(i - 1);
+            else if (e.key === "Home") move(0);
+            else if (e.key === "End") move(tabs.length - 1);
+            else return;
+            e.preventDefault();
+          }}
         >
           {t.label}
         </button>
@@ -290,6 +316,9 @@ function OutlinePanel({ side, mainRef }: { side: "left" | "right"; mainRef: Main
   return (
     <section className={`side-panel outline ${side}`} aria-label="Layers and issues">
       <PanelTabs
+        label="Layers and issues"
+        idPrefix="outline"
+        panelId={(id) => `outline-${id}-panel`}
         value={tab}
         onChange={(v) => set({ outlineTab: v })}
         tabs={[
@@ -314,7 +343,7 @@ function OutlinePanel({ side, mainRef }: { side: "left" | "right"; mainRef: Main
           </>
         }
       />
-      <div className="panel-body" ref={attachBody} role="region" aria-label={tab === "layers" ? "Layers" : "Issues"} tabIndex={0}>
+      <div className="panel-body" ref={attachBody} id={`outline-${tab}-panel`} role="tabpanel" aria-labelledby={`outline-${tab}-tab`} tabIndex={0}>
         <PanelBoundary key={tab} label={tab === "layers" ? "Layers list" : "Issues list"}>
           {tab === "layers" ? <LayersPanel /> : <IssuesPanel />}
         </PanelBoundary>
@@ -392,6 +421,9 @@ function Inspector({ mainRef, stacked }: { mainRef: MainRef; stacked?: boolean }
   return (
     <section className={`side-panel inspector${tab === "ai" ? " ai-mode" : ""}`} aria-label="Properties">
       <PanelTabs
+        label="Properties"
+        idPrefix="inspector"
+        panelId={(id) => (id === "ai" ? undefined : `inspector-${id}-panel`)}
         value={tab}
         onChange={(v) => set({ inspectorTab: v })}
         tabs={[
@@ -468,8 +500,9 @@ function Inspector({ mainRef, stacked }: { mainRef: MainRef; stacked?: boolean }
             <div
               className={`panel-body insp-body${query ? " filtering" : ""}`}
               ref={attachBody}
-              role="region"
-              aria-label={tab === "selection" ? "Selection properties" : "Design properties"}
+              id={`inspector-${tab}-panel`}
+              role="tabpanel"
+              aria-labelledby={`inspector-${tab}-tab`}
               tabIndex={0}
             >
               <SectionScope.Provider value={{ scope: tab, query }}>
