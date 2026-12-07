@@ -948,6 +948,24 @@ ${notice ? `<div class="notice">${esc(notice)}</div>` : ""}
    * `secure` marks the admin panel's cookie Secure (the request came over HTTPS).
    */
   async function handle(req, res, url, secure = false) {
+    // The Windows and Android apps ask from their own origin (tauri://localhost)
+    // for the server's: a browser sends the preflight first, and the JSON-type
+    // headers need the origin echoed back and Authorization allowed. There are
+    // no cookies on this API (the token is a header) and no credentials are
+    // allowed, so any page may call it and read the token's own answers only.
+    const origin = String(req.headers.origin || "");
+    if (origin) {
+      res.setHeader("Access-Control-Allow-Origin", origin === "null" ? "*" : origin);
+      res.setHeader("Vary", "Origin");
+    }
+    if ((req.method || "GET") === "OPTIONS") {
+      res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
+      res.setHeader("Access-Control-Allow-Headers", String(req.headers["access-control-request-headers"] || "Authorization, Content-Type, Accept"));
+      res.setHeader("Access-Control-Max-Age", "600");
+      res.writeHead(204);
+      res.end();
+      return true;
+    }
     const parts = url.pathname
       .slice("/payload".length)
       .split("/")
