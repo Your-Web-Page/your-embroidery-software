@@ -4,8 +4,32 @@
 
 use std::sync::Mutex;
 
+// the APK signing block (its tests run on every platform, its use on Android)
+mod apkkey;
 mod link;
 mod safe_write;
+mod updater;
+
+/// The running app, for the commands that need its path or its opener.
+static APP: std::sync::OnceLock<tauri::AppHandle> = std::sync::OnceLock::new();
+
+/// Starts a published build of Yes, downloaded from `url` (an https address on
+/// the Yes Cloud server): see the updater's notes. On Windows the app closes
+/// and the new build opens where it was; elsewhere the system's installer
+/// opens and asks. Returns where the downloaded file was kept.
+#[tauri::command]
+async fn install_update(url: String) -> Result<String, String> {
+    if !url.starts_with("https://") && !url.starts_with("http://127.0.0.1") && !url.starts_with("http://localhost") {
+        return Err("An update comes from the app's server over https.".into());
+    }
+    tauri::async_runtime::spawn_blocking(move || updater::install(&url)).await.map_err(|e| format!("the update stopped: {e}"))?
+}
+
+/// The file name the update will be saved as, so the editor can say which build.
+#[tauri::command]
+fn update_file_name(url: String) -> String {
+    updater::file_name(&url)
+}
 
 /// Files waiting to be opened by the editor: the ones Yes was started
 /// with ("Open with Yes" or a double-click on Windows and Linux), and on
@@ -81,6 +105,8 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             startup_files,
             save_file,
+            install_update,
+            update_file_name,
             link::machine_scan,
             link::machine_send,
             link::machine_files,
@@ -91,6 +117,7 @@ pub fn run() {
         ])
         .build(tauri::generate_context!())
         .expect("error while running Yes");
+    let _ = APP.set(app.handle().clone());
     app.run(|_app, _event| {
         // macOS (and mobile) pass opened files as an event, not as arguments
         #[cfg(any(target_os = "macos", target_os = "ios", target_os = "android"))]

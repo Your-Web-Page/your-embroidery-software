@@ -6,10 +6,10 @@ services:
       - "80"
     environment:
       SERVER_URL: ${SERVER_URL:-http://localhost:8080}
-      PAYLOAD_SECRET: ${PAYLOAD_SECRET:?set PAYLOAD_SECRET (openssl rand -base64 32)}
-      # Payload's database: SQLite, in its own folder on its own volume. Set this
-      # to a postgresql:// URL only if you want Postgres instead.
-      DATABASE_URL: ${DATABASE_URL:-file:/data/db/payload.db}
+      # Signs the admin panel's cookie (openssl rand -base64 32).
+      SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET (openssl rand -base64 32)}
+      # The accounts and saved-design records: one SQLite file, in its own folder.
+      DATABASE_URL: ${DATABASE_URL:-file:/data/db/yes.db}
       AI_PROVIDER: ${AI_PROVIDER:-}
       AI_API_KEY: ${AI_API_KEY:-}
       AI_BASE_URL: ${AI_BASE_URL:-}
@@ -22,7 +22,7 @@ services:
       # designs, settings and uploaded designs
       - embroidery-data:/data
       # the SQLite database, mounted separately so it survives a new image and
-      # can be backed up on its own (/data/db/payload.db in the container)
+      # can be backed up on its own (/data/db/yes.db in the container)
       - cms-database:/data/db
 
 volumes:

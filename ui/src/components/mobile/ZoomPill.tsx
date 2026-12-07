@@ -19,7 +19,7 @@ export function ZoomPill() {
         +
       </button>
       <span className="mzoom-sep" aria-hidden />
-      <button className="mzoom-fit" onClick={() => fit("design")} title="Fit the design — the whole design on screen">
+      <button className="mzoom-fit" onClick={() => fit("design")} aria-label="Fit the design" title="Fit the design — the whole design on screen">
         Fit
       </button>
     </div>

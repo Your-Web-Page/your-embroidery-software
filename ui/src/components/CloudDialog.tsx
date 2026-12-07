@@ -19,6 +19,7 @@ import {
   type CloudUser,
 } from "../lib/cloud";
 import { openDocumentBytes } from "../lib/actions";
+import { cloudDeleted, cloudOpened } from "../lib/cloudSync";
 import { projectBytes } from "../lib/projectFile";
 import { tabsWithChanges, useStore } from "../store";
 import { Dialog } from "./ui";
@@ -139,6 +140,8 @@ export function CloudDialog({ onClose }: { onClose: () => void }) {
         setBusy(false);
         return;
       }
+      // its saved copy is where Save writes, and auto-save keeps it up to date
+      cloudOpened(p);
       useStore.getState().toast(`Opened “${p.title}” from Yes Cloud`, "success");
       onClose();
     } catch (e) {
@@ -153,6 +156,7 @@ export function CloudDialog({ onClose }: { onClose: () => void }) {
     setError(null);
     try {
       await cloudRemove(p.id);
+      cloudDeleted(p.id);
       useStore.getState().toast(`Deleted “${p.title}”`, "success");
       await load();
     } catch (e) {
@@ -194,8 +198,8 @@ export function CloudDialog({ onClose }: { onClose: () => void }) {
             <button className="btn primary" onClick={() => clearCloudAuth()}>
               <Cloud size={14} /> Go to sign in
             </button>
-            <a className="btn sm ghost" href={`${server.replace(/\/+$/, "")}/admin`} target="_blank" rel="noreferrer">
-              Open the CMS admin
+            <a className="btn sm ghost" href={`${server.replace(/\/+$/, "")}/payload/admin`} target="_blank" rel="noreferrer">
+              Open the admin panel
             </a>
           </div>
           <p className="hint">The editor closes and opens the sign-in screen. Saved designs stay on the server.</p>

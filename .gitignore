@@ -1,12 +1,5 @@
 /target
 node_modules/
-/cms/.next
-/cms/node_modules
-/cms/tsconfig.tsbuildinfo
-/cms/*.db
-/cms/*.db-*
-/cms/media
-/cms/.env
 /ui/dist
 /ui/src/wasm/pkg
 *.log

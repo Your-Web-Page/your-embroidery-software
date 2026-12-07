@@ -152,7 +152,7 @@ export function CommandSheet({
               <button key={`${path}.${command.id}`} className="mitem" disabled={command.disabled} onClick={() => run(command)}>
                 {tick(command.checked)}
                 <span className="mitem-label">
-                  {command.label}
+                  <span className="mitem-name">{command.label}</span>
                   <small>{path}</small>
                 </span>
               </button>
@@ -166,7 +166,7 @@ export function CommandSheet({
               <button key={c.id} className="mitem" disabled={c.disabled} onClick={() => run(c)}>
                 {tick(c.checked)}
                 <span className="mitem-label">
-                  {c.label}
+                  <span className="mitem-name">{c.label}</span>
                   {c.hint ? <small>{c.hint}</small> : null}
                 </span>
               </button>
@@ -174,7 +174,9 @@ export function CommandSheet({
             {subs.map((s) => (
               <button key={s.label} className="mitem" onClick={() => onMenu([...path, s.label].join(" › "))}>
                 <ChevronRight size={15} className="mitem-glyph" />
-                <span className="mitem-label">{s.label}</span>
+                <span className="mitem-label">
+                  <span className="mitem-name">{s.label}</span>
+                </span>
                 <small className="mstat">{countIn(s.items)}</small>
               </button>
             ))}
@@ -186,7 +188,9 @@ export function CommandSheet({
                 <span className="mtick" aria-hidden>
                   {name === "File" ? "▤" : ""}
                 </span>
-                <span className="mitem-label">{name}</span>
+                <span className="mitem-label">
+                  <span className="mitem-name">{name}</span>
+                </span>
                 <small className="mstat">{countIn(entries[name])}</small>
                 <ChevronRight size={15} />
               </button>

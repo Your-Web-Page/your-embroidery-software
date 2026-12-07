@@ -1,7 +1,9 @@
 // Abstracts file access: native dialogs + filesystem in Tauri (desktop/mobile),
-// the container's folder when the page is served by one (server/main.mjs), and
-// <input type=file> / downloads (or the File System Access API) in a plain browser.
+// the container's folder when the page is served by one (server/main.mjs), the
+// account's Yes Cloud library (lib/cloudSync writes those), and <input type=file> /
+// downloads (or the File System Access API) in a plain browser.
 
+import { isCloudPath } from "./cloudAutosave";
 import { askFiles } from "./filesDialog";
 import { serverAvailable, writeStored } from "./serverFiles";
 
@@ -117,6 +119,11 @@ export async function saveFile(suggestedName: string, bytes: Uint8Array, filters
     // a save cut off by a crash or a full disk leaves the old file whole
     await invoke("save_file", bytes, { headers: { path: encodeURIComponent(path) } });
     return path;
+  }
+  if (isCloudPath(existingPath)) {
+    // a design from Yes Cloud saves back to its saved design there (lib/cloudSync)
+    const { saveCloudProject, saveCloudCopy } = await import("./cloudSync");
+    return (await saveCloudProject()) ? existingPath : (await saveCloudCopy(bytes, suggestedName)) ? suggestedName : null;
   }
   if (await serverAvailable()) {
     // a design opened from the folder saves back into it, without a dialog (Ctrl+S)

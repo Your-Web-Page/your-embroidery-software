@@ -1,23 +1,25 @@
 // Yes's web server: the built editor, the folder that keeps your designs and
-// settings, and the front door for Payload CMS (accounts and saved designs).
-// Durable data lives in DATA_DIR (designs, settings, media, SQLite), or in
-// Postgres when that is configured.
+// settings, and Yes Cloud (accounts, saved designs and app releases) on the
+// same origin under /payload. Durable data lives in DATA_DIR (designs,
+// settings, media, the SQLite database).
 //
 //   PORT      the port it listens on (80 in the image)
 //   HOST      the address it listens on (all of them in the image)
-//   DATA_DIR  designs/<account>/ and settings/<account>.json (see docker-compose.yml; /data in the image)
+//   DATA_DIR  designs/<account>/, settings/ and db/ (see docker-compose.yml; /data in the image)
+//   MEDIA_DIR saved designs and app releases (/data/media); SESSION_SECRET signs the admin panel
 //
 // The editor saves through it when the page is served by it (ui/src/lib/platform),
 // and keeps its settings there too (ui/src/lib/serverSettings). Those routes and
 // the optional AI use the same Yes Cloud sign-in as /payload: a public server
 // must not let a stranger read or overwrite the designs in its data folder.
-import { createServer, request as httpRequest } from "node:http";
-import { request as httpsRequest } from "node:https";
+import { createServer } from "node:http";
 import { createReadStream } from "node:fs";
 import { mkdir, readdir, readFile, rename, stat, unlink, writeFile } from "node:fs/promises";
 import { randomBytes } from "node:crypto";
 import { dirname, extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createCloud } from "./cloud.mjs";
+import { databasePath, openDatabase } from "./store.mjs";
 
 const WEB = resolve(dirname(fileURLToPath(import.meta.url)), "..", "ui", "dist");
 const DATA = resolve(process.env.DATA_DIR || "/data");
@@ -25,13 +27,17 @@ const DESIGNS = join(DATA, "designs");
 const SETTINGS = join(DATA, "settings.json");
 const PORT = Number(process.env.PORT || 80);
 const HOST = process.env.HOST || "0.0.0.0";
-// Payload CMS (cms/) runs beside this server. The editor keeps /api; the CMS
-// gets /admin (its control panel), /payload (its REST API) and /_next (its
-// assets), so both are on one origin and the browser has no CORS hop.
-const CMS = (process.env.CMS_URL || "http://127.0.0.1:3001").replace(/\/+$/, "");
+// Yes Cloud: accounts and saved designs, on this server under /payload. Its
+// database is SQLite beside the designs, its files and the app's releases are
+// in MEDIA_DIR, and SESSION_SECRET (PAYLOAD_SECRET is read as well) signs the
+// admin panel's cookie: changing it only signs the panel out.
 const CMS_OFF = process.env.CMS_DISABLE === "true";
-const isCmsPath = (p) =>
-  p === "/admin" || p.startsWith("/admin/") || p === "/payload" || p.startsWith("/payload/") || p === "/_next" || p.startsWith("/_next/");
+const sessionSecret = process.env.SESSION_SECRET || process.env.PAYLOAD_SECRET || randomBytes(32).toString("base64");
+if (!process.env.SESSION_SECRET && !process.env.PAYLOAD_SECRET) {
+  console.warn("SESSION_SECRET is not set: a random one is used for the admin panel's cookie, so a restart signs it out.");
+}
+const MEDIA = resolve(process.env.MEDIA_DIR || join(DATA, "media"));
+const cloud = CMS_OFF ? null : createCloud({ store: openDatabase(databasePath(DATA)), dataDir: DATA, mediaDir: MEDIA, secret: sessionSecret });
 
 // What the editor opens and saves: designs, machine files, pictures to
 // digitize, fonts and thread lists, and the files it exports.
@@ -323,20 +329,11 @@ async function askAi(setup, system, user) {
 }
 
 /** Whether the CMS answers right now; a 5xx means it is not ready. */
-async function cmsReady() {
-  if (CMS_OFF) return false;
-  try {
-    const r = await fetch(`${CMS}/payload`, { redirect: "manual", signal: AbortSignal.timeout(2000) });
-    return r.status < 500;
-  } catch {
-    return false;
-  }
-}
-
 /**
- * The `/api` folder and AI are for the signed-in account, checked by Payload's
- * own session endpoint. With no CMS (`CMS_DISABLE=true`) this is a local-only
- * server, and the folder stays available as it always was.
+ * The `/api` folder and AI are for the signed-in account, checked by Yes
+ * Cloud's own session endpoint (/payload/users/me). With no CMS
+ * (`CMS_DISABLE=true`) this is a local-only server, and the folder stays
+ * available as it always was.
  */
 async function requireSignIn(req, res) {
   if (CMS_OFF) return { id: "local" };
@@ -345,28 +342,20 @@ async function requireSignIn(req, res) {
     json(res, 401, { error: "Sign in to Yes Cloud to use the server folder." });
     return null;
   }
-  let r;
+  // in this process: an unavailable session answer only means a missing or ended one
   try {
-    r = await fetch(`${CMS}/payload/users/me`, {
+    const r = await fetch(`http://127.0.0.1:${PORT}/payload/users/me`, {
       headers: { Authorization: auth, Accept: "application/json" },
       signal: AbortSignal.timeout(5000),
     });
+    const body = await r.json().catch(() => null);
+    if (r.ok && body?.user?.id) return body.user;
   } catch {
-    // The CMS is down, which is not proof the session ended: keep the token
-    // and say the server is unavailable (a 401 here would sign the account out).
+    // the server is shutting down; the session may still be good
     json(res, 503, { error: "Yes Cloud is starting or unavailable. Try again in a moment." });
     return null;
   }
-  const body = await r.json().catch(() => null);
-  // Payload answers 200 with `user: null` for a missing or invalid token;
-  // status alone is not proof of a session.
-  if (r.ok && body?.user?.id) return body.user;
-  if (r.ok || r.status === 401 || r.status === 403) {
-    json(res, 401, { error: "Your Yes Cloud session has ended. Sign in again." });
-    return null;
-  }
-  // A proxy error or a wrong CMS address: the session may still be good.
-  json(res, 503, { error: "Yes Cloud is starting or unavailable. Try again in a moment." });
+  json(res, 401, { error: "Your Yes Cloud session has ended. Sign in again." });
   return null;
 }
 
@@ -380,10 +369,8 @@ async function api(req, res, url) {
   const [head, ...rest] = parts;
 
   if (head === "health" && req.method === "GET") {
-    const cloud = await cmsReady();
-    // A public server without its CMS cannot sign anyone in: say so, so a host
-    // that only looks at the status code does not send people to a broken page.
-    return json(res, CMS_OFF || cloud ? 200 : 503, { yes: true, cloud });
+    // Yes Cloud is this process: when it is on, accounts work
+    return json(res, 200, { yes: true, cloud: !CMS_OFF });
   }
 
   let account = null;
@@ -524,73 +511,26 @@ async function files(res, pathname) {
 }
 
 /**
- * Pass a CMS request (admin panel, its REST API, its build assets) to Payload.
- * The request and response are streamed, so a large saved design is never held
- * in this process; the original Host and protocol travel as forwarded headers
- * so Payload's cookies and absolute URLs point at the public address.
+ * Yes Cloud (accounts, saved designs, releases): server/cloud.mjs answers it in
+ * this process. An older /admin address goes to the panel's new home.
  */
-function proxyCms(req, res, url) {
+function serveCloud(req, res, url) {
   if (CMS_OFF) return json(res, 404, { error: "Yes Cloud is switched off on this server" });
-  let target;
-  try {
-    target = new URL(CMS);
-  } catch {
-    return json(res, 500, { error: "CMS_URL is not a valid address" });
+  if (url.pathname === "/admin" || url.pathname.startsWith("/admin/")) {
+    res.writeHead(301, { Location: `/payload/admin${url.pathname.slice("/admin".length)}${url.search}` });
+    return res.end();
   }
-  // The address people visited: a proxy that rewrites Host usually keeps the
-  // original in X-Forwarded-Host. Trust it only when it is the configured
-  // public address — a direct client can send that header too. Next's
-  // server-action checks compare Host with the Origin, and Payload builds
-  // redirects from serverURL either way.
-  let configuredHost = "";
-  try {
-    configuredHost = new URL(process.env.SERVER_URL || "").host;
-  } catch {
-    configuredHost = "";
-  }
-  const forwardedHost = String(req.headers["x-forwarded-host"] || "")
-    .split(",")[0]
-    .trim();
-  const publicHost = (forwardedHost && forwardedHost === configuredHost ? forwardedHost : "") || req.headers.host || "";
-  const headers = {
-    ...req.headers,
-    host: publicHost || target.host,
-    "x-forwarded-host": publicHost,
-    "x-forwarded-proto": req.headers["x-forwarded-proto"] || (req.socket.encrypted ? "https" : "http"),
-    "x-forwarded-for": [req.headers["x-forwarded-for"], req.socket.remoteAddress].filter(Boolean).join(", "),
-  };
-  // hop-by-hop headers belong to this connection, not the next one
-  for (const h of ["connection", "keep-alive", "proxy-authenticate", "proxy-authorization", "te", "trailer", "transfer-encoding", "upgrade"]) delete headers[h];
-  const send = target.protocol === "https:" ? httpsRequest : httpRequest;
-  const upstream = send(
-    {
-      protocol: target.protocol,
-      hostname: target.hostname,
-      port: target.port || (target.protocol === "https:" ? 443 : 80),
-      method: req.method,
-      path: `${url.pathname}${url.search}`,
-      headers,
-    },
-    (up) => {
-      res.writeHead(up.statusCode || 502, up.headers);
-      up.pipe(res);
-    },
-  );
-  upstream.on("error", () => {
-    if (!res.headersSent) json(res, 502, { error: "Yes Cloud is starting or unavailable. Try again in a moment." });
-    else res.destroy();
-  });
-  // a browser that gives up mid-upload should not leave the CMS response open
-  req.on("aborted", () => upstream.destroy());
-  res.on("close", () => upstream.destroy());
-  req.pipe(upstream);
+  // the panel's cookie is Secure only when people reach the server over HTTPS
+  const secure = req.headers["x-forwarded-proto"] === "https" || !!req.socket.encrypted;
+  return cloud.serve(req, res, url, secure);
 }
 
 const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url || "/", "http://localhost");
     if (url.pathname.startsWith("/api/")) await api(req, res, url);
-    else if (isCmsPath(url.pathname)) proxyCms(req, res, url);
+    else if (url.pathname === "/payload" || url.pathname.startsWith("/payload/") || url.pathname === "/admin" || url.pathname.startsWith("/admin/"))
+      await serveCloud(req, res, url);
     else if (req.method === "GET" || req.method === "HEAD") await files(res, url.pathname);
     else json(res, 405, { error: "that is not something I can do here" });
   } catch (e) {

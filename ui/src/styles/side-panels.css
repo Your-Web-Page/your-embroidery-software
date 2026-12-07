@@ -4,7 +4,7 @@
 .side-panel {
   position: relative;
   display: grid;
-  grid-template-rows: 28px minmax(0, 1fr);
+  grid-template-rows: 32px minmax(0, 1fr);
   min-width: 0;
   min-height: 0;
   background: var(--panel);
@@ -17,10 +17,10 @@
   border-left: 1px solid var(--border);
 }
 .side-panel.inspector {
-  grid-template-rows: 28px auto minmax(0, 1fr);
+  grid-template-rows: 32px auto minmax(0, 1fr);
 }
 .side-panel.inspector.ai-mode {
-  grid-template-rows: 28px minmax(0, 1fr);
+  grid-template-rows: 32px minmax(0, 1fr);
 }
 .side-stack {
   position: relative;
@@ -38,8 +38,8 @@
 .ptabs {
   display: flex;
   align-items: stretch;
-  height: 28px;
-  padding-right: var(--sp-1);
+  height: 32px;
+  padding-right: var(--sp-1-5);
   border-bottom: 1px solid var(--border);
   background: var(--bg);
   /* never paint a tab or an action past the panel's edge */
@@ -50,8 +50,8 @@
 }
 .ptabs .icon-btn {
   align-self: center;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   color: var(--muted);
 }
 .ptabs .icon-btn:hover {
@@ -64,8 +64,8 @@
 .ptab {
   display: inline-flex;
   align-items: center;
-  height: 28px;
-  padding: 0 var(--sp-2-5);
+  height: 32px;
+  padding: 0 var(--sp-3);
   border: 0;
   border-bottom: 2px solid transparent;
   background: none;
@@ -327,8 +327,8 @@ body.resizing-y * {
 }
 .layer {
   display: grid;
-  /* grip, box, number, thumbnail, name, link mark (empty: no width), eye, up, down, actions */
-  grid-template-columns: 12px 16px 22px 28px minmax(0, 1fr) auto 18px 18px 18px 18px;
+  /* grip, box, number, thumbnail, name, link mark (empty: no width), eye, actions */
+  grid-template-columns: 12px 16px 22px 28px minmax(0, 1fr) auto 18px 22px;
   align-items: center;
   gap: var(--sp-1);
   height: 33px;
@@ -450,13 +450,16 @@ body.resizing-y * {
 .layer .mini {
   width: 18px;
 }
+.layer .layer-menu {
+  width: 22px;
+}
 input[type="checkbox"] {
   accent-color: var(--select);
   margin: 0;
 }
 
 .props {
-  padding: var(--sp-2) var(--sp-2-5) var(--sp-4);
+  padding: var(--sp-2-5) var(--sp-3) var(--sp-4-5);
 }
 .props-head {
   display: flex;
@@ -484,7 +487,7 @@ input[type="checkbox"] {
   display: flex;
   align-items: center;
   gap: var(--sp-1-5);
-  min-height: 28px;
+  min-height: 32px;
 }
 .section-extra {
   margin-left: auto;
@@ -494,8 +497,8 @@ input[type="checkbox"] {
   position: sticky;
   top: 0;
   z-index: 3;
-  margin: 0 -10px;
-  padding: 0 var(--sp-2-5);
+  margin: 0 calc(-1 * var(--sp-3));
+  padding: 0 var(--sp-3);
   background: var(--panel);
 }
 .insp-body .section[data-depth="0"].open > .section-head {
@@ -506,7 +509,7 @@ input[type="checkbox"] {
   flex: 1;
   align-items: center;
   gap: var(--sp-1);
-  min-height: 28px;
+  min-height: 32px;
   border: 0;
   background: none;
   padding: 0;
@@ -539,7 +542,7 @@ input[type="checkbox"] {
   grid-template-columns: 92px minmax(0, 1fr);
   align-items: center;
   gap: var(--sp-2);
-  min-height: 27px;
+  min-height: 30px;
 }
 .row label {
   color: var(--muted);

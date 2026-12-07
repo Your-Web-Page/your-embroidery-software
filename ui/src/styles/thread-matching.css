@@ -492,13 +492,20 @@
   flex: none;
   width: 96px;
 }
+/* the filter is a fluent select: give it the same 28 px as the search beside it */
+.layers-tools .fui-Select {
+  min-height: var(--control-lg);
+}
+.layers-tools .fui-Select__select {
+  height: var(--control-lg);
+}
 .layers-search {
   flex: 1;
   min-width: 0;
   display: flex;
   align-items: center;
   gap: var(--sp-1);
-  height: var(--control-md);
+  height: var(--control-lg);
   padding: 0 var(--sp-1-5);
   border: 1px solid var(--border);
   border-radius: var(--r-sm);
@@ -739,6 +746,13 @@
 }
 .sh.nav {
   opacity: 0.8;
+}
+/* a narrow window keeps the hints on one line: the navigation keys go first */
+@media (max-width: 1000px) {
+  .status-hints .sh.nav,
+  .status-hints .sh-sep {
+    display: none;
+  }
 }
 .sh-keys {
   display: inline-flex;

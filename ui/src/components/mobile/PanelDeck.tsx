@@ -28,7 +28,6 @@ export function PanelDeck({ panel, onClose }: { panel: PanelName; onClose: () =>
   const outlineTab = useStore((s) => s.outlineTab);
   const inspectorTab = useStore((s) => s.inspectorTab);
   const set = useStore((s) => s.set);
-  const setLayout = useStore((s) => s.setLayout);
   const hasSelection = useStore((s) => s.selection.length > 0);
   const objects = useStore((s) => s.doc.objects.length);
   const issues = useIssueCount();
@@ -49,11 +48,12 @@ export function PanelDeck({ panel, onClose }: { panel: PanelName; onClose: () =>
   }, [panel, hasSelection, inspectorTab, set]);
 
   // issue markers are drawn on the canvas while the Issues tab is in view
-  // (lib/panelActions); on a phone that is this panel's tab
+  // (lib/panelActions); on a phone that is this panel's tab, kept apart from
+  // the desktop's Layers panel flag so widening back cannot lose the panels
   useEffect(() => {
-    setLayout({ showOutline: panel === "layers" && outlineTab === "issues" }, false);
-    return () => setLayout({ showOutline: false }, false);
-  }, [panel, outlineTab, setLayout]);
+    set({ mobileIssues: panel === "layers" && outlineTab === "issues" });
+    return () => set({ mobileIssues: false });
+  }, [panel, outlineTab, set]);
 
   return (
     <section className={`mpanel${tall ? " tall" : ""}${flush ? " chat" : ""}`} aria-label={TITLES[panel]}>

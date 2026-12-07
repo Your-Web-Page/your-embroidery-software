@@ -6,6 +6,12 @@
 #   docker     builds the image and pushes it to ghcr.io      ┘
 #   deploy     calls the Dokploy webhook (after docker)
 #   release    creates the GitHub Release and uploads the exe + signed APK
+#   publish    after the deploy: publishes the exe + APK to the app itself, so
+#              every device is offered the update on its next start
+#
+# Names: every build has one name, from scripts/release-name.mjs:
+#   Yes-<version>-windows-x64.exe, Yes-<version>-android.apk. It is the same on
+#   the GitHub Release, in the app's download and in the admin panel.
 #
 # Release rule: if [Unreleased] in CHANGELOG.md has entries, the release is
 # v<version from src-tauri/tauri.conf.json> with those entries as its notes.
@@ -145,10 +151,12 @@ jobs:
               Select-Object -First 1 -ExpandProperty FullName
           }
           if (-not $exe) { throw "The build left no Windows executable in target/release." }
+          $name = node scripts/release-name.mjs windows
           $dir = "target/portable-artifact"
           New-Item -ItemType Directory -Force -Path $dir | Out-Null
-          Copy-Item -LiteralPath $exe -Destination (Join-Path $dir "Yes.exe") -Force
-          "path=$dir/Yes.exe" >> $env:GITHUB_OUTPUT
+          Copy-Item -LiteralPath $exe -Destination (Join-Path $dir $name) -Force
+          "path=$dir/$name" >> $env:GITHUB_OUTPUT
+          "name=$name" >> $env:GITHUB_OUTPUT
 
       - uses: actions/upload-artifact@v4
         with:
@@ -287,20 +295,21 @@ jobs:
           trap 'rm -f "$keystore"' EXIT
           echo "$KEYSTORE_BASE64" | base64 -d > "$keystore"
 
+          name=$(node scripts/release-name.mjs android)
           mkdir -p target/signed
           "$build_tools/zipalign" -f -p 4 "$unsigned" target/signed/aligned.apk
           "$build_tools/apksigner" sign \
             --ks "$keystore" --ks-key-alias "$KEY_ALIAS" \
             --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD \
-            --out target/signed/Yes.apk target/signed/aligned.apk
-          "$build_tools/apksigner" verify --verbose target/signed/Yes.apk
+            --out "target/signed/$name" target/signed/aligned.apk
+          "$build_tools/apksigner" verify --verbose "target/signed/$name"
           rm -f target/signed/aligned.apk target/signed/*.idsig
 
       - uses: actions/upload-artifact@v4
         with:
           name: yes-android
           if-no-files-found: error
-          path: target/signed/Yes.apk
+          path: target/signed/*.apk
 
   # ------------------------------------------------------------------- docker
   docker:
@@ -409,8 +418,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p assets
-          cp windows/Yes.exe "assets/Yes-${TAG}-windows-x64.exe"
-          cp android/Yes.apk "assets/Yes-${TAG}-android.apk"
+          # the builds keep the one name they were given when they were built
+          cp windows/*.exe assets/
+          cp android/*.apk assets/
           (cd assets && sha256sum * > SHA256SUMS.txt)
 
           flags=()
@@ -425,3 +435,79 @@ jobs:
               --target "$GITHUB_SHA" \
               "${flags[@]}"
           fi
+
+  # ------------------------------------------------------------------- publish
+  # The app's own update check reads the builds on the server, not GitHub: this
+  # step puts the release there, so every device is offered it on its next
+  # start. It runs after the deploy, on the version the image now runs, and an
+  # automatic build (no changelog entries) is not offered: only a version bump is.
+  publish:
+    name: Publish the update to the app
+    needs: [changelog, release, deploy]
+    if: needs.changelog.outputs.prerelease == 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ needs.changelog.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: The server's address and an administrator's account
+        env:
+          YES_SERVER_URL: ${{ vars.YES_SERVER_URL }}
+          YES_ADMIN_EMAIL: ${{ secrets.YES_ADMIN_EMAIL }}
+          YES_ADMIN_PASSWORD: ${{ secrets.YES_ADMIN_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in YES_SERVER_URL YES_ADMIN_EMAIL YES_ADMIN_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::warning::$name is not set, so the new build is on GitHub but no app is offered it. Set the YES_SERVER_URL repository variable and the YES_ADMIN_EMAIL / YES_ADMIN_PASSWORD secrets."
+              exit 0
+            fi
+          done
+          echo "PUBLISHING=1" >> "$GITHUB_ENV"
+
+      - uses: actions/download-artifact@v4
+        if: env.PUBLISHING == '1'
+        with:
+          name: yes-windows
+          path: windows
+
+      - uses: actions/download-artifact@v4
+        if: env.PUBLISHING == '1'
+        with:
+          name: yes-android
+          path: android
+
+      - name: Upload the Windows build, then the Android build
+        if: env.PUBLISHING == '1'
+        env:
+          YES_ADMIN_EMAIL: ${{ secrets.YES_ADMIN_EMAIL }}
+          YES_ADMIN_PASSWORD: ${{ secrets.YES_ADMIN_PASSWORD }}
+        run: |
+          set -euo pipefail
+          server=$(node -e 'console.log(process.env.YES_SERVER_URL.replace(/\/+$/, "").replace(/\/payload$/, ""))')
+          version=${TAG#v}
+          notes=$(gh release view "$TAG" --json body --jq .body)
+          # the administrator's session, the same one the panel uses
+          token=$(curl -sS --fail-with-body "$server/payload/users/login" \
+            -H 'Content-Type: application/json' \
+            -d "{\"email\":\"$YES_ADMIN_EMAIL\",\"password\":\"$YES_ADMIN_PASSWORD\"}" \
+            | node -e 'let s="";process.stdin.on("data",(d)=>s+=d).on("end",()=>{const b=JSON.parse(s);if(!b.token){console.error(b.message||"no token");process.exit(1)}console.log(b.token)})')
+          # Windows first: the desktop copy is where the designer works. The
+          # version is the release's; the server names the file itself.
+          for build in windows/*.exe android/*.apk; do
+            platform=windows
+            case "$build" in *.apk) platform=android ;; esac
+            echo "Publishing $build as $platform $version"
+            curl -sS --fail-with-body "$server/payload/admin/releases" \
+              -H "Authorization: JWT $token" \
+              -F "file=@$build" \
+              -F "version=$version" \
+              -F "platform=$platform" \
+              -F "notes=$notes" \
+              -o /dev/null -w "  server answered %{http_code}\n"
+          done
+          echo "Devices are offered $version on their next start."

@@ -157,7 +157,25 @@ export function PrintDialog({ onClose }: { onClose: () => void }) {
     });
     set({ logo: url });
   };
-  if (!plan) return null;
+  // no plan yet (the stitches are still being worked out): say so rather than
+  // leaving the dialog open with nothing in it
+  if (!plan)
+    return (
+      <Dialog
+        title={`Print — ${doc.name || "design"}`}
+        onClose={onClose}
+        footer={
+          <>
+            <div className="spacer" />
+            <Btn onClick={onClose}>Close</Btn>
+          </>
+        }
+      >
+        <p className="hint" style={{ marginTop: 0 }}>
+          The stitches are still being worked out, so there is nothing to print yet. Close this and try again in a moment.
+        </p>
+      </Dialog>
+    );
   const pages = VIEWS.filter(([v]) => s.views[v]).length;
   const printTitle = !pages
     ? "Select at least one layout on the left to print"

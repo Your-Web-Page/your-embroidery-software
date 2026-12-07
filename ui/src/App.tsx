@@ -4,7 +4,7 @@ import { hideSelection, lockSelection, orderSelection, showAll, unlockAll } from
 import { DensityLegend } from "./components/DensityPanel";
 import { is2D, removeNodes, selectedGradient } from "./lib/gradient";
 import { TextEditorOverlay } from "./components/Lettering";
-import { Box, Mountain, Scissors, Spline, Type, Upload } from "lucide-react";
+import { Box, Mountain, PenTool, Scissors, Spline, Type, Upload } from "lucide-react";
 import { Digitize, StitchRunning } from "./icons/stitch";
 import { FluentProvider } from "@fluentui/react-components";
 import { useEffect, useMemo } from "react";
@@ -15,6 +15,9 @@ import { ContextBar, TitleBar, ToolRail } from "./components/Bars";
 import { Dialogs } from "./components/Dialogs";
 import { Workspace } from "./components/Panels";
 import { NARROW_QUERY, togglePanels, useNarrow } from "./lib/panelActions";
+import { isTauri } from "./lib/platform";
+import { laterVersion } from "./lib/updates";
+import { checkForUpdates } from "./lib/updateCheck";
 import { MobileShell } from "./components/mobile/Shell";
 import { MenuBar } from "./components/MenuBar";
 import { importFile, newDesign, newDocument, nudge, openDocument, saveDocument, selectAll, cloneSelection } from "./lib/actions";
@@ -278,12 +281,24 @@ export function EmptyHint() {
   // with a drawing tool picked, the canvas stays blank: the cards would sit where you draw
   const picking = useStore((s) => s.tool === "select");
   const setDialog = useStore((s) => s.setDialog);
+  const narrow = useNarrow();
   if (n || !picking) return null;
   return (
     <div className="empty-hint">
       <div className="empty-title">Start a design</div>
-      <div className="empty-lede">Draw with the tools on the left, or drop an SVG, image or embroidery file here.</div>
+      {/* a phone hides the tool button while this hint is up, so it starts from the cards */}
+      <div className="empty-lede">
+        {narrow
+          ? "Start from a picture, an embroidery file or a drawing — or drop a file here."
+          : "Draw with the tools on the left, or drop an SVG, image or embroidery file here."}
+      </div>
       <div className="cards">
+        {narrow && (
+          <button className="card" onClick={() => useStore.getState().setTool("pen")}>
+            <PenTool size={18} />
+            <b>Draw</b>Sketch a path with the pen — every tool waits in the tool button.
+          </button>
+        )}
         <button className="card" onClick={() => setDialog("digitize")}>
           <Digitize size={18} />
           <b>Auto-digitize</b>Turn a logo or picture into stitches.
@@ -337,6 +352,7 @@ export function Toasts() {
 
 export default function App() {
   const theme = useStore((s) => s.theme);
+  const showTabs = useStore((s) => s.tabs.length > 1);
   useShortcuts();
   const accent = useStore((s) => s.prefs.accent);
   const fluentTheme = useMemo(() => getFluentTheme(theme, accent), [theme, accent]);
@@ -364,6 +380,31 @@ export default function App() {
     narrow();
     mq.addEventListener("change", narrow);
     return () => mq.removeEventListener("change", narrow);
+  }, []);
+  // A packaged app looks for a newer build shortly after it starts, and again
+  // every few hours (a designer leaves Yes open all day); a page in a browser
+  // is already the newest build. Help ▸ Check for updates… does the same on
+  // demand, and a version answered "Later" is not offered again.
+  useEffect(() => {
+    if (!isTauri) return;
+    let cancelled = false;
+    const look = async () => {
+      try {
+        const { release } = await checkForUpdates();
+        const state = useStore.getState();
+        if (cancelled || !release || release.version === laterVersion() || state.dialog) return;
+        state.setDialog("updates");
+      } catch {
+        // offline, or the server has no builds yet: the menu item says so
+      }
+    };
+    const first = setTimeout(() => void look(), 4000);
+    const again = setInterval(() => void look(), 3 * 60 * 60 * 1000);
+    return () => {
+      cancelled = true;
+      clearTimeout(first);
+      clearInterval(again);
+    };
   }, []);
   // A phone gets the shell made for a finger and a pen around the same
   // canvas; a wide window keeps the desktop workspace.
@@ -398,7 +439,7 @@ export default function App() {
         <div className="app">
           <MenuBar />
           <TitleBar />
-          <DesignTabs />
+          {showTabs && <DesignTabs />}
           <ContextBar />
           <Workspace
             rail={<ToolRail />}

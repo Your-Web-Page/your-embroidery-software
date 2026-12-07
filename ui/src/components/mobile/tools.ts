@@ -1,7 +1,7 @@
 // The phone workspace's tools, grouped the way a professional drawing app
-// groups them: one button per kind of work, with the alternatives behind a
-// hold. Less-used tools sit together behind More tools so the rail keeps the
-// tools a design is built with in reach without a long scroll.
+// groups them: one row per kind of work in the Tools drawer, and a kind with
+// alternatives opens its own list of named tools. Nothing hides behind a long
+// press, and the canvas keeps the width the old rail took.
 import type { Tool } from "../../types";
 
 export interface ToolInfo {
@@ -28,32 +28,31 @@ export const TOOL_INFO: Record<Tool, ToolInfo> = {
   cut: { label: "Cut", hint: "Cut paths at a point, or a fill in two" },
 };
 
-export interface RailGroup {
+export interface ToolGroup {
   id: string;
   label: string;
+  hint: string;
   tools: Tool[];
 }
 
-/** The buttons in the scrolling rail: one tool or a kind of work. */
-export const RAIL_GROUPS: Record<string, RailGroup> = {
-  select: { id: "select", label: "Select", tools: ["select"] },
-  node: { id: "node", label: "Nodes", tools: ["node"] },
-  pan: { id: "pan", label: "Pan", tools: ["pan"] },
-  draw: { id: "draw", label: "Draw", tools: ["pen", "curve", "freehand"] },
-  satin: { id: "satin", label: "Satin", tools: ["satin"] },
-  shape: { id: "shape", label: "Shapes", tools: ["rect", "ellipse"] },
-  text: { id: "text", label: "Lettering", tools: ["text"] },
-  gradient: { id: "gradient", label: "Gradient", tools: ["gradient"] },
+/** The less-used tools: the options bar names the one in hand. */
+export const MORE_TOOLS: ToolGroup = {
+  id: "more",
+  label: "More tools",
+  hint: "Measure, direction, split, builder and cut",
+  tools: ["ruler", "guides", "split", "builder", "cut"],
 };
 
-/** The less-used tools, pinned in the rail foot rather than in the scroll list. */
-export const MORE_TOOLS: RailGroup = { id: "more", label: "More tools", tools: ["ruler", "guides", "split", "builder", "cut"] };
-
-/** The rail from top to bottom; "-" is a hairline between kinds of work.
- *  More tools is pinned in the foot (ToolRail), not in this scrolling list. */
-export const RAIL: (string | "-")[] = ["select", "node", "pan", "-", "draw", "satin", "shape", "text", "gradient"];
-
-/** The tool a group's button stands for while it is the tool in hand. */
-export function activeOf(group: RailGroup, tool: Tool): Tool {
-  return group.tools.includes(tool) ? tool : group.tools[0];
-}
+/** The drawer from top to bottom: one kind of work per row. A single-tool kind
+ *  says what the tool does; a kind of several says what its list holds. */
+export const TOOL_GROUPS: ToolGroup[] = [
+  { id: "select", label: TOOL_INFO.select.label, hint: TOOL_INFO.select.hint, tools: ["select"] },
+  { id: "node", label: TOOL_INFO.node.label, hint: TOOL_INFO.node.hint, tools: ["node"] },
+  { id: "pan", label: TOOL_INFO.pan.label, hint: TOOL_INFO.pan.hint, tools: ["pan"] },
+  { id: "draw", label: "Draw", hint: "Pen, Curve or Freehand", tools: ["pen", "curve", "freehand"] },
+  { id: "satin", label: TOOL_INFO.satin.label, hint: TOOL_INFO.satin.hint, tools: ["satin"] },
+  { id: "shape", label: "Shapes", hint: "Rectangles, polygons, stars, hearts, arrows and more", tools: ["rect", "ellipse"] },
+  { id: "text", label: TOOL_INFO.text.label, hint: TOOL_INFO.text.hint, tools: ["text"] },
+  { id: "gradient", label: TOOL_INFO.gradient.label, hint: TOOL_INFO.gradient.hint, tools: ["gradient"] },
+  MORE_TOOLS,
+];

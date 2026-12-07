@@ -1,22 +1,23 @@
 // The editor is for signed-in accounts: this screen is shown until the saved
 // Yes Cloud token is checked, or a new account is created and signed in.
-// Accounts and their saved designs live in Payload; the editor itself stays
-// local, so nothing here is sent anywhere except the account request.
+// Accounts and their saved designs live on the Yes server; the editor itself
+// stays local, so nothing here is sent anywhere except the account request.
 
 import { Cloud, Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import App from "../App";
 import { openDroppedFile, openLaunchFiles } from "../lib/actions";
 import { setGateOpen, takeDroppedFile } from "../lib/pendingDrop";
-import { cloudLogin, cloudMe, cloudRegister, cloudServerUrl, setCloudServerUrl, signedIn, type CloudUser } from "../lib/cloud";
+import { cloudChangePassword, cloudLogin, cloudMe, cloudRegister, cloudServerUrl, setCloudServerUrl, signedIn, type CloudUser } from "../lib/cloud";
 import { storedCloudAccountKey } from "../lib/cloudAuth";
+import { cloudAutosaveAfterSignIn, cloudAutosaveForget } from "../lib/cloudSync";
 import { hydrateSettings } from "../lib/serverSettings";
 import { clearAutosave, flushAutosave, loadAutosave, setAutosaveOwner, useStore } from "../store";
 import { sampleDocument } from "../sample";
 import { isTauri } from "../lib/platform";
 import { WindowControls } from "./WindowControls";
 
-type Mode = "signin" | "signup";
+type Mode = "signin" | "signup" | "password";
 
 let launchOpened = false;
 
@@ -63,6 +64,8 @@ function restoreAccount(account: CloudUser): void {
     migrated = !!restored;
   }
   setAutosaveOwner(owner);
+  // another account's cloud copy is not this one's
+  cloudAutosaveForget();
   const sample = { id: "sample", doc: sampleDocument(), dirty: false };
   useStore.getState().restoreTabs(restored ? restored.tabs : [sample], restored ? restored.active : sample.id);
   if (migrated) {
@@ -75,6 +78,21 @@ function restoreAccount(account: CloudUser): void {
     clearAutosave();
     setAutosaveOwner(owner);
   }
+  // Once the editor shows these designs: the account's Yes Cloud has the latest
+  // from another computer when it was saved after this device's last change
+  // (lib/cloudSync). Deferred, so the editor is mounted when a newer one replaces the sample.
+  setTimeout(() => cloudAutosaveAfterSignIn(restored ? autosaveEditedAt() : 0), 0);
+}
+
+/** When this device last changed the designs it restores: the recovery copy's write time. */
+function autosaveEditedAt(): number {
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (!key?.startsWith("yes.autosave.edited.")) continue;
+    const at = Number(localStorage.getItem(key));
+    if (Number.isFinite(at) && at > 0) return at;
+  }
+  return 0;
 }
 
 export function AuthGate() {
@@ -85,6 +103,7 @@ export function AuthGate() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -141,6 +160,22 @@ export function AuthGate() {
     setError(null);
     try {
       setCloudServerUrl(server);
+      // A password change needs the account signed in first (an account carried
+      // over from an older server has no password this server can check); every
+      // device is then signed out, so it ends on this screen with a new one.
+      if (mode === "password") {
+        await cloudLogin(email, password);
+        if (newPassword.length < 8) {
+          setError("Use a new password of at least 8 characters.");
+          return;
+        }
+        await cloudChangePassword(password, newPassword);
+        setPassword("");
+        setNewPassword("");
+        setMode("signin");
+        setError(null);
+        return;
+      }
       const account = mode === "signup" ? await cloudRegister(email, password, name) : await cloudLogin(email, password);
       setPassword("");
       // Settings are per account and the editor read the old ones at boot:
@@ -170,6 +205,7 @@ export function AuthGate() {
   const switchMode = () => {
     setMode((m) => (m === "signin" ? "signup" : "signin"));
     setPassword("");
+    setNewPassword("");
     setError(null);
   };
 
@@ -213,12 +249,14 @@ export function AuthGate() {
             <>
               <div className="auth-head">
                 <Cloud size={18} />
-                <h2>{mode === "signin" ? "Sign in" : "Create your account"}</h2>
+                <h2>{mode === "signin" ? "Sign in" : mode === "signup" ? "Create your account" : "Change your password"}</h2>
               </div>
               <p className="hint auth-intro">
                 {mode === "signin"
                   ? "Use the Yes account that keeps your saved designs."
-                  : "One account keeps your designs and settings together on this server."}
+                  : mode === "signup"
+                    ? "One account keeps your designs and settings together on this server."
+                    : "Sign in, then choose the password this server will use from now on."}
               </p>
 
               <form className="auth-form" onSubmit={submit}>
@@ -258,19 +296,57 @@ export function AuthGate() {
                     aria-label="Password"
                   />
                 </label>
+                {mode === "password" && (
+                  <label className="field">
+                    <span>New password</span>
+                    <input
+                      className="input"
+                      type="password"
+                      autoComplete="new-password"
+                      minLength={8}
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      required
+                      aria-label="New password"
+                    />
+                  </label>
+                )}
                 {mode === "signup" && (
                   <p className="hint auth-password-hint">At least 8 characters. The first account on a new server becomes its administrator.</p>
+                )}
+                {mode === "password" && (
+                  <p className="hint auth-password-hint">At least 8 characters. Every device is signed out, and you sign in again with the new one.</p>
                 )}
                 {error && (
                   <p className="hint cloud-error" role="alert">
                     {error}
                   </p>
                 )}
-                <button className="btn primary auth-submit" type="submit" disabled={busy || !email.trim() || !password}>
+                <button
+                  className="btn primary auth-submit"
+                  type="submit"
+                  disabled={busy || !email.trim() || !password || (mode === "password" && newPassword.length < 8)}
+                >
                   {busy ? <Loader2 className="auth-spinner" size={14} /> : <Cloud size={14} />}
-                  {busy ? (mode === "signup" ? "Creating your account…" : "Signing in…") : mode === "signup" ? "Create account" : "Sign in"}
+                  {busy
+                    ? mode === "signup"
+                      ? "Creating your account…"
+                      : "Signing in…"
+                    : mode === "signin"
+                      ? "Sign in"
+                      : mode === "signup"
+                        ? "Create account"
+                        : "Change password"}
                 </button>
               </form>
+
+              {mode === "password" && (
+                <p className="auth-switch">
+                  <button className="btn sm ghost" type="button" onClick={switchMode} disabled={busy}>
+                    Back to sign in
+                  </button>
+                </p>
+              )}
 
               <p className="auth-switch">
                 {mode === "signin" ? "New to Yes?" : "Already have an account?"}{" "}
@@ -278,6 +354,19 @@ export function AuthGate() {
                   {mode === "signin" ? "Create an account" : "Sign in instead"}
                 </button>
               </p>
+
+              {mode === "signin" && (
+                <p className="auth-switch">
+                  <button
+                    className="btn sm ghost"
+                    type="button"
+                    onClick={() => (setMode("password"), setError(null), setPassword(""), setNewPassword(""))}
+                    disabled={busy}
+                  >
+                    Change my password
+                  </button>
+                </p>
+              )}
 
               <details className="auth-server">
                 <summary>Server</summary>

@@ -1,7 +1,7 @@
-// The phone rail keeps every tool reachable, once, and the less-used ones
-// together behind More tools (npm run test:match mobileTools).
+// The phone's Tools drawer keeps every tool reachable, once, and the
+// less-used ones together under More tools (npm run test:match mobileTools).
 
-import { activeOf, MORE_TOOLS, RAIL, RAIL_GROUPS, TOOL_INFO } from "../components/mobile/tools";
+import { MORE_TOOLS, TOOL_GROUPS, TOOL_INFO } from "../components/mobile/tools";
 
 let failed = 0;
 const check = (ok: boolean, msg: string) => {
@@ -11,13 +11,17 @@ const check = (ok: boolean, msg: string) => {
   }
 };
 
-const railGroups = RAIL.filter((id): id is string => id !== "-");
-check(railGroups.length === Object.keys(RAIL_GROUPS).length, "the rail lists every drawing group and leaves More tools to the foot");
-check(railGroups.every((id) => RAIL_GROUPS[id]), "every rail button names a group");
-check(!railGroups.includes("more"), "More tools is pinned in the rail foot");
+const ids = TOOL_GROUPS.map((group) => group.id);
+check(new Set(ids).size === ids.length, "every kind of work has its own row");
+check(
+  TOOL_GROUPS.every((group) => group.tools.length > 0),
+  "no row opens an empty list",
+);
+check(TOOL_GROUPS[TOOL_GROUPS.length - 1] === MORE_TOOLS, "More tools closes the drawer");
 
 const placed = new Map<string, string>();
-for (const group of [...Object.values(RAIL_GROUPS), MORE_TOOLS]) {
+for (const group of TOOL_GROUPS) {
+  check(!!group.label && !!group.hint, `${group.id} names itself and says what it holds`);
   for (const tool of group.tools) {
     check(!placed.has(tool), `${TOOL_INFO[tool].label} is in one group only`);
     placed.set(tool, group.id);
@@ -25,20 +29,16 @@ for (const group of [...Object.values(RAIL_GROUPS), MORE_TOOLS]) {
 }
 const allTools = Object.keys(TOOL_INFO);
 check(placed.size === allTools.length, "every tool is in a group");
-check(allTools.every((tool) => placed.has(tool)), "no tool is missing from the rail");
-
 check(
-  MORE_TOOLS.tools.join(",") === "ruler,guides,split,builder,cut",
-  "More tools holds Measure, Direction, Split, Builder and Cut",
-);
-check(
-  MORE_TOOLS.tools.every((tool) => !railGroups.some((id) => RAIL_GROUPS[id].tools.includes(tool))),
-  "a More tools item has no second button on the rail",
+  allTools.every((tool) => placed.has(tool)),
+  "no tool is missing from the drawer",
 );
 
-check(activeOf(RAIL_GROUPS.draw, "curve") === "curve", "a family button remembers the tool in hand");
-check(activeOf(RAIL_GROUPS.draw, "select") === "pen", "a family button falls back to its first tool");
-check(activeOf(MORE_TOOLS, "cut") === "cut", "More tools remembers its active tool");
+check(MORE_TOOLS.tools.join(",") === "ruler,guides,split,builder,cut", "More tools holds Measure, Direction, Split, Builder and Cut");
+
+// A row with more than one tool opens its own list; the rest pick straight away.
+const lists = TOOL_GROUPS.filter((group) => group.tools.length > 1).map((group) => group.id);
+check(lists.join(",") === "draw,shape,more", "only Draw, Shapes and More tools open a list");
 
 if (failed) process.exit(1);
 console.log("mobileTools: every tool once, the less-used ones in More tools");

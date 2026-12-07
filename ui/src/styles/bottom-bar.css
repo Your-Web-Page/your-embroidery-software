@@ -10,7 +10,15 @@
   background: var(--bg);
   min-width: 0;
   container-type: inline-size;
-  overflow: hidden;
+  /* a narrow canvas scrolls the bar rather than hiding Animate and Video at
+     its right end; the bar is a strip, so its own scrollbar stays out of sight */
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.bottombar::-webkit-scrollbar {
+  display: none;
 }
 .bottombar > * {
   flex: none;
@@ -19,8 +27,10 @@
   flex: 0 1 auto;
   min-width: 48px;
 }
+/* the count is short and never worth truncating: the colour strip beside it
+   scrolls instead ("0 stitc…" read worse than one fewer swatch in view) */
 .bottombar > .stat {
-  flex: 0 1 auto;
+  flex: 0 0 auto;
   min-width: 0;
 }
 .bottombar > .spacer,
@@ -51,6 +61,16 @@
 }
 @container (max-width: 560px) {
   .bottombar .stitch-colors {
+    display: none;
+  }
+}
+/* the narrowest canvas (both panels open near the desktop breakpoint): the
+   swatches and the stitch-out buttons give way, so the colour tools, zoom and
+   the stitch count stay on screen instead of scrolling off unseen */
+@container (max-width: 360px) {
+  .bottombar > .swatches,
+  .bottombar > .vsep,
+  .bottombar > .fui-Button:not(.bb-zoom) {
     display: none;
   }
 }

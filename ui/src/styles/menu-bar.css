@@ -3,7 +3,7 @@
   display: flex;
   align-items: center;
   gap: var(--sp-0-5);
-  padding: 0 0 0 var(--sp-2);
+  padding: 0 0 0 var(--sp-3);
   border-bottom: 1px solid var(--border);
   background: var(--bg);
   min-width: 0;
@@ -76,7 +76,7 @@
 .menubar .menu-btn {
   background: none;
   border: 0;
-  padding: var(--sp-0-5) var(--sp-2);
+  padding: var(--sp-1) var(--sp-2-5);
   border-radius: var(--r-sm);
   font-size: var(--fs-md);
 }
@@ -86,9 +86,13 @@
 }
 .menubar .sep {
   width: 1px;
-  height: 14px;
+  height: 16px;
   background: var(--border);
   margin: 0 var(--sp-1-5);
+}
+.menubar .icon-btn {
+  width: 28px;
+  height: 28px;
 }
 .menu {
   position: fixed;

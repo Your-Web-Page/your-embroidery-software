@@ -89,16 +89,14 @@ You need Rust (stable, with the `wasm32-unknown-unknown` target), `wasm-bindgen-
 
 ```bash
 npm install && npm --prefix ui install
-npm --prefix cms install  # the sign-in server
-cp cms/.env.example cms/.env  # set PAYLOAD_SECRET
 npm run wasm              # compile the stitch engine to WebAssembly
-npm run cms:dev           # terminal 1: Payload on http://127.0.0.1:3001
-npm run dev               # terminal 2: the editor at http://localhost:1420
+PORT=8787 npm run cms:dev # terminal 1: the server (accounts, designs) on http://127.0.0.1:8787
+YES_API=http://127.0.0.1:8787 npm run dev  # terminal 2: the editor at http://localhost:1420
 npm run desktop:dev       # the desktop app (Tauri 2)
 npm run desktop:build     # installers for your OS (.deb, .rpm and AppImage on Linux)
 ```
 
-The editor opens on a sign-in screen and needs the CMS; without it you cannot create an account or open the editor.
+The editor opens on a sign-in screen and needs the server; without it you cannot create an account or open the editor.
 
 The signed Windows portable ZIP is built by the [Portable (signed)](.github/workflows/portable.yml) workflow, which refuses to publish an unsigned app. The [Building from source](docs/wiki/Building-from-Source.md#signed-windows-portable-build-ci) page lists the certificate secrets it needs.
 

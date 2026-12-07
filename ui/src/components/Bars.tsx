@@ -24,8 +24,8 @@ import { BuilderToolBar, GuidesToolBar, NodeToolBar, ToolOptionsBar } from "./To
 import { TextBar, useSelectedTextGroup } from "./Lettering";
 import { ConvertMenuButton } from "./ConvertTools";
 import { SplitToolBar } from "./SplitTool";
-import { ArrowLeftRight, Circle, CircleCheck, Import, Layers3 } from "lucide-react";
-import { fitHoopToDesign, importFile } from "../lib/actions";
+import { ArrowLeftRight, Circle, CircleCheck, Import, Layers3, Plus } from "lucide-react";
+import { fitHoopToDesign, importFile, newDesign } from "../lib/actions";
 import { OptimizeButton } from "./OptimizeMenu";
 import { normAngle } from "../lib/geometry";
 import { FABRICS } from "../lib/materials";
@@ -64,6 +64,7 @@ export function TitleBar() {
   const saved = useStore((s) => s.saved);
   const commit = useStore((s) => s.commit);
   const setDialog = useStore((s) => s.setDialog);
+  const tabCount = useStore((s) => s.tabs.length);
   const hoops = useHoopList();
   const hoopIdx = hoopIndex(doc.hoop);
   return (
@@ -76,6 +77,11 @@ export function TitleBar() {
         aria-label="Design name"
         title="Design name — used as the default file name when saving and exporting"
       />
+      {tabCount < 2 && (
+        <button className="icon-btn" title="New design (Ctrl+T)" aria-label="New design" onClick={() => useStore.getState().newTab(newDesign())}>
+          <Plus size={14} />
+        </button>
+      )}
       <span className={`saved ${saved ? "" : "dirty"}`} title={saved ? "All changes saved" : "Unsaved changes — press Ctrl+S / ⌘S to save"}>
         {saved ? <CircleCheck size={13} /> : <Circle size={11} />}
         {saved ? "Saved" : "Edited"}
@@ -98,7 +104,10 @@ export function TitleBar() {
           ))}
         </SelectBox>
       </label>
-      <label className="sel-icon" title={`Hoop: ${doc.hoop.name} (${doc.hoop.width} × ${doc.hoop.height} mm) — your design must fit inside this sewing area`}>
+      <label
+        className="sel-icon hoop"
+        title={`Hoop: ${doc.hoop.name} (${doc.hoop.width} × ${doc.hoop.height} mm) — your design must fit inside this sewing area`}
+      >
         <Hoop size={14} />
         <SelectBox
           aria-label="Hoop"

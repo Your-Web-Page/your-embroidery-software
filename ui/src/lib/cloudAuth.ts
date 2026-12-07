@@ -1,4 +1,4 @@
-// The signed-in Payload token, read without importing the cloud client. The
+// The signed-in Yes Cloud token, read without importing the cloud client. The
 // editor's own server API (serverFiles.ts) and the optional AI use this same
 // token; keeping it in a tiny module avoids a cloud.ts ↔ platform.ts cycle.
 

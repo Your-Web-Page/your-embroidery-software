@@ -27,6 +27,7 @@ import {
   Combine,
   Copy,
   CopyPlus,
+  Download,
   Eye,
   EyeOff,
   FileDown,
@@ -1336,6 +1337,12 @@ export function buildMenus(): Record<string, MenuItem[]> {
       },
       { label: "Command palette…", kbd: `${mod}K`, run: () => s.setDialog("palette"), hint: "Search and run any menu command by typing a few letters" },
       { label: "Keyboard shortcuts", kbd: "?", run: () => s.setDialog("shortcuts"), hint: "View all keyboard and mouse shortcuts on one page" },
+      {
+        label: "Check for updates…",
+        icon: Download,
+        run: () => s.setDialog("updates"),
+        hint: "Look for a newer build of Your Embroidery Software and download it",
+      },
       {
         label: "Ink/Stitch documentation",
         run: () => void openExternal("https://inkstitch.org/docs/"),

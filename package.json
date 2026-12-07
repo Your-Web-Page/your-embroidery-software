@@ -9,8 +9,7 @@
     "licenses": "node ui/scripts/gen-licenses.mjs",
     "dev": "npm --prefix ui run dev",
     "tauri": "tauri",
-    "cms:dev": "npm --prefix cms run dev",
-    "cms:build": "npm --prefix cms run build",
+    "cms:dev": "node server/main.mjs",
     "build:web": "npm run wasm && npm --prefix ui run build",
     "desktop:dev": "npm run wasm && tauri dev",
     "desktop:build": "npm run wasm && tauri build",
@@ -18,8 +17,8 @@
     "ios:dev": "tauri ios dev",
     "docs": "node scripts/check-docs.mjs",
     "format": "cargo fmt --all && node ui/node_modules/prettier/bin/prettier.cjs --write --log-level warn .",
-    "lint": "cargo fmt --all --check && node ui/node_modules/prettier/bin/prettier.cjs --check --log-level warn . && node -e \"process.exit(require('fs').existsSync('cms/package.json') ? 0 : 1)\" && npm --prefix cms run typecheck || node -e \"process.exit(require('fs').existsSync('cms/package.json') ? 1 : 0)\" && npm --prefix ui run lint && cargo clippy --workspace --exclude yes-desktop --all-targets -- -D warnings",
-    "test": "cargo test --workspace --exclude yes-desktop && npm run lint && npm --prefix ui run typecheck && npm --prefix ui run test:match && node scripts/check-wording.mjs && node scripts/check-docs.mjs && node ui/scripts/check-design.mjs"
+    "lint": "cargo fmt --all --check && node ui/node_modules/prettier/bin/prettier.cjs --check --log-level warn . && npm --prefix ui run lint && cargo clippy --workspace --exclude yes-desktop --all-targets -- -D warnings",
+    "test": "cargo test --workspace --exclude yes-desktop && npm run lint && npm --prefix ui run typecheck && npm --prefix ui run test:match && node scripts/check-wording.mjs && node scripts/check-docs.mjs && node scripts/check-releases.mjs && node ui/scripts/check-design.mjs"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2"

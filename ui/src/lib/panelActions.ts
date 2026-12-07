@@ -30,8 +30,8 @@ export function setPanel(panel: "outline" | "inspector", open: boolean) {
   useStore.getState().setLayout(panel === "outline" ? { showOutline: open } : { showInspector: open });
 }
 
-/** Issue markers are drawn on the canvas while the Issues tab is in view. */
-export const issuesShown = (s: Pick<State, "outlineTab" | "layout">) => s.outlineTab === "issues" && s.layout.showOutline;
+/** Issue markers are drawn on the canvas while the Issues tab is in view (the desktop's Layers panel or the phone's Issues sheet). */
+export const issuesShown = (s: Pick<State, "outlineTab" | "layout" | "mobileIssues">) => s.outlineTab === "issues" && (s.layout.showOutline || s.mobileIssues);
 
 /** Hide both panels, or bring back the ones there were (Ctrl+\). */
 let hidden: { showOutline: boolean; showInspector: boolean } | null = null;

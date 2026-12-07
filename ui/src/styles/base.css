@@ -61,8 +61,29 @@ input[type="range"]:focus-visible {
   /* the window sets the width: a long bar scrolls or clips inside it rather
      than widening the whole grid past the window */
   grid-template-columns: minmax(0, 1fr);
-  /* menu, title bar, design tabs, context bar (its own height), workspace (the rest) */
-  grid-template-rows: 32px 38px 32px auto minmax(0, 1fr);
+  /* menu, title bar, design tabs (their own height, 0 with one design), context
+     bar (its own height), workspace (the rest), shortcut hints */
+  grid-template-rows: 32px 42px auto auto minmax(0, 1fr) auto;
   height: 100%;
   background: var(--bg);
+}
+/* rows are assigned, not auto-placed: with one design the tab strip renders
+   nothing, and the context bar must not slide up into its row */
+.app > .menubar {
+  grid-row: 1;
+}
+.app > .titlebar {
+  grid-row: 2;
+}
+.app > .design-tabs {
+  grid-row: 3;
+}
+.app > .ctx-scroll {
+  grid-row: 4;
+}
+.app > .main {
+  grid-row: 5;
+}
+.app > .status-hints {
+  grid-row: 6;
 }

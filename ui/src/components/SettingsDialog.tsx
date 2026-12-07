@@ -372,7 +372,7 @@ function FilePrefs() {
     <>
       <Section
         title="Autosave"
-        hint="Keeps a recovery copy of your design in local storage while you work and restores it on launch. Use Save for real project files."
+        hint="Keeps a recovery copy of your design in local storage while you work and restores it on launch. Signed in to Yes Cloud, the design you're working on is also kept there as you edit, so another computer opens it at its latest; Save still writes real project files."
       >
         <Row label="Autosave" title="Automatically save a recovery copy in app storage as you edit">
           <Toggle on={prefs.autosave} onChange={(v) => useStore.getState().setPrefs({ autosave: v })} />
@@ -383,7 +383,9 @@ function FilePrefs() {
           title={cleared ? "The autosaved recovery copy has been cleared" : "Delete the locally stored recovery copy of your design"}
           onClick={() => {
             if (!confirm("Clear the autosaved design from this device? Unsaved work from your last session won't be restored.")) return;
-            localStorage.removeItem("yes.autosave");
+            // this device's copy only: the one in Yes Cloud is a saved design there (Cloud ▸ Saved designs)
+            for (const key of ["yes.autosave", "yes.autosave.dirty.", "yes.autosave.edited."])
+              for (const k of Object.keys(localStorage)) if (k === key || k.startsWith(key)) localStorage.removeItem(k);
             setCleared(true);
             useStore.getState().toast("Autosaved design cleared", "success");
           }}

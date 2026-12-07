@@ -19,7 +19,7 @@ export interface StoredFile {
 const base = () => new URL("api/", document.baseURI);
 
 /** The cloud sign-in token, when there is one, for the server's own APIs. */
-function authHeaders(extra: Record<string, string> = {}): Record<string, string> {
+export function authHeaders(extra: Record<string, string> = {}): Record<string, string> {
   const token = storedCloudToken();
   return token ? { ...extra, Authorization: `JWT ${token}` } : extra;
 }

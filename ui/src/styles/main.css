@@ -15,6 +15,8 @@
   display: grid;
   min-width: 0;
   min-height: 0;
+  /* the canvas' own width drives what its floating chips can share */
+  container-type: inline-size;
 }
 .toolrail {
   display: flex;
@@ -72,15 +74,29 @@
 .viewmodes .icon-btn.on {
   background: var(--accent);
 }
+/* the canvas' own status reads as a chip, so it stays legible over stitches
+   and the grid instead of looking like stray text */
 .planning {
   position: absolute;
-  top: 36px;
+  top: 34px;
   left: 34px;
-  font-size: var(--fs-xs);
-  color: var(--muted);
   display: flex;
   align-items: center;
   gap: var(--sp-1-5);
+  padding: var(--sp-1) var(--sp-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--bg-3);
+  box-shadow: var(--shadow-sm);
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+/* the stage is too narrow for the status beside the view switches: put it below */
+@container (max-width: 320px) {
+  .planning {
+    top: 76px;
+    left: 12px;
+  }
 }
 .dot-pulse {
   width: 7px;
@@ -94,23 +110,45 @@
     opacity: 0.25;
   }
 }
+/* nothing drawn yet: the start screen owns the canvas, so the floating view
+   switches step aside instead of sitting on its heading (a narrow window with
+   the panels open puts them in the same place) */
+.mstage:has(> .empty-hint) > .viewmodes {
+  display: none;
+}
 .empty-hint {
   position: absolute;
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
+  /* never wider than the canvas it sits in: a narrow window with the panels
+     open would otherwise lay the cards across the Layers and Properties panels */
+  width: min(calc(100% - var(--sp-6)), 660px);
+  /* the narrowest desktop stage (861 px with both panels open) is shorter than
+     four stacked cards: scroll rather than run them under the bottom bars */
+  max-height: calc(100% - var(--sp-4));
+  overflow-y: auto;
+  scrollbar-width: thin;
   text-align: center;
   color: var(--muted);
   pointer-events: none;
 }
 .empty-hint .cards {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: var(--sp-2-5);
   margin-top: var(--sp-3-5);
   pointer-events: auto;
 }
 .empty-hint .card {
-  width: 150px;
+  /* four across at full width, two as the canvas narrows (the card grows to the
+     row, up to 150 px); the 96 px basis keeps two per row down to the 249 px
+     stage a desktop has with both panels open at the 861 px breakpoint (the
+     hint's scrollbar leaves 215 px for the cards) */
+  flex: 1 1 96px;
+  max-width: 150px;
+  min-width: 0;
   padding: var(--sp-3-5) var(--sp-3);
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
@@ -127,4 +165,19 @@
   display: block;
   margin: var(--sp-1-5) 0 var(--sp-0-5);
   font-size: var(--fs-md);
+}
+/* the start screen's heading and its one line of instructions: a heading above
+   body text, not two lines of the same quiet grey */
+.empty-hint .empty-title {
+  color: var(--text);
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-semibold);
+  line-height: 1.3;
+}
+.empty-hint .empty-lede {
+  max-width: 46ch;
+  margin: var(--sp-1-5) auto 0;
+  color: var(--muted);
+  font-size: var(--fs-md);
+  line-height: 1.5;
 }

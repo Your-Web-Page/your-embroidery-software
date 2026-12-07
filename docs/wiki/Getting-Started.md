@@ -13,23 +13,21 @@ Yes is the same app everywhere: in a web browser, or as a desktop app for Window
 ```bash
 npm install && npm --prefix ui install
 npm run wasm               # build the stitch engine
-npm --prefix cms install   # the sign-in server
-cp cms/.env.example cms/.env # set PAYLOAD_SECRET
 ```
 
-Start the CMS in one terminal and leave it running:
+Start Yes's server in one terminal and leave it running (it holds the accounts and saved designs):
 
 ```bash
-npm run cms:dev            # Payload on http://127.0.0.1:3001
+PORT=8787 npm run cms:dev  # the server on http://127.0.0.1:8787
 ```
 
-Then start the editor in a second terminal:
+Then start the editor in a second terminal, pointed at that server:
 
 ```bash
-npm run dev                # open http://localhost:1420 in your browser
+YES_API=http://127.0.0.1:8787 npm run dev    # open http://localhost:1420 in your browser
 ```
 
-The editor needs Yes Cloud to sign in, so the CMS must be running too. On first launch you'll see a sign-in screen: choose **Create an account**. The first account on a new server becomes its administrator.
+The editor needs Yes Cloud to sign in, so the server must be running too. On first launch you'll see a sign-in screen: choose **Create an account**. The first account on a new server becomes its administrator.
 
 Prefer a real desktop app? Run `npm run desktop:build`. On Linux this gives you a `.deb`, an `.rpm` and an AppImage in `target/release/bundle/`. On Windows and macOS you get the matching installers. [Building from source](Building-from-Source.md) lists what to install first.
 

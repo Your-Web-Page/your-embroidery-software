@@ -6,13 +6,10 @@ target
 src-tauri/target
 **/node_modules
 **/dist
-cms/.next
-cms/*.db
-cms/*.db-*
-cms/media
-cms/.env
-cms/.env.*
-!cms/.env.example
+# a local run's data: accounts, designs and settings
+/data
+server/*.db
+server/*.db-*
 # secrets and the user's data never belong in a build layer
 /.env
 /.env.*

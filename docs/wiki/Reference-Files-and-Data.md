@@ -56,9 +56,10 @@ DST has its own limits: a stitch count, colour changes, hoop size, and no thread
 With **Preferences ▸ Files & data ▸ Autosave** on (the default), Yes keeps a recovery copy of every open design tab as you edit, and restores them the next time it starts. The copy is kept for the signed-in account on this device.
 
 - It is replaced as you work, not versioned. It is not a substitute for **Save**.
-- **Clear the autosaved design** deletes the copy after a confirmation. The next launch starts clean.
+- **Clear the autosaved design** deletes this device's copy after a confirmation. The next launch starts clean; a saved copy in Yes Cloud (if any) is a saved design, deleted in Saved designs.
 - Reopening Yes restores the tabs you had open, with the one you were viewing in front, and marks the ones with unsaved changes as edited. Starting or closing a tab updates the copy.
 - If a design is too big for app storage, the reference pictures are left out of the copy first, with a warning; save to a file instead of relying on autosave for large designs.
+- Signed in to Yes Cloud, the same design is also kept in the account's library as a saved design and updated as you edit, so another computer opens the latest one when you sign in there: see [Yes Cloud](Yes-Cloud.md#the-design-that-follows-you-between-computers). This device's copy is still what opens first, so a design with unsaved changes is never replaced by an older one from the server.
 
 Undo history is not saved with the design: it begins when the design opens and ends when the tab closes.
 
@@ -73,7 +74,7 @@ Undo history is not saved with the design: it begins when the design opens and e
 | Drawing tool defaults, screen calibration                     | Browser/app storage                                                                | Yes                    |
 | Design, threads, notes, machine, processing, references       | Inside the `.yes` file                                                             | No, per design         |
 
-The server's data folder holds `designs/<account>/` and `settings/<account>.json` for the browser editor, plus `db/payload.db`, the database, and `media/`, where Payload keeps the designs saved to Yes Cloud (or the Postgres database when that is configured). The server-folder designs are the only copy of those files unless you save to **Yes Cloud**: back up that folder like any other work, database and `media/` included.
+The server's data folder holds `designs/<account>/` and `settings/<account>.json` for the browser editor, plus `db/yes.db`, the accounts and saved-design database, and `media/`, where the designs saved to Yes Cloud and the app's installers are kept. The server-folder designs are the only copy of those files unless you save to **Yes Cloud**: back up that folder like any other work, database and `media/` included.
 
 ## Thread lists and palettes
 
@@ -92,10 +93,10 @@ Pictures used by the digitizer are not stored in the design. The digitizer keeps
 
 The app opens on its Yes Cloud sign-in screen, and **File ▸ Yes Cloud…** in the title bar shows the account and the designs saved on the server:
 
-- **Save to cloud** uploads the design on screen as a `.yes` file with the name you type. Payload keeps the file in the server's `media/` folder; the account, title, date and file details are kept in the server's database.
+- **Save to cloud** uploads the design on screen as a `.yes` file with the name you type. The server keeps the file in its `media/` folder; the account, title, date and file details are kept in its database.
 - **Saved designs** lists what your account may see, newest first. **Open** downloads one into a new tab; **Delete** removes it after a confirmation. An administrator sees every account's saved designs; a designer sees only their own.
-- The sign-in token is kept on that device, so you stay signed in until you sign out or the token expires (30 days). The server field remembers a different address per device.
-- The app opens on its sign-in screen. Choose **Create an account** to register; on a new server the first account becomes the administrator, and later accounts are designers unless an administrator changes them under `/admin ▸ Users`. Create the first account as soon as the server is public: until it exists, anyone who reaches the address could claim it.
+- The sign-in is a session in the server's database, kept on that device, so you stay signed in until you sign out (your other devices stay signed in). **Change my password** on the sign-in screen sets a new one and signs every device out. The server field remembers a different address per device.
+- The app opens on its sign-in screen. Choose **Create an account** to register; on a new server the first account becomes the administrator, and later accounts are designers unless an administrator changes them under `/payload/admin`. Create the first account as soon as the server is public: until it exists, anyone who reaches the address could claim it.
 
 Saved designs are the same `.yes` format as **File ▸ Save**, so they carry objects, threads, settings, notes and references. Opening one from the cloud does not save a local copy until you use **File ▸ Save**.
 
@@ -110,4 +111,4 @@ Yes needs a Yes Cloud server to sign in before the editor opens; after that, des
 - **AI optimise** sends the design's stitch settings (not the stitches, and no picture) to the provider configured in the server's environment.
 - **File ▸ Yes Cloud…** sends a design to your own server only when you press **Save to cloud**, and downloads one only when you press **Open**. The server stores it in its own data folder; no third party is involved.
 
-An account is required to open the editor, and there is no telemetry. Accounts and the saved-design library live in your server's database. In the Docker image the data folder is the one mounted at `/data` (`./data` beside `docker-compose.yml`); in the desktop app, designs are ordinary files wherever you save them.
+An account is required to open the editor, and there is no telemetry. Accounts and the saved-design library live in your server's database (`db/yes.db`), not with anyone else. In the Docker image the data folder is the one mounted at `/data` (`./data` beside `docker-compose.yml`); in the desktop app, designs are ordinary files wherever you save them.

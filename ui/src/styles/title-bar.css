@@ -2,8 +2,8 @@
 .titlebar {
   display: flex;
   align-items: center;
-  gap: var(--sp-2-5);
-  padding: 0 var(--sp-2-5);
+  gap: var(--sp-3);
+  padding: 0 var(--sp-3);
   border-bottom: 1px solid var(--border);
 }
 .brand {
@@ -22,12 +22,13 @@
 .docname {
   border: 1px solid transparent;
   background: none;
-  padding: var(--sp-0-5) var(--sp-1-5);
+  padding: var(--sp-1) var(--sp-2);
   border-radius: var(--r-sm);
   min-width: 60px;
-  max-width: 240px;
-  margin-left: -6px;
+  max-width: 260px;
+  margin-left: -8px;
   color: var(--text);
+  font-size: var(--fs-xl);
   font-weight: var(--fw-semibold);
 }
 .docname:hover {
@@ -39,19 +40,61 @@
   color: var(--text);
   background: var(--bg-3);
 }
+/* the state reads through the tick; the word stays quiet beside the name */
 .saved {
   display: inline-flex;
   align-items: center;
-  gap: var(--sp-1);
-  color: var(--hoop);
+  gap: var(--sp-1-5);
+  color: var(--muted);
   font-size: var(--fs-sm);
 }
-.saved.dirty {
-  color: var(--muted);
+.saved svg {
+  color: var(--success);
+}
+.saved.dirty,
+.saved.dirty svg {
+  color: var(--faint);
 }
 .spacer {
   flex: 1;
 }
+/* the new-design button beside the name: quiet until pointed at */
+.titlebar .icon-btn {
+  width: var(--control-lg);
+  height: var(--control-lg);
+  color: var(--muted);
+}
+.titlebar .icon-btn:hover {
+  color: var(--text);
+}
+
+/* the bar's controls share one height, so the selects, Optimise and Export sit
+   on one line instead of each keeping its own fluent size */
+.titlebar .fui-Select,
+.titlebar .fui-Button,
+.titlebar .btn {
+  min-height: var(--control-lg);
+  height: var(--control-lg);
+}
+.titlebar .fui-Select__select {
+  height: var(--control-lg);
+}
+/* the hoop list is long; it should not stretch the bar's right-hand actions apart */
+.titlebar .hoop .fui-Select {
+  max-width: 190px;
+}
+.titlebar .fui-Button {
+  font-size: var(--fs-md);
+}
+.titlebar .optimize-split > .btn {
+  border-color: var(--border);
+  border-bottom-color: var(--border-strong);
+  background: var(--bg-3);
+}
+.titlebar .optimize-split > .btn:hover:not(:disabled) {
+  background: var(--panel);
+}
+
 /* a narrow desktop window (wider than a tablet, smaller than a wide screen):
    a long design name shortens instead of pushing Export off the edge */
 @media (max-width: 1120px) {

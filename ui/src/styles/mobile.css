@@ -336,6 +336,12 @@
   .layers-tools .select {
     height: 34px;
   }
+  .layers-tools .fui-Select {
+    min-height: 34px;
+  }
+  .layers-tools .fui-Select__select {
+    height: 34px;
+  }
   /* a row of segment buttons scrolls inside its row instead of pushing the
      panel sideways */
   .row .seg {
@@ -428,17 +434,13 @@
     display: none;
   }
 
-  /* four start cards wrap into two rows instead of running off the canvas */
-  .empty-hint {
-    width: calc(100% - var(--sp-6));
-  }
+  /* the start cards keep the desktop's wrapping; a tighter gap and a wider
+     basis fit two of them per row on a phone (three were cramped) */
   .empty-hint .cards {
-    flex-wrap: wrap;
-    justify-content: center;
     gap: var(--sp-2);
   }
   .empty-hint .card {
-    width: min(144px, calc(50% - var(--sp-1)));
+    flex-basis: 140px;
   }
   /* the new-design button stays in reach when the tabs scroll sideways */
   .design-tabs .dt-new {
@@ -536,10 +538,15 @@
     grid-template-columns: 1fr;
   }
   /* Preferences is a full-screen dialog at this width: its fixed label and
-     three-column accent grid would push past the body */
+     accent grid would push past the body */
   .st-sec .row {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* three accent swatches and their names do not fit a phone's dialog: two, so
+   "Windows Blue" stays on one line and every button keeps one height */
+@media (max-width: 430px) {
   .st-accents {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

@@ -14,6 +14,7 @@ import { followPins } from "./lib/pins";
 import { repairLayers } from "./lib/fillLayers";
 import { HISTORY_LIMIT } from "./lib/history";
 import { loadJson, safeRemoveItem, safeSetItem } from "./lib/storage";
+import * as cloudSync from "./lib/cloudSync";
 import { checkDoc, DOC_VERSION } from "./lib/docCheck";
 import { INKSTITCH_DEFAULTS } from "./lib/machines";
 import type {
@@ -69,6 +70,7 @@ export type DialogName =
   | "files"
   | "history"
   | "docs"
+  | "updates"
   | "cloud"
   | "groupexport"
   | "rename"
@@ -152,6 +154,8 @@ export interface State {
   historyTrimmed: boolean;
   saved: boolean;
   filePath: string | null;
+  /** This design's last edit has reached Yes Cloud (lib/cloudSync wrote it). */
+  cloudSaved: boolean;
   /** The open designs in tab order: each keeps its own undo history and file. */
   tabs: string[];
   /** The tab shown on the canvas. */
@@ -184,6 +188,8 @@ export interface State {
   inspectorTab: "selection" | "design" | "ai";
   /** Panel sizes and placement. */
   layout: Layout;
+  /** Phone shell: issue markers are drawn while the Issues sheet tab is open (the desktop uses layout.showOutline). */
+  mobileIssues: boolean;
   showDensity: boolean;
   /** What the density map shows (lib/density.ts). */
   densityMode: DensityMode;
@@ -329,6 +335,9 @@ export function setAutosaveOwner(id: string | null): void {
 }
 const docKey = () => `${DOC_KEY}${autosaveOwner}`;
 const dirtyKey = () => `${DIRTY_KEY}${autosaveOwner}`;
+// when this device last wrote the recovery copy: an older copy in Yes Cloud must not replace it
+const EDITED_KEY = "yes.autosave.edited.";
+const editedKey = () => `${EDITED_KEY}${autosaveOwner}`;
 /** The stitch-out player's speed and follow setting, remembered between sessions. */
 const PLAYER_KEY = "yes.player";
 function playerPrefs(): { speed: number; follow: boolean } {
@@ -464,6 +473,7 @@ export const useStore = create<State>((set, get) => ({
   historyTrimmed: false,
   saved: true,
   filePath: null,
+  cloudSaved: true,
   tabs: [FIRST_TAB],
   activeTab: FIRST_TAB,
   showJumps: false,
@@ -483,6 +493,7 @@ export const useStore = create<State>((set, get) => ({
   layerDetails: false,
   inspectorTab: "design",
   layout: loadLayout(),
+  mobileIssues: false,
   showDensity: false,
   densityMode: "coverage",
   density: null,
@@ -906,12 +917,30 @@ useStore.subscribe((s, prev) => {
   if ((s.saved !== prev.saved || s.activeTab !== prev.activeTab) && !autosaveDiscarded && autosaveOwner)
     safeSetItem(dirtyKey(), s.tabs.every((id) => itemSaved(s, id)) ? "0" : "1");
   if (s.doc === prev.doc) return;
+  useStore.setState({ cloudSaved: false });
   if (saveTimer) clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => void flushAutosave(), 600);
+  saveTimer = setTimeout(() => {
+    flushAutosave();
+    // the account's copy in Yes Cloud follows, so another device opens the latest (lib/cloudSync)
+    cloudSync.cloudAutosaveChanged();
+  }, 600);
+});
+
+// Back in the window after a while: while no edit was made here, the design is
+// picked up again, so an edit made on the other device shows up now rather
+// than at the next launch. A design being edited here is never replaced.
+let backAt = 0;
+window.addEventListener("focus", () => {
+  if (Date.now() - backAt < 60_000) return;
+  backAt = Date.now();
+  const s = useStore.getState();
+  // the design here has reached the server, so this device has nothing newer to keep
+  if (s.cloudSaved && !s.live && !s.editingText && !s.drafting && autosaveOwner) cloudSync.cloudAutosavePickUp();
 });
 
 let autosaveWarned = false;
 let autosaveTrimmed = false;
+let cloudWarned = false;
 /** Write the autosave now (also when the window closes). */
 /**
  * Write the autosave now (also when the window closes). True when the whole
@@ -927,6 +956,7 @@ export function flushAutosave(): boolean {
   safeSetItem(dirtyKey(), s.tabs.every((id) => itemSaved(s, id)) ? "0" : "1");
   const tabs = tabsToSave(s);
   if (safeSetItem(docKey(), JSON.stringify({ active: s.activeTab, tabs }))) {
+    safeSetItem(editedKey(), String(Date.now()));
     autosaveTrimmed = false;
     return true;
   }
@@ -950,6 +980,9 @@ export function flushAutosave(): boolean {
   if (!autosaveWarned) {
     autosaveWarned = true;
     s.toast("The design is too big to autosave — save it to a file so your changes aren't lost", "error");
+  } else if (cloudSync.cloudAutosaveMine() && s.filePath?.startsWith("cloud:") && !cloudWarned) {
+    cloudWarned = true;
+    s.toast("The design grew too big to keep in Yes Cloud — save it to a file so the other computer has it", "error");
   }
   return false;
 }

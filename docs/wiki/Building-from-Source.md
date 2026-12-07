@@ -12,7 +12,7 @@ Yes is a Rust stitch engine compiled to WebAssembly, a React + TypeScript editor
   ```bash
   cargo install wasm-bindgen-cli --version 0.2.130 --locked
   ```
-- **Node.js 22.23.5** or newer (the editor itself still builds on Node 20; the Payload CMS it signs in to needs 22.23.5+)
+- **Node.js 22.13** or newer (the editor itself still builds on Node 20; the server it signs in to uses Node's own SQLite module, which arrived in 22.13)
 - For the **desktop app**, the system libraries Tauri needs ([Tauri prerequisites](https://tauri.app/start/prerequisites/)). For example:
   - Arch / CachyOS: `webkit2gtk-4.1 base-devel openssl libappindicator-gtk3 librsvg`
   - Debian / Ubuntu: `libwebkit2gtk-4.1-dev build-essential libssl-dev libayatana-appindicator3-dev librsvg2-dev`
@@ -33,43 +33,22 @@ npm run desktop:build                    # release build and installers
 - the app itself, `yes`
 - the installers, under `bundle/`. On Linux these are `deb/`, `rpm/` and `appimage/`. To build the AppImage, Tauri downloads `linuxdeploy` the first time.
 
-`npm run build:web` builds the browser version into `ui/dist`, ready to serve through the Yes server (`server/main.mjs`), which also provides `/payload` sign-in. A plain static host has no sign-in server and cannot open the editor.
+`npm run build:web` builds the browser version into `ui/dist`, ready to serve through the Yes server (`server/main.mjs`), which also provides the accounts and saved designs under `/payload`. A plain static host has no sign-in server and cannot open the editor.
 
 > **npm and install scripts:** recent npm versions block install scripts unless you allow them. Yes builds fine without them. npm will mention esbuild, protobufjs and tesseract.js, but their scripts are optional.
 
 ## Yes Cloud
 
-Yes Cloud is the server the app signs in to: a separate Payload + Next.js application in `cms/`, with its own dependencies and build. Payload 3.94.2 needs Node.js 22.23.5 or newer; the image uses Node 22. The editor reaches it through `/admin`, `/payload` and `/_next`, which `server/main.mjs` proxies to port 3001; in development Vite proxies the same paths (`FILEIUM_CMS`, default `http://127.0.0.1:3001`). See [Yes Cloud](Yes-Cloud.md) for deployment and accounts.
+Yes Cloud is the server the app signs in to, and it is part of `server/main.mjs`: no other application, no separate build. `server/cloud.mjs` holds its API (accounts, sessions, saved designs, releases and the admin panel), `server/store.mjs` its SQLite tables, and it answers under `/payload`. In development start it beside Vite, which proxies `/payload` there:
 
 ```bash
-npm --prefix cms install
-cp cms/.env.example cms/.env      # set PAYLOAD_SECRET and the database values
-npm --prefix cms run dev          # Payload on http://127.0.0.1:3001
-npm run dev                       # editor on http://localhost:1420, proxies /payload
+PORT=8787 npm run cms:dev                   # the server on http://127.0.0.1:8787
+YES_API=http://127.0.0.1:8787 npm run dev    # editor on http://localhost:1420, proxies /api and /payload
 ```
 
-The editor opens on a sign-in screen; create the first account there (it becomes the administrator) and use it on later launches.
+With no `DATA_DIR` it keeps its database in `./data/db/yes.db`, so a local run starts empty and keeps its accounts. The editor opens on a sign-in screen; create the first account there (it becomes the administrator) and use it on later launches. `/payload/admin` is the panel.
 
-To build the CMS as the image does:
-
-```bash
-PAYLOAD_SECRET=ci-only-placeholder-not-for-serving-0123456789 npm --prefix cms run build
-```
-
-`cms/.env` supplies this for the dev and migration commands; the build only needs a value long enough to load the config, and the running container gets the real one from its environment.
-
-`next build` writes a standalone server and `.next/static`; the Dockerfile copies both and starts `server/start.mjs`, which runs Payload and the editor together. `npm --prefix cms run start` does not work with the standalone output: run `node cms/.next/standalone/server.js` instead, with `.next/static` copied beside it and `PAYLOAD_SECRET` set. Use `server/start.mjs` for a real deployment, because it also starts the editor in front and enforces the long, non-example secret.
-
-After changing a collection, generate the TypeScript types and a migration for each database dialect you ship:
-
-```bash
-npm --prefix cms run generate:types
-cd cms
-DATABASE_URL=file:./cms.db npm run payload -- migrate:create add_something
-DATABASE_URL=postgresql://user:pass@localhost:5432/yes npm run payload -- migrate:create add_something
-```
-
-Migrations are kept in `cms/src/migrations/sqlite` and `cms/src/migrations/postgres`; the adapter picks the matching folder from `DATABASE_URL` and applies the production migration set on start.
+A database an earlier version kept in `cms/` (Payload's `payload.db`) is brought over with `node server/import-old.mjs path/to/payload.db`; its accounts need a new password (see [Yes Cloud](Yes-Cloud.md#moving-from-an-older-server)).
 
 ## What the CI builds
 
@@ -87,6 +66,53 @@ The Windows portable app is the signed one: the **Portable (signed)** workflow b
 The Android job generates the mobile project (`src-tauri/gen/android`) in the runner, so no Android scaffolding is committed. It builds one APK for every architecture with the Tauri CLI's SDK 37 and NDK 29.0.13846066, on JDK 17. Before the build it makes sure the generated manifest carries `android.permission.INTERNET`: the phone dials the embroidery machine itself, over its own Wi-Fi, so the APK cannot reach a machine without it.
 
 **Nothing here needs an administrator.** The Windows setup installs for the current user (`bundle.windows.nsis.installMode` is `currentUser` in `src-tauri/tauri.conf.json`), so it never raises an elevation prompt; the portable build runs from the folder it is unpacked into; the bridge for the browser build listens on `127.0.0.1` only, which Windows Firewall does not ask about; and the APK asks for `INTERNET`, which every phone grants at install time. There is no MSI: a Windows Installer package is per-machine and would need an administrator, so the CI does not build one.
+
+## Publishing an update
+
+Every build has one name, made by `scripts/release-name.mjs` (its rules are checked by `npm test`):
+
+| Platform | Name                                           |
+| -------- | ---------------------------------------------- |
+| Windows  | `Yes-<version>-windows-x64.exe` (portable)    |
+| Android  | `Yes-<version>-android.apk` (signed)          |
+| Others   | `Yes-<version>-ios.ipa`, `…-macos.dmg`, `…-linux.AppImage` |
+
+The same name is used on the GitHub Release, in the server's release folder and in the admin panel, so a build is recognised wherever it is.
+
+**A release publishes itself to the app.** When a push to `main` has entries under `[Unreleased]` in `CHANGELOG.md`:
+
+1. Bump `version` in `src-tauri/tauri.conf.json` and add the change to `CHANGELOG.md`. The release tag, the shell's `getVersion()` and the update check all read that version.
+2. Push. The CI builds and signs the two builds, makes the GitHub Release `v<version>` with them (and `SHA256SUMS.txt`), deploys the server, and then publishes both builds to the server's releases.
+3. Devices are offered the update on their next start, and under **Help ▸ Check for updates…**. A version answered "Later" is offered again once the phone or computer restarts the next day.
+
+An automatic build (no changelog entries, tag `v<version>-build.<n>`) goes to GitHub and the run's artifacts only: it is never offered to devices.
+
+### What the CI needs to publish to the app
+
+Set these under **Settings ▸ Secrets and variables ▸ Actions**:
+
+| Kind     | Name                 | What it is                                                              |
+| -------- | -------------------- | ----------------------------------------------------------------------- |
+| Variable | `YES_SERVER_URL`      | the server's public address, such as `https://embroidery.yourwebpage.ca` |
+| Secret   | `YES_ADMIN_EMAIL`     | an administrator's sign-in email on that server                          |
+| Secret   | `YES_ADMIN_PASSWORD`  | that administrator's password                                           |
+
+Without them, the publish step says so and skips: the release is on GitHub, and the builds are uploaded by hand in the admin panel instead.
+
+The publish step signs in like the panel (`POST /payload/users/login` with the account's token) and posts each build to `/payload/admin/releases` with `Accept: application/json`. The version comes from the release tag and the platform from the file, so the file's name is all the step has to get right.
+
+### Manual upload
+
+In the admin panel (`https://<your-server>/payload/admin`) ▸ **App releases**, choose the build; it is published on upload. The file's extension says the platform (`.exe` Windows, `.apk` Android) and its name gives the version when the field is empty. Uploading a version again replaces it; **Unpublish** keeps a build in the folder without offering it.
+
+### How the app updates itself
+
+The app checks on launch and under **Help ▸ Check for updates…** in the app itself, not only in a browser:
+
+- **Windows**: the new `.exe` downloads first (the dialog says it is updating), then Yes closes, puts the new build in the old one's place — so shortcuts, the taskbar pin and "Open with" keep working — and opens again. The design on screen is already in the autosave. If the new build will not go in its place, the old one stays.
+- **Android**: the APK downloads, is checked against the key this app was signed with, and Android's installer asks to update. A build signed with another key is refused with an explanation. Allow installing from Yes the first time Android asks.
+
+Both always show the system's own prompt: nothing installs silently. A page in a browser is already the newest build, so there the button downloads the file instead.
 
 ## Signed Windows portable build (CI)
 
@@ -174,14 +200,17 @@ npm --prefix ui run models
 
 ## The logo
 
-The logo is an "E" on a deep-teal tile (`#0f766e`, the app's `APP_COLOR` in `ui/src/lib/prefs.ts`). Its stem and three arms are rows of running stitches rather than solid strokes, with a new stitch sewn in across the lower-right corner and a dashed thread run filling the free space below the middle arm, so a letter of type reads as thread too. It is drawn on the same 24 px grid and stroke rules as the app's icons (`ui/src/icons/stitch.ts`). It's built with Grease Pencil in Blender (tested with 5.3) by `assets/logo/yes_logo.py`. That script is the single source of the logo: it holds the stitch geometry, builds the Blender scene, renders the PNG and writes the SVGs.
+The logo is an "E" on a deep-teal tile (`#0f766e`, the app's `APP_COLOR` in `ui/src/lib/prefs.ts`). Its stem and three arms are rows of running stitches rather than solid strokes, with a needle standing on the bottom arm's end, so a letter of type reads as thread too. It is drawn on the same 24 px grid and stroke rules as the app's icons (`ui/src/icons/stitch.ts`). It's built with Grease Pencil in Blender (tested with 5.3) by `assets/logo/yes_logo.py`. That script is the single source of the logo: it holds the stitch geometry, builds the Blender scene, renders the PNG and writes the SVGs.
 
 ```bash
 blender --background --python assets/logo/yes_logo.py
 cp assets/logo/yes-icon.svg assets/icon.svg
 cp assets/logo/yes-icon.svg ui/public/icon.svg
+cp assets/logo/yes-icon-32.svg ui/public/favicon.svg
 npx tauri icon assets/logo/yes-icon-1024.png -o src-tauri/icons
 ```
+
+`ui/public/icon.svg` is the in-app mark (menu bar, sign-in screen). `ui/public/favicon.svg`, which `ui/index.html` loads as the browser tab's icon, is the same mark drawn larger on the tile so it still reads at 16 px.
 
 ## The screenshots
 

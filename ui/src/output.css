@@ -187,6 +187,21 @@
   border: 0;
   background: transparent;
 }
+
+/* a phone stacks the job's settings above the pages; side by side leaves the
+   preview a strip a word wide (the other two-column dialogs stack too) */
+@media (max-width: 760px) {
+  .pr {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+  .pr-side {
+    max-height: none;
+  }
+  .pr-preview {
+    max-height: 46dvh;
+  }
+}
 .pr-field {
   display: flex;
   flex-direction: column;

@@ -1,7 +1,8 @@
-// Yes Cloud: the Payload CMS behind the same origin. The editor signs in
-// with an email and password, keeps the JWT on this device, and uploads or
-// downloads .yes projects through Payload's REST API. Payload keeps the files
-// in its media folder on the server; the access check runs on every request.
+// Yes Cloud: the account server behind the same origin (server/cloud.mjs).
+// The editor signs in with an email and password, keeps the session token on
+// this device, and uploads or downloads .yes projects through /payload. The
+// server keeps the files in its media folder; the access check runs on every
+// request.
 
 import { accountsFromHealth } from "./accountGate";
 import { CLOUD_AUTH_KEY, CLOUD_SERVER_KEY } from "./cloudAuth";
@@ -9,7 +10,7 @@ import { isTauri } from "./platform";
 
 export const DEFAULT_CLOUD_SERVER = "https://embroidery.yourwebpage.ca";
 
-/** A 401 means the saved token is no longer valid; the app returns to the sign-in gate. */
+/** A 401 means the saved token is no longer valid (or was revoked); the app returns to the sign-in gate. */
 export class CloudAuthError extends Error {
   constructor(message: string) {
     super(message);
@@ -31,6 +32,8 @@ export interface CloudProject {
   filesize?: number;
   updatedAt: string;
   designName?: string;
+  /** The design this device keeps auto-saving to Yes Cloud. */
+  autosaved?: boolean;
 }
 
 export interface CloudProjectPage {
@@ -211,8 +214,8 @@ async function request(path: string, init: RequestInit = {}, opts: RequestOption
   }
   if (!r.ok) {
     const message = await messageOf(r);
-    // Payload uses 401 for no session and 403 for a token/session it will not
-    // accept; either way the saved token cannot be used any more.
+    // 401 is a session that ended or was revoked, 403 a request the account
+    // may not make; either way the saved token cannot be used for it.
     if (r.status === 401 || r.status === 403) {
       if (opts.clear !== false) clearCloudAuth();
       throw new CloudAuthError(message);
@@ -262,6 +265,15 @@ export async function cloudMe(): Promise<CloudUser | null> {
   return body.user;
 }
 
+/**
+ * Change the signed-in account's password. Every device is signed out (this
+ * one included), so the caller returns to the sign-in screen afterwards.
+ */
+export async function cloudChangePassword(currentPassword: string, password: string): Promise<void> {
+  await request("/users/me/password", { method: "POST", body: JSON.stringify({ currentPassword, password }) }, { clear: false });
+  clearCloudAuth();
+}
+
 export async function cloudLogout(): Promise<void> {
   try {
     await request("/users/logout", { method: "POST" });
@@ -302,11 +314,55 @@ export async function cloudUpload(title: string, bytes: Uint8Array, designName?:
   return body.doc;
 }
 
-/** A saved project's bytes, fetched through Payload's access-checked file route. */
+/** A saved project's bytes, fetched through the server's access-checked file route. */
 export async function cloudDownload(project: CloudProject): Promise<Uint8Array> {
   if (!project.filename) throw new Error("This saved design has no file.");
   const r = await request(`/projects/file/${encodeURIComponent(project.filename)}`);
   return new Uint8Array(await r.arrayBuffer());
+}
+
+/**
+ * Write a saved design's file in place: the editor's autosave. `claim` marks
+ * this design as the one to keep auto-saving (the first time, and when another
+ * device has moved the marker). The save is cancelled when `signal` aborts,
+ * which matters for an upload still waiting when the next one is ready.
+ */
+export async function cloudWrite(project: CloudProject, bytes: Uint8Array, claim: boolean, signal?: AbortSignal): Promise<CloudProject> {
+  const auth = readAuth();
+  if (!auth) throw new CloudAuthError("Your Yes Cloud session has ended. Sign in again.");
+  const r = await fetch(`${apiBase()}/projects/${encodeURIComponent(project.id)}/content${claim ? "?autosave=1" : ""}`, {
+    method: "PUT",
+    headers: { Accept: "application/json", "Content-Type": "application/json", Authorization: `JWT ${auth.token}` },
+    body: bytes as BodyInit,
+    cache: "no-store",
+    signal,
+  });
+  if (!r.ok) {
+    const message = await messageOf(r);
+    if (r.status === 401 || r.status === 403) {
+      clearCloudAuth();
+      throw new CloudAuthError(message);
+    }
+    throw new Error(message);
+  }
+  const body = (await r.json()) as { doc?: CloudProject };
+  if (!body.doc) throw new Error("The server saved nothing.");
+  return body.doc;
+}
+
+/** Mark one saved design as the one this account keeps auto-saving (or, with false, none). */
+export async function cloudMarkAutosaved(id: string, autosave = true): Promise<CloudProject> {
+  const r = await request(`/projects/${encodeURIComponent(id)}/autosave`, { method: "POST", body: JSON.stringify({ autosave }) });
+  const body = (await r.json()) as { doc?: CloudProject };
+  if (!body.doc) throw new Error("The server saved nothing.");
+  return body.doc;
+}
+
+/** The design this account auto-saves, or null: what another device's edits arrive as. */
+export async function cloudAutosaved(): Promise<CloudProject | null> {
+  const r = await request("/projects/autosaved");
+  const body = (await r.json()) as { doc?: CloudProject | null };
+  return body.doc ?? null;
 }
 
 export async function cloudRemove(id: string): Promise<void> {

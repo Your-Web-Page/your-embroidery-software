@@ -2,12 +2,39 @@
 .contextbar {
   display: flex;
   align-items: center;
+  min-height: 30px;
   gap: var(--sp-2);
-  padding: 0 var(--sp-2-5);
+  padding: 0 var(--sp-3);
   border-bottom: 1px solid var(--border);
   color: var(--muted);
   font-size: var(--fs-md);
-  overflow: hidden;
+}
+/* the empty-selection hint is secondary text, not a control */
+.ctx-help {
+  font-size: var(--fs-sm);
+}
+/* the strip clips its overflow, so keyboard focus draws inside the control
+   rather than under the clipped edge (Fluent's own focus rule is as specific
+   as `.contextbar :focus-visible`, hence the wrapper class) */
+.ctx-scroll .contextbar :focus,
+.ctx-scroll .contextbar :focus-visible {
+  outline-offset: -2px;
+}
+/* The controls keep their own width and the strip scrolls when the window (or
+   a phone) is narrower than they are: shrinking them collapsed the selected
+   object's name and stitch type to a few pixels on a phone. */
+.ctx-scroll {
+  display: flex;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+}
+.ctx-scroll > .contextbar {
+  flex: 1 0 auto;
+  width: max-content;
+  min-width: 100%;
+  overflow: visible;
 }
 .contextbar .obj-name {
   display: flex;
@@ -17,6 +44,20 @@
   font-weight: var(--fw-semibold);
   min-width: 0;
   max-width: 220px;
+}
+/* the name of a tool whose options fill the bar (Stitch direction) */
+.ctx-title {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp-1-5);
+  color: var(--text);
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+}
+.ctx-title > svg {
+  flex: none;
+  color: var(--muted);
 }
 .seg {
   display: inline-flex;

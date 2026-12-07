@@ -54,7 +54,7 @@ export function DocumentsSheet({ onClose }: { onClose: () => void }) {
               {id === active ? "●" : "·"}
             </span>
             <span className="mitem-label">
-              {tabName(st, id)}
+              <span className="mitem-name">{tabName(st, id)}</span>
               {id === active && <small>Shown now</small>}
             </span>
           </button>
@@ -75,11 +75,7 @@ export function DocumentsSheet({ onClose }: { onClose: () => void }) {
               <Pencil size={15} /> Rename
             </button>
           )}
-          <button
-            className="mchip"
-            onClick={() => leave(() => void saveDocument())}
-            title="Save this design to a file"
-          >
+          <button className="mchip" onClick={() => leave(() => void saveDocument())} title="Save this design to a file">
             <Save size={15} /> {saved ? "Save a copy" : "Save"}
           </button>
           <button
@@ -124,14 +120,14 @@ export function DocumentsSheet({ onClose }: { onClose: () => void }) {
         >
           <FolderOpen size={18} />
           <span className="mitem-label">
-            Files
+            <span className="mitem-name">Files</span>
             <small>This device, and the server's folder when it has one</small>
           </span>
         </button>
         <button className="mitem" onClick={() => leave(() => useStore.getState().setDialog("cloud"))} title="Sign in to keep designs on your server">
           <CloudGlyph />
           <span className="mitem-label">
-            Yes Cloud
+            <span className="mitem-name">Yes Cloud</span>
             <small>Sign in to keep designs on your server</small>
           </span>
         </button>

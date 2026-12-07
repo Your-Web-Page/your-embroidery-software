@@ -430,22 +430,6 @@ const LayerRow = memo(function LayerRow({
         {o.visible ? <Eye size={14} /> : <EyeOff size={14} />}
       </button>
       <button
-        className="mini"
-        title={i === n - 1 ? `${o.name} already stitches last (top of the list)` : `Move ${o.name} later in the stitch order (stitches on top)`}
-        onClick={(e) => (e.stopPropagation(), s().moveInOrder(o.id, 1))}
-        disabled={i === n - 1}
-      >
-        <ChevronUp size={14} />
-      </button>
-      <button
-        className="mini"
-        title={i === 0 ? `${o.name} already stitches first (bottom of the list)` : `Move ${o.name} earlier in the stitch order (stitches underneath)`}
-        onClick={(e) => (e.stopPropagation(), s().moveInOrder(o.id, -1))}
-        disabled={i === 0}
-      >
-        <ChevronDown size={14} />
-      </button>
-      <button
         className="mini layer-menu"
         title={`Actions for ${o.name} — group, select same, show only this, lock or delete`}
         aria-label={`Actions for ${o.name}`}
@@ -748,11 +732,31 @@ export function LayersPanel() {
         const objs = doc.objects.filter((o) => ids.includes(o.id));
         const into = (g: string | undefined) => () => s().commit((d) => moveToGroup(d, s().selection, g));
         const targets = groupTargets(doc).filter(([g]) => !objs.every((o) => o.group === g) && !(r.kind === "group" && within(doc, g, r.group)));
+        const order = r.kind === "object" ? doc.objects.findIndex((o) => o.id === r.o.id) : -1;
         const items: MenuItem[] = [
           ...(r.kind === "group"
             ? ([
                 { label: "Rename", run: () => cur.current.setRenaming(key) },
                 { label: r.folded ? "Unfold" : "Fold", run: () => setGroupsFolded([r.group], !r.folded) },
+                "-",
+              ] as MenuItem[])
+            : []),
+          ...(r.kind === "object"
+            ? ([
+                {
+                  label: "Move earlier",
+                  hint: "Sew it underneath the others, lower in the stitch order",
+                  run: () => s().moveInOrder(r.o.id, -1),
+                  disabled: order <= 0,
+                  disabledHint: "It already stitches first",
+                },
+                {
+                  label: "Move later",
+                  hint: "Sew it on top of the others, higher in the stitch order",
+                  run: () => s().moveInOrder(r.o.id, 1),
+                  disabled: order === doc.objects.length - 1,
+                  disabledHint: "It already stitches last",
+                },
                 "-",
               ] as MenuItem[])
             : []),
@@ -856,7 +860,7 @@ export function LayersPanel() {
     return (
       <>
         <div className="hint" style={{ padding: 14 }}>
-          No objects yet. Draw with the tools on the left, import an SVG or embroidery file, or drop a picture to trace or auto-digitize.
+          No objects yet. Draw with a tool, import an SVG or embroidery file, or drop a picture to trace or auto-digitize.
         </div>
         <ReferencesList />
       </>

@@ -17,8 +17,7 @@
 // the design's settings — no pictures, no stitches).
 
 import { clearCloudAuth, signedIn } from "./cloud";
-import { storedCloudToken } from "./cloudAuth";
-import { serverAvailable } from "./serverFiles";
+import { authHeaders, serverAvailable } from "./serverFiles";
 
 export type AiProvider = "openai" | "gemini" | "nvidia";
 
@@ -46,12 +45,6 @@ export const AI_NOT_SET_UP =
 export const AI_SIGN_IN = "Sign in to Your Embroidery Software to use the AI: the key stays on the server, so the server asks for your account's session.";
 
 const api = (path: string) => new URL(`api/${path}`, document.baseURI);
-
-/** The server's AI is behind the same sign-in as the server folder. */
-const authHeaders = (): Record<string, string> => {
-  const token = storedCloudToken();
-  return token ? { Authorization: `JWT ${token}` } : {};
-};
 
 /** A provider from this build's env, or null when it has no key. */
 function envSetup(): AiSetup | null {

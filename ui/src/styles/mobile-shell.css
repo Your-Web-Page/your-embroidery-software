@@ -13,7 +13,7 @@
 
 .mshell {
   /* the bars' heights, used by the floating panels to stay between them */
-  --mtop-h: 50px;
+  --mtop-h: 56px;
   --mopts-h: 40px;
   --mtask-h: 60px;
   /* the room a panel may take: the column between the options bar and the task
@@ -56,8 +56,8 @@
   align-items: center;
   justify-content: center;
   gap: var(--sp-1-5);
-  min-width: 38px;
-  height: 38px;
+  min-width: 44px;
+  height: 44px;
   padding: 0 var(--sp-1-5);
   border: 1px solid transparent;
   border-radius: var(--r-md);
@@ -82,7 +82,7 @@
 .mbar-sep {
   flex: none;
   width: 1px;
-  height: 22px;
+  height: 24px;
   background: var(--border);
 }
 
@@ -92,7 +92,7 @@
   align-items: center;
   gap: var(--sp-1-5);
   min-width: 0;
-  height: 38px;
+  height: 44px;
   padding: 0 var(--sp-1);
   border: 1px solid transparent;
   border-radius: var(--r-md);
@@ -127,11 +127,6 @@
   color: var(--faint);
 }
 
-.mdocs-label {
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-semibold);
-}
-
 .mexport {
   border-color: var(--accent);
   background: var(--accent);
@@ -157,7 +152,7 @@
 
 @media (max-width: 360px) {
   .mshell {
-    --mtop-h: 46px;
+    --mtop-h: 48px;
   }
 
   .mrow {
@@ -167,11 +162,11 @@
   /* 360 px keeps every action and the Docs word; only the name gives way */
   .mbtn,
   .mname {
-    height: 34px;
+    height: 36px;
   }
 
   .mbtn {
-    min-width: 34px;
+    min-width: 36px;
     padding: 0 4px;
   }
 }
@@ -261,251 +256,49 @@
   min-height: 0;
 }
 
-.mrail {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  width: 50px;
-  min-height: 0;
-  padding: var(--sp-1) 0;
-  border-right: 1px solid var(--border);
-  background: var(--bg);
-}
-
-/* the list scrolls when the window is short; its ends fade instead of showing a bar */
-.mrail-list {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  min-height: 0;
-  padding: 0 2px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: none;
-}
-
-.mrail-list::-webkit-scrollbar {
-  display: none;
-}
-
-/* the ends fade where the rail has more tools (lib/useScrollHint marks them) */
-.mrail-list[data-scroll~="down"] {
-  -webkit-mask-image: linear-gradient(to bottom, black calc(100% - 16px), transparent);
-  mask-image: linear-gradient(to bottom, black calc(100% - 16px), transparent);
-}
-
-.mrail-list[data-scroll~="up"] {
-  -webkit-mask-image: linear-gradient(to top, black calc(100% - 16px), transparent);
-  mask-image: linear-gradient(to top, black calc(100% - 16px), transparent);
-}
-
-.mrail-list[data-scroll="up down"] {
-  -webkit-mask-image: linear-gradient(to bottom, transparent, black 16px, black calc(100% - 16px), transparent);
-  mask-image: linear-gradient(to bottom, transparent, black 16px, black calc(100% - 16px), transparent);
-}
-
-/* while a hold is timing, the rail stays put for the second finger */
-.mrail-list.noscroll {
-  overflow: hidden;
-  touch-action: none;
-}
-
-.mrail-cell {
-  position: relative;
-  flex: none;
-  width: 40px;
-  height: 40px;
-}
-
-.mrail-btn {
+/* the tools button: the rail collapsed into one target at the canvas's edge */
+.mtools-btn {
+  position: absolute;
+  top: 50%;
+  left: var(--sp-2);
+  z-index: 3;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 46px;
+  height: 46px;
   padding: 0;
-  border: 1px solid transparent;
-  border-radius: var(--r-md);
-  background: none;
-  color: var(--text);
-}
-
-.mrail-btn:hover {
-  background: var(--bg-2);
-}
-
-.mrail-btn.on {
-  background: var(--accent-soft);
-  color: var(--accent-text);
-}
-
-/* the mark that says a kind of work has alternatives behind it */
-.mrail-corner {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 17px;
-  height: 17px;
-  padding: 0;
-  border: 0;
-  border-radius: 0 var(--r-md) 0 var(--r-md);
-  background: none;
-  color: var(--muted);
-  cursor: pointer;
-}
-
-.mrail-corner::after {
-  content: "";
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  width: 0;
-  height: 0;
-  border-top: 6px solid currentColor;
-  border-left: 6px solid transparent;
-}
-
-.mrail-corner:hover {
-  color: var(--accent-text);
-}
-
-.mrail-sep {
-  flex: none;
-  width: 24px;
-  height: 1px;
-  margin: 4px 0;
-  background: var(--border);
-}
-
-.mrail-foot {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 4px 2px 0;
-  border-top: 1px solid var(--border);
-}
-
-.mrail-action {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: 1px solid transparent;
-  border-radius: var(--r-md);
-  background: none;
-  color: var(--text);
-}
-
-.mrail-action:hover {
-  background: var(--bg-2);
-}
-
-/* More tools is pinned here, so it stays reachable when the list scrolls */
-.mrail-more {
-  position: relative;
-}
-
-.mrail-more.on {
-  background: var(--accent-soft);
-  color: var(--accent-text);
-}
-
-.mrail-more-mark {
-  position: absolute;
-  right: 4px;
-  bottom: 3px;
-  display: flex;
-  color: var(--muted);
-}
-
-/* the other tools of a kind, opened by a hold or the corner mark */
-.mflyout-scrim {
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-menu);
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: default;
-}
-
-.mflyout {
-  position: fixed;
-  z-index: calc(var(--z-menu) + 1);
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  width: min(252px, calc(100vw - 70px));
-  max-height: calc(100dvh - 86px);
-  padding: var(--sp-1);
   border: 1px solid var(--border);
-  border-radius: var(--r-lg);
-  background: var(--panel);
-  box-shadow: var(--shadow);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-.mflyout-title {
-  padding: var(--sp-1) var(--sp-2);
-  color: var(--muted);
-  font-size: var(--fs-xs);
-  font-weight: var(--fw-semibold);
-}
-
-.mflyout-item {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-  min-height: 52px;
-  padding: var(--sp-1) var(--sp-2);
-  border: 0;
   border-radius: var(--r-md);
-  background: none;
+  background: var(--bg-3);
+  box-shadow: var(--shadow);
   color: var(--text);
-  text-align: left;
+  transform: translateY(-50%);
 }
 
-.mflyout-item:hover {
+.mtools-btn:hover,
+.mtools-btn[aria-expanded="true"] {
+  border-color: var(--muted);
+}
+
+.mtools-btn:active {
   background: var(--bg-2);
 }
 
-.mflyout-item.on {
-  background: var(--accent-soft);
-  color: var(--accent-text);
-}
-
-.mflyout-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.mflyout-text small {
-  overflow: hidden;
-  color: var(--faint);
-  font-size: var(--fs-xs);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.mflyout-close {
+/* the corner chevron says the button opens a list, not just picks the tool */
+.mtools-mark {
   position: absolute;
-  top: 6px;
-  right: 6px;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--r-md);
-  background: none;
+  right: 4px;
+  bottom: 4px;
   color: var(--muted);
+  pointer-events: none;
+}
+
+/* the start screen and the stitch-out player own the canvas while they show it;
+   an empty design has nothing to zoom, and the pill sat on the start cards */
+.mcanvas:has(.empty-hint) .mtools-btn,
+.mcanvas:has(> .stitchout) .mtools-btn,
+.mcanvas:has(.empty-hint) .mzoom {
+  display: none;
 }
 
 /* ---------------- canvas ---------------- */
@@ -653,6 +446,14 @@
   height: 22px;
 }
 
+/* a long label ellipsizes rather than widening the bar */
+.mtask-btn > span:last-child {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* ---------------- floating panels ---------------- */
 
 .mpanel {
@@ -695,7 +496,7 @@
   flex: none;
   align-items: center;
   gap: var(--sp-1);
-  min-height: 46px;
+  min-height: 52px;
   padding: 0 var(--sp-1) 0 var(--sp-2);
   border-bottom: 1px solid var(--border);
 }
@@ -755,8 +556,8 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 0;
   border-radius: var(--r-md);
@@ -802,6 +603,23 @@
 
 .mpanel .layers-tools {
   top: 0;
+}
+
+/* the sheet is a thumb list: its rows and their actions get a touch-sized row */
+.mpanel .layer {
+  height: 42px;
+}
+.mpanel .layer:not(.group-head) {
+  grid-template-columns: 12px 18px 22px 28px minmax(0, 1fr) auto 24px 24px;
+}
+.mpanel .layer:not(.group-head) .mini {
+  width: 24px;
+}
+.mpanel .layer .layer-menu {
+  width: 24px;
+}
+.mpanel .mtab {
+  height: 44px;
 }
 
 /* a short landscape window moves the panel beside the canvas instead: under
@@ -857,6 +675,52 @@
   .msheet {
     animation: none;
   }
+}
+
+/* the tools drawer: a side menu from the left edge, over a dimmed canvas */
+.mtools-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-menu) - 1);
+  padding: 0;
+  border: 0;
+  background: var(--scrim-soft);
+  cursor: default;
+}
+
+.msheet.mtools {
+  top: 0;
+  right: auto;
+  bottom: 0;
+  width: min(300px, 86vw);
+  max-height: 100dvh;
+  padding-top: env(safe-area-inset-top);
+  border-top: 0;
+  border-right: 1px solid var(--border);
+  border-radius: 0;
+  animation: mtools-in var(--dur-slide) var(--ease);
+}
+
+@keyframes mtools-in {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .msheet.mtools {
+    animation: none;
+  }
+}
+
+/* the drawer's actions, pinned under its list */
+.msheet-foot {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: var(--sp-1-5);
+  padding: var(--sp-2);
+  border-top: 1px solid var(--border);
 }
 
 .msheet-head {
@@ -915,10 +779,39 @@
   padding: var(--sp-1-5) var(--sp-2);
 }
 
+/* a list that scrolls says so at its ends (lib/useScrollHint marks them) */
+.msheet-scroll[data-scroll~="down"] {
+  -webkit-mask-image: linear-gradient(to bottom, black calc(100% - 16px), transparent);
+  mask-image: linear-gradient(to bottom, black calc(100% - 16px), transparent);
+}
+
+.msheet-scroll[data-scroll~="up"] {
+  -webkit-mask-image: linear-gradient(to top, black calc(100% - 16px), transparent);
+  mask-image: linear-gradient(to top, black calc(100% - 16px), transparent);
+}
+
+.msheet-scroll[data-scroll="up down"] {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, black 16px, black calc(100% - 16px), transparent);
+  mask-image: linear-gradient(to bottom, transparent, black 16px, black calc(100% - 16px), transparent);
+}
+
 .msheet-sep {
   height: 1px;
   margin: var(--sp-1-5) var(--sp-1);
   background: var(--border);
+}
+
+/* the tool's mark at the head of a row (the command palette's own is .mtick) */
+.mtool-ico {
+  display: inline-flex;
+  flex: none;
+  justify-content: center;
+  width: 19px;
+  color: var(--text);
+}
+
+.mitem.on .mtool-ico {
+  color: var(--accent-text);
 }
 
 /* a command: icon, its name and where it lives, the state it is in */
@@ -959,12 +852,38 @@
   min-width: 0;
 }
 
+/* the row's second line is 11 px: --muted keeps it above the AA floor */
 .mitem-label small {
   overflow: hidden;
-  color: var(--faint);
+  color: var(--muted);
   font-size: var(--fs-xs);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* the row's own name keeps to one line, however long the design or command */
+.mitem-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* the row of the thing shown now: the current design in Designs, a command that
+   is on (the same accent wash the rail and the task bar use) */
+.mitem.on {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.mitem.on .mitem-label small {
+  color: inherit;
+}
+
+/* a sheet's section label ("Open designs"), over the rows it names */
+.msheet-label {
+  padding: var(--sp-1-5) var(--sp-2) var(--sp-1);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
 }
 
 /* the mark a toggled command shows, held in place so names line up */
@@ -986,7 +905,7 @@
 .msheet-head .mstat,
 .mitem .mstat {
   flex: none;
-  color: var(--faint);
+  color: var(--muted);
   font-size: var(--fs-xs);
   font-variant-numeric: tabular-nums;
 }
@@ -1018,6 +937,10 @@
 }
 
 .mchip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-1-5);
   height: 36px;
   padding: 0 var(--sp-3);
   border: 1px solid var(--border);

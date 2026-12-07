@@ -2,8 +2,9 @@
 .design-tabs {
   display: flex;
   align-items: stretch;
+  min-height: 32px;
   gap: var(--sp-1);
-  padding: 0 var(--sp-2-5);
+  padding: 0 var(--sp-3);
   border-bottom: 1px solid var(--border);
   overflow-x: auto;
   scrollbar-width: thin;

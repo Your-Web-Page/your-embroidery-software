@@ -22,6 +22,8 @@ yes-link.workspace = true
 tauri-plugin-dialog = "2"
 tauri-plugin-fs = "2"
 tauri-plugin-opener = "2"
+# updates: the editor checks the server, this shell downloads and starts the build
+ureq = "2"
 
 # desktop only: the Android and iOS builds cannot have it (its crate is
 # compiled out for both, and so is this dependency)

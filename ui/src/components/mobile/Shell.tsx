@@ -1,21 +1,22 @@
 // The phone's workspace, built around the same canvas and store as the desktop
 // app: the design's name, undo and save along the top; the tool's options under
-// it; the tools in a rail beside the canvas; and the panels on a task bar within
-// reach of the thumb. The sheets are the desktop's own panels, so every setting
-// and command is the one the desktop has.
+// it; the canvas; and the panels on a task bar within reach of the thumb. The
+// sheets are the desktop's own panels, so every setting and command is the one
+// the desktop has.
 //
-//   top     menu, the designs drawer (from the name), documentation, undo, redo,
-//           save and export
+//   top     menu, the designs drawer (from the name), undo, redo, save and export
 //   options the desktop's context bar: the settings of the tool in hand, and
 //           Delete while something is selected
-//   rail    every tool, with its alternatives behind a hold or the corner mark
-//   canvas  the hoop and the design, with the view modes, the zoom pill and the
-//           size readout
+//   canvas  the hoop and the design, with the tool button, the view modes, the
+//           zoom pill and the size readout
 //   task    Layers, Properties, Colour, History and AI, as floating panels
 //
-// The desktop shell (menu bar, rails, docked panels, bottom bar) is not mounted
-// on a phone; dialogs are the desktop's own, full screen.
-import { BookOpen, ChevronDown, History, Layers, Menu, Redo2, Save, Share2, SlidersHorizontal, Sparkles, Trash2, Undo2 } from "lucide-react";
+// The tools are a drawer opened from the button on the canvas's left edge: the
+// desktop's rail would take a tenth of a phone's width for good, and its tools
+// with alternatives needed a long press. The desktop shell (menu bar, rails,
+// docked panels, bottom bar) is not mounted on a phone; dialogs are the
+// desktop's own, full screen.
+import { ChevronDown, History, Layers, Menu, Redo2, Save, Share2, SlidersHorizontal, Sparkles, Trash2, Undo2 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Spool } from "../../icons/stitch";
 import { saveDocument } from "../../lib/actions";
@@ -28,11 +29,12 @@ import { useWindowTitle } from "../WindowControls";
 import { CommandSheet } from "./CommandSheet";
 import { DocumentsSheet } from "./DocumentsSheet";
 import { PanelDeck, type PanelName } from "./PanelDeck";
-import { ToolRail } from "./ToolRail";
+import { ToolsSheet } from "./ToolsSheet";
 import { MORE_TOOLS, TOOL_INFO } from "./tools";
 import { SizeReadout, ZoomPill } from "./ZoomPill";
+import { TOOL_ICONS } from "../../icons/toolIcons";
 
-type Sheet = "commands" | "designs" | null;
+type Sheet = "commands" | "designs" | "tools" | null;
 
 export function MobileShell({ canvas }: { canvas: ReactNode }) {
   const doc = useStore((s) => s.doc);
@@ -49,10 +51,16 @@ export function MobileShell({ canvas }: { canvas: ReactNode }) {
   });
   // the More menu is the only place a tool's name can stand in the options bar
   const moreTool = useStore((s) => (MORE_TOOLS.tools.includes(s.tool) ? TOOL_INFO[s.tool].label : ""));
+  const tool = useStore((s) => s.tool);
+  const ToolIcon = TOOL_ICONS[tool];
   const [sheet, setSheet] = useState<Sheet>(null);
   const [panel, setPanel] = useState<PanelName | null>(null);
   const [menu, setMenu] = useState<string | null>(null);
+  const [toolsGroup, setToolsGroup] = useState<string | null>(null);
   const [search, setSearch] = useState("");
+  // the drawer returns the focus to the button that opened it
+  const fab = useRef<HTMLButtonElement>(null);
+  const hadTools = useRef(false);
   // the desktop's menus as they are right now (what is checked, what is off)
   const entries = buildMenus();
   // The phone's Properties panel is only mounted while it is open, so the
@@ -68,22 +76,28 @@ export function MobileShell({ canvas }: { canvas: ReactNode }) {
     hadSelection.current = has;
   }, [selection]);
   useWindowTitle(`${doc.name || "Untitled"}${saved ? "" : " •"} — Your Embroidery Software`);
+  // a sheet's own submenu and search start over, whether it opens or closes
+  const resetSheet = () => {
+    setMenu(null);
+    setToolsGroup(null);
+    setSearch("");
+  };
   const close = () => {
     setSheet(null);
     setPanel(null);
-    setMenu(null);
-    setSearch("");
+    resetSheet();
   };
   const toggleSheet = (next: Exclude<Sheet, null>) => {
     setPanel(null);
     setSheet((s) => (s === next ? null : next));
-    // the menu and its search start over, whether the sheet opens or closes
-    setMenu(null);
-    setSearch("");
+    resetSheet();
   };
-  // a command's submenu steps back before the sheet itself closes
+  // Back steps out of a submenu, then out of the sheet: a menu three deep
+  // takes three presses, as the sheet's own back arrow does
   const closeFront = () => {
-    if (menu) setMenu(null);
+    if (toolsGroup) setToolsGroup(null);
+    else if (menu?.includes(" › ")) setMenu(menu.slice(0, menu.lastIndexOf(" › ")));
+    else if (menu) setMenu(null);
     else close();
   };
 
@@ -93,8 +107,21 @@ export function MobileShell({ canvas }: { canvas: ReactNode }) {
     setPanel(null);
     setSheet(null);
     setMenu(null);
+    setToolsGroup(null);
     setSearch("");
   }, [dialog]);
+
+  // closing the drawer puts the focus back on its button, unless a dialog
+  // opened from it (which mounts a tick later) is taking the focus itself
+  useEffect(() => {
+    const closed = hadTools.current && sheet !== "tools";
+    hadTools.current = sheet === "tools";
+    if (!closed) return;
+    const t = window.setTimeout(() => {
+      if (!useStore.getState().dialog) fab.current?.focus();
+    }, 50);
+    return () => window.clearTimeout(t);
+  }, [sheet]);
 
   // Android's Back closes the sheet or panel in front, not the app (lib/androidBack)
   useAndroidBack(closeFront, sheet !== null || panel !== null);
@@ -124,17 +151,8 @@ export function MobileShell({ canvas }: { canvas: ReactNode }) {
             title={doc.name ? `${doc.name} — open Designs to switch, rename, save or close` : "Untitled — open Designs"}
           >
             <span>{doc.name || "Untitled"}</span>
-            {!saved ? <i className="mdirty" aria-label="Unsaved changes" /> : null}
+            {!saved ? <i className="mdirty" role="img" aria-label="Unsaved changes" /> : null}
             <ChevronDown size={13} className="mname-caret" aria-hidden />
-          </button>
-          <button
-            className="mbtn"
-            aria-label="Documentation"
-            onClick={() => useStore.getState().setDialog("docs")}
-            title="Documentation — the guide to every tool, command and setting, with a search"
-          >
-            <BookOpen size={18} />
-            <span className="mdocs-label">Docs</span>
           </button>
           <span className="mbar-sep" aria-hidden />
           <button className="mbtn" {...undo} disabled={!past} aria-label="Undo" title="Undo — hold to undo several steps">
@@ -180,9 +198,7 @@ export function MobileShell({ canvas }: { canvas: ReactNode }) {
                   : `Delete the ${selection} selected objects`
             }
             title={
-              selectionLocked
-                ? "Locked objects cannot be deleted — unlock them in Layers first"
-                : "Delete the selection — Undo in the top bar brings it back"
+              selectionLocked ? "Locked objects cannot be deleted — unlock them in Layers first" : "Delete the selection — Undo in the top bar brings it back"
             }
           >
             <Trash2 size={16} />
@@ -192,9 +208,20 @@ export function MobileShell({ canvas }: { canvas: ReactNode }) {
       </div>
 
       <div className="mbody">
-        <ToolRail />
         <div className="mcanvas">
           {canvas}
+          <button
+            ref={fab}
+            className="mtools-btn"
+            aria-label={`Tools — ${TOOL_INFO[tool].label}`}
+            aria-haspopup="dialog"
+            aria-expanded={sheet === "tools"}
+            title={`Tools — every drawing tool; ${TOOL_INFO[tool].label} is in hand`}
+            onClick={() => toggleSheet("tools")}
+          >
+            <ToolIcon size={22} />
+            <ChevronDown size={11} className="mtools-mark" aria-hidden />
+          </button>
           <SizeReadout />
           <ZoomPill />
         </div>
@@ -240,6 +267,7 @@ export function MobileShell({ canvas }: { canvas: ReactNode }) {
 
       {sheet === "commands" && <CommandSheet entries={entries} menu={menu} search={search} onMenu={setMenu} onSearch={setSearch} onClose={close} />}
       {sheet === "designs" && <DocumentsSheet onClose={() => setSheet(null)} />}
+      {sheet === "tools" && <ToolsSheet group={toolsGroup} onGroup={setToolsGroup} onClose={close} />}
       {panel && <PanelDeck panel={panel} onClose={() => setPanel(null)} />}
     </div>
   );

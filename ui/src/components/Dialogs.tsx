@@ -26,6 +26,7 @@ import { FilesDialog } from "./FilesDialog";
 import { AiOptimizeDialog } from "./AiOptimizeDialog";
 import { HistoryDialog } from "./HistoryDialog";
 import { DocsDialog } from "./DocsDialog";
+import { UpdatesDialog } from "./UpdatesDialog";
 import { GroupExportDialog } from "./GroupExportDialog";
 import { RenameDialog } from "./RenameDialog";
 
@@ -285,6 +286,8 @@ export function Dialogs() {
       return <HistoryDialog onClose={close} />;
     case "docs":
       return <DocsDialog onClose={close} />;
+    case "updates":
+      return <UpdatesDialog onClose={close} />;
     case "groupexport":
       return <GroupExportDialog onClose={close} />;
     case "rename":

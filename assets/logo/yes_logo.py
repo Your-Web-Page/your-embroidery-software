@@ -7,9 +7,7 @@ next to this file. The other scenes in the file are not touched.
 
 The mark is an "E" on a deep-teal tile: the stem down the left and the three
 arms off it, each run a row of running stitches rather than a solid stroke,
-and a new stitch sewn in at the lower right, across the free corner without
-touching the letter. A dashed thread run links the bottom arm up to the middle
-arm, so the letter reads as thread too.
+and a needle standing on the bottom arm's end, set away from the letter.
 The glyph follows the icon set's rules (Lucide's grid, see
 ui/src/icons/stitch.ts): 24 x 24 canvas, 3 px stitches with round caps, on
 the pixel grid.
@@ -49,13 +47,16 @@ TOP_ARM = ((STEM_X, TOP_Y), (ARM_END, TOP_Y))
 MID_Y = BOT_Y - (BOT_Y - TOP_Y) / 2
 MID_ARM = ((STEM_X, MID_Y), (MID_END, MID_Y))
 BOTTOM_ARM = ((STEM_X, BOT_Y), (BOTTOM_END, BOT_Y))
-# the stitch sewn in at the end, across the free lower-right corner
-DIAGONAL = ((RIGHT_X, BOT_Y - 3.0), (RIGHT_X + 4.0, BOT_Y + 1.0))
-# the dashed thread run from the bottom arm up to the middle arm
-FREE_RUN = ((RIGHT_X, BOT_Y), (RIGHT_X, MID_Y))
+# The needle, standing on the bottom arm's end, tipped away from the letter.
+NEEDLE_BASE = (RIGHT_X + 1.0, BOT_Y + 1.0)  # where its point meets the cloth
+NEEDLE_TIP = (RIGHT_X + 7.5, BOT_Y - 6.0)  # the blade's far end
+NEEDLE_WIDE = 1.3  # half the blade's width
 
-STITCH_LEN = 3.0
-GAP = 2.8
+# The stitch sewn in at the end, across the free lower-right corner
+DIAGONAL = ((RIGHT_X, BOT_Y - 3.0), (RIGHT_X + 4.0, BOT_Y + 1.0))
+
+STITCH_LEN = 1.8
+GAP = 1.1
 
 
 def stitches(run, length=STITCH_LEN, gap=GAP):
@@ -88,9 +89,35 @@ def dashed(p0, p1, length=1.6, gap=1.9):
 
 def glyph():
     return {
-        "E": stitches(STEM_LINE) + stitches(TOP_ARM) + stitches(MID_ARM) + stitches(BOTTOM_ARM) + stitches(DIAGONAL),
-        "thread": dashed(*FREE_RUN),
+        "E": stitches(STEM_LINE) + stitches(TOP_ARM) + stitches(MID_ARM) + stitches(BOTTOM_ARM),
     }
+
+
+def needle():
+    """The needle as a closed outline from NEEDLE_BASE to NEEDLE_TIP, with its eye."""
+    (bx, by), (tx, ty) = NEEDLE_BASE, NEEDLE_TIP
+    length = math.hypot(tx - bx, ty - by)
+    ux, uy = (tx - bx) / length, (ty - by) / length
+    px, py = -uy, ux
+    w = NEEDLE_WIDE
+    shoulder = 2.4
+    sx, sy = tx - ux * shoulder, ty - uy * shoulder
+    outline = [
+        (bx + px * w * 0.6 - ux * 1.0, by + py * w * 0.6 - uy * 1.0),
+        (bx + px * w, by + py * w),
+        (sx + px * w, sy + py * w),
+        (tx, ty),
+        (sx - px * w, sy - py * w),
+        (bx - px * w, by - py * w),
+        (bx - px * w * 0.6 - ux * 1.0, by - py * w * 0.6 - uy * 1.0),
+    ]
+    eye = [
+        (bx + ux * 2.0 + px * 0.45, by + uy * 2.0 + py * 0.45),
+        (bx + ux * 3.8 + px * 0.45, by + uy * 3.8 + py * 0.45),
+        (bx + ux * 3.8 - px * 0.45, by + uy * 3.8 - py * 0.45),
+        (bx + ux * 2.0 - px * 0.45, by + uy * 2.0 - py * 0.45),
+    ]
+    return outline, eye
 
 
 # --------------------------------------------------------------------------------------
@@ -106,21 +133,30 @@ def svg_glyph_paths():
     def d(lines):
         return f'<path d="{"".join(f"M{n(a[0])} {n(a[1])}L{n(b[0])} {n(b[1])}" for a, b in lines)}"/>'
 
-    return f'<g stroke-width="3">{d(g["E"])}</g><g stroke-width="1.5">{d(g["thread"])}</g>'
+    outline, eye = needle()
+
+    def poly(points, fill):
+        return f'<path d="{"M" + "L".join(f"{n(x)} {n(y)}" for x, y in points)}Z" fill="{fill}" stroke="none"/>'
+
+    return f'<g stroke-width="3">{d(g["E"])}</g>{poly(outline, "currentColor")}{poly(eye, "{tile}")}'
 
 
 def write_svgs():
     attrs = 'fill="none" stroke-linecap="round"'
-    paths = svg_glyph_paths()
     # Lucide-style glyph: currentColor, drop-in next to the other icons
     with open(os.path.join(HERE, "yes.svg"), "w") as f:
         f.write(f'<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" '
-                f'stroke="currentColor" {attrs}>{paths}</svg>\n')
+                f'stroke="currentColor" {attrs}>{svg_glyph_paths().replace("{tile}", "none")}</svg>\n')
     # App icon: the glyph on the tile, glyph canvas = 3/4 of the tile
-    with open(os.path.join(HERE, "yes.svg"), "w") as f:
+    with open(os.path.join(HERE, "yes-icon.svg"), "w") as f:
         f.write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
                 f'<rect width="64" height="64" rx="14" fill="{TILE}"/>'
-                f'<g transform="translate(8 8) scale(2)" stroke="{INK}" {attrs}>{paths}</g></svg>\n')
+                f'<g transform="translate(8 8) scale(2)" color="{INK}" stroke="{INK}" {attrs}>{svg_glyph_paths().replace("{tile}", TILE)}</g></svg>\n')
+    # The favicon: the same mark, larger on the tile so it reads at 16 px
+    with open(os.path.join(HERE, "yes-icon-32.svg"), "w") as f:
+        f.write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
+                f'<rect width="64" height="64" rx="14" fill="{TILE}"/>'
+                f'<g transform="translate(5 5) scale(2.25)" color="{INK}" stroke="{INK}" {attrs}>{svg_glyph_paths().replace("{tile}", TILE)}</g></svg>\n')
 
 
 # --------------------------------------------------------------------------------------
@@ -199,11 +235,21 @@ def build_scene(g):
 
     glyph_ob = new_gp_object(coll, "yes Glyph")
     glyph_ob.data.materials.append(gp_material("Logo Ink", stroke=INK))
-    # the strokes carry their own width: 3 px stitches, 1.6 px thread run
-    for name, paths, width in (("E", g["E"], 1.5), ("Thread", g["thread"], 0.8)):
-        layer = glyph_ob.data.layers.new(name)
-        layer.use_lights = False  # flat colour, the scene has no lights
-        add_strokes(layer.frames.new(1).drawing, paths, radius=width)
+    # the stitches carry their own width; the needle is a filled outline
+    layer = glyph_ob.data.layers.new("E")
+    layer.use_lights = False  # flat colour, the scene has no lights
+    add_strokes(layer.frames.new(1).drawing, g["E"], radius=1.0)
+    outline, eye = needle()
+    needle_layer = glyph_ob.data.layers.new("Needle")
+    needle_layer.use_lights = False
+    add_strokes(needle_layer.frames.new(1).drawing, [outline], radius=0.0, cyclic=True, fill=True)
+    # the eye shows the tile through the blade
+    eye_ob = new_gp_object(coll, "yes Needle Eye")
+    eye_ob.data.materials.append(gp_material("Logo Tile", fill=TILE))
+    eye_layer = eye_ob.data.layers.new("Eye")
+    eye_layer.use_lights = False
+    add_strokes(eye_layer.frames.new(1).drawing, [eye], radius=0.0, cyclic=True, fill=True)
+    eye_ob.location.y = 0.5  # in front of the glyph, behind nothing
 
     # Tile: the glyph's 24 px canvas is 3/4 of it, corner radius 14/64 as before
     tile_ob = new_gp_object(coll, "yes Tile")
