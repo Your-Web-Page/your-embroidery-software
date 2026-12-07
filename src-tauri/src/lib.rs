@@ -114,10 +114,15 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_opener::init())
-        .setup(|app| {
-            use tauri::Manager;
-            if let Some(w) = app.get_webview_window("main") {
-                raise_window(&w);
+        .setup(|_app| {
+            // raising the window is a desktop concern; on mobile there is no
+            // other window to come out from behind
+            #[cfg(desktop)]
+            {
+                use tauri::Manager;
+                if let Some(w) = _app.get_webview_window("main") {
+                    raise_window(&w);
+                }
             }
             Ok(())
         })
