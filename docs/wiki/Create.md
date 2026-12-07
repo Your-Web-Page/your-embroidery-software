@@ -1,6 +1,6 @@
 # Create menu and finishing tools
 
-**Create** gathers the commands that build a new piece of the design for you: a monogram, a frame, quilting, an in-the-hoop project, a photo mosaic and reusable logo styles. Each dialog previews the result before anything is added, and its button adds ordinary, editable objects in one undo step, so the generator is a starting point rather than a locked effect. **Create ▸ Fabric presets & compensation…** is the one exception: it opens the design's fabric settings and adds no objects.
+**Create** gathers the commands that build a new piece of the design for you: a monogram, a frame, quilting, an in-the-hoop project, a photo mosaic and reusable logo styles. Most of them preview the result and add ordinary, editable objects in one undo step, so the generator is a starting point rather than a locked effect. **Lettering & logo styles** applies a saved recipe to the current selection, and **Fabric presets & compensation** opens the design's fabric settings without adding anything.
 
 This page also covers the finishing dialogs that live in **File** and **Stitch**: batch export, customer mockups, appliqué cutting files, specialty textures and device guides, and Smart edit. For every command and shortcut, see [Menu and command reference](Reference-Menus.md).
 
@@ -8,14 +8,14 @@ This page also covers the finishing dialogs that live in **File** and **Stitch**
 
 **Create ▸ Monogram library…** builds one to three initials (letters or digits) in a formal layout, with an optional ornamental frame. The screen preview is schematic; the canvas shows the exact stitched result after **Add monogram**.
 
-| Setting           | Choices                                                                                                                 |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| **Initials**      | One to three letters or digits, made uppercase; punctuation and spaces are ignored                                     |
-| **Layout**        | **Classic** (one baseline), **Oval** (side initials lifted), **Diamond** (middle initial raised), **Crest** (compact)   |
-| **Lettering font** | Any installed embroidery font                                                                                          |
-| **Frame**         | **No frame**, **Ellipse**, **Diamond**, **Ribbon**, **Laurel** or **Shield**                                            |
-| **Overall size**  | About 20–120 mm across the finished monogram                                                                            |
-| **Thread**        | One thread for both the letters and the ornament; a new thread is added when the design has none                       |
+| Setting            | Choices                                                                                                               |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| **Initials**       | One to three letters or digits, made uppercase; punctuation and spaces are ignored                                    |
+| **Layout**         | **Classic** (one baseline), **Oval** (side initials lifted), **Diamond** (middle initial raised), **Crest** (compact) |
+| **Lettering font** | Any installed embroidery font                                                                                         |
+| **Frame**          | **No frame**, **Ellipse**, **Diamond**, **Ribbon**, **Laurel** or **Shield**                                          |
+| **Overall size**   | About 20–120 mm across the finished monogram                                                                          |
+| **Thread**         | One thread for both the letters and the ornament; a new thread is added when the design has none                      |
 
 The letters remain parametric lettering: double-click them on the canvas to edit the text again. If the monogram is larger than the hoop, **Add monogram** fits the placed result inside it.
 
@@ -23,13 +23,13 @@ The letters remain parametric lettering: double-click them on the canvas to edit
 
 **Create ▸ Border & frame…** draws a decorative frame around the selected objects, or around the whole hoop when nothing is selected. The new frame is added above the design and selected, ready to move, recolour or reshape. A live preview shows the result and the dialog warns when the frame had to be fitted inside the hoop.
 
-| Style           | What it makes                                                                       |
-| --------------- | ----------------------------------------------------------------------------------- |
-| **Satin frame** | A clean satin column, the classic patch and badge border                            |
-| **Wreath**      | A vine with leaves repeated around the frame                                        |
-| **Scrollwork**  | Elegant corner scrolls with optional edge curls                                     |
-| **Geometric**   | A square-wave or zig-zag key edge                                                   |
-| **Scalloped**   | A soft repeating scalloped edge                                                     |
+| Style           | What it makes                                            |
+| --------------- | -------------------------------------------------------- |
+| **Satin frame** | A clean satin column, the classic patch and badge border |
+| **Wreath**      | A vine with leaves repeated around the frame             |
+| **Scrollwork**  | Elegant corner scrolls with optional edge curls          |
+| **Geometric**   | A square-wave or zig-zag key edge                        |
+| **Scalloped**   | A soft repeating scalloped edge                          |
 
 - **Shape** is **Rectangle**, which follows the selection's bounding box, or **Oval**.
 - **Margin** is the gap between the selection and the inside edge of the frame.
@@ -43,7 +43,7 @@ Margins, width and ornaments all count toward the finished dimensions. Raise the
 
 ## Quilting designer…
 
-**Create ▸ Quilting designer…** adds quilting inside one or more selected closed shapes. The original artwork stays untouched; the quilting is added as new running-stitch objects, one set per shape, and is selected when it is made.
+**Create ▸ Quilting designer…** adds quilting inside selected closed shapes, or inside every closed shape in the design when nothing is selected. The original artwork stays untouched; the quilting is added as new running-stitch objects, one set per shape, and is selected when it is made.
 
 | Quilting    | Settings                                                                                                                       |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------ |
@@ -63,7 +63,7 @@ The dialog reports how many echo rings fit at the chosen spacing and reduces the
 - **Centre guideline** adds a light vertical line for placing a name or monogram.
 - **Thread** chooses the colour for the project; a new ITH thread is added when needed.
 
-The dialog shows the project size, the number of objects and the **Operator steps** in sewing order. **Use the project's standard size** restores the template's dimensions. **Add template** is disabled when the project and its rim do not fit the current hoop; reduce the size or choose a larger hoop. The template is added centred in the hoop.
+The dialog shows the project size, the number of objects and the **Operator steps** in sewing order. **Reset size** restores the template's dimensions. **Add template** is disabled when the project and its rim do not fit the current hoop; reduce the size or choose a larger hoop. The template is added centred in the hoop.
 
 ## Photo stitch…
 
@@ -71,7 +71,7 @@ The dialog shows the project size, the number of objects and the **Operator step
 
 1. **Open a picture…** and wait for the preview.
 2. Set **Finished width**; the height follows the picture's aspect ratio.
-3. Set **Cells across** for detail, **Colours** for the number of thread colours, and **Palette** to **Design threads** or **Picture colours**.
+3. Set **Cells across** for detail, **Colours** for the number of thread colours, and **Palette** to **Design threads** or **From picture**.
 4. Choose whether to **Centre on** the **Hoop** or the **Selection**.
 5. Adjust **Remove background** (near-white and transparent pixels stay unstitched), **Brightness** and **Contrast**.
 6. Check the cell count, size and stitch estimate in the footer, then **Add to design**.
@@ -137,7 +137,7 @@ Choose the **Guide thread**, then **Add guides**. Stop and fit the attachment wh
 
 ### Smart edit
 
-**Stitch ▸ Reduce stitch count…**, **Fix tiny objects…** and **Cap design mode…** open the same **Smart edit** dialog on a different tool. Choose **Selected objects** or **Whole design** with **Apply to** where the tool offers it.
+**Stitch ▸ Reduce stitch count…**, **Fix tiny objects…** and **Cap design mode…** open the same **Smart edit** dialog on a different tool. Choose **Selected (n)** or **Whole design (n)** with **Apply to** where the tool offers it.
 
 **Reduce stitches** makes dense fills sparser, satin columns wider apart and optional underlay thinner. Set **Reduction** from 5% to 40% and turn on **Also thin underlay** when the object allows it. The engine plans both versions, so the **Before → After** counts are the real stitch counts, not an estimate. Running lines, manual stitches and lettering keep their settings. **Apply reduction** commits the change.
 
@@ -147,4 +147,4 @@ Choose the **Guide thread**, then **Add guides**. Stop and fit the attachment wh
 
 ## Undo and limits
 
-Every generator and finishing command is one undo step unless it says otherwise. If a command is disabled, hover it or read the dialog: it names the selection, hoop size or missing stitches it needs. A label whose text changes with the design — a chart name, a thread count, a size — may differ from this page; the menu still has the same command.
+Every command that changes design objects is one undo step. Export, print, batch export, customer mockup and appliqué cutting files write a file instead, so Undo does not take that file back. If a command is disabled, hover it or read the dialog: it names the selection, hoop size or missing stitches it needs. A label whose text changes with the design — a chart name, a thread count, a size — may differ from this page; the menu still has the same command.

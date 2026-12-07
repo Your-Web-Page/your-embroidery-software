@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
 import { useEffect, useMemo, useRef } from "react";
 import { flattenMenuTree, menuAt } from "../../lib/menuTree";
 import type { MenuItem } from "../menuModel";
+import { trapTab, useModalFocus } from "../ui";
 
 interface Command {
   id: string;
@@ -57,6 +58,9 @@ export function CommandSheet({
   onClose: () => void;
 }) {
   const searchRef = useRef<HTMLInputElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  // a modal sheet on the phone: Tab stays inside it and the trigger gets the focus back
+  useModalFocus(box);
 
   // A mouse can start typing at once; a phone cannot, and focusing here would
   // raise the keyboard over the menus before anything was tapped.
@@ -115,7 +119,7 @@ export function CommandSheet({
     );
 
   return (
-    <div className="msheet cmdsheet" role="dialog" aria-modal="true" aria-label="Commands">
+    <div ref={box} className="msheet cmdsheet" role="dialog" aria-modal="true" aria-label="Commands" tabIndex={-1} onKeyDown={(e) => trapTab(e, box.current)}>
       <div className="msheet-head">
         <button className="mbtn" onClick={back} aria-label={menu ? "Back" : "Close"}>
           {menu ? <ChevronLeft size={19} /> : <X size={18} />}

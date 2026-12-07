@@ -164,16 +164,32 @@ function CanvasPrefs() {
       <Section title="Arrow keys" hint="Hold Shift while pressing an arrow key to move by the larger step.">
         <Row label="Objects" title="Distance selected objects move per arrow key press (hold Shift for the larger step)">
           <span className="dz-inline">
-            <Num value={p.nudge} unit="mm" step={0.1} min={0.05} max={20} onChange={(v) => s.setPrefs({ nudge: v })} />
+            <Num label="Objects: arrow step" value={p.nudge} unit="mm" step={0.1} min={0.05} max={20} onChange={(v) => s.setPrefs({ nudge: v })} />
             <span className="stat">Shift</span>
-            <Num value={p.nudgeBig} unit="mm" step={0.5} min={0.1} max={100} onChange={(v) => s.setPrefs({ nudgeBig: v })} />
+            <Num
+              label="Objects: arrow step with Shift"
+              value={p.nudgeBig}
+              unit="mm"
+              step={0.5}
+              min={0.1}
+              max={100}
+              onChange={(v) => s.setPrefs({ nudgeBig: v })}
+            />
           </span>
         </Row>
         <Row label="Points" title="Distance selected curve points move per arrow key press in the Node tool (hold Shift for the larger step)">
           <span className="dz-inline">
-            <Num value={p.nodeNudge} unit="mm" step={0.05} min={0.01} max={10} onChange={(v) => s.setPrefs({ nodeNudge: v })} />
+            <Num label="Points: arrow step" value={p.nodeNudge} unit="mm" step={0.05} min={0.01} max={10} onChange={(v) => s.setPrefs({ nodeNudge: v })} />
             <span className="stat">Shift</span>
-            <Num value={p.nodeNudgeBig} unit="mm" step={0.1} min={0.05} max={50} onChange={(v) => s.setPrefs({ nodeNudgeBig: v })} />
+            <Num
+              label="Points: arrow step with Shift"
+              value={p.nodeNudgeBig}
+              unit="mm"
+              step={0.1}
+              min={0.05}
+              max={50}
+              onChange={(v) => s.setPrefs({ nodeNudgeBig: v })}
+            />
           </span>
         </Row>
       </Section>

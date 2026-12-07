@@ -63,6 +63,8 @@ const isMac = typeof navigator !== "undefined" && navigator.platform.toLowerCase
 
 export function Workspace({ rail, center }: { rail: ReactNode; center: ReactNode }) {
   const layout = useStore((s) => s.layout);
+  const tabsShown = useStore((s) => s.tabs.length > 1);
+  const activeTab = useStore((s) => s.activeTab);
   const mainRef = useRef<HTMLDivElement>(null);
   const { showOutline, showInspector, outlineSide } = layout;
   const stacked = outlineSide === "right";
@@ -78,7 +80,14 @@ export function Workspace({ rail, center }: { rail: ReactNode; center: ReactNode
   } as CSSProperties;
   const both = showOutline && showInspector;
   return (
-    <div className={`main${stacked ? " stacked" : ""}`} ref={mainRef} style={style}>
+    <div
+      className={`main${stacked ? " stacked" : ""}`}
+      ref={mainRef}
+      style={style}
+      id="design-workspace"
+      // the design tabs name the surface they switch; a single design has no tablist
+      {...(tabsShown ? { role: "tabpanel", "aria-labelledby": `design-tab-${activeTab}` } : {})}
+    >
       {rail}
       {!stacked && showOutline && <OutlinePanel side="left" mainRef={mainRef} />}
       <div className="center-wrap">
@@ -257,7 +266,6 @@ function PanelTabs<T extends string>({
   actions,
   label,
   idPrefix,
-  panelId,
 }: {
   tabs: { id: T; label: ReactNode; title?: string }[];
   value: T;
@@ -267,8 +275,6 @@ function PanelTabs<T extends string>({
   label: string;
   /** Every tab and panel gets its DOM id from this (`<idPrefix>-<id>-tab`). */
   idPrefix: string;
-  /** The panel a tab shows, when it has one (a body with role="tabpanel"). */
-  panelId?: (id: T) => string | undefined;
 }) {
   const move = (i: number) => {
     const t = tabs[(i + tabs.length) % tabs.length];
@@ -284,7 +290,7 @@ function PanelTabs<T extends string>({
           id={`${idPrefix}-${t.id}-tab`}
           role="tab"
           aria-selected={value === t.id}
-          aria-controls={panelId?.(t.id)}
+          aria-controls={value === t.id ? `${idPrefix}-${t.id}-panel` : undefined}
           tabIndex={value === t.id ? 0 : -1}
           className={`ptab${value === t.id ? " on" : ""}`}
           title={t.title}
@@ -318,7 +324,6 @@ function OutlinePanel({ side, mainRef }: { side: "left" | "right"; mainRef: Main
       <PanelTabs
         label="Layers and issues"
         idPrefix="outline"
-        panelId={(id) => `outline-${id}-panel`}
         value={tab}
         onChange={(v) => set({ outlineTab: v })}
         tabs={[
@@ -423,7 +428,6 @@ function Inspector({ mainRef, stacked }: { mainRef: MainRef; stacked?: boolean }
       <PanelTabs
         label="Properties"
         idPrefix="inspector"
-        panelId={(id) => (id === "ai" ? undefined : `inspector-${id}-panel`)}
         value={tab}
         onChange={(v) => set({ inspectorTab: v })}
         tabs={[
@@ -447,9 +451,11 @@ function Inspector({ mainRef, stacked }: { mainRef: MainRef; stacked?: boolean }
         }
       />
       {tab === "ai" ? (
-        <PanelBoundary label="AI">
-          <AiChatPanel />
-        </PanelBoundary>
+        <div className="insp-ai-panel" id="inspector-ai-panel" role="tabpanel" aria-labelledby="inspector-ai-tab">
+          <PanelBoundary label="AI">
+            <AiChatPanel />
+          </PanelBoundary>
+        </div>
       ) : (
         <>
           <div className="insp-search">

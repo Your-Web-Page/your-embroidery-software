@@ -9,7 +9,7 @@ import { commandScore as score } from "../lib/commandSearch";
 import { useStore } from "../store";
 import { buildMenus, flattenMenus, type MenuEntry } from "./menuModel";
 import { loadJson, safeSetItem } from "../lib/storage";
-import { trapTab } from "./ui";
+import { trapTab, useModalFocus } from "./ui";
 
 const RECENT_KEY = "yes.palette.recent";
 const recent = (): string[] => {
@@ -42,8 +42,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLDivElement>(null);
-  // where the focus was before Ctrl+K, to give it back on close
-  const returnTo = useRef<HTMLElement | null>(null);
+  useModalFocus(box);
   const all = useMemo(() => flattenMenus(buildMenus()), []);
   const results = useMemo(() => {
     const rec = recent();
@@ -54,16 +53,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
       .sort((a, b) => b.score - a.score)
       .slice(0, 60);
   }, [all, q]);
-  useEffect(() => {
-    returnTo.current = document.activeElement as HTMLElement | null;
-    input.current?.focus();
-    return () => {
-      const prev = returnTo.current;
-      // a command may have opened a dialog: the dialog keeps the focus
-      const active = document.activeElement;
-      if (prev && document.contains(prev) && (!active || active === document.body)) prev.focus({ preventScroll: true });
-    };
-  }, []);
+  useEffect(() => input.current?.focus(), []);
   useEffect(() => setAt(0), [q]);
   useEffect(() => {
     list.current?.querySelector(".palette-item.on")?.scrollIntoView({ block: "nearest" });
@@ -88,7 +78,12 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
             ref={input}
             value={q}
             placeholder="Find a command or menu…"
+            role="combobox"
             aria-label="Find a command or menu"
+            aria-autocomplete="list"
+            aria-expanded="true"
+            aria-controls="palette-list"
+            aria-activedescendant={results.length ? `palette-option-${at}` : undefined}
             onChange={(e) => setQ(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Escape") return onClose();
@@ -101,15 +96,18 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
             }}
           />
         </div>
-        <div className="palette-list" ref={list} role="listbox">
+        <div className="palette-list" ref={list} id="palette-list" role="listbox" aria-label="Commands">
           {results.length ? (
             results.map((c, i) => {
               const note = c.item.disabled && c.item.disabledHint ? c.item.disabledHint : c.item.hint;
               return (
                 <button
                   key={c.key}
+                  id={`palette-option-${i}`}
                   role="option"
                   aria-selected={i === at}
+                  // the arrow keys move the active option; the input keeps the focus
+                  tabIndex={-1}
                   className={`palette-item ${i === at ? "on" : ""}`}
                   disabled={c.item.disabled}
                   title={note}

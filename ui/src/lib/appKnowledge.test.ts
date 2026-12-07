@@ -1,7 +1,9 @@
 // The assistant's app knowledge: every command, both shells and the full guide
 // text (npm run test:match appKnowledge).
 
-import { buildAppKnowledge, commandCatalog, flattenKnowledge, plainGuide, type KnowledgeMenu } from "./appKnowledgeFormat";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { resolve } from "node:path";
+import { buildAppKnowledge, commandCatalog, documentationPages, flattenKnowledge, plainGuide, type KnowledgeMenu } from "./appKnowledgeFormat";
 
 let failed = 0;
 const check = (ok: boolean, msg: string) => {
@@ -88,6 +90,27 @@ check(withDocumentation.includes("above 900 px") && withDocumentation.includes("
 check(
   withDocumentation.includes("Properties ▸ Selection is Properties ▸ Object"),
   "the documentation tells the model how to translate desktop names on a phone",
+);
+
+// The real guide files, not only synthetic pages: every page must reach the
+// prompt, with only the shell guide carried separately.
+const wikiDir = [resolve("docs/wiki"), resolve("../docs/wiki")].find((dir) => existsSync(dir)) ?? "";
+const guideFiles = wikiDir
+  ? readdirSync(wikiDir)
+      .filter((file) => file.endsWith(".md") && !file.startsWith("_"))
+      .map((file) => {
+        const body = readFileSync(resolve(wikiDir, file), "utf8");
+        return { id: file.replace(/\.md$/i, "").toLowerCase(), title: body.match(/^#\s+(.+?)\s*$/m)?.[1] ?? file, body };
+      })
+  : [];
+const realDocumentation = documentationPages(guideFiles);
+check(guideFiles.length >= 20, "the real guide files are available to the test");
+check(realDocumentation.length === guideFiles.length - 1, "every guide page except the shell guide is passed to the assistant");
+check(
+  guideFiles
+    .filter((page) => page.id !== "reference-desktop-and-phone")
+    .every((page) => realDocumentation.some((doc) => doc.title === page.title && doc.body === page.body)),
+  "the complete real guide keeps every page's title and body",
 );
 
 const plain = plainGuide(guide);

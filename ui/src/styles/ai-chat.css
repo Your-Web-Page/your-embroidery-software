@@ -1,4 +1,13 @@
 /* ---------------- AI assistant chat panel ---------------- */
+/* the AI tab's panel: the chat fills it like the other tabpanels */
+.insp-ai-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.insp-ai-panel .ai-chat {
+  flex: 1;
+}
 .ai-chat {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;

@@ -9,44 +9,44 @@ Yes's documentation is a single set of Markdown pages in [`wiki/`](wiki/). They 
 
 ## Start here
 
-| Page                                               | What it covers                                          |
-| -------------------------------------------------- | ------------------------------------------------------- |
-| [Getting started](wiki/Getting-Started.md)         | Running Yes and stitching a first design in ten minutes |
-| [A tour of the editor](wiki/Tour-of-the-Editor.md) | The canvas, panels, views, tools and command palette    |
+| Page                                               | What it covers                                                            |
+| -------------------------------------------------- | ------------------------------------------------------------------------- |
+| [Getting started](wiki/Getting-Started.md)         | Running Yes and stitching a first design in ten minutes                   |
+| [A tour of the editor](wiki/Tour-of-the-Editor.md) | The canvas, panels, views, tools and command palette                      |
 | [The mobile editor](wiki/Mobile-Editor.md)         | The phone and tablet workspace: canvas menu, options, task bar and panels |
-| [FAQ and troubleshooting](wiki/FAQ.md)             | Common questions, fixes and where the data lives        |
+| [FAQ and troubleshooting](wiki/FAQ.md)             | Common questions, fixes and where the data lives                          |
 
 ## Designing
 
-| Page                                                         | What it covers                                                                 |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------ |
-| [Drawing and stitch types](wiki/Drawing-and-Stitch-Types.md) | The drawing tools and every stitch type, with when to use each                 |
-| [Auto-digitize](wiki/Auto-Digitize.md)                       | Pictures to stitches, presets, colours, cross stitch                           |
-| [Lettering](wiki/Lettering.md)                               | Embroidery fonts, your own TTF/OTF fonts, arcs and text on a path, batch names |
+| Page                                                         | What it covers                                                                           |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| [Drawing and stitch types](wiki/Drawing-and-Stitch-Types.md) | The drawing tools and every stitch type, with when to use each                           |
+| [Auto-digitize](wiki/Auto-Digitize.md)                       | Pictures to stitches, presets, colours, cross stitch                                     |
+| [Lettering](wiki/Lettering.md)                               | Embroidery fonts, your own TTF/OTF fonts, arcs and text on a path, batch names           |
 | [Create and finishing tools](wiki/Create.md)                 | Monograms, frames, quilting, in-the-hoop projects, photo stitch, logo styles, Smart edit |
-| [Threads and colours](wiki/Threads-and-Colours.md)           | Thread charts, My threads, colour matching, gradients                          |
+| [Threads and colours](wiki/Threads-and-Colours.md)           | Thread charts, My threads, colour matching, gradients                                    |
 
 ## Making it sew
 
 | Page                                                               | What it covers                                                                            |
 | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
 | [Production tools](wiki/Production-Tools.md)                       | Fabric presets, appliqué, knockdown, basting, hidden stitching, optimising, test swatches |
-| [Export and print](wiki/Export-and-Print.md)                       | Machine-format export, the pre-flight check, job sheets and videos                       |
-| [DST workshop](wiki/DST-Workshop.md)                               | Record-level edits, needles, QC, comparison and writing a repaired DST                   |
+| [Export and print](wiki/Export-and-Print.md)                       | Machine-format export, the pre-flight check, job sheets and videos                        |
+| [DST workshop](wiki/DST-Workshop.md)                               | Record-level edits, needles, QC, comparison and writing a repaired DST                    |
 | [Machine and hoop reference](wiki/Reference-Machines-and-Hoops.md) | Machine presets, stitch-out settings, hoop shapes and custom hoops, dividing for hoops    |
 
 ## Reference
 
-| Page                                                           | What it lists                                                |
-| -------------------------------------------------------------- | ------------------------------------------------------------ |
-| [Desktop and phone reference](wiki/Reference-Desktop-and-Phone.md) | Every function and label, and where it lives in each shell  |
-| [Menu and command reference](wiki/Reference-Menus.md)          | Every command in every menu, with shortcuts                  |
-| [Panel reference](wiki/Reference-Panels.md)                    | Every panel, tab, bar and dialog, section by section         |
-| [Stitch settings reference](wiki/Reference-Stitch-Settings.md) | The settings for each stitch type, method by method          |
-| [Preferences reference](wiki/Reference-Preferences.md)         | Every preference and where device data is stored             |
-| [Files and data](wiki/Reference-Files-and-Data.md)             | Project and machine files, machine-format export, imports, autosave, privacy |
-| [Yes Cloud](wiki/Yes-Cloud.md)                                 | Accounts, sign-in, saved designs, S3 and database deployment |
-| [Keyboard shortcuts](wiki/Keyboard-Shortcuts.md)               | Every shortcut on one page                                   |
+| Page                                                               | What it lists                                                                |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| [Desktop and phone reference](wiki/Reference-Desktop-and-Phone.md) | Every function and label, and where it lives in each shell                   |
+| [Menu and command reference](wiki/Reference-Menus.md)              | Every command in every menu, with shortcuts                                  |
+| [Panel reference](wiki/Reference-Panels.md)                        | Every panel, tab, bar and dialog, section by section                         |
+| [Stitch settings reference](wiki/Reference-Stitch-Settings.md)     | The settings for each stitch type, method by method                          |
+| [Preferences reference](wiki/Reference-Preferences.md)             | Every preference and where device data is stored                             |
+| [Files and data](wiki/Reference-Files-and-Data.md)                 | Project and machine files, machine-format export, imports, autosave, privacy |
+| [Yes Cloud](wiki/Yes-Cloud.md)                                     | Accounts, sign-in, saved designs, S3 and database deployment                 |
+| [Keyboard shortcuts](wiki/Keyboard-Shortcuts.md)                   | Every shortcut on one page                                                   |
 
 ## For developers
 

@@ -16,7 +16,7 @@ The bar under the menus belongs to the current design:
 
 On a phone the bar keeps the name, its saved state and **Export**; the fabric and hoop presets are in **Design ▸ Hoop** and **Fabric & thread**, and **Optimise** is in the menu.
 
-Above it, the **menu bar** has File, Edit, Object, Path, Stitch, Threads, View, Tools and Help, then Save, Undo, Redo and the magnifier for the command palette. Below it, **design tabs** hold every open design; the plus button starts a new one.
+Above it, the **menu bar** has File, Edit, Object, Create, Path, Stitch, Threads, View, Tools and Help, then Save, Undo, Redo and the magnifier for the command palette. Below it, **design tabs** hold every open design; the plus button starts a new one.
 
 ## Context bar
 
@@ -81,17 +81,17 @@ With **nothing selected**, the tab explains where settings live. Click the compa
 
 ### Design tab
 
-| Section               | What it holds                                                                                                                                     |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Hoop**              | Preset, width and height, square / rounded / oval corners, **Fit to design**, **Manage hoops…**, **Fabric inside**                                |
+| Section               | What it holds                                                                                                                                                             |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Hoop**              | Preset, width and height, square / rounded / oval corners, **Fit to design**, **Manage hoops…**, **Fabric inside**                                                        |
 | **Fabric & thread**   | Fabric, pull compensation, preset (Fabric defaults, Yes, NOVAstitch), thread weight, and the recommended backing, topping, needle and smallest text; **Calibrate fabric** |
-| **Hidden stitching**  | The switch, the stitch saving, **Show on canvas**, overlap under the top, what hides stitching, what is removed, and the per-object list          |
-| **Stitch processing** | Basting (none, box or contour), knockdown, **Avoid holes**, **Hide travel**                                                                       |
-| **Machine**           | Machine preset and its facts, and buttons that use one of the machine's frames as the design hoop                                                 |
-| **Stitch-out**        | Tie-in and tie-off, lock shapes and sizes, trim distance, thread cutter, minimum and maximum stitch length                                        |
-| **Time estimates**    | Sewing speed, trim time and colour-change time for the estimate; the result is shown with the totals                                              |
-| **Fabric look**       | Fabric colour, texture, **Visible weave**, and whether the fabric shows in every view                                                             |
-| **Design info**       | Size, position, stitch and colour totals, thread use and machine time for the whole design, with a table per object you can copy                  |
+| **Hidden stitching**  | The switch, the stitch saving, **Show on canvas**, overlap under the top, what hides stitching, what is removed, and the per-object list                                  |
+| **Stitch processing** | Basting (none, box or contour), knockdown, **Avoid holes**, **Hide travel**                                                                                               |
+| **Machine**           | Machine preset and its facts, and buttons that use one of the machine's frames as the design hoop                                                                         |
+| **Stitch-out**        | Tie-in and tie-off, lock shapes and sizes, trim distance, thread cutter, minimum and maximum stitch length                                                                |
+| **Time estimates**    | Sewing speed, trim time and colour-change time for the estimate; the result is shown with the totals                                                                      |
+| **Fabric look**       | Fabric colour, texture, **Visible weave**, and whether the fabric shows in every view                                                                                     |
+| **Design info**       | Size, position, stitch and colour totals, thread use and machine time for the whole design, with a table per object you can copy                                          |
 
 Hoop, fabric, hidden stitching, stitch processing, machine and stitch-out settings are saved with the design, so a `.yes` file reopens with them. **Fabric look** and **Fabric inside** are view settings, remembered on the device instead.
 
@@ -120,7 +120,7 @@ Dialogs are windows over the canvas; <kbd>Esc</kbd> closes them. The most-used o
 | Dialog             | Opens from                                                                 |
 | ------------------ | -------------------------------------------------------------------------- |
 | Export             | **Export**, File ▸ Export embroidery…, <kbd>Ctrl</kbd>+<kbd>E</kbd>        |
-| DST workshop       | File ▸ DST workshop…                                              |
+| DST workshop       | File ▸ DST workshop…                                                       |
 | Thread colours     | The spool button, Threads ▸ Thread colours…, or double-clicking a swatch   |
 | Fonts              | The font name in the lettering context bar                                 |
 | Preferences        | Edit ▸ Preferences…, <kbd>Ctrl</kbd>+<kbd>,</kbd>                          |
@@ -131,7 +131,7 @@ Dialogs are windows over the canvas; <kbd>Esc</kbd> closes them. The most-used o
 | History            | Edit ▸ History…                                                            |
 | Files              | Opens automatically from Save and Open when Yes's server folder is running |
 
-The **Create**, **Quilting**, **Photo stitch**, **In-the-hoop**, **Lettering & logo styles**, **Batch export**, **Customer mockup**, **Appliqué cutting file**, **Specialty stitching** and **Smart edit** dialogs are walked through in [Create menu and finishing tools](Create.md).
+The **Create menu** dialogs — **Monogram library**, **Border & frame**, **Quilting designer**, **Photo stitch**, **In-the-hoop project**, **Lettering & logo styles** and **Fabric presets & compensation** — and the **Batch export**, **Customer mockup**, **Appliqué cutting file**, **Specialty stitching** and **Smart edit** dialogs are walked through in [Create menu and finishing tools](Create.md).
 
 ### Export dialog
 

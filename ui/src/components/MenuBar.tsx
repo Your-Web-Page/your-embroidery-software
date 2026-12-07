@@ -11,6 +11,8 @@ import { useWindowFocused, useWindowTitle, WindowControls } from "./WindowContro
 
 export function MenuBar() {
   const [open, setOpen] = useState<string | null>(null);
+  // one menu button is the bar's tab stop; ← → move it (as a menubar should)
+  const [barAt, setBarAt] = useState(0);
   const [pos, setPos] = useState({ x: 0, y: 0 });
   const ref = useRef<HTMLDivElement>(null);
   // Subscribe only to what the menus display (not to every animation frame).
@@ -62,12 +64,8 @@ export function MenuBar() {
   const closeMenu = (focus: boolean) => {
     const at = open ? names.indexOf(open) : -1;
     setOpen(null);
-    if (!focus || at < 0) return;
-    requestAnimationFrame(() => {
-      // a command may have opened a dialog in the meantime: that keeps the focus
-      const active = document.activeElement;
-      if (!active || active === document.body) buttons.current[at]?.focus();
-    });
+    // before a command runs, so a dialog it opens returns the focus here
+    if (focus && at >= 0) buttons.current[at]?.focus();
   };
   // keyboard: ← → between menus, ↑ ↓ within, → / Enter into a submenu, Esc closes
   useEffect(() => {
@@ -118,9 +116,11 @@ export function MenuBar() {
               buttons.current[i] = el;
             }}
             role="menuitem"
+            tabIndex={barAt === i ? 0 : -1}
             aria-haspopup="menu"
             aria-expanded={open === name}
             aria-controls={open === name ? `menu-${name}` : undefined}
+            onFocus={() => setBarAt(i)}
             className={`menu-btn ${open === name ? "open" : ""}`}
             onPointerDown={(e) => {
               if (open === name) closeMenu(false);
@@ -291,6 +291,13 @@ export function Menu({
           return;
         const f = focusables();
         const k = f.indexOf(document.activeElement as HTMLButtonElement);
+        if (e.key === "Tab") {
+          // menus are not where Tab goes: it closes and gives the focus back
+          e.preventDefault();
+          e.stopPropagation();
+          onClose();
+          return;
+        }
         if (e.key === "ArrowDown" || e.key === "ArrowUp") {
           e.preventDefault();
           e.stopPropagation();

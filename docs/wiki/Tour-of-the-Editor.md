@@ -6,7 +6,7 @@ On a phone or a small tablet the same editor gets a touch shell; see [the mobile
 
 From top to bottom, the window has:
 
-1. **Menu bar**: File, Edit, Object, Path, Stitch, Threads, View, Tools and Help. On the right are save, undo and redo buttons and a magnifier that opens the command palette.
+1. **Menu bar**: File, Edit, Object, Create, Path, Stitch, Threads, View, Tools and Help. On the right are save, undo and redo buttons and a magnifier that opens the command palette.
 2. **Title bar**: the design's name and whether it's saved, the **Fabric** and **Hoop** pickers, **Optimise** and **Export**.
 3. **Context bar**: options for the current tool or selection. Examples are the stitch type, the satin width or the font of a lettering object.
 4. **Tool rail** (left edge): the drawing and editing tools. At the bottom are Import, Auto-digitize and Thread colours.

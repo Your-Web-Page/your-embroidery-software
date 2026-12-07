@@ -93,6 +93,10 @@ if (!appKnowledge.includes("DOC_PAGES")) {
   console.log("AI DOCS: the assistant does not read every in-app documentation page");
   bad++;
 }
+if (!appKnowledge.includes("documentationPages(DOC_PAGES)")) {
+  console.log("AI DOCS: the assistant does not pass the complete DOC_PAGES list through documentationPages");
+  bad++;
+}
 if (!knowledge.includes("COMPLETE DOCUMENTATION")) {
   console.log("AI DOCS: the complete documentation prompt section is missing");
   bad++;
@@ -106,7 +110,10 @@ if (/REFERENCE_PAGE_IDS/.test(appKnowledge) || /REFERENCE_PAGE_IDS/.test(knowled
 // own section, and every top-level command label appears in that reference. This
 // is what catches a new menu (or a renamed command) that the guide never gained.
 const menuSource = readFileSync("ui/src/components/menuModel.ts", "utf8");
-const menuBlock = menuSource.slice(menuSource.indexOf("  return {"), menuSource.lastIndexOf("\n  };"));
+const menuFunction = menuSource.indexOf("export function buildMenus");
+const menuReturn = menuSource.indexOf("return {", menuFunction);
+const menuEnd = menuSource.indexOf("\n  };", menuReturn);
+const menuBlock = menuFunction >= 0 && menuReturn >= 0 && menuEnd >= 0 ? menuSource.slice(menuReturn, menuEnd) : "";
 const menuParts = menuBlock.split(/^    (\w+): \[/gm);
 const menuKeys = menuParts.filter((_, i) => i % 2 === 1);
 const menuReference = readFileSync(join(WIKI, "Reference-Menus.md"), "utf8");
@@ -119,7 +126,10 @@ if (menuKeys.length < 2) {
   for (let i = 1; i < menuParts.length; i += 2) {
     const key = menuParts[i];
     const body = menuParts[i + 1] ?? "";
-    if (!menuReference.includes(`\n## ${key}\n`)) {
+    const sectionStart = menuReference.indexOf(`\n## ${key}\n`);
+    const nextSection = sectionStart >= 0 ? menuReference.indexOf("\n## ", sectionStart + 1) : -1;
+    const section = sectionStart >= 0 ? menuReference.slice(sectionStart, nextSection < 0 ? undefined : nextSection) : "";
+    if (!section) {
       console.log(`MENU DOCS: ${key} has no section in Reference-Menus.md`);
       bad++;
     }
@@ -128,13 +138,24 @@ if (menuKeys.length < 2) {
       console.log(`MENU DOCS: ${key} is missing from the desktop or phone menu table`);
       bad++;
     }
-    const labels = [...new Set([...body.matchAll(/^\s{6,8}label: "([^"]+)"/gm)].map((m) => m[1]))];
+    const labels = [...new Set([...body.matchAll(/\blabel: "([^"]+)"/g)].map((m) => m[1]))];
     for (const label of labels) {
-      if (!menuReference.includes(label)) {
-        console.log(`MENU DOCS ${key}: “${label}” is missing from Reference-Menus.md`);
+      if (!section.includes(label)) {
+        console.log(`MENU DOCS ${key}: “${label}” is missing from its Reference-Menus.md section`);
         bad++;
       }
     }
+  }
+}
+
+// A prose menu-bar list is easy to leave behind when a menu is added. Check
+// every page for the old File, Edit, Object, Path sequence, with or without
+// Markdown emphasis around the labels.
+for (const file of files.filter((f) => f.endsWith(".md"))) {
+  const plain = readFileSync(file, "utf8").replace(/[*_`]/g, "");
+  if (/\bFile,\s*Edit,\s*Object,\s*(?!Create,\s*)Path\b/.test(plain)) {
+    console.log(`MENU DOCS ${file}: the menu-bar list leaves out Create`);
+    bad++;
   }
 }
 

@@ -580,7 +580,7 @@ export function GradientSection({ group }: { group: string }) {
             : "Controls how quickly one colour fades into the next (linear, eased, or stepped bands)"
         }
       >
-        <SelectBox value={g.curve} onChange={(e) => up({ curve: e.target.value as GradientParams["curve"] })}>
+        <SelectBox aria-label="Transition" value={g.curve} onChange={(e) => up({ curve: e.target.value as GradientParams["curve"] })}>
           {CURVES.map((c) => (
             <option key={c.id} value={c.id}>
               {c.label}
@@ -589,7 +589,7 @@ export function GradientSection({ group }: { group: string }) {
         </SelectBox>
         {g.curve === "steps" && (
           <span title="Number of distinct colour bands across the gradient">
-            <Num value={g.steps} step={1} min={2} max={12} digits={0} onChange={(v) => up({ steps: Math.round(v) })} />
+            <Num label="Colour bands" value={g.steps} step={1} min={2} max={12} digits={0} onChange={(v) => up({ steps: Math.round(v) })} />
           </span>
         )}
       </Row>

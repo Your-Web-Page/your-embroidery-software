@@ -6,7 +6,7 @@
 import { buildMenus } from "../components/menuModel";
 import { DOC_PAGES, pageById } from "../docs/pages";
 import { NARROW_PX, isNarrow } from "./panelActions";
-import { buildAppKnowledge, GUIDE_PAGE_ID, type DocumentationPage, type Shell } from "./appKnowledgeFormat";
+import { buildAppKnowledge, documentationPages, GUIDE_PAGE_ID, type DocumentationPage, type Shell } from "./appKnowledgeFormat";
 
 export { GUIDE_PAGE_ID } from "./appKnowledgeFormat";
 
@@ -21,7 +21,7 @@ export function currentShell(): Shell {
  * guide's reading order and includes pages added later without another list.
  */
 function completeDocumentation(): DocumentationPage[] {
-  return DOC_PAGES.filter((page) => page.id !== GUIDE_PAGE_ID).map(({ title, body }) => ({ title, body }));
+  return documentationPages(DOC_PAGES);
 }
 
 /** Everything the assistant is told about this app, for the shell in hand. */

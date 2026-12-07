@@ -42,7 +42,7 @@ function useRowLabel(): string | undefined {
 export function focusableIn(root: HTMLElement): HTMLElement[] {
   return [
     ...root.querySelectorAll<HTMLElement>(
-      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      'a[href], button:not([disabled]):not([tabindex="-1"]), input:not([disabled]):not([tabindex="-1"]), select:not([disabled]):not([tabindex="-1"]), textarea:not([disabled]):not([tabindex="-1"]), [tabindex]:not([tabindex="-1"])',
     ),
   ].filter((el) => el.getClientRects().length > 0);
 }
@@ -69,6 +69,26 @@ export function trapTab(e: React.KeyboardEvent, root: HTMLElement | null): boole
     return true;
   }
   return false;
+}
+
+/**
+ * Modal focus for a dialog or a sheet: remembers what had the focus, moves the
+ * focus inside (unless a field already took it), and gives it back on close —
+ * unless a command opened another surface, which keeps the focus.
+ */
+export function useModalFocus<T extends HTMLElement>(ref: RefObject<T | null>) {
+  useEffect(() => {
+    const node = ref.current;
+    const previous = document.activeElement as HTMLElement | null;
+    if (node && !node.contains(document.activeElement)) node.focus({ preventScroll: true });
+    return () => {
+      const active = document.activeElement as HTMLElement | null;
+      if (!previous || !document.contains(previous)) return;
+      // a newly opened dialog took the focus: it keeps it
+      if (active && active !== document.body && !(node?.contains(active) ?? false)) return;
+      previous.focus({ preventScroll: true });
+    };
+  }, [ref]);
 }
 
 /** Fluent 2 Button wrapper that preserves compact editor sizing and `.btn` class hooks. */
@@ -127,6 +147,7 @@ export function Num({
   digits = 2,
   live = false,
   disabled = false,
+  label,
 }: {
   value: number;
   onChange: (v: number) => void;
@@ -138,6 +159,8 @@ export function Num({
   /** Call onChange as the user types, not only on blur (for draft editors). */
   live?: boolean;
   disabled?: boolean;
+  /** Names this field when its Row holds more than one control. */
+  label?: string;
 }) {
   const row = useRowLabel();
   const fmt = (v: number) => (Number.isFinite(v) ? String(+v.toFixed(digits)) : "");
@@ -159,7 +182,7 @@ export function Num({
     <div className="num">
       <input
         value={text}
-        aria-label={row}
+        aria-label={label ?? row}
         disabled={disabled}
         onFocus={(e) => {
           setFocus(true);
@@ -426,23 +449,12 @@ export function Dialog({
   const mv = useMovable(`dialog:${title.split(" — ")[0]}`);
   const attachBody = useScrollHint<HTMLDivElement>();
   const box = useRef<HTMLDivElement>(null);
-  const returnTo = useRef<HTMLElement | null>(null);
+  useModalFocus(box);
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   }, [onClose]);
-  // A dialog is a modal: remember what had the focus, put it inside (unless a
-  // field already took it), keep Tab within, and give the focus back on close.
-  useEffect(() => {
-    returnTo.current = document.activeElement as HTMLElement | null;
-    const el = box.current;
-    if (el && !el.contains(document.activeElement)) el.focus({ preventScroll: true });
-    return () => {
-      const prev = returnTo.current;
-      if (prev && document.contains(prev)) prev.focus({ preventScroll: true });
-    };
-  }, []);
   return (
     <div
       className={`backdrop ${live ? "live" : ""}`}

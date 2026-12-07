@@ -15,6 +15,11 @@ export interface DocumentationPage {
   body: string;
 }
 
+/** Every guide page except the shell guide, in reading order, for the prompt. */
+export function documentationPages(pages: readonly (DocumentationPage & { id: string })[], guideId = GUIDE_PAGE_ID): DocumentationPage[] {
+  return pages.filter((page) => page.id !== guideId).map(({ title, body }) => ({ title, body }));
+}
+
 /** The parts of a menu item the knowledge needs (the icons and actions are left out). */
 export interface KnowledgeItem {
   label: string;

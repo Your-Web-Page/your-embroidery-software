@@ -12,22 +12,22 @@ Yes is a free machine-embroidery editor. You draw or import artwork, choose how 
 
 ## Guides
 
-| Page                                                    | What you'll learn                                                                        |
-| ------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Page                                                    | What you'll learn                                                                             |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | [The mobile editor](Mobile-Editor.md)                   | The phone and tablet workspace: the canvas menu, the options bar, the task bar and the panels |
-| [Drawing and stitch types](Drawing-and-Stitch-Types.md) | Pen, satin, freehand and shape tools, and every stitch type                              |
-| [Auto-digitize](Auto-Digitize.md)                       | Presets, colours and cleaning up the result; cross stitch from a picture                 |
-| [Lettering](Lettering.md)                               | Embroidery fonts, your own TTF/OTF fonts, arcs, text on a path, batch names              |
-| [Create and finishing tools](Create.md)                 | Monograms, frames, quilting, in-the-hoop projects, photo stitch, logo styles and Smart edit |
-| [Threads and colours](Threads-and-Colours.md)           | Thread charts, _My threads_, matching colours, gradients                                 |
-| [Production tools](Production-Tools.md)                 | Fabric presets, appliqué, knockdown, basting, hidden stitches, optimising, test swatches |
-| [Export and print](Export-and-Print.md)                 | Machine-format export, the pre-flight check, job sheets, stitch-out videos              |
-| [DST workshop](DST-Workshop.md)                          | Record-level surgery, trim profiles, needle assignment, QC and file comparison         |
-| [Keyboard shortcuts](Keyboard-Shortcuts.md)             | All the shortcuts on one page                                                            |
-| [Command line](Command-Line.md)                         | `yes convert`, `info`, `optimize`, `digitize`                                            |
-| [Yes Cloud](Yes-Cloud.md)                               | Accounts, signing in, saving designs to the server, deploying it                         |
-| [Building from source](Building-from-Source.md)         | For developers: toolchain, builds, project layout                                        |
-| [FAQ and troubleshooting](FAQ.md)                       | Common questions and fixes                                                               |
+| [Drawing and stitch types](Drawing-and-Stitch-Types.md) | Pen, satin, freehand and shape tools, and every stitch type                                   |
+| [Auto-digitize](Auto-Digitize.md)                       | Presets, colours and cleaning up the result; cross stitch from a picture                      |
+| [Lettering](Lettering.md)                               | Embroidery fonts, your own TTF/OTF fonts, arcs, text on a path, batch names                   |
+| [Create and finishing tools](Create.md)                 | Monograms, frames, quilting, in-the-hoop projects, photo stitch, logo styles and Smart edit   |
+| [Threads and colours](Threads-and-Colours.md)           | Thread charts, _My threads_, matching colours, gradients                                      |
+| [Production tools](Production-Tools.md)                 | Fabric presets, appliqué, knockdown, basting, hidden stitches, optimising, test swatches      |
+| [Export and print](Export-and-Print.md)                 | Machine-format export, the pre-flight check, job sheets, stitch-out videos                    |
+| [DST workshop](DST-Workshop.md)                         | Record-level surgery, trim profiles, needle assignment, QC and file comparison                |
+| [Keyboard shortcuts](Keyboard-Shortcuts.md)             | All the shortcuts on one page                                                                 |
+| [Command line](Command-Line.md)                         | `yes convert`, `info`, `optimize`, `digitize`                                                 |
+| [Yes Cloud](Yes-Cloud.md)                               | Accounts, signing in, saving designs to the server, deploying it                              |
+| [Building from source](Building-from-Source.md)         | For developers: toolchain, builds, project layout                                             |
+| [FAQ and troubleshooting](FAQ.md)                       | Common questions and fixes                                                                    |
 
 ## Reference
 

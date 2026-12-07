@@ -496,7 +496,16 @@ function PatternList({ o }: { o: DesignObject }) {
                   onChange={(v) => set(k, { interval: v })}
                 />
                 <span title="Number of crossings to skip before starting the interval">
-                  <Num value={p.offset} step={1} min={0} max={50} digits={0} unit="skip" onChange={(v) => set(k, { offset: Math.round(v) })} />
+                  <Num
+                    label="Crossings to skip first"
+                    value={p.offset}
+                    step={1}
+                    min={0}
+                    max={50}
+                    digits={0}
+                    unit="skip"
+                    onChange={(v) => set(k, { offset: Math.round(v) })}
+                  />
                 </span>
               </span>
             </Row>
