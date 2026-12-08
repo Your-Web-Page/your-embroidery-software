@@ -85,6 +85,9 @@ export function Workspace({ rail, center }: { rail: ReactNode; center: ReactNode
       ref={mainRef}
       style={style}
       id="design-workspace"
+      // the surface a closed design tab hands the focus back to; -1 keeps it out
+      // of the Tab order (and it is there before the strip disappears)
+      tabIndex={-1}
       // the design tabs name the surface they switch; a single design has no tablist
       {...(tabsShown ? { role: "tabpanel", "aria-labelledby": `design-tab-${activeTab}` } : {})}
     >
@@ -279,36 +282,37 @@ function PanelTabs<T extends string>({
   const move = (i: number) => {
     const t = tabs[(i + tabs.length) % tabs.length];
     onChange(t.id);
-    // the tab is re-rendered with tabindex 0: put the focus there in the next frame
-    requestAnimationFrame(() => document.getElementById(`${idPrefix}-${t.id}-tab`)?.focus());
+    // the tab button exists before the re-render, so it can take the focus now
+    document.getElementById(`${idPrefix}-${t.id}-tab`)?.focus();
   };
   return (
-    <div className="ptabs" role="tablist" aria-label={label}>
-      {tabs.map((t, i) => (
-        <button
-          key={t.id}
-          id={`${idPrefix}-${t.id}-tab`}
-          role="tab"
-          aria-selected={value === t.id}
-          aria-controls={value === t.id ? `${idPrefix}-${t.id}-panel` : undefined}
-          tabIndex={value === t.id ? 0 : -1}
-          className={`ptab${value === t.id ? " on" : ""}`}
-          title={t.title}
-          onClick={() => onChange(t.id)}
-          onKeyDown={(e) => {
-            if (e.key === "ArrowRight") move(i + 1);
-            else if (e.key === "ArrowLeft") move(i - 1);
-            else if (e.key === "Home") move(0);
-            else if (e.key === "End") move(tabs.length - 1);
-            else return;
-            e.preventDefault();
-          }}
-        >
-          {t.label}
-        </button>
-      ))}
-      <span className="grow" />
-      {actions}
+    <div className="ptabs">
+      <div className="ptabs-list" role="tablist" aria-label={label}>
+        {tabs.map((t, i) => (
+          <button
+            key={t.id}
+            id={`${idPrefix}-${t.id}-tab`}
+            role="tab"
+            aria-selected={value === t.id}
+            aria-controls={value === t.id ? `${idPrefix}-${t.id}-panel` : undefined}
+            tabIndex={value === t.id ? 0 : -1}
+            className={`ptab${value === t.id ? " on" : ""}`}
+            title={t.title}
+            onClick={() => onChange(t.id)}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowRight") move(i + 1);
+              else if (e.key === "ArrowLeft") move(i - 1);
+              else if (e.key === "Home") move(0);
+              else if (e.key === "End") move(tabs.length - 1);
+              else return;
+              e.preventDefault();
+            }}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+      {actions ? <div className="ptabs-actions">{actions}</div> : null}
     </div>
   );
 }

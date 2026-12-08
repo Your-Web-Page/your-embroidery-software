@@ -81,8 +81,9 @@
   color: inherit;
   opacity: 0.8;
 }
-.palette-item:disabled {
+.palette-item[aria-disabled="true"] {
   opacity: var(--disabled);
+  cursor: not-allowed;
 }
 .palette-item mark {
   background: none;

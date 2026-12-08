@@ -306,8 +306,8 @@
   }
   /* the colour strip at the bottom of the canvas: a fingertip per thread */
   .swatches button {
-    width: 22px;
-    height: 22px;
+    width: 28px;
+    height: 28px;
   }
 
   /* settings rows: a tap, not a click, on every field */

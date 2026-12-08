@@ -11,6 +11,15 @@ export function DesignTabs() {
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
   const activeRef = useRef<HTMLDivElement>(null);
+  // after a rename ends the tab button is rendered again: focus it then, not
+  // before the commit (when the field is still the only thing in the tab)
+  const pendingFocus = useRef<string | null>(null);
+  useEffect(() => {
+    if (editing !== null || !pendingFocus.current) return;
+    const id = pendingFocus.current;
+    pendingFocus.current = null;
+    document.getElementById(`design-tab-${id}`)?.focus();
+  }, [editing]);
 
   // a tab opened at the right end must be in view: the strip can scroll and
   // its bar is hidden on a phone
@@ -22,24 +31,41 @@ export function DesignTabs() {
     setDraft(tabName(state, id));
     setEditing(id);
   };
-  // Escape leaves the name as it was (the field blurs, but editing is over)
-  const finish = (id: string) => {
+  // Escape leaves the name as it was, and hands the focus back to the tab
+  const stop = (id: string) => {
+    pendingFocus.current = id;
+    setEditing(null);
+  };
+  // a click elsewhere and Enter both keep the name; only Enter returns to the tab
+  const finish = (id: string, keepFocus = false) => {
     if (editing !== id) return;
     state.renameTab(id, draft);
+    if (keepFocus) pendingFocus.current = id;
     setEditing(null);
+  };
+  // closing the shown design can hide the whole strip (one design left), so the
+  // focus falls back to the workspace it now fills
+  const close = (id: string) => {
+    state.closeTab(id);
+    const next = useStore.getState();
+    // both targets exist before the strip is re-rendered (or removed), so the
+    // focus survives the commit
+    if (next.tabs.length > 1) document.getElementById(`design-tab-${next.activeTab}`)?.focus();
+    else document.getElementById("design-workspace")?.focus();
   };
   // ← → between the tabs, Home / End to either end (the focus follows the tab
   // that is shown, so Tab then leaves the strip)
   const move = (i: number) => {
     const next = state.tabs[(i + state.tabs.length) % state.tabs.length];
     state.switchTab(next);
-    requestAnimationFrame(() => document.getElementById(`design-tab-${next}`)?.focus());
+    document.getElementById(`design-tab-${next}`)?.focus();
   };
 
   return (
     <div className="design-tabs">
-      {/* the strip is the tablist; each tab carries its own ×, and the +
-          that opens another design sits beside the list */}
+      {/* the strip is the tablist; each tab carries its own ×, kept out of the
+          tab order and the accessibility tree so the list owns only tabs
+          (Ctrl+W closes the shown design); the + sits beside the list */}
       <div
         className="dt-strip"
         role="tablist"
@@ -64,8 +90,8 @@ export function DesignTabs() {
                 onChange={(e) => setDraft(e.target.value)}
                 onBlur={() => finish(id)}
                 onKeyDown={(e) => {
-                  if (e.key === "Enter") finish(id);
-                  if (e.key === "Escape") setEditing(null);
+                  if (e.key === "Enter") finish(id, true);
+                  if (e.key === "Escape") stop(id);
                 }}
                 autoFocus
                 aria-label="Design name"
@@ -80,22 +106,13 @@ export function DesignTabs() {
                 tabIndex={id === state.activeTab ? 0 : -1}
                 onClick={() => state.switchTab(id)}
                 onDoubleClick={() => begin(id)}
-                title={`${tabName(state, id)} — double-click to rename`}
+                title={`${tabName(state, id)} — double-click to rename; Ctrl+W closes the shown design`}
               >
                 {tabName(state, id)}
                 {tabDirty(state, id) ? <span className="dt-dot" title="Changes not in a file yet" /> : null}
               </button>
             )}
-            <button
-              className="dt-close"
-              onClick={(e) => {
-                state.closeTab(id);
-                // a keyboard close leaves the focus on the design that is shown
-                if (e.detail === 0) requestAnimationFrame(() => document.getElementById(`design-tab-${useStore.getState().activeTab}`)?.focus());
-              }}
-              title={`Close ${tabName(state, id)} (Ctrl+W)`}
-              aria-label={`Close ${tabName(state, id)}`}
-            >
+            <button className="dt-close" tabIndex={-1} aria-hidden="true" onClick={() => close(id)} title={`Close ${tabName(state, id)} (Ctrl+W)`}>
               <X size={11} />
             </button>
           </div>

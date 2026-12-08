@@ -63,9 +63,9 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
   return (
     <Dialog wide live title="Preferences" onClose={onClose}>
       <div className="st">
-        <nav className="st-nav">
+        <nav className="st-nav" aria-label="Preferences sections">
           {TABS.map((t) => (
-            <button key={t.id} className={tab === t.id ? "on" : ""} onClick={() => setTab(t.id)}>
+            <button key={t.id} className={tab === t.id ? "on" : ""} aria-current={tab === t.id ? "true" : undefined} onClick={() => setTab(t.id)}>
               {t.icon}
               {t.label}
             </button>

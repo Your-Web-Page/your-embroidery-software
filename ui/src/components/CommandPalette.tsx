@@ -54,10 +54,25 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
       .slice(0, 60);
   }, [all, q]);
   useEffect(() => input.current?.focus(), []);
-  useEffect(() => setAt(0), [q]);
+  // land on the first option that can run; a query may only match disabled ones
+  useEffect(() => setAt(results.findIndex((c) => !c.item.disabled)), [results]);
   useEffect(() => {
     list.current?.querySelector(".palette-item.on")?.scrollIntoView({ block: "nearest" });
   }, [at]);
+
+  // disabled options stay visible (they explain why) but the arrows step past them
+  const step = (dir: 1 | -1) => {
+    if (!results.length) return;
+    setAt((a) => {
+      const n = results.length;
+      const base = a < 0 ? (dir === 1 ? -1 : 0) : a;
+      for (let k = 1; k <= n; k++) {
+        const i = (((base + dir * k) % n) + n) % n;
+        if (!results[i].item.disabled) return i;
+      }
+      return a;
+    });
+  };
 
   const run = (c: { key: string; item: MenuEntry }) => {
     if (c.item.disabled) {
@@ -83,14 +98,13 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
             aria-autocomplete="list"
             aria-expanded="true"
             aria-controls="palette-list"
-            aria-activedescendant={results.length ? `palette-option-${at}` : undefined}
+            aria-activedescendant={at >= 0 && results[at] ? `palette-option-${at}` : undefined}
             onChange={(e) => setQ(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Escape") return onClose();
               if (e.key === "ArrowDown" || e.key === "ArrowUp") {
                 e.preventDefault();
-                const n = results.length || 1;
-                setAt((a) => (a + (e.key === "ArrowDown" ? 1 : n - 1)) % n);
+                step(e.key === "ArrowDown" ? 1 : -1);
               }
               if (e.key === "Enter" && results[at]) run(results[at]);
             }}
@@ -106,12 +120,13 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
                   id={`palette-option-${i}`}
                   role="option"
                   aria-selected={i === at}
-                  // the arrow keys move the active option; the input keeps the focus
+                  aria-disabled={c.item.disabled || undefined}
+                  // the arrow keys move the active option (skipping disabled ones);
+                  // the input keeps the focus
                   tabIndex={-1}
                   className={`palette-item ${i === at ? "on" : ""}`}
-                  disabled={c.item.disabled}
                   title={note}
-                  onPointerMove={() => setAt(i)}
+                  onPointerMove={() => !c.item.disabled && setAt(i)}
                   onClick={() => run(c)}
                 >
                   <span className="pl-icon">{c.item.icon && <c.item.icon size={15} />}</span>

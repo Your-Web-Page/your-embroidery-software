@@ -45,8 +45,18 @@
   /* never paint a tab or an action past the panel's edge */
   overflow: hidden;
 }
-.ptabs .grow {
-  flex: 1;
+/* the tablist owns only tabs; the panel's actions sit beside it */
+.ptabs-list {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  overflow: hidden;
+}
+.ptabs-actions {
+  display: flex;
+  align-items: center;
+  flex: none;
+  margin-left: auto;
 }
 .ptabs .icon-btn {
   align-self: center;

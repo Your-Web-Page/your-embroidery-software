@@ -313,7 +313,7 @@ export function reverseObject(o: DesignObject, h: Handle): DesignObject {
   return { ...o, start: forward ? last : first };
 }
 
-export const HANDLE_HIT_PX = 8;
+export const HANDLE_HIT_PX = 10;
 /** A start / end pin is a teardrop of this radius (px) with its tip on the
  *  point and its letter PIN_HEAD_PX above (as interactive.ts draws it); the
  *  letter takes the pointer too, within PIN_HEAD_HIT_PX (effepol/NOVAstitch-designer). */
