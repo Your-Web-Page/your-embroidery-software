@@ -18,13 +18,13 @@ static APP: std::sync::OnceLock<tauri::AppHandle> = std::sync::OnceLock::new();
 /// and the new build opens where it was; elsewhere the system's installer
 /// opens and asks. Returns where the downloaded file was kept.
 #[tauri::command]
-async fn install_update(url: String) -> Result<String, String> {
+async fn install_update(app: tauri::AppHandle, url: String) -> Result<String, String> {
     // https anywhere; a self-hosted Yes on this computer or the workshop's own
     // network may be plain http (there is no certificate to have there)
     if !updater::update_url_allowed(&url) {
         return Err("An update comes from the app's server over https or from this workshop's network.".into());
     }
-    tauri::async_runtime::spawn_blocking(move || updater::install(&url)).await.map_err(|e| format!("the update stopped: {e}"))?
+    tauri::async_runtime::spawn_blocking(move || updater::install(&url, &app)).await.map_err(|e| format!("the update stopped: {e}"))?
 }
 
 /// The file name the update will be saved as, so the editor can say which build.

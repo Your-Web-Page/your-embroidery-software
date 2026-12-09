@@ -17,13 +17,22 @@
 //!
 //! Every platform shows its own prompt: nothing installs silently.
 
+use serde::Serialize;
 use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
+use tauri::Emitter;
 use url::{Host, Url};
 
 /// The most an update may download: a bigger file is not a build.
 const MAX_DOWNLOAD: u64 = 1024 * 1024 * 1024;
+
+/// What the editor's dialog shows while a build downloads.
+#[derive(Clone, Serialize)]
+struct UpdateProgress {
+    downloaded: u64,
+    total: u64,
+}
 
 /// Downloads wait here between being fetched and being started.
 pub fn workdir() -> PathBuf {
@@ -69,12 +78,31 @@ pub fn percent_decode(text: &str) -> String {
     String::from_utf8_lossy(&out).into_owned()
 }
 
-/// The bytes at `url` (the server answers 404 and the like as errors).
-fn download(url: &str) -> Result<Vec<u8>, String> {
+/// The bytes at `url` (the server answers 404 and the like as errors). Every
+/// chunk read is reported to the editor, so the dialog shows the download
+/// while it happens.
+#[allow(dead_code)]
+fn download(url: &str, app: &tauri::AppHandle) -> Result<Vec<u8>, String> {
     let response = ureq::get(url).timeout(Duration::from_secs(300)).call().map_err(|e| format!("the download failed: {e}"))?;
+    let total = response.header("Content-Length").and_then(|v| v.parse::<u64>().ok()).unwrap_or(0);
+    let mut reader = response.into_reader().take(MAX_DOWNLOAD + 1);
     let mut bytes = Vec::new();
-    // one byte over the limit tells a complete file from a cut-off one
-    response.into_reader().take(MAX_DOWNLOAD + 1).read_to_end(&mut bytes).map_err(|e| format!("the download stopped: {e}"))?;
+    let mut buf = [0u8; 64 * 1024];
+    let mut last = std::time::Instant::now();
+    loop {
+        let read = reader.read(&mut buf).map_err(|e| format!("the download stopped: {e}"))?;
+        if read == 0 {
+            break;
+        }
+        bytes.extend_from_slice(&buf[..read]);
+        // ten updates a second is enough for a progress bar, and leaves the
+        // rest of the work to the download
+        if last.elapsed() >= Duration::from_millis(100) {
+            let _ = app.emit("update-progress", UpdateProgress { downloaded: bytes.len() as u64, total });
+            last = std::time::Instant::now();
+        }
+    }
+    let _ = app.emit("update-progress", UpdateProgress { downloaded: bytes.len() as u64, total });
     if bytes.is_empty() {
         return Err("the download was empty".into());
     }
@@ -85,8 +113,8 @@ fn download(url: &str) -> Result<Vec<u8>, String> {
 }
 
 #[cfg(not(any(target_os = "windows", target_os = "android")))]
-fn copy(url: &str, into: &std::path::Path) -> Result<(), String> {
-    let bytes = download(url)?;
+fn copy(url: &str, into: &std::path::Path, app: &tauri::AppHandle) -> Result<(), String> {
+    let bytes = download(url, app)?;
     if let Some(parent) = into.parent() {
         std::fs::create_dir_all(parent).map_err(|e| format!("{}: {e}", parent.display()))?;
     }
@@ -179,14 +207,14 @@ fn restart_script(exe: &Path, pid: u32, backup: &Path) -> String {
 /// ends, so anything that goes wrong can still leave the old build in place
 /// and the app open.
 #[cfg(target_os = "windows")]
-pub fn install(url: &str) -> Result<String, String> {
+pub fn install(url: &str, app: &tauri::AppHandle) -> Result<String, String> {
     use std::os::windows::process::CommandExt;
     use std::process::{Command, Stdio};
 
     let current = std::env::current_exe().map_err(|e| format!("{e}"))?;
     let folder = current.parent().ok_or("Yes does not know which folder it runs from.")?.to_path_buf();
     let name = own_name();
-    let bytes = download(url)?;
+    let bytes = download(url, app)?;
     if !is_windows_app(&bytes) {
         return Err("The server sent a file that is not a Windows app (it may be a web page from a proxy). Yes was not changed.".into());
     }
@@ -254,7 +282,7 @@ pub fn install(url: &str) -> Result<String, String> {
 /// address there lets it download the file with the standard name and ask to
 /// install it. Android itself refuses a build signed with another key.
 #[cfg(target_os = "android")]
-pub fn install(url: &str) -> Result<String, String> {
+pub fn install(url: &str, _app: &tauri::AppHandle) -> Result<String, String> {
     use tauri_plugin_opener::OpenerExt;
     let ctx = crate::APP.get().ok_or("the app is not running")?;
     ctx.opener().open_url(url.to_string(), None::<&str>).map_err(|e| format!("Android could not open the download: {e}"))?;
@@ -263,10 +291,10 @@ pub fn install(url: &str) -> Result<String, String> {
 
 /// Opens the build the way this system installs apps.
 #[cfg(not(any(target_os = "windows", target_os = "android")))]
-pub fn install(url: &str) -> Result<String, String> {
+pub fn install(url: &str, app: &tauri::AppHandle) -> Result<String, String> {
     use std::process::Command;
     let file = workdir().join(file_name(url));
-    copy(url, &file)?;
+    copy(url, &file, app)?;
     Command::new("open").arg(&file).spawn().or_else(|_| Command::new("xdg-open").arg(&file).spawn()).map_err(|e| format!("{e}"))?;
     Ok(file.display().to_string())
 }

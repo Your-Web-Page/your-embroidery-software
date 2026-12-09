@@ -67,6 +67,19 @@ export async function openFile(filters: FileFilter[]): Promise<OpenedFile | null
   return pickLocalFile(filters);
 }
 
+/** Save a blob as a download in this browser: no page opens, the file goes to Downloads. */
+export function downloadBytes(name: string, blob: Blob): void {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.rel = "noopener";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  // the browser reads the blob after this, so keep it until the download has started
+  setTimeout(() => URL.revokeObjectURL(a.href), 30_000);
+}
+
 /** Save bytes as a file on this computer: the save picker (Chromium) or a download. */
 async function saveLocalFile(suggestedName: string, bytes: Uint8Array, filters: FileFilter[]): Promise<string | null> {
   const w = window as unknown as {
@@ -86,12 +99,7 @@ async function saveLocalFile(suggestedName: string, bytes: Uint8Array, filters: 
       if ((e as Error).name === "AbortError") return null;
     }
   }
-  const blob = new Blob([bytes as BlobPart], { type: "application/octet-stream" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = suggestedName;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  downloadBytes(suggestedName, new Blob([bytes as BlobPart], { type: "application/octet-stream" }));
   return suggestedName;
 }
 

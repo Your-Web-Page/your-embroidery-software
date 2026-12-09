@@ -108,10 +108,10 @@ A build can be uploaded through the panel only when it is smaller than the proxy
 
 The app checks on launch and under **Help ▸ Check for updates…** in the app itself, not only in a browser:
 
-- **Windows**: the new `.exe` downloads first (the dialog says it is updating), then Yes closes, puts the new build in the old one's place — so shortcuts, the taskbar pin and "Open with" keep working — and opens again. The design on screen is already in the autosave. If the new build will not go in its place, the old one stays.
+- **Windows**: the new `.exe` downloads first (the dialog shows its progress), then Yes closes, puts the new build in the old one's place — so shortcuts, the taskbar pin and "Open with" keep working — and opens again. The design on screen is already in the autosave. If the new build will not go in its place, the old one stays.
 - **Android**: the APK downloads, is checked against the key this app was signed with, and Android's installer asks to update. A build signed with another key is refused with an explanation. Allow installing from Yes the first time Android asks.
 
-Both always show the system's own prompt: nothing installs silently. A page in a browser is already the newest build, so there the button downloads the file instead.
+Both always show the system's own prompt: nothing installs silently. A page in a browser is already the newest build, so there the dialog saves the file itself, with its progress (Chromium asks where to save it; other browsers start their own download), and the user opens it; it does not open a second tab or page to download.
 
 ## Windows portable build (CI)
 
@@ -123,6 +123,12 @@ The Windows job in the **CI** workflow builds the portable app and uploads it:
 - The portable build needs Windows 10 or 11 with the WebView2 runtime (Windows 11 includes it). Unpack it in a folder you can write to and run `Yes.exe`; it keeps its settings and autosave on that device.
 
 The publish job publishes the same portable `.exe` to the app's own update feed after a versioned release, and the Android APK beside it.
+
+The app's icons are made from `ui/public/icon.svg`. After changing the E mark, regenerate every platform's set:
+
+```bash
+npx --prefix ui tauri icon ui/public/icon.svg --output src-tauri/icons
+```
 
 ## Tests
 

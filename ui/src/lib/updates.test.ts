@@ -3,7 +3,7 @@
 // touched, so this runs with the rest of the lib checks.
 
 import { existsSync, readFileSync } from "node:fs";
-import { compareVersions, feedUrl, formatSize, latestUrl, pickRelease, platformOf, releaseFileUrl, standardName, toRelease } from "./updates";
+import { compareVersions, feedUrl, formatSize, latestUrl, pickRelease, platformOf, releaseFileUrl, releaseFileName, standardName, toRelease } from "./updates";
 
 const check = (ok: boolean, name: string) => {
   if (!ok) throw new Error(name);
@@ -42,6 +42,12 @@ check(
   releaseFileUrl("https://yes.example", "Yes 0.4.0.apk") === "https://yes.example/payload/releases/file/Yes%200.4.0.apk",
   "a build's file URL is the collection's file route",
 );
+check(releaseFileName(release!) === "Yes 0.4.0.apk", "a downloaded build keeps the server's file name");
+check(
+  releaseFileName({ ...release!, url: "https://yes.example/payload/releases/file/" }) === "Yes-0.4.0-android.apk",
+  "a download address without a name uses the standard name",
+);
+check(!releaseFileName({ ...release!, url: "https://yes.example/a%2F..%2Frun.apk" }).includes("/"), "a downloaded file name cannot carry a path");
 check(release?.size === 12.5 * 1024 * 1024, "the file size comes from the upload");
 check(release?.uploaded === "2026-12-01T10:00:00.000Z", "the upload date comes from the upload");
 check(release?.notes.startsWith("Faster save") === true, "the notes come from the upload");

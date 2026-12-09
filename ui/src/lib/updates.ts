@@ -164,6 +164,27 @@ export function standardName(version: string, platform: UpdatePlatform): string 
   return `Yes-${version.trim().replace(/^v/i, "")}-${name}.${ext}`;
 }
 
+/**
+ * The name the downloaded build has: the last part of its address, decoded,
+ * with characters a file name cannot hold removed. The standard name when the
+ * address has no file name (a build uploaded before names were standard).
+ */
+export function releaseFileName(release: AppRelease): string {
+  const last = release.url.split("?")[0].split("/").pop() ?? "";
+  let decoded = last;
+  try {
+    decoded = decodeURIComponent(last);
+  } catch {
+    // a name that is not valid UTF-8 stays as it came
+  }
+  const safe = [...decoded]
+    .filter((c) => c >= " " && c !== "\u007f" && !'<>:"/\\|?*'.includes(c))
+    .join("")
+    .trim();
+  if (!safe || safe === "." || safe === "..") return standardName(release.version, release.platform);
+  return safe;
+}
+
 /** The file name at the end of a download URL. */
 function fileNameOf(release: AppRelease): string {
   const name = release.url.split("?")[0].split("/").pop() ?? "";

@@ -1140,6 +1140,26 @@
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
+/* Preferences ▸ Updates: the build downloads in this dialog */
+.update-progress {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: var(--sp-1) 0;
+}
+.update-progress .dl-bar {
+  flex: 1;
+  height: 8px;
+}
+.update-done {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1-5);
+  color: var(--success-text);
+}
+.update-error {
+  color: var(--danger-text);
+}
 .dl-included {
   margin: 0;
   padding: 0;

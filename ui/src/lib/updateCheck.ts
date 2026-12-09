@@ -4,13 +4,14 @@
 // server/cloud.mjs); the feed rules live in lib/updates.ts.
 
 import { cloudServerUrl } from "./cloud";
-import { isTauri, openExternal } from "./platform";
+import { isTauri } from "./platform";
 import {
   compareVersions,
   feedUrl,
   latestUrl,
   pickRelease,
   platformOf,
+  releaseFileName,
   standardName,
   toRelease,
   type AppRelease,
@@ -77,18 +78,115 @@ export async function checkForUpdates(): Promise<UpdateCheck> {
   return { current, release: newest && compareVersions(newest.version, current) > 0 ? newest : null };
 }
 
+/** What the dialog shows while a build downloads. */
+export interface UpdateProgress {
+  downloaded: number;
+  total: number;
+}
+
+/** How a download finished, so the dialog says what is true. */
+export type UpdateDownload = "installed" | "saved" | "browser" | "cancelled";
+
+/** The largest build a page will save (the shell has the same 1 GB cap). */
+const MAX_UPDATE_BYTES = 1024 * 1024 * 1024;
+
+type Writable = { write: (data: Uint8Array) => Promise<void>; close: () => Promise<void>; abort: () => Promise<void> };
+type FileHandle = { createWritable: () => Promise<Writable> };
+type SavePicker = (options: unknown) => Promise<FileHandle>;
+
 /**
- * Start it: in the app itself, the shell downloads the build and hands it to
- * the system (Windows replaces this copy and restarts Yes; Android opens its
- * installer), which always asks the user first. In a browser there is nothing
- * to replace, so the file downloads the usual way.
+ * The browser's save picker. Chosen in the click that starts the download,
+ * while the page still counts as user-started: a fetch can then take minutes
+ * and still write the file it was given.
  */
-export async function downloadRelease(release: AppRelease): Promise<void> {
+function savePicker(): SavePicker | null {
+  const w = window as unknown as { showSaveFilePicker?: SavePicker };
+  return w.showSaveFilePicker ? w.showSaveFilePicker.bind(w) : null;
+}
+
+/** The picker's one type for this build, when its name ends in an extension. */
+function pickerTypes(name: string) {
+  const extension = /\.[a-z0-9]+$/i.exec(name)?.[0];
+  return extension ? [{ description: "Yes update", accept: { "application/octet-stream": [extension] } }] : undefined;
+}
+
+/**
+ * Download the build in the app. The desktop shell downloads it and hands it
+ * to the system (Windows replaces this copy and restarts Yes; Android opens
+ * its installer), and reports each chunk so the dialog shows progress. A page
+ * saves the file itself, with progress, and never opens a new tab: the user
+ * opens the saved file to install it. A browser without the save picker starts
+ * its own download, still from this window and without a new page.
+ */
+export async function downloadRelease(release: AppRelease, onProgress?: (progress: UpdateProgress) => void, signal?: AbortSignal): Promise<UpdateDownload> {
   if (isTauri) {
-    const { invoke } = await import("@tauri-apps/api/core");
-    await flushAutosave();
-    await invoke("install_update", { url: release.url });
-    return;
+    let stop: (() => void) | undefined;
+    try {
+      const { listen } = await import("@tauri-apps/api/event");
+      stop = await listen<UpdateProgress>("update-progress", (event) => onProgress?.(event.payload));
+      const { invoke } = await import("@tauri-apps/api/core");
+      await flushAutosave();
+      await invoke("install_update", { url: release.url });
+    } finally {
+      stop?.();
+    }
+    return "installed";
   }
-  await openExternal(release.url);
+
+  const name = releaseFileName(release);
+  const picker = savePicker();
+  if (!picker) {
+    // Firefox and Safari have no save picker: start the browser's own download
+    // now, while the click still counts, and do not navigate away from Yes.
+    const a = document.createElement("a");
+    a.href = release.url;
+    a.download = name;
+    a.rel = "noopener";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    return "browser";
+  }
+
+  let handle: FileHandle;
+  try {
+    const types = pickerTypes(name);
+    handle = await picker({ suggestedName: name, ...(types ? { types } : {}) });
+  } catch (error) {
+    if ((error as Error).name === "AbortError") return "cancelled";
+    throw error;
+  }
+  const file = await handle.createWritable();
+  try {
+    const response = await fetch(release.url, { signal: signal ?? AbortSignal.timeout(30 * 60 * 1000) });
+    if (!response.ok) throw new Error(`the server answered ${response.status}`);
+    const total = Number(response.headers.get("content-length")) || release.size;
+    if (total > MAX_UPDATE_BYTES) throw new Error("the update is larger than 1 GB, so the download was stopped");
+    let downloaded = 0;
+    const reader = response.body?.getReader();
+    if (reader) {
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (downloaded + value.byteLength > MAX_UPDATE_BYTES) throw new Error("the update is larger than 1 GB, so the download was stopped");
+        await file.write(value);
+        downloaded += value.byteLength;
+        onProgress?.({ downloaded, total });
+      }
+    } else {
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      if (bytes.byteLength > MAX_UPDATE_BYTES) throw new Error("the update is larger than 1 GB, so the download was stopped");
+      await file.write(bytes);
+      downloaded = bytes.byteLength;
+      onProgress?.({ downloaded, total });
+    }
+    if (!downloaded) throw new Error("the download was empty");
+    await file.close();
+    onProgress?.({ downloaded, total: downloaded });
+    return "saved";
+  } catch (error) {
+    await file.abort().catch(() => {});
+    if ((error as Error).name === "AbortError") return "cancelled";
+    throw error;
+  }
 }
