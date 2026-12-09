@@ -243,6 +243,15 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
                     : "Ready for the machine"}
           </span>
           <div className="spacer" />
+          <Btn
+            onClick={() => {
+              onClose();
+              useStore.getState().setDialog("groupexport");
+            }}
+            title="Write one file per group instead — one per hoop, each with its crosses, and each starting the needle on its start crosshair"
+          >
+            Each group…
+          </Btn>
           <Btn onClick={onClose}>Cancel</Btn>
           <Btn variant="primary" className={errors ? "danger" : ""} disabled={exportDisabled} onClick={doExport} title={exportTitle}>
             {planning

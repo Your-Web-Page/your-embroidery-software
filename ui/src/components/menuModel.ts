@@ -160,6 +160,7 @@ import { openRoute } from "./RouteDialog";
 import { runCutwork } from "./CutworkPanel";
 import { EFFECTS, lineAsFillGuide, openEffect, pathCommand, simplifySelectionForStitching } from "./ShapeEffects";
 import { openOutline, THICKNESS_PRESET } from "./ArrangeTools";
+import { openHoopSplit } from "./HoopSplitDialog";
 import { chooseThreadList } from "./ThreadListDialog";
 import { lastChart } from "./ThreadPicker";
 import { OBJECT_STEPS, ORDER_STEPS, SCOPE_STEPS, type OptimizeStep } from "../lib/optimizeSteps";
@@ -595,6 +596,14 @@ export function buildMenus(): Record<string, MenuItem[]> {
         run: fitInHoop,
         disabled: !s.doc.objects.some((o) => o.visible),
         hint: "Shrink the selection (or the whole design) until it fits the hoop, and centre it — it never makes a design bigger",
+        disabledHint: "Draw or open a design first",
+      },
+      {
+        label: "Divide for hoops…",
+        icon: Grid2x2Check,
+        run: openHoopSplit,
+        disabled: !s.doc.objects.some((o) => o.visible),
+        hint: "Cut a design bigger than the frame into hoop-sized sections moved apart — one group per hoop, with crosshairs to line up the next hooping",
         disabledHint: "Draw or open a design first",
       },
       {

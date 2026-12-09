@@ -53,15 +53,16 @@ export function GroupExportDialog({ onClose }: { onClose: () => void }) {
             <b>
               {sections.length} file{sections.length === 1 ? "" : "s"}
             </b>{" "}
-            — one per group, each with that group's objects; objects no group holds go in an <b>Ungrouped</b> file. A shop sewing a big design hoop by hoop gets
-            the file for each hooping.
+            — one per group, each with that group's objects, crosses included; objects no group holds go in an <b>Ungrouped</b> file. A shop sewing a big design
+            hoop by hoop gets the file for each hooping.
           </p>
           <div className="row" style={{ marginBottom: 10 }}>
             <span className="grow">Format</span>
             <b title={EXPORT_FORMAT_HINT}>{EXPORT_FORMAT_LABEL}</b>
           </div>
           <div className="hint" style={{ marginBottom: 4 }}>
-            Saved as <b>{sectionsZipName(name)}</b>. A file whose group holds a start crosshair begins the needle there, the first thing it sews:
+            Saved as <b>{sectionsZipName(name)}</b>. A file whose group holds a start crosshair begins the needle there, the first thing it sews — the point the
+            hoop before it also sewed a cross on, so you can put the needle on it:
           </div>
           <ol className="ge-files">
             {files.map((f, i) => (
