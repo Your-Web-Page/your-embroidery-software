@@ -198,6 +198,28 @@ interface RequestOptions {
   auth?: boolean;
   /** Forget a token the server rejected (the default); a wrong password is not one. */
   clear?: boolean;
+  /** Give up after this long (ms). A request that never answers must not hold the app. */
+  timeoutMs?: number;
+}
+
+/** Quick requests give up soon; a design upload or download gets longer. */
+const REQUEST_TIMEOUT = 15_000;
+const TRANSFER_TIMEOUT = 10 * 60_000;
+
+/** This request's timeout and the caller's cancel, as one signal. */
+function timeoutAnd(signal: AbortSignal | null | undefined, ms: number): AbortSignal {
+  const timeout = AbortSignal.timeout(ms);
+  if (!signal) return timeout;
+  const any = (AbortSignal as typeof AbortSignal & { any?: (signals: AbortSignal[]) => AbortSignal }).any;
+  if (any) return any([signal, timeout]);
+  const controller = new AbortController();
+  if (signal.aborted || timeout.aborted) controller.abort();
+  else {
+    const stop = () => controller.abort();
+    signal.addEventListener("abort", stop, { once: true });
+    timeout.addEventListener("abort", stop, { once: true });
+  }
+  return controller.signal;
 }
 
 async function request(path: string, init: RequestInit = {}, opts: RequestOptions = {}): Promise<Response> {
@@ -208,8 +230,15 @@ async function request(path: string, init: RequestInit = {}, opts: RequestOption
   if (init.body && !(init.body instanceof FormData) && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
   let r: Response;
   try {
-    r = await fetch(`${apiBase()}${path}`, { ...init, headers, cache: "no-store" });
+    r = await fetch(`${apiBase()}${path}`, {
+      ...init,
+      headers,
+      cache: "no-store",
+      signal: timeoutAnd(init.signal, opts.timeoutMs ?? REQUEST_TIMEOUT),
+    });
   } catch (e) {
+    if ((e as Error).name === "TimeoutError")
+      throw new Error(`${cloudServerUrl()} did not answer in time. Check the server address and that Yes Cloud is running.`);
     throw new Error(`Could not reach ${cloudServerUrl()}. Check the server address and that Yes Cloud is running. (${(e as Error).message})`);
   }
   if (!r.ok) {
@@ -304,20 +333,20 @@ const fileName = (title: string) => {
 };
 
 /** Upload a project's .yes bytes; the database keeps the title and owner. */
-export async function cloudUpload(title: string, bytes: Uint8Array, designName?: string): Promise<CloudProject> {
+export async function cloudUpload(title: string, bytes: Uint8Array, designName?: string, signal?: AbortSignal): Promise<CloudProject> {
   const form = new FormData();
   form.append("file", new File([bytes as BlobPart], fileName(title), { type: "application/json" }));
   form.append("_payload", JSON.stringify({ title: title.trim(), designName }));
-  const r = await request("/projects", { method: "POST", body: form });
+  const r = await request("/projects", { method: "POST", body: form, signal }, { timeoutMs: TRANSFER_TIMEOUT });
   const body = (await r.json()) as { doc?: CloudProject };
   if (!body.doc) throw new Error("The server saved nothing.");
   return body.doc;
 }
 
 /** A saved project's bytes, fetched through the server's access-checked file route. */
-export async function cloudDownload(project: CloudProject): Promise<Uint8Array> {
+export async function cloudDownload(project: CloudProject, signal?: AbortSignal): Promise<Uint8Array> {
   if (!project.filename) throw new Error("This saved design has no file.");
-  const r = await request(`/projects/file/${encodeURIComponent(project.filename)}`);
+  const r = await request(`/projects/file/${encodeURIComponent(project.filename)}`, { signal }, { timeoutMs: TRANSFER_TIMEOUT });
   return new Uint8Array(await r.arrayBuffer());
 }
 
@@ -335,7 +364,7 @@ export async function cloudWrite(project: CloudProject, bytes: Uint8Array, claim
     headers: { Accept: "application/json", "Content-Type": "application/json", Authorization: `JWT ${auth.token}` },
     body: bytes as BodyInit,
     cache: "no-store",
-    signal,
+    signal: timeoutAnd(signal, TRANSFER_TIMEOUT),
   });
   if (!r.ok) {
     const message = await messageOf(r);

@@ -639,8 +639,15 @@ function SatinOptions({ e, st }: { e: Edit; st: Extract<StitchParams, { type: "s
           />
         </Row>
       )}
-      {o.paths.length === 1 && (
-        <Row label="Width" title="Width of the satin column — wider than about 7 mm, use Split longer so long stitches don't snag">
+      {(o.paths.length === 1 || st.multi) && (
+        <Row
+          label={st.multi ? "Thickness" : "Width"}
+          title={
+            st.multi
+              ? "Thickness of this satin border — the width of the column. Wider covers more fabric."
+              : "Width of the satin column — wider than about 7 mm, use Split longer so long stitches don't snag"
+          }
+        >
           <Slider min={0.5} max={12} step={0.1} value={st.width} unit="mm" {...sl("width")} />
         </Row>
       )}

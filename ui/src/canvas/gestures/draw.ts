@@ -144,6 +144,8 @@ export function upDraw(
         const o = newObject([path], defaultStitch("fill"), name);
         s.addObjects([o]);
         s.select([o.id]);
+        // show the new shape's object bar (Thickness, stitch type) at once
+        s.setTool("select");
       }
       draw();
       return;

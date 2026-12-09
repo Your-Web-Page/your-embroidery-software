@@ -20,12 +20,7 @@ const menus: Record<string, (Item | "-")[]> = {
     "-",
     {
       label: "Show",
-      sub: [
-        { label: "Grid", run: () => {} },
-        { label: "Grid spacing", sub: grid },
-        "-",
-        { label: "Density map", run: () => {} },
-      ],
+      sub: [{ label: "Grid", run: () => {} }, { label: "Grid spacing", sub: grid }, "-", { label: "Density map", run: () => {} }],
     },
     { label: "Theme", sub: [{ label: "Dark", run: () => {} }] },
   ],

@@ -958,14 +958,19 @@ export function reverseRange(p: DstPattern, from: number, to: number): { pattern
 }
 
 /** Re-space each run of penetrations at an even stitch length (mm). */
-export function respaceRange(p: DstPattern, from: number, to: number, spacing: number): { pattern: DstPattern; changed: number; before: number; after: number } {
+export function respaceRange(
+  p: DstPattern,
+  from: number,
+  to: number,
+  spacing: number,
+): { pattern: DstPattern; changed: number; before: number; after: number } {
   const { from: a, to: b } = clampRange(p, from, to);
   const step = Math.max(0.1, spacing);
   const out: DstStitch[] = [];
   let changed = 0;
   let before = 0;
   let after = 0;
-  for (let i = 0; i < p.stitches.length; ) {
+  for (let i = 0; i < p.stitches.length;) {
     if (i < a || i >= b || !isPenetration(p.stitches[i])) {
       out.push({ ...p.stitches[i] });
       i++;

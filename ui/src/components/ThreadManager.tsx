@@ -755,7 +755,12 @@ export function ThreadManager({ onClose }: { onClose: () => void }) {
             </span>
           )}
         </div>
-        <Btn className="tm-top-btn" size="small" title="Reorder objects to minimise colour changes and jumps while preserving stacking order" onClick={optimizeOrder}>
+        <Btn
+          className="tm-top-btn"
+          size="small"
+          title="Reorder objects to minimise colour changes and jumps while preserving stacking order"
+          onClick={optimizeOrder}
+        >
           <SewOrder size={13} /> Optimise stitch order
         </Btn>
         <Btn

@@ -240,7 +240,7 @@ function releaseQuery(search) {
  *   dataDir     /data: designs, settings
  *   mediaDir    /data/media: saved designs and installers
  *   secret      SESSION_SECRET (PAYLOAD_SECRET, the old variable's name, is read too): signs the admin panel's cookie
- *   apiKey      API_KEY, if set: a machine's key, which may do what an administrator's session may (CI uploads releases with it)
+ *   apiKey      API_KEY, if set: a machine's key for the builds. It may publish, change and delete releases (CI uploads with it), and nothing else.
  */
 export function createCloud({ store, dataDir, mediaDir, secret, apiKey = "" }) {
   const designsDir = join(mediaDir, "designs");
@@ -281,7 +281,7 @@ export function createCloud({ store, dataDir, mediaDir, secret, apiKey = "" }) {
     return user;
   }
 
-  /** Whether this request carries API_KEY as its `Authorization: Bearer <key>` (or JWT). */
+  /** Whether this request carries API_KEY as its `Authorization: Bearer <key>`. */
   function hasApiKey(req) {
     const key = String(apiKey || "");
     const sent = bearer(req.headers);
@@ -675,7 +675,9 @@ export function createCloud({ store, dataDir, mediaDir, secret, apiKey = "" }) {
   function sendReleaseFile(req, res, filename) {
     const doc = store.releases.byFilename(filename);
     if (!doc) throw new HttpError(404, "There is no such build.");
-    if (doc.published !== 1 && accountOf(req)?.role !== "admin") throw new HttpError(404, "There is no such build.");
+    // the panel's Download is a plain link: its signed cookie counts as an administrator
+    const admin = accountOf(req)?.role === "admin" || !!cookieEmail(req);
+    if (doc.published !== 1 && !admin) throw new HttpError(404, "There is no such build.");
     const ext = (/\.([a-z0-9]+)$/i.exec(doc.filename)?.[1] ?? "").toLowerCase();
     return streamFile(res, join(releasesDir, doc.filename), INSTALLER_MIME[ext] || "application/octet-stream");
   }
@@ -826,17 +828,30 @@ ${notice ? `<div class="notice">${esc(notice)}</div>` : ""}
       return res.end();
     }
     // everything below needs the cookie; a form post with no cookie gets the form back
-    // (a script signs in like an account and sends its session token instead: the CI publishes a build this way)
-    const script = String(req.headers.accept || "").includes("application/json") || hasApiKey(req);
-    if (script) requireAdminOrKey(req);
-    // a wrong API_KEY is a refused script, not a page: the key is never asked for by a form
-    else if (req.headers.authorization && !hasApiKey(req)) return sendJson(res, 401, { message: "That API key was not accepted." });
-    if (!script && !cookieEmail(req)) return adminLoginPage(res);
+    // (the CI publishes a build with the server's API_KEY and Accept: application/json)
+    const viaKey = hasApiKey(req);
+    const script = String(req.headers.accept || "").includes("application/json") || viaKey;
     // the panel's forms: /payload/admin/user/:id/role, …/project/:id/delete, …/release/:id/published, …/releases (upload)
     const [id, action] = [parts[1], parts[2]];
+    // a wrong API_KEY is a refused script, not a page: the key is never asked for by a form
+    if (req.headers.authorization && !viaKey && !accountOf(req))
+      return sendJson(res, 401, { message: "That API key was not accepted. Check that the server's API_KEY is the same value as YES_API_KEY." });
+    // The key is for publishing builds, not for running the panel: it cannot
+    // read accounts or designs, or change or delete either.
+    if (viaKey) {
+      // the panel deletes with /releases/:id/delete and publishes with /release/:id/published
+      const releaseAction =
+        req.method === "POST" &&
+        ((sub === "releases" && !id) || ((sub === "release" || sub === "releases") && (action === "published" || action === "delete")));
+      if (!releaseAction) return sendJson(res, 403, { message: "That API key may only publish, change and delete builds." });
+    }
+    if (script) requireAdminOrKey(req);
+    if (!script && !cookieEmail(req)) return adminLoginPage(res);
     const back = (notice) => {
       if (!script) return (adminPage(req, res, notice), undefined);
-      sendJson(res, notice.startsWith("Deleted") || notice.startsWith("Replaced") || notice.startsWith("Published") ? 200 : 400, { message: notice });
+      // a successful change is 200 even when its message does not start with a verb
+      const done = /^(Deleted|Replaced|Published)/.test(notice) || / is now (published|a draft|an administrator|a designer)\.$/.test(notice);
+      sendJson(res, done ? 200 : 400, { message: notice });
     };
     if (req.method === "POST" && sub === "user" && action === "role") {
       const form = new URLSearchParams((await readBody(req, 64 * 1024)).toString("utf8"));
@@ -899,13 +914,13 @@ ${notice ? `<div class="notice">${esc(notice)}</div>` : ""}
       }
       return back(`${existed ? "Replaced" : "Published"} ${releaseName(platform, version)}.`);
     }
-    if (req.method === "POST" && sub === "release" && action === "published") {
+    if (req.method === "POST" && (sub === "release" || sub === "releases") && action === "published") {
       const doc = store.releases.get(id);
       if (!doc) return back("There is no such build.");
       store.releases.update({ ...doc, published: doc.published !== 1 });
       return back(`${doc.platform} ${doc.version} is now ${doc.published === 1 ? "a draft" : "published"}.`);
     }
-    if (req.method === "POST" && sub === "release" && action === "delete") {
+    if (req.method === "POST" && (sub === "release" || sub === "releases") && action === "delete") {
       const doc = store.releases.get(id);
       if (!doc) return back("There is no such build.");
       store.releases.remove(doc.id);
@@ -1018,7 +1033,9 @@ ${notice ? `<div class="notice">${esc(notice)}</div>` : ""}
       if (rest.length === 2 && rest[0] === "file" && method === "GET") {
         const doc = store.projects.byFilename(rest[1]);
         const user = accountOf(req);
-        if (!doc || !user || (user.role !== "admin" && doc.owner_id !== user.id))
+        // the admin panel's signed cookie can download any design; a session its owner's
+        const admin = user?.role === "admin" || !!cookieEmail(req);
+        if (!doc || (!admin && (!user || doc.owner_id !== user.id)))
           return void sendJson(res, 401, { message: "Your Yes Cloud session has ended. Sign in again." });
         return void (await streamFile(res, join(designsDir, doc.filename), "application/json; charset=utf-8"));
       }

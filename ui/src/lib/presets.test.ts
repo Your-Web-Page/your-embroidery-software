@@ -3,18 +3,7 @@
 
 import { defaultFill, defaultRunning, defaultSatin } from "./geometry";
 import { addGroup, addHoop, HOOPS, hoopGroupNames, hoopIndex, hoopList, hoopOf, removeGroup, removeHoop, resetHoops, updateHoop } from "./hoops";
-import {
-  areaFits,
-  currentPreset,
-  cutterFor,
-  exportChecks,
-  INKSTITCH_DEFAULTS,
-  MACHINES,
-  machineById,
-  pickFrame,
-  presetById,
-  profileValues,
-} from "./machines";
+import { areaFits, currentPreset, cutterFor, exportChecks, INKSTITCH_DEFAULTS, MACHINES, machineById, pickFrame, presetById, profileValues } from "./machines";
 import { FABRICS, fieldShape, fieldShapeRadius, inHoop, threadWeightInfo } from "./materials";
 import { holdsInkDefaults, inkChanges, inkDefaults } from "./stitchDefaults";
 import { fillMethodDefaults } from "./geometry";
@@ -108,9 +97,15 @@ const base = {
 };
 const every = { kind: "trims", over: 5 } as const;
 const dst = exportChecks({ ...base, cuts: { cutter: every, uncut: 0 } });
-check(dst.some((c) => c.id === "nocolours"), "DST preflight says the file has no colours");
+check(
+  dst.some((c) => c.id === "nocolours"),
+  "DST preflight says the file has no colours",
+);
 const brother = exportChecks({ ...base, cuts: { cutter: { kind: "jumps", over: 5 }, uncut: 3 } });
-check(brother.some((c) => c.id === "hand-trims"), "a machine that cuts longer jumps only: the hand trims, once");
+check(
+  brother.some((c) => c.id === "hand-trims"),
+  "a machine that cuts longer jumps only: the hand trims, once",
+);
 check(
   cutterFor(machineById("brother-10x10")).kind === "jumps" && cutterFor(machineById("brother-pr10")).kind === "trims",
   "Brother one-needle machines cut jumps over 5 mm, the PR cuts every trim",

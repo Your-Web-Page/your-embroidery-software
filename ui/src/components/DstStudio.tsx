@@ -324,15 +324,7 @@ function Statline({ items }: { items: [string, string][] }) {
   );
 }
 
-function ScopeRow({
-  scope,
-  setScope,
-  span,
-}: {
-  scope: "range" | "block";
-  setScope: (v: "range" | "block") => void;
-  span: { from: number; to: number };
-}) {
+function ScopeRow({ scope, setScope, span }: { scope: "range" | "block"; setScope: (v: "range" | "block") => void; span: { from: number; to: number } }) {
   return (
     <div className="dst-tool-row">
       <Seg
@@ -378,7 +370,9 @@ export function DstStudio(props: StudioProps) {
             </button>
           ))}
         </div>
-        <p className="dst-studio-rail-total">{ALL_TOOLS.length} tools in {TOOL_GROUPS.length} groups</p>
+        <p className="dst-studio-rail-total">
+          {ALL_TOOLS.length} tools in {TOOL_GROUPS.length} groups
+        </p>
         <div className="dst-studio-group">
           {railTools.map((t) => {
             const ItemIcon = t.icon;
@@ -414,11 +408,15 @@ export function DstStudio(props: StudioProps) {
               </optgroup>
             ))}
           </SelectBox>
-          <span className="hint">{tool.group} · {tool.blurb}</span>
+          <span className="hint">
+            {tool.group} · {tool.blurb}
+          </span>
         </div>
         <header className="dst-studio-head">
           <div>
-            <span className="dst-studio-eyebrow">Wilcom-inspired · tool {index} of {ALL_TOOLS.length}</span>
+            <span className="dst-studio-eyebrow">
+              Wilcom-inspired · tool {index} of {ALL_TOOLS.length}
+            </span>
             <h2>{tool.label}</h2>
             <p>{tool.detail}</p>
           </div>
@@ -482,10 +480,7 @@ function ToolBody({ id, ...p }: StudioProps & { id: string }) {
 
 function FindTool({ pattern, selected, onSelect }: StudioProps) {
   const [query, setQuery] = useState("");
-  const matches = useMemo(
-    () => searchRecords(pattern, query, selected, Math.max(60, pattern.stitches.length)),
-    [pattern, query, selected],
-  );
+  const matches = useMemo(() => searchRecords(pattern, query, selected, Math.max(60, pattern.stitches.length)), [pattern, query, selected]);
   return (
     <div className="dst-tool">
       <div className="dst-tool-row">
@@ -550,7 +545,11 @@ function FilterTool({ pattern, selected, onSelect }: StudioProps) {
     return c;
   }, [pattern]);
   const filtered = useMemo(
-    () => pattern.stitches.map((s, i) => ({ s, i })).filter(({ s }) => kind === "all" || recordKind(s) === kind).map(({ i }) => i),
+    () =>
+      pattern.stitches
+        .map((s, i) => ({ s, i }))
+        .filter(({ s }) => kind === "all" || recordKind(s) === kind)
+        .map(({ i }) => i),
     [pattern, kind],
   );
   const next = filtered.find((i) => i > selected) ?? filtered[0];
@@ -633,12 +632,7 @@ function BookmarksTool({ pattern, selected, bookmarks, onBookmarks, onSelect }: 
                     {s ? ` · ${flagName(s.flags)} · ${fmt(s.x)} / ${fmt(s.y)} mm` : " · record no longer exists"}
                   </span>
                 </button>
-                <Btn
-                  size="small"
-                  variant="subtle"
-                  title="Remove this bookmark"
-                  onClick={() => onBookmarks(bookmarks.filter((x) => x !== b))}
-                >
+                <Btn size="small" variant="subtle" title="Remove this bookmark" onClick={() => onBookmarks(bookmarks.filter((x) => x !== b))}>
                   <Trash2 size={13} />
                 </Btn>
               </div>
@@ -752,7 +746,16 @@ function DisplayTool({ pattern, selected, onSelect }: StudioProps) {
           Commands <Toggle on={commands} onChange={setCommands} />
         </span>
       </div>
-      <StudioCanvas pattern={pattern} selected={selected} onSelect={onSelect} mode={mode} showJumps={jumps} showGrid={grid} showCommands={commands} height={320} />
+      <StudioCanvas
+        pattern={pattern}
+        selected={selected}
+        onSelect={onSelect}
+        mode={mode}
+        showJumps={jumps}
+        showGrid={grid}
+        showCommands={commands}
+        height={320}
+      />
       <div className="dst-legend">
         <span>
           <i style={{ background: "#1f2a56" }} /> Penetration
@@ -784,10 +787,19 @@ function MeasureTool({ pattern, selected }: StudioProps) {
   return (
     <div className="dst-tool">
       <div className="dst-tool-row">
-        <Btn size="small" onClick={() => { setA(null); setB(null); }} disabled={!a && !b}>
+        <Btn
+          size="small"
+          onClick={() => {
+            setA(null);
+            setB(null);
+          }}
+          disabled={!a && !b}
+        >
           Clear
         </Btn>
-        <span className="hint">{!a ? "Click the first point on the stitch map." : !b ? "Click the second point." : "Click again to start a new measurement."}</span>
+        <span className="hint">
+          {!a ? "Click the first point on the stitch map." : !b ? "Click the second point." : "Click again to start a new measurement."}
+        </span>
       </div>
       <StudioCanvas
         pattern={pattern}
@@ -927,8 +939,8 @@ function TransformTool(props: StudioProps) {
         </Btn>
       </div>
       <p className="hint">
-        The transform turns around the box of records {span.from}–{Math.max(span.from, span.to - 1)} only. Long stitches are reported in QC and split by
-        the DST writer where needed.
+        The transform turns around the box of records {span.from}–{Math.max(span.from, span.to - 1)} only. Long stitches are reported in QC and split by the DST
+        writer where needed.
       </p>
     </div>
   );
@@ -975,12 +987,7 @@ function RepeatTool(props: StudioProps) {
             const r = arrayRange(pattern, span.from, span.to, { cols, rows, gapX, gapY });
             if (!r.copies) return;
             const copyStart = editEnd(pattern);
-            props.onEdit(
-              r.pattern,
-              `Repeated the range ${r.copies} time${r.copies === 1 ? "" : "s"}`,
-              copyStart,
-              [copyStart, r.pattern.stitches.length - 1],
-            );
+            props.onEdit(r.pattern, `Repeated the range ${r.copies} time${r.copies === 1 ? "" : "s"}`, copyStart, [copyStart, r.pattern.stitches.length - 1]);
           }}
         >
           <Grid2x2 size={14} /> Repeat range
@@ -989,9 +996,7 @@ function RepeatTool(props: StudioProps) {
           {expected} cop{expected === 1 ? "y" : "ies"} · {Math.max(1, Math.trunc(cols))} × {Math.max(1, Math.trunc(rows))} grid
         </span>
       </div>
-      {tooMany ? (
-        <p className="dst-warning-text">That would add {added.toLocaleString()} records. Reduce the range or the grid before repeating.</p>
-      ) : null}
+      {tooMany ? <p className="dst-warning-text">That would add {added.toLocaleString()} records. Reduce the range or the grid before repeating.</p> : null}
       <p className="hint">
         Copies are appended after the design's last record, each with a trim and a jump to its start, so the original sewing order stays intact.
       </p>
@@ -1027,8 +1032,8 @@ function ReverseTool(props: StudioProps) {
       </div>
       {note ? <p className="dst-note">{note}</p> : null}
       <p className="hint">
-        Commands stay where they are. A run that contains a trim, jump or colour change is split at that command, so the range's commands and thread
-        sequence are unchanged.
+        Commands stay where they are. A run that contains a trim, jump or colour change is split at that command, so the range's commands and thread sequence
+        are unchanged.
       </p>
       <p className="hint">Selected record {selected} is kept.</p>
     </div>
@@ -1058,7 +1063,9 @@ function RespaceTool(props: StudioProps) {
               setNote("No run of two or more stitches to re-space in this range.");
               return;
             }
-            setNote(`Re-spaced ${r.changed} run${r.changed === 1 ? "" : "s"}: ${r.before} → ${r.after} stitches. The actual length is the run's length divided evenly.`);
+            setNote(
+              `Re-spaced ${r.changed} run${r.changed === 1 ? "" : "s"}: ${r.before} → ${r.after} stitches. The actual length is the run's length divided evenly.`,
+            );
             onRange([span.from, span.to + (r.after - r.before)]);
             props.onEdit(r.pattern, `Re-spaced records ${span.from}–${Math.max(span.from, span.to - 1)} at ${fmt(spacing)} mm`, span.from);
           }}
@@ -1068,8 +1075,8 @@ function RespaceTool(props: StudioProps) {
       </div>
       {note ? <p className="dst-note">{note}</p> : null}
       <p className="hint">
-        Each penetration run is re-sampled along its existing path at the requested length; the first and last points stay exactly where they were.
-        Commands reset a run.
+        Each penetration run is re-sampled along its existing path at the requested length; the first and last points stay exactly where they were. Commands
+        reset a run.
       </p>
     </div>
   );
@@ -1139,7 +1146,11 @@ function SnapTool(props: StudioProps) {
           disabled={span.to <= span.from}
           onClick={() => {
             const r = snapRange(pattern, span.from, span.to, grid);
-            setNote(r.snapped ? `${r.snapped} record${r.snapped === 1 ? "" : "s"} moved onto the ${fmt(grid, 2)} mm grid.` : "Every moving record is already on that grid.");
+            setNote(
+              r.snapped
+                ? `${r.snapped} record${r.snapped === 1 ? "" : "s"} moved onto the ${fmt(grid, 2)} mm grid.`
+                : "Every moving record is already on that grid.",
+            );
             if (r.snapped) props.onEdit(r.pattern, `Snapped records ${span.from}–${Math.max(span.from, span.to - 1)} to ${fmt(grid, 2)} mm`, span.from);
           }}
         >
@@ -1188,7 +1199,8 @@ function MoveBlockTool({ pattern, block, onBlock, onRange, onSelect, onEdit }: S
               <span>
                 <b>{b.thread.name || `Colour ${b.index + 1}`}</b>
                 <small>
-                  {b.stitches.toLocaleString()} stitches · records {ranges[b.index]?.from ?? 0}–{Math.max(ranges[b.index]?.from ?? 0, (ranges[b.index]?.to ?? 1) - 1)}
+                  {b.stitches.toLocaleString()} stitches · records {ranges[b.index]?.from ?? 0}–
+                  {Math.max(ranges[b.index]?.from ?? 0, (ranges[b.index]?.to ?? 1) - 1)}
                 </small>
               </span>
             </button>
@@ -1204,8 +1216,8 @@ function MoveBlockTool({ pattern, block, onBlock, onRange, onSelect, onEdit }: S
         ))}
       </div>
       <p className="hint">
-        Moving a block carries its colour change and thread with it. A colour change is inserted when a block moves away from the start, so the machine
-        still selects the right needle.
+        Moving a block carries its colour change and thread with it. A colour change is inserted when a block moves away from the start, so the machine still
+        selects the right needle.
       </p>
     </div>
   );
@@ -1227,13 +1239,17 @@ function MergeBlockTool(props: StudioProps) {
           <div className="dst-block-mini">
             <span className="dst-swatch" style={{ background: previous.thread.color || "#888" }} />
             <b>{previous.thread.name || `Colour ${block}`}</b>
-            <small>Block {block} · {previous.stitches.toLocaleString()} stitches</small>
+            <small>
+              Block {block} · {previous.stitches.toLocaleString()} stitches
+            </small>
           </div>
           <span className="dst-pair-arrow">←</span>
           <div className="dst-block-mini">
             <span className="dst-swatch" style={{ background: current.thread.color || "#888" }} />
             <b>{current.thread.name || `Colour ${block + 1}`}</b>
-            <small>Block {block + 1} · {current.stitches.toLocaleString()} stitches</small>
+            <small>
+              Block {block + 1} · {current.stitches.toLocaleString()} stitches
+            </small>
           </div>
         </div>
       ) : null}
@@ -1307,7 +1323,11 @@ function DeleteBlockTool({ pattern, block, onBlock, onRange, onEdit }: StudioPro
             onBlock(i);
           }}
         />
-        {current ? <span className="hint">{current.stitches.toLocaleString()} stitches, {current.trims} trims</span> : null}
+        {current ? (
+          <span className="hint">
+            {current.stitches.toLocaleString()} stitches, {current.trims} trims
+          </span>
+        ) : null}
       </div>
       {guarded ? (
         <p className="dst-warning-text">The last colour block cannot be deleted: a DST needs something to sew.</p>
@@ -1388,12 +1408,7 @@ function BasteTool(props: StudioProps) {
           onClick={() => {
             const r = addBastingBox(pattern, { margin, stitchLength });
             const boxStart = editEnd(pattern);
-            props.onEdit(
-              r.pattern,
-              `Added a basting box with ${r.added} stitches`,
-              boxStart + 2,
-              [boxStart, r.pattern.stitches.length - 1],
-            );
+            props.onEdit(r.pattern, `Added a basting box with ${r.added} stitches`, boxStart + 2, [boxStart, r.pattern.stitches.length - 1]);
           }}
         >
           <SquareDashed size={14} /> Add basting box
@@ -1445,8 +1460,8 @@ function JumpsTool(props: StudioProps) {
       </div>
       {note ? <p className="dst-note">{note}</p> : null}
       <p className="hint">
-        Long jumps are split into equal waypoints below the machine limit. Removing a very short jump drops its waypoint; the needle still travels from
-        the previous record to the next.
+        Long jumps are split into equal waypoints below the machine limit. Removing a very short jump drops its waypoint; the needle still travels from the
+        previous record to the next.
       </p>
     </div>
   );
@@ -1763,7 +1778,11 @@ function StudioCanvas({
     if (!rect) return { x: 0, y: 0 };
     const px = (clientX - rect.left - view.panX) / view.zoom;
     const py = (clientY - rect.top - view.panY) / view.zoom;
-    const f = frame(pattern.stitches.filter((s) => !isEnd(s)), rect.width, rect.height);
+    const f = frame(
+      pattern.stitches.filter((s) => !isEnd(s)),
+      rect.width,
+      rect.height,
+    );
     return { x: (px - f.ox) / f.sx, y: (py - f.oy) / f.sy };
   };
 
@@ -1822,7 +1841,11 @@ function StudioCanvas({
           const rect = e.currentTarget.getBoundingClientRect();
           const px = e.clientX - rect.left;
           const py = e.clientY - rect.top;
-          const f = frame(pattern.stitches.filter((s) => !isEnd(s)), rect.width, rect.height);
+          const f = frame(
+            pattern.stitches.filter((s) => !isEnd(s)),
+            rect.width,
+            rect.height,
+          );
           let best = -1;
           let closest = 16;
           pattern.stitches.forEach((s, i) => {

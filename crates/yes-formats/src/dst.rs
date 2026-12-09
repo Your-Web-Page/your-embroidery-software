@@ -182,7 +182,7 @@ pub(crate) fn write(p: &Pattern, opts: &WriteOptions) -> Result<Vec<u8>, Error> 
         out.push(0x1A);
     }
     if opts.dst_pad {
-        while out.len() % 512 != 0 {
+        while !out.len().is_multiple_of(512) {
             out.push(0);
         }
     }

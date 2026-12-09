@@ -86,6 +86,7 @@ Shortcuts are written for Windows and Linux. On macOS, use <kbd>⌘</kbd> instea
 | Command                        | What it does                                                                                                       |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
 | Monogram library…              | Builds one to three editable initials with a classic, oval, diamond or crest layout and an optional ornament frame |
+| Thickness (satin border)…      | Opens Outlines & offsets with a satin border on the selected shapes' edge, ready to set the thickness            |
 | Border & frame…                | Draws a satin, wreath, scrollwork, geometric or scalloped frame around the selection or the hoop                   |
 | Quilting designer…             | Adds echo quilting lines or a meander fill inside selected closed shapes                                           |
 | In-the-hoop project…           | Starts a bag tag, bookmark, key fob, coaster or luggage tag with placement, tack-down, hardware marks and a rim    |

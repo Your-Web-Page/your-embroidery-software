@@ -24,6 +24,7 @@ import { SettingsDialog } from "./SettingsDialog";
 import { ThreadManager } from "./ThreadManager";
 import { ShapeEffectsDialog } from "./ShapeEffects";
 import { FilesDialog } from "./FilesDialog";
+import { CloudDialog } from "./CloudDialog";
 import { AiOptimizeDialog } from "./AiOptimizeDialog";
 import { HistoryDialog } from "./HistoryDialog";
 import { DstWorkshopDialog } from "./DstWorkshopDialog";
@@ -307,6 +308,8 @@ export function Dialogs() {
       return <RebuildShapesDialog onClose={close} />;
     case "files":
       return <FilesDialog />;
+    case "cloud":
+      return <CloudDialog onClose={close} />;
     case "history":
       return <HistoryDialog onClose={close} />;
     case "dstworkshop":

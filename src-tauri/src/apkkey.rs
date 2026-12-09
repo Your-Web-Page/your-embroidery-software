@@ -29,7 +29,7 @@ fn signed_by(mut rest: &[u8]) -> Option<Vec<u8>> {
             let signed = item(signer)?;
             // the signed data: the digests' sequence, then the certificates' sequence
             let certificates = item(item(signed)?)?;
-            return item(certificates).map(|certificate| sha256(certificate));
+            return item(certificates).map(sha256);
         }
         rest = rest.get(8 + length..)?;
     }

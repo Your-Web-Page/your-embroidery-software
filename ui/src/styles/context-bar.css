@@ -160,6 +160,56 @@
 .ctx-field select:focus {
   outline: none;
 }
+/* the selected object's settings live in one menu, so the bar never ends in a
+   clipped field; the button still shows the values it edits */
+.ctx-options {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp-1);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.ctx-options-sum {
+  min-width: 54px;
+  text-align: left;
+}
+/* Leave the menu room beside a long object name, and drop the summary value
+   (still in its accessible name) when the strip is phone-narrow. */
+@media (max-width: 480px) {
+  .contextbar .obj-name {
+    max-width: 120px;
+  }
+}
+@media (max-width: 360px) {
+  .ctx-options-sum {
+    display: none;
+  }
+}
+.stitch-pop {
+  z-index: var(--z-popover);
+  width: 292px;
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+}
+.stitch-pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  color: var(--text);
+  font-weight: var(--fw-semibold);
+}
+.stitch-pop-head .icon-btn {
+  width: 28px;
+  height: 28px;
+}
+.stitch-pop .row {
+  grid-template-columns: 112px minmax(0, 1fr);
+}
+.stitch-pop .seg {
+  max-width: 100%;
+}
 .vsep {
   width: 1px;
   height: 18px;

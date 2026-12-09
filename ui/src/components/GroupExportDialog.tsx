@@ -17,10 +17,7 @@ export function GroupExportDialog({ onClose }: { onClose: () => void }) {
   const sections = useMemo(() => designSections(doc), [doc]);
   const name = doc.name || "design";
   // the ZIP's own naming, so the list shows exactly the files it writes
-  const files = useMemo(
-    () => uniqueNames(sections.map((s) => sectionFileBase(name, s))).map(dstFileName),
-    [sections, name],
-  );
+  const files = useMemo(() => uniqueNames(sections.map((s) => sectionFileBase(name, s))).map(dstFileName), [sections, name]);
   const none = !sections.length;
   const doExport = () => {
     onClose();
@@ -63,8 +60,8 @@ export function GroupExportDialog({ onClose }: { onClose: () => void }) {
             <b>
               {sections.length} file{sections.length === 1 ? "" : "s"}
             </b>{" "}
-            — one per group, each with that group's objects; objects no group holds go in an <b>Ungrouped</b> file. A shop sewing a big
-            design hoop by hoop gets the file for each hooping.
+            — one per group, each with that group's objects; objects no group holds go in an <b>Ungrouped</b> file. A shop sewing a big design hoop by hoop gets
+            the file for each hooping.
           </p>
           <div className="row" style={{ marginBottom: 10 }}>
             <span className="grow">Format</span>

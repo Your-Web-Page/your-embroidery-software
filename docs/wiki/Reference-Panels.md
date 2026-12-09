@@ -191,7 +191,7 @@ Hold a real ruler, or a bank card, against the screen and stretch the ruler in t
 
 ### Outlines & offsets
 
-Choose **Run**, **Triple run**, **Satin border**, **Backing fill** or **Appliqué**. **Offset** is the distance outside the selection (negative insets); satin and appliqué set a **Width** or **Cover width**. A satin border also sets its **Relief**: **Flat** on the fabric, **Raised** from inner layers under the border (it needs 6 mm of width to rise), or **Raised over foam**. **Bridge gaps** wraps one border around separate pieces, **Outer edge only** skips holes, **Colour** picks the thread, and **Sew it first** puts a backing or appliqué behind the design instead of a border on top. A live preview shows the result before **Create**.
+Choose **Run**, **Triple run**, **Satin border**, **Backing fill** or **Appliqué**. **Offset** is the distance outside the selection (negative insets); satin and appliqué set a **Thickness** or **Cover width**. A satin border also sets its **Relief**: **Flat** on the fabric, **Raised** from inner layers under the border (it needs 6 mm of width to rise), or **Raised over foam**. **Bridge gaps** wraps one border around separate pieces, **Outer edge only** skips holes, **Colour** picks the thread, and **Sew it first** puts a backing or appliqué behind the design instead of a border on top. A live preview shows the result before **Create**. The **Thickness** command opens this dialog with **Satin border**, **Offset** 0 and a 3 mm thickness already set. After **Create**, select the border and change **Thickness** in its stitch options.
 
 ### Convert shapes
 

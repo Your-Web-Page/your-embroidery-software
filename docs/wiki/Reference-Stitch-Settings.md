@@ -73,7 +73,7 @@ Underlay steadies the fabric before the top fill. **Auto** chooses from the shap
 
 ## Satin
 
-A satin column's geometry sets its width; a single-path satin also has a **Width** slider. The rest controls the stitches across it.
+A satin column's geometry sets its width; a single-path satin, and a satin border with several paths, also has a **Width** or **Thickness** slider. The rest controls the stitches across it.
 
 | Setting                             | What it does                                                                                                                              |
 | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |

@@ -1,31 +1,19 @@
-import { useRef } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Button as FluentButton } from "@fluentui/react-components";
-import { House, MoveHorizontal, Route, SlidersHorizontal } from "lucide-react";
-import {
-  Digitize,
-  Fabric as FabricIcon,
-  Hoop,
-  PullCompensation,
-  RowSpacing,
-  Spool,
-  StitchAngle,
-  StitchFill,
-  StitchLength,
-  StitchRunning,
-  StitchSatin,
-  Underlay,
-} from "../icons/stitch";
+import { ChevronDown, House, Route, SlidersHorizontal, X } from "lucide-react";
+import { Digitize, Fabric as FabricIcon, Hoop, PatchBorder, Spool, StitchFill, StitchRunning, StitchSatin } from "../icons/stitch";
 import { TOOL_ICONS } from "../icons/toolIcons";
 import { autoRouteSatins, autoRouteSelection } from "../lib/autoRoute";
 import { openRoute } from "./RouteDialog";
 import { textOnPath } from "../lib/textOps";
 import { GradientToolBar, ShapeToolBar } from "./ToolOptions";
-import { ArrangeButtons } from "./ArrangeTools";
+import { ArrangeButtons, openOutline, THICKNESS_PRESET } from "./ArrangeTools";
 import { BuilderToolBar, GuidesToolBar, NodeToolBar, ToolOptionsBar } from "./ToolOptions";
 import { TextBar, useSelectedTextGroup } from "./Lettering";
 import { ConvertMenuButton } from "./ConvertTools";
 import { SplitToolBar } from "./SplitTool";
-import { ArrowLeftRight, Circle, CircleCheck, Import, Layers3, Plus } from "lucide-react";
+import { Circle, CircleCheck, Import, Layers3, Plus } from "lucide-react";
 import { fitHoopToDesign, importFile, newDesign } from "../lib/actions";
 import { OptimizeButton } from "./OptimizeMenu";
 import { normAngle } from "../lib/geometry";
@@ -34,9 +22,9 @@ import { HOOPS, hoopIndex, hoopOf, type HoopPreset } from "../lib/hoops";
 import { useHoopList } from "../lib/useHoops";
 import { useStore } from "../store";
 import { useScrollHint } from "../lib/useScrollHint";
-import type { Fabric, StitchType, Tool } from "../types";
+import type { DesignObject, Fabric, StitchType, Tool } from "../types";
 import { stitchesPerObject } from "../lib/planPerObject";
-import { Btn, Num, SelectBox } from "./ui";
+import { Btn, Num, placeNear, Row, Seg, SelectBox, Toggle, trapTab, useDismiss } from "./ui";
 
 /** Hoop presets grouped by brand (option values are indices into the list). */
 export function HoopOptions({ hoops = HOOPS }: { hoops?: HoopPreset[] }) {
@@ -298,100 +286,16 @@ function ContextBody() {
           </button>
         ))}
       </div>
-      {st.type === "fill" && (
-        <>
-          <label className="ctx-field" title="Fill angle — direction of the stitch rows (changes how light reflects off the thread; press [ or ] to nudge)">
-            <StitchAngle size={13} />
-            <span className="sr-only">Fill angle</span>
-            <Num value={st.angle} onChange={(v) => updateStitch(o.id, { angle: normAngle(v) })} unit="°" step={5} digits={1} />
-          </label>
-          <label className="ctx-field" title="Row spacing — distance between fill rows (smaller is denser and covers more fabric; larger is lighter)">
-            <RowSpacing size={13} />
-            <span className="sr-only">Row spacing</span>
-            <Num value={st.rowSpacing} onChange={(v) => updateStitch(o.id, { rowSpacing: v })} unit="mm" step={0.05} min={0.1} />
-          </label>
-          <div className="vsep" />
-          <div
-            className="seg"
-            title={
-              st.underlayAuto
-                ? "Underlay is automatic — foundation stitches chosen for this shape and fabric to prevent shifting"
-                : "Underlay — foundation stitches sewn first beneath the fill to steady the fabric"
-            }
-          >
-            <button
-              className={st.underlay || st.underlayAuto ? "on" : ""}
-              onClick={() => updateStitch(o.id, st.underlay || st.underlayAuto ? { underlay: false, underlayAuto: false } : { underlay: true })}
-            >
-              <Underlay size={13} /> Underlay
-            </button>
-          </div>
-        </>
-      )}
-      {st.type === "satin" && (
-        <>
-          {o.paths.length === 1 && (
-            <label className="ctx-field" title="Satin column width — press [ or ] to nudge (keep under ~8 mm so stitches don't snag)">
-              <MoveHorizontal size={13} />
-              <span className="sr-only">Column width</span>
-              <Num value={st.width} onChange={(v) => updateStitch(o.id, { width: v })} unit="mm" step={0.2} min={0.5} max={12} />
-            </label>
-          )}
-          <label className="ctx-field" title="Zig-zag spacing — smaller packs stitches tighter for fuller shine; larger is lighter">
-            <RowSpacing size={13} />
-            <span className="sr-only">Zig-zag spacing</span>
-            <Num value={st.spacing} onChange={(v) => updateStitch(o.id, { spacing: v })} unit="mm" step={0.05} min={0.1} />
-          </label>
-          <label className="ctx-field" title="Pull compensation — widens the column slightly so thread tension doesn't pull it narrower than drawn">
-            <PullCompensation size={13} />
-            <span className="sr-only">Pull compensation</span>
-            <Num value={st.pullComp} onChange={(v) => updateStitch(o.id, { pullComp: v })} unit="mm" step={0.05} />
-          </label>
-          <button
-            className={`icon-btn ${st.reverse ? "on" : ""}`}
-            title={
-              st.reverse
-                ? "Sewing direction reversed — click to stitch from the original start"
-                : "Reverse sewing direction — stitch from the other end to shorten jump threads"
-            }
-            aria-pressed={!!st.reverse}
-            onClick={() => updateStitch(o.id, { reverse: !st.reverse })}
-          >
-            <ArrowLeftRight size={14} />
-          </button>
-        </>
-      )}
-      {st.type === "running" && (
-        <>
-          <label className="ctx-field" title="Stitch length — shorter follows tight curves smoothly, longer sews faster">
-            <StitchLength size={13} />
-            <span className="sr-only">Stitch length</span>
-            <Num value={st.length} onChange={(v) => updateStitch(o.id, { length: v })} unit="mm" step={0.1} min={0.5} max={6} />
-          </label>
-          <div className="seg" title="Number of thread passes along the line">
-            <button
-              className={st.beanRepeats < 2 ? "on" : ""}
-              title="Single running stitch — crisp, fine outline"
-              onClick={() => updateStitch(o.id, { beanRepeats: 0 })}
-            >
-              Run
-            </button>
-            <button
-              className={st.beanRepeats >= 2 && st.beanRepeats < 4 ? "on" : ""}
-              title="Triple stitch — three passes per step for a bold, hand-stitched look"
-              onClick={() => updateStitch(o.id, { beanRepeats: 2 })}
-            >
-              Triple
-            </button>
-            <button
-              className={st.beanRepeats >= 4 ? "on" : ""}
-              title="Heavy stitch — five passes per step for an extra-bold line"
-              onClick={() => updateStitch(o.id, { beanRepeats: 4 })}
-            >
-              Heavy
-            </button>
-          </div>
-        </>
+      {(st.type === "fill" || st.type === "satin" || st.type === "running") && <StitchOptionsButton o={o} />}
+      {!o.text && st.type !== "manual" && !(st.type === "satin" && st.multi) && (
+        <Btn
+          size="small"
+          icon={<PatchBorder size={13} />}
+          title="Make this shape thicker: add a satin border on its edge, then set the thickness and relief"
+          onClick={() => openOutline(THICKNESS_PRESET)}
+        >
+          Thickness
+        </Btn>
       )}
       <ConvertMenuButton objects={sel} />
       <div className="spacer" />
@@ -399,6 +303,222 @@ function ContextBody() {
         {statFor(o.id)}
       </span>
     </div>
+  );
+}
+
+function stitchTypeLabel(t: StitchType): string {
+  return TYPES.find((x) => x.id === t)?.title ?? "Stitch";
+}
+
+const shortNum = (v: number, digits = 2) => (Number.isFinite(v) ? String(+v.toFixed(digits)) : "—");
+
+function stitchSummary(st: DesignObject["stitch"]): string {
+  if (st.type === "fill") return `${shortNum(st.angle, 1)}° · ${shortNum(st.rowSpacing)} mm`;
+  if (st.type === "satin") return st.multi ? `${shortNum(st.width)} mm thick` : `${shortNum(st.spacing)} mm`;
+  if (st.type === "running") return `${shortNum(st.length, 2)} mm`;
+  return "Options";
+}
+
+/** Where the popover sits under its trigger, in both the first paint and a resize. */
+function stitchPopPos(el: HTMLElement, anchor: DOMRect) {
+  const p = placeNear(anchor, 292, { height: el.offsetHeight, flip: false });
+  return { left: p.left, top: p.top };
+}
+
+/** The selected object's numeric stitch settings, in one popover instead of a
+ *  strip that scrolls (and clips its last field) when the window is narrow. */
+function StitchOptionsButton({ o }: { o: DesignObject }) {
+  const trigger = useRef<HTMLButtonElement | null>(null);
+  const [anchor, setAnchor] = useState<DOMRect | null>(null);
+  const close = useCallback((focus = false) => {
+    // Commit an edit the pointer or Escape is dismissing: the input's blur
+    // handler runs before the panel unmounts, so the value is not silently lost.
+    const active = document.activeElement as HTMLElement | null;
+    if (active?.closest(".stitch-pop")) active.blur();
+    setAnchor(null);
+    if (focus) trigger.current?.focus();
+  }, []);
+  useDismiss(!!anchor, close, [trigger, ".stitch-pop"], { escape: false });
+  // the strip can scroll under the panel: follow the trigger instead of leaving
+  // the menu floating over a different control
+  useEffect(() => {
+    if (!anchor) return;
+    const scroller = trigger.current?.closest(".ctx-scroll");
+    if (!scroller) return;
+    const onScroll = () => {
+      if (trigger.current) setAnchor(trigger.current.getBoundingClientRect());
+    };
+    scroller.addEventListener("scroll", onScroll, { passive: true });
+    return () => scroller.removeEventListener("scroll", onScroll);
+  }, [anchor]);
+  const label = stitchTypeLabel(o.stitch.type);
+  const summary = stitchSummary(o.stitch);
+  return (
+    <>
+      <Btn
+        size="small"
+        className="ctx-options"
+        aria-haspopup="dialog"
+        aria-expanded={!!anchor}
+        aria-controls={anchor ? "stitch-options-pop" : undefined}
+        aria-label={`${label} options — ${summary}`}
+        title={`${label} options — ${
+          o.stitch.type === "fill"
+            ? "angle, row spacing and underlay"
+            : o.stitch.type === "satin"
+              ? o.paths.length === 1
+                ? "width, spacing, pull compensation and sewing direction"
+                : "thickness, spacing, pull compensation and sewing direction"
+              : "stitch length and passes"
+        }`}
+        onClick={(e) => {
+          trigger.current = e.currentTarget;
+          setAnchor(anchor ? null : e.currentTarget.getBoundingClientRect());
+        }}
+      >
+        <SlidersHorizontal size={13} />
+        <span className="ctx-options-sum">{summary}</span>
+        <ChevronDown size={11} />
+      </Btn>
+      {anchor && <StitchOptionsPopover o={o} label={label} anchor={anchor} onClose={close} />}
+    </>
+  );
+}
+
+function StitchOptionsPopover({ o, label, anchor, onClose }: { o: DesignObject; label: string; anchor: DOMRect; onClose: (focus?: boolean) => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const updateStitch = useStore((s) => s.updateStitch);
+  const st = o.stitch;
+  const [pos, setPos] = useState({ left: anchor.left, top: anchor.bottom + 4 });
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (el) setPos(stitchPopPos(el, anchor));
+  }, [anchor]);
+  // keep the panel beside its button when the window changes size under it. The
+  // timeout lets the browser settle the new layout before it is measured again.
+  useEffect(() => {
+    let timer = 0;
+    const place = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        const el = ref.current;
+        if (el) setPos(stitchPopPos(el, anchor));
+      }, 0);
+    };
+    window.addEventListener("resize", place);
+    window.visualViewport?.addEventListener("resize", place);
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(place) : null;
+    observer?.observe(document.documentElement);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("resize", place);
+      window.visualViewport?.removeEventListener("resize", place);
+      observer?.disconnect();
+    };
+  }, [anchor]);
+  useEffect(() => {
+    const first = ref.current?.querySelector<HTMLInputElement>("input") ?? ref.current?.querySelector<HTMLButtonElement>("button");
+    first?.focus({ preventScroll: true });
+  }, []);
+  // Escape closes the panel even if the focus has moved outside it, and must not
+  // reach the app shortcut that clears the selection.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      e.stopPropagation();
+      onClose(true);
+    };
+    document.addEventListener("keydown", onKey, true);
+    return () => document.removeEventListener("keydown", onKey, true);
+  }, [onClose]);
+  return createPortal(
+    <div
+      ref={ref}
+      id="stitch-options-pop"
+      className="popover stitch-pop"
+      role="dialog"
+      aria-label={`${label} options`}
+      style={{ left: `clamp(8px, ${pos.left}px, calc(100vw - 300px))`, top: pos.top }}
+      onKeyDown={(e) => {
+        if (e.key === "Tab") trapTab(e, ref.current);
+      }}
+    >
+      <div className="stitch-pop-head">
+        <span>{label} options</span>
+        <button className="icon-btn" aria-label="Close stitch options" title="Close (Esc)" onClick={() => onClose(true)}>
+          <X size={13} />
+        </button>
+      </div>
+      {st.type === "fill" && (
+        <>
+          <Row label="Fill angle" title="Direction of the stitch rows — changes how light reflects off the thread. Press [ or ] to nudge the angle">
+            <Num value={st.angle} onChange={(v) => updateStitch(o.id, { angle: normAngle(v) })} unit="°" step={5} digits={1} />
+          </Row>
+          <Row label="Row spacing" title="Distance between fill rows — smaller is denser and covers more fabric; larger is lighter">
+            <Num value={st.rowSpacing} onChange={(v) => updateStitch(o.id, { rowSpacing: v })} unit="mm" step={0.05} min={0.1} />
+          </Row>
+          <Row
+            label="Underlay"
+            title={
+              st.underlayAuto
+                ? "Underlay is automatic — foundation stitches chosen for this shape and fabric to prevent shifting"
+                : "Underlay — foundation stitches sewn first beneath the fill to steady the fabric"
+            }
+          >
+            <Toggle
+              on={!!(st.underlay || st.underlayAuto)}
+              onChange={(on) => updateStitch(o.id, on ? { underlay: true } : { underlay: false, underlayAuto: false })}
+            />
+          </Row>
+        </>
+      )}
+      {st.type === "satin" && (
+        <>
+          {(o.paths.length === 1 || st.multi) && (
+            <Row
+              label={st.multi ? "Thickness" : "Column width"}
+              title={
+                st.multi
+                  ? "Thickness of this satin border — the width of the column. Keep under ~8 mm so stitches don't snag. Press [ or ] to nudge it"
+                  : "Satin column width — keep under ~8 mm so stitches don't snag. Press [ or ] to nudge the width"
+              }
+            >
+              <Num value={st.width} onChange={(v) => updateStitch(o.id, { width: v })} unit="mm" step={0.2} min={0.5} max={12} />
+            </Row>
+          )}
+          <Row label="Spacing" title="Zig-zag spacing — smaller packs stitches tighter for fuller shine; larger is lighter">
+            <Num value={st.spacing} onChange={(v) => updateStitch(o.id, { spacing: v })} unit="mm" step={0.05} min={0.1} />
+          </Row>
+          <Row label="Pull compensation" title="Widens the column slightly so thread tension doesn't pull it narrower than drawn">
+            <Num value={st.pullComp} onChange={(v) => updateStitch(o.id, { pullComp: v })} unit="mm" step={0.05} />
+          </Row>
+          <Row label="Reverse direction" title="Stitch from the other end to shorten jump threads">
+            <Toggle on={!!st.reverse} onChange={(on) => updateStitch(o.id, { reverse: on })} />
+          </Row>
+        </>
+      )}
+      {st.type === "running" && (
+        <>
+          <Row label="Stitch length" title="Shorter follows tight curves smoothly; longer sews faster">
+            <Num value={st.length} onChange={(v) => updateStitch(o.id, { length: v })} unit="mm" step={0.1} min={0.5} max={6} />
+          </Row>
+          <Row label="Passes" title="Number of thread passes along the line">
+            <Seg
+              label="Running stitch passes"
+              value={st.beanRepeats >= 4 ? 4 : st.beanRepeats >= 2 ? 2 : 0}
+              options={[
+                [0, "Run", "Single running stitch — crisp, fine outline"],
+                [2, "Triple", "Triple stitch — three passes per step for a bold, hand-stitched look"],
+                [4, "Heavy", "Heavy stitch — five passes per step for an extra-bold line"],
+              ]}
+              onChange={(v) => updateStitch(o.id, { beanRepeats: v })}
+            />
+          </Row>
+        </>
+      )}
+    </div>,
+    document.body,
   );
 }
 

@@ -192,6 +192,12 @@
   border-bottom: 0;
 }
 
+/* The fixed Delete leaves the strip less room: the quick stitch menu keeps its
+   icon and caret but not the value summary, so it stays clear of the fade. */
+.moptions .ctx-options-sum {
+  display: none;
+}
+
 /* Keep both fill controls in view beside the fixed Delete at every phone
    width: a desktop context field is wider than its two- or three-character
    value needs, and the compact width also works at 320. */

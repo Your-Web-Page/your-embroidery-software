@@ -327,6 +327,7 @@ export function Seg<T extends string | number | boolean>({
           appearance={value === id ? "primary" : "subtle"}
           className={value === id ? "on" : ""}
           title={title}
+          aria-pressed={value === id}
           disabled={disabled}
           onClick={() => onChange(id)}
         >

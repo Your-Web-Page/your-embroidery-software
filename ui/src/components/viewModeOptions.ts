@@ -42,4 +42,3 @@ export const FINISHED_PIECE_HINT = "hides the jump threads you snip by hand and 
 
 export const finishedPieceTitle = (view: ViewMode): string =>
   `Finished piece (4) — ${view === "vector" ? "switch to Stitch or Realistic view to use it" : FINISHED_PIECE_HINT}`;
-

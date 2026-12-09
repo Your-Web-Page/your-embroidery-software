@@ -39,11 +39,17 @@ export function CloudDialog({ onClose }: { onClose: () => void }) {
   const projectsRef = useRef<CloudProject[] | null>(null);
   const [total, setTotal] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [opening, setOpening] = useState(false);
+  const transferStop = useRef<AbortController | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     projectsRef.current = projects;
   }, [projects]);
+
+  // Closing the dialog (its X, Escape or the window) cancels a transfer still waiting.
+  useEffect(() => () => transferStop.current?.abort(), []);
 
   /** A 401 clears the token in lib/cloud; the gate takes over. */
   const failed = useCallback((e: unknown) => {
@@ -118,34 +124,46 @@ export function CloudDialog({ onClose }: { onClose: () => void }) {
   const upload = async () => {
     const name = title.trim();
     if (!name) return;
+    const stop = new AbortController();
+    transferStop.current = stop;
+    setUploading(true);
     setBusy(true);
     setError(null);
     try {
-      const saved = await cloudUpload(name, projectBytes(doc), doc.name);
+      const saved = await cloudUpload(name, projectBytes(doc), doc.name, stop.signal);
       useStore.getState().toast(`Saved “${saved.title}” to Yes Cloud`, "success");
       await load();
     } catch (e) {
-      failed(e);
+      if (stop.signal.aborted) setError("Upload canceled. The design was not saved to Yes Cloud.");
+      else failed(e);
     } finally {
+      transferStop.current = null;
+      setUploading(false);
       setBusy(false);
     }
   };
 
   const open = async (p: CloudProject) => {
+    const stop = new AbortController();
+    transferStop.current = stop;
+    setOpening(true);
     setBusy(true);
     setError(null);
     try {
-      const opened = await openDocumentBytes(p.filename || `${p.title}.yes`, await cloudDownload(p));
-      if (!opened) {
-        setBusy(false);
-        return;
-      }
+      const bytes = await cloudDownload(p, stop.signal);
+      if (stop.signal.aborted) return;
+      const opened = await openDocumentBytes(p.filename || `${p.title}.yes`, bytes);
+      if (!opened) return;
       // its saved copy is where Save writes, and auto-save keeps it up to date
       cloudOpened(p);
       useStore.getState().toast(`Opened “${p.title}” from Yes Cloud`, "success");
       onClose();
     } catch (e) {
-      failed(e);
+      if (stop.signal.aborted) setError("Open canceled.");
+      else failed(e);
+    } finally {
+      transferStop.current = null;
+      setOpening(false);
       setBusy(false);
     }
   };
@@ -174,7 +192,19 @@ export function CloudDialog({ onClose }: { onClose: () => void }) {
         <>
           <span className="stat">{user ? `Connected to ${server.replace(/^https?:\/\//, "")}` : checking ? "Checking account…" : "Not signed in"}</span>
           <div className="spacer" />
-          <button className="btn" onClick={onClose} disabled={busy}>
+          {(uploading || opening) && (
+            <button className="btn" onClick={() => transferStop.current?.abort()}>
+              {uploading ? "Cancel upload" : "Cancel open"}
+            </button>
+          )}
+          <button
+            className="btn"
+            onClick={() => {
+              transferStop.current?.abort();
+              onClose();
+            }}
+            disabled={busy && !uploading && !opening}
+          >
             Close
           </button>
         </>

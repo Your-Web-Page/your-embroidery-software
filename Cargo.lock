@@ -5062,7 +5062,7 @@ dependencies = [
 
 [[package]]
 name = "yes-cli"
-version = "0.3.4"
+version = "0.3.6"
 dependencies = [
  "serde_json",
  "yes-core",
@@ -5070,7 +5070,7 @@ dependencies = [
 
 [[package]]
 name = "yes-core"
-version = "0.3.4"
+version = "0.3.6"
 dependencies = [
  "clipper2-rust",
  "image",
@@ -5085,7 +5085,7 @@ dependencies = [
 
 [[package]]
 name = "yes-desktop"
-version = "0.3.4"
+version = "0.3.6"
 dependencies = [
  "serde",
  "tauri",
@@ -5095,16 +5095,17 @@ dependencies = [
  "tauri-plugin-opener",
  "tauri-plugin-single-instance",
  "ureq",
+ "url",
  "yes-link",
 ]
 
 [[package]]
 name = "yes-formats"
-version = "0.3.4"
+version = "0.3.6"
 
 [[package]]
 name = "yes-link"
-version = "0.3.4"
+version = "0.3.6"
 dependencies = [
  "if-addrs",
  "serde",
@@ -5113,7 +5114,7 @@ dependencies = [
 
 [[package]]
 name = "yes-wasm"
-version = "0.3.4"
+version = "0.3.6"
 dependencies = [
  "js-sys",
  "serde",

@@ -19,8 +19,10 @@ static APP: std::sync::OnceLock<tauri::AppHandle> = std::sync::OnceLock::new();
 /// opens and asks. Returns where the downloaded file was kept.
 #[tauri::command]
 async fn install_update(url: String) -> Result<String, String> {
-    if !url.starts_with("https://") && !url.starts_with("http://127.0.0.1") && !url.starts_with("http://localhost") {
-        return Err("An update comes from the app's server over https.".into());
+    // https anywhere; a self-hosted Yes on this computer or the workshop's own
+    // network may be plain http (there is no certificate to have there)
+    if !updater::update_url_allowed(&url) {
+        return Err("An update comes from the app's server over https or from this workshop's network.".into());
     }
     tauri::async_runtime::spawn_blocking(move || updater::install(&url)).await.map_err(|e| format!("the update stopped: {e}"))?
 }

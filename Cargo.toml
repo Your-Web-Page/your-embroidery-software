@@ -4,7 +4,7 @@ members = ["crates/yes-core", "crates/yes-formats", "crates/yes-wasm", "crates/y
 default-members = ["crates/yes-core", "crates/yes-cli"]
 
 [workspace.package]
-version = "0.3.4"
+version = "0.3.6"
 edition = "2021"
 license = "GPL-3.0-or-later"
 repository = "https://github.com/Your-Web-Page/your-embroidery-software"

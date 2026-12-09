@@ -341,7 +341,7 @@ export function RepeatDialog({ onClose }: { onClose: () => void }) {
 
 /** Remembered settings of the outline dialog. */
 const OUTLINE_KEY = "yes.outline";
-interface OutlineSettings {
+export interface OutlineSettings {
   kind: OutlineKind;
   offset: number;
   width: number;
@@ -354,6 +354,18 @@ const loadOutline = (): OutlineSettings => {
   return loadMerged(OUTLINE_KEY, OUTLINE_DEFAULTS);
 };
 
+/** The starting point of the Thickness command: a satin border on the shape's own edge. */
+export const THICKNESS_PRESET: Partial<OutlineSettings> = { kind: "satin", offset: 0, width: 3, relief: "flat", bridge: 0, outerOnly: false };
+
+/** A preset for the next Outlines & offsets dialog (the Thickness command uses a satin border on the edge). */
+let pendingOutline: Partial<OutlineSettings> | null = null;
+
+/** Open Outlines & offsets with a starting point, such as a satin border for the Thickness command. */
+export function openOutline(preset: Partial<OutlineSettings>): void {
+  pendingOutline = { ...preset };
+  useStore.getState().setDialog("outline");
+}
+
 /**
  * Outlines & offsets: a running, triple or satin outline, a
  * backing fill or an appliqué around the selection — previewed live with its
@@ -365,12 +377,17 @@ export function OutlineDialog({ onClose }: { onClose: () => void }) {
   const [orig] = useState(() => useStore.getState().doc);
   const [ids] = useState(() => useStore.getState().selection.filter((id) => orig.objects.some((o) => o.id === id && o.visible)));
   const firstThread = orig.objects.find((o) => ids.includes(o.id))?.thread ?? orig.threads[0]?.id ?? "";
-  const [o, setO] = useState(loadOutline);
+  const [o, setO] = useState<OutlineSettings>(() => ({ ...loadOutline(), ...(pendingOutline ?? {}) }));
   const [thread, setThread] = useState(firstThread);
   const [behind, setBehind] = useState(o.kind === "fill" || o.kind === "applique");
   const [preview, setPreview] = useState<DesignObject | null>(null);
   const [busy, setBusy] = useState(false);
   const created = useRef(false);
+  const creating = useRef(false);
+  const stopPreview = useRef(false);
+  useEffect(() => {
+    pendingOutline = null;
+  }, []);
   const set = (p: Partial<OutlineSettings>) =>
     setO((v) => {
       const next = { ...v, ...p };
@@ -385,7 +402,7 @@ export function OutlineDialog({ onClose }: { onClose: () => void }) {
     let live = true;
     const t = setTimeout(async () => {
       const obj = await outlineObject(orig, ids, opt);
-      if (!live) return;
+      if (!live || stopPreview.current) return;
       setPreview(obj);
       useStore.getState().liveUpdate(() => (obj ? withOutline(orig, ids, obj, behind) : orig));
     }, 120);
@@ -405,11 +422,19 @@ export function OutlineDialog({ onClose }: { onClose: () => void }) {
   );
 
   const create = async () => {
+    if (creating.current) return;
+    creating.current = true;
+    // a preview still in flight must not paint over the committed outline
+    stopPreview.current = true;
     setBusy(true);
     try {
-      const obj = preview ?? (await outlineObject(orig, ids, opt));
+      // always build from the settings on screen: the live preview lags behind a
+      // field that was just changed, and Create must not commit the old width
+      const obj = await outlineObject(orig, ids, opt);
       if (!obj) {
         useStore.getState().toast("Nothing to outline", "error");
+        creating.current = false;
+        stopPreview.current = false;
         setBusy(false);
         return;
       }
@@ -422,6 +447,8 @@ export function OutlineDialog({ onClose }: { onClose: () => void }) {
       onClose();
     } catch (e) {
       useStore.getState().toast(String((e as Error).message ?? e), "error");
+      creating.current = false;
+      stopPreview.current = false;
       setBusy(false);
     }
   };
@@ -479,11 +506,20 @@ export function OutlineDialog({ onClose }: { onClose: () => void }) {
       </Row>
       {(o.kind === "satin" || o.kind === "applique") && (
         <Row
-          label={o.kind === "satin" ? "Width" : "Cover width"}
-          title={o.kind === "satin" ? "Width of the satin border column" : "Width of the satin cover border that seals the appliqué fabric edge"}
+          label={o.kind === "satin" ? "Thickness" : "Cover width"}
+          title={
+            o.kind === "satin"
+              ? "Thickness of the satin border — the width of the column"
+              : "Width of the satin cover border that seals the appliqué fabric edge"
+          }
         >
           <Num value={o.width} unit="mm" step={0.1} min={0.5} max={12} onChange={(v) => set({ width: v })} />
         </Row>
+      )}
+      {o.kind === "satin" && (
+        <p className="hint" style={{ margin: "2px 0 6px" }}>
+          Thickness is the width of the satin border. Offset 0 puts it on the shape's edge; a positive value moves it outside.
+        </p>
       )}
       {o.kind === "satin" && (
         <Row label="Relief" title="Flat on the fabric; Raised, built up from inner layers under the border; or Raised over foam, sewn over a foam sheet">

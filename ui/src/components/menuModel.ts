@@ -24,6 +24,7 @@ import {
   ArrowRightLeft,
   Blend,
   ClipboardPaste,
+  Cloud,
   Combine,
   Copy,
   CopyPlus,
@@ -159,6 +160,7 @@ import { setSmartEditOpeningTool } from "./SmartEditDialog";
 import { openRoute } from "./RouteDialog";
 import { runCutwork } from "./CutworkPanel";
 import { EFFECTS, lineAsFillGuide, openEffect, pathCommand, simplifySelectionForStitching } from "./ShapeEffects";
+import { openOutline, THICKNESS_PRESET } from "./ArrangeTools";
 import { chooseThreadList } from "./ThreadListDialog";
 import { lastChart } from "./ThreadPicker";
 import { OBJECT_STEPS, ORDER_STEPS, SCOPE_STEPS, type OptimizeStep } from "../lib/optimizeSteps";
@@ -262,6 +264,8 @@ export function buildMenus(): Record<string, MenuItem[]> {
   const hasSel = s.selection.length > 0;
   const many = s.selection.length > 1;
   const selected = s.doc.objects.filter((o) => s.selection.includes(o.id));
+  // a satin border is already the thick edge: make it thicker in its stitch options
+  const onlyBorders = selected.length > 0 && selected.every((o) => o.stitch.type === "satin" && o.stitch.multi);
   const anyLocked = selected.some((o) => o.locked);
   const selObj = selected[0];
   const oneFill = s.selection.length === 1 && selObj?.stitch.type === "fill";
@@ -321,6 +325,12 @@ export function buildMenus(): Record<string, MenuItem[]> {
       "-",
       { label: "Save", kbd: `${mod}S`, run: () => saveDocument(), hint: "Save the current editable .yes project" },
       { label: "Save as…", kbd: `${mod}⇧S`, run: () => saveDocument(true), hint: "Save a copy under a new file name" },
+      {
+        label: "Yes Cloud…",
+        icon: Cloud,
+        run: () => s.setDialog("cloud"),
+        hint: "Save this design to your account, open a design saved there, or sign out",
+      },
       "-",
       {
         label: "Export embroidery…",
@@ -764,6 +774,14 @@ export function buildMenus(): Record<string, MenuItem[]> {
         icon: Tag,
         run: () => s.setDialog("monogram"),
         hint: "Add one to three editable initials in a classic layout with an ornament frame",
+      },
+      {
+        label: "Thickness (satin border)…",
+        icon: PatchBorder,
+        run: () => openOutline(THICKNESS_PRESET),
+        disabled: !hasSel || onlyBorders,
+        disabledHint: hasSel ? "The selection is already a satin border — change Thickness in its stitch options" : "Select one or more shapes first",
+        hint: "Make the selected shapes thicker with a satin border on their edge — set the thickness, offset and relief in the dialog",
       },
       {
         label: "Border & frame…",

@@ -97,7 +97,7 @@ Set these under **Settings ▸ Secrets and variables ▸ Actions**:
 
 The key, not an account, does the upload: set `API_KEY` (any long random string, `openssl rand -base64 32`) in the server's environment, and the same value as the `YES_API_KEY` secret. The key may only publish, change and delete builds; it cannot sign in to the panel or read anyone's designs. Without `API_KEY` on the server, or without these two, the publish step says so and skips: the release is on GitHub, and the builds are uploaded by hand in the admin panel instead.
 
-The publish step signs in like the panel (`POST /payload/users/login` with the account's token) and posts each build to `/payload/admin/releases` with `Accept: application/json`. The version comes from the release tag and the platform from the file, so the file's name is all the step has to get right.
+The publish step posts each build to `/payload/admin/releases` with `Authorization: Bearer $YES_API_KEY` and `Accept: application/json`. The version comes from the release tag and the platform from the file, so the file's name is all the step has to get right. It waits for the deployed server to answer and retries while the container restarts. A refused key fails the step with a message: the server's `API_KEY` and the `YES_API_KEY` secret must be the same value.
 
 ### Manual upload
 

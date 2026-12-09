@@ -480,6 +480,27 @@ jobs:
           name: yes-android
           path: android
 
+      # Dokploy answers when it starts deploying, not when the new image is
+      # serving: wait for the server, or the upload reaches the old container.
+      - name: Wait for the deployed server
+        if: env.PUBLISHING == '1'
+        env:
+          YES_SERVER_URL: ${{ vars.YES_SERVER_URL }}
+        run: |
+          set -euo pipefail
+          server=$(node -e 'console.log(process.env.YES_SERVER_URL.replace(/\/+$/, "").replace(/\/payload$/, ""))')
+          for attempt in $(seq 1 60); do
+            answer=$(curl -fsS --max-time 10 "$server/api/health" || true)
+            if printf '%s' "$answer" | grep -q '"cloud":true'; then
+              echo "The server answers: $answer"
+              exit 0
+            fi
+            echo "Waiting for $server to answer (attempt $attempt/60)…"
+            sleep 5
+          done
+          echo "::error::$server did not answer within five minutes. The image may still be deploying; the build is on GitHub and can be uploaded in the admin panel."
+          exit 1
+
       - name: Upload the Windows build, then the Android build
         if: env.PUBLISHING == '1'
         env:
@@ -495,12 +516,28 @@ jobs:
             platform=windows
             case "$build" in *.apk) platform=android ;; esac
             echo "Publishing $build as $platform $version"
-            curl -sS --fail-with-body "$server/payload/admin/releases" \
-              -H "Authorization: Bearer $YES_API_KEY" \
-              -F "file=@$build" \
-              -F "version=$version" \
-              -F "platform=$platform" \
-              -F "notes=$notes" \
-              -o /dev/null -w "  server answered %{http_code}\n"
+            published=0
+            for attempt in $(seq 1 24); do
+              code=$(curl -sS --max-time 600 -o answer.json -w '%{http_code}' "$server/payload/admin/releases" \
+                -H "Authorization: Bearer $YES_API_KEY" \
+                -H "Accept: application/json" \
+                -F "file=@$build" \
+                --form-string "version=$version" \
+                --form-string "platform=$platform" \
+                --form-string "notes=$notes" || true)
+              case "$code" in
+                200) echo "  published: $(cat answer.json)"; published=1; break ;;
+                401 | 403)
+                  echo "::error::The server refused YES_API_KEY ($code): $(cat answer.json). Put the same value in the server's API_KEY and in the YES_API_KEY secret, then deploy again."
+                  exit 1
+                  ;;
+                *) echo "  attempt $attempt answered $code: $(head -c 300 answer.json 2>/dev/null || true); retrying in 5 s" ;;
+              esac
+              sleep 5
+            done
+            if [ "$published" != 1 ]; then
+              echo "::error::$build was not published after 24 attempts. The build is on GitHub; upload it in the admin panel."
+              exit 1
+            fi
           done
           echo "Devices are offered $version on their next start."

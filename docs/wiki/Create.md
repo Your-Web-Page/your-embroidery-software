@@ -33,13 +33,27 @@ The letters remain parametric lettering: double-click them on the canvas to edit
 
 - **Shape** is **Rectangle**, which follows the selection's bounding box, or **Oval**.
 - **Margin** is the gap between the selection and the inside edge of the frame.
-- **Width** is the satin column width or the weight of a decorative line. **Geometric** calls it **Weight**.
+- **Width** is the satin column width or the weight of a decorative line. **Geometric** calls it **Weight**. This frame is around the whole design; for a thick border that follows one shape, use **Thickness** (see [Make a shape thicker](#make-a-shape-thicker)).
 - A satin frame has **Relief**: **Flat**, **Raised** from inner layers, or **Raised over foam**. Raised needs enough width to build the layers.
 - **Wreath** and **Scalloped** set how many **Leaves** or **Scallops** repeat around the frame.
 - **Corner ornaments** adds small stitched flowers at the corners of a rectangle, or compass points on an oval.
 - **Thread** chooses the frame colour; a new border thread is added when the design has none.
 
 Margins, width and ornaments all count toward the finished dimensions. Raise the margin or lower the width when the frame is tight against the hoop.
+
+## Make a shape thicker
+
+A shape can have a thick stitched edge. The edge is an ordinary satin border, so you can change it at any time.
+
+1. Draw a shape with the **Shape** tool. The new shape is selected when you release, and the Select tool is active. Or select a shape that is already in the design.
+2. Click **Thickness** in the bar above the canvas. You can also choose **Create ▸ Thickness (satin border)…**. **Path ▸ Outlines & offsets…** opens the same dialog with your last settings, and also makes runs, backing fills and appliqué.
+3. Set **Thickness**. This is the width of the satin border. **Offset** 0 puts the border on the shape's edge. A positive value moves the border outside the shape.
+4. Choose **Relief** for a flat border, a raised border from inner layers, or a border sewn over foam.
+5. Click **Create**. The new border is selected.
+
+To make the border thicker later, select it and change **Thickness** in its stitch options. The border is a normal satin, so its colour, spacing, underlay and 3D settings are there too.
+
+A border under 1 mm is too narrow for a clean satin. For a thin line, choose **Triple run** in Outlines & offsets. For a wide edge, keep the satin at 8 mm or less so long stitches do not snag.
 
 ## Quilting designer…
 

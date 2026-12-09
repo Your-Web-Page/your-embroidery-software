@@ -1,0 +1,33 @@
+# Changelog
+
+What changed in each build of Your Embroidery Software. Move the entries under
+`[Unreleased]` to a new version heading when you bump `version` in
+`src-tauri/tauri.conf.json`: the CI reads them for the GitHub release and the
+in-app update notes.
+
+## [Unreleased]
+
+### Added
+
+- **Thickness** adds a thick satin border to a shape. Select a shape and click **Thickness** in the bar above the canvas, or choose **Create ▸ Thickness (satin border)…**. The Outlines & offsets dialog opens with a satin border on the shape's edge, and **Thickness** sets the width. After **Create**, the border is selected; change **Thickness** in its stitch options to make it thicker or thinner.
+- A new shape is selected and the Select tool is active when you finish drawing it, so its stitch type and **Thickness** are ready in the bar above the canvas.
+- A satin border with several paths now shows a **Thickness** slider. Before, only a single-path satin could change its width.
+
+### Fixed
+
+- **File ▸ Yes Cloud…** opens the cloud dialog again. Before, the command was missing from the menus and the dialog was never shown, so a design could not be saved to Yes Cloud by hand. The editor's automatic cloud save was not affected.
+- A Windows update no longer deletes the old build before the new one is in place. The old build is now moved aside, the new build takes its place, and a helper starts it after Yes closes. If a step fails, the old build is put back and Yes stays open with the reason.
+- A Windows update refuses a download that is not a Windows program (for example a sign-in web page from a proxy), so it cannot replace Yes with the wrong file.
+- Updates from a Yes server on the workshop's own network work over plain http. A public server still needs https.
+- Publishing a release with `API_KEY` waits for the deployed server and retries while the container restarts. A wrong key fails with a message that names both values to compare.
+- Yes Cloud requests give up instead of hanging when the server does not answer: account and list requests after 15 seconds, a design upload or download after 10 minutes. A slow upload or open can be canceled from the cloud dialog, and Save/Open of a folder file gives up after 5 minutes.
+- The admin panel's design Download and build Delete now work. Before, Download asked for a sign-in token the panel does not send, and Delete posted to a path the server did not read.
+- A Windows update keeps the old build until the new one is seen to run. If the new build will not start, the old build is put back and opened.
+- An update address that hides its real host, or a download larger than 1 GB, is refused.
+- The server's `API_KEY` can only publish, change and delete app builds. It can no longer change accounts or saved designs.
+- Reformatted the files that failed the Prettier check and fixed two lints, so `npm test` passes again.
+
+## [0.3.5] - 2026-12-08
+
+- The editor opens behind a Yes Cloud account, with saved designs and settings that follow the account to another computer.
+- Yes updates itself from the server's app releases (Windows and Android).

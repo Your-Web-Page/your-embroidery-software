@@ -351,7 +351,9 @@ check(blockAtRecord(multi, 4) === 1 && blockAtRecord(multi, 7) === 2, "a record 
 
 const movedBlocks = moveBlock(multi, 0, 2);
 check(
-  blocksOf(movedBlocks).map((b) => b.thread.id).join(",") === "blue,green,red" && blocksOf(movedBlocks).every((b) => b.stitches === 2),
+  blocksOf(movedBlocks)
+    .map((b) => b.thread.id)
+    .join(",") === "blue,green,red" && blocksOf(movedBlocks).every((b) => b.stitches === 2),
   "moving a block reorders the sewing sequence and its threads",
 );
 const mergedBlock = mergeBlock(multi, 1);
@@ -359,7 +361,13 @@ check(blocksOf(mergedBlock).length === 2 && blocksOf(mergedBlock)[0].stitches ==
 const copiedBlock = duplicateBlock(multi, 1);
 check(blocksOf(copiedBlock).length === 4 && blocksOf(copiedBlock)[2].thread.id === "blue", "duplicating a block repeats its thread");
 const cutBlock = deleteBlock(multi, 1);
-check(blocksOf(cutBlock).length === 2 && blocksOf(cutBlock).map((b) => b.thread.id).join(",") === "red,green", "deleting a block removes its records and thread");
+check(
+  blocksOf(cutBlock).length === 2 &&
+    blocksOf(cutBlock)
+      .map((b) => b.thread.id)
+      .join(",") === "red,green",
+  "deleting a block removes its records and thread",
+);
 check(blocksOf(deleteBlock(multi, 0)).length === 2, "the first block can be deleted when others remain");
 
 const r2 = pattern([
@@ -384,12 +392,36 @@ const left = alignRange(alignable, 1, 3, "left");
 check(near(left.stitches[1].x, 0) && near(left.stitches[2].x, 10), "align a range to the design's left edge");
 const top = alignRange(alignable, 1, 3, "top");
 check(near(top.stitches[1].y, 0) && near(top.stitches[2].y, 10), "align a range to the design's top edge");
-const snapped = snapRange(pattern([[1.2, 2.7], [3, 4]]), 0, 2, 0.5);
+const snapped = snapRange(
+  pattern([
+    [1.2, 2.7],
+    [3, 4],
+  ]),
+  0,
+  2,
+  0.5,
+);
 check(near(snapped.pattern.stitches[0].x, 1) && near(snapped.pattern.stitches[0].y, 2.5) && snapped.snapped === 1, "snap a range to a millimetre grid");
 
-const reversed = reverseRange(pattern([[0, 0], [2, 0], [4, 0]]), 0, 3);
+const reversed = reverseRange(
+  pattern([
+    [0, 0],
+    [2, 0],
+    [4, 0],
+  ]),
+  0,
+  3,
+);
 check(near(reversed.pattern.stitches[0].x, 4) && near(reversed.pattern.stitches[2].x, 0) && reversed.reversed === 2, "reverse a range's sewing direction");
-const respaced = respaceRange(pattern([[0, 0], [10, 0]]), 0, 2, 2.5);
+const respaced = respaceRange(
+  pattern([
+    [0, 0],
+    [10, 0],
+  ]),
+  0,
+  2,
+  2.5,
+);
 check(respaced.changed === 1 && respaced.after === 5 && near(respaced.pattern.stitches[4].x, 10), "re-space a range at an even stitch length");
 
 check(
@@ -407,12 +439,37 @@ check(
   "deleting a record shifts or shrinks the selected range",
 );
 
-const arrayed = arrayRange(pattern([[0, 0], [5, 0]]), 0, 2, { cols: 2, rows: 2, gapX: 2, gapY: 3 });
+const arrayed = arrayRange(
+  pattern([
+    [0, 0],
+    [5, 0],
+  ]),
+  0,
+  2,
+  { cols: 2, rows: 2, gapX: 2, gapY: 3 },
+);
 check(arrayed.copies === 3 && arrayed.pattern.stitches.some((s) => near(s.x, 7) && near(s.y, 0)), "repeat a range across a grid");
-check(arrayed.pattern.stitches.some((s) => near(s.x, 12) && near(s.y, 3)), "array copies keep the range's shape");
-const arrayAll = arrayRange(pattern([[0, 0], [5, 0]]), 0, 3, { cols: 2, rows: 1 });
-check(arrayAll.copies === 1 && arrayAll.pattern.stitches.filter((s) => s.flags & FLAG.END).length === 1, "repeating a range that includes the end keeps one end record");
-check(arrayAll.pattern.stitches.some((s) => near(s.x, 10)), "a full-range repeat still copies its stitches");
+check(
+  arrayed.pattern.stitches.some((s) => near(s.x, 12) && near(s.y, 3)),
+  "array copies keep the range's shape",
+);
+const arrayAll = arrayRange(
+  pattern([
+    [0, 0],
+    [5, 0],
+  ]),
+  0,
+  3,
+  { cols: 2, rows: 1 },
+);
+check(
+  arrayAll.copies === 1 && arrayAll.pattern.stitches.filter((s) => s.flags & FLAG.END).length === 1,
+  "repeating a range that includes the end keeps one end record",
+);
+check(
+  arrayAll.pattern.stitches.some((s) => near(s.x, 10)),
+  "a full-range repeat still copies its stitches",
+);
 
 const basted = addBastingBox(
   pattern([
@@ -422,7 +479,10 @@ const basted = addBastingBox(
   { margin: 5, stitchLength: 3 },
 );
 check(basted.added > 8 && near(bounds(basted.pattern)!.w, 20) && near(bounds(basted.pattern)!.h, 20), "basting surrounds the design at its margin");
-check(basted.pattern.stitches.some((s) => s.flags === FLAG.TRIM), "basting cuts in and out");
+check(
+  basted.pattern.stitches.some((s) => s.flags === FLAG.TRIM),
+  "basting cuts in and out",
+);
 
 const cleaned = cleanJumps(
   {
@@ -473,7 +533,10 @@ check(deduped.removed === 1, "zero-length jumps are removed");
 
 const hist = stitchHistogram(multi, 1);
 check(hist.count === 3 && near(hist.mean, 2) && near(hist.median, 2) && near(hist.longest, 2), "stitch histogram measures penetration runs");
-check(hist.bins.some((b) => b.count === 3), "stitch histogram bins the lengths");
+check(
+  hist.bins.some((b) => b.count === 3),
+  "stitch histogram bins the lengths",
+);
 
 check(searchRecords(multi, "#3").join(",") === "3", "search by record number");
 check(searchRecords(multi, "kind:colour").join(",") === "2,5", "search by record kind");

@@ -277,7 +277,7 @@ export function ShapeToolBar() {
         Corners
         <Num value={o.radius} min={0} max={50} step={0.5} unit="mm" onChange={(v) => up({ radius: Math.max(0, v) })} />
       </label>
-      <HelpLine text="Drag to draw · Hold Shift for a square or regular shape · Round corners later with Edit nodes (A) or Path ▸ Effects" />
+      <HelpLine text="Drag to draw · Hold Shift for a square or regular shape · The new shape is selected when you release · Round corners later with Edit nodes (A) or Path ▸ Effects" />
       {picking && <ShapePickerDialog value={o.kind} onPick={(kind) => up({ kind })} onClose={() => setPicking(false)} />}
     </div>
   );
