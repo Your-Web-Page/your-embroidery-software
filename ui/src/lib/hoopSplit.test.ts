@@ -4,6 +4,7 @@
 import type { DesignObject, StitchDocument } from "../types";
 import { objectBounds } from "./geometry";
 import { gridFor, sectionName, splitForHoops, wholeCrossingSeams } from "./hoopSplit";
+import { registrationMarks } from "./registration";
 
 let failed = 0;
 const check = (ok: boolean, msg: string) => {
@@ -74,6 +75,11 @@ check(r.gap === 35, `the sections move 35 mm apart (${r.gap})`);
 check(wholeCrossingSeams(doc, 2, 2) === 1, `the dialog warns about the one shape that stays whole across a seam (${wholeCrossingSeams(doc, 2, 2)})`);
 const crosses = r.doc.objects.filter((x) => x.name === "Registration cross");
 check(crosses.length === 16 && crosses.every((x) => x.thread === "t0"), "every cross uses the section's first thread");
+// the editor's screen marks: one per cross, at its centre
+const marks = registrationMarks(r.doc);
+check(marks.length === 16, `one screen mark per cross (${marks.length})`);
+check(marks[0]?.at[0] === 45 && marks[0]?.at[1] === 60 && marks[0]?.size === 5, "the first mark sits at the first cross");
+check(registrationMarks({ objects: [] }).length === 0, "no objects: no screen marks");
 // a small gap is raised so the two crosses of a seam keep a clear space between their tips
 const tight = splitForHoops(doc, { cols: 2, rows: 2, marks: true, markSize: 5, gap: 12 })!;
 check(tight.gap === 35, `a 12 mm gap becomes 35 mm with 5 mm crosses (${tight.gap})`);

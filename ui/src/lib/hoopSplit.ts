@@ -9,7 +9,8 @@
 // falls in — a satin cut in two would lose its rails, so those are reported
 // and cut by hand with the cutter where they straddle a seam.
 
-import { REGISTRATION_CROSS, type DesignObject, type StitchDocument, type Vec2 } from "../types";
+import type { DesignObject, StitchDocument, Vec2 } from "../types";
+import { REGISTRATION_CROSS } from "./registration";
 import { cutFills } from "./cut";
 import { boxCentre, defaultRunning, objectBounds, transformObject, unionBoxes, uid, type Box } from "./geometry";
 import { layerSetOf } from "./fillLayers";
@@ -18,9 +19,9 @@ import { pruneGroups } from "./layerRows";
 /** The most seams each way (a 12 × 12 grid). */
 const MAX_GRID = 12;
 /** How far a cross's inner tip sits from the section's edge, mm. */
-export const MARK_AWAY = 5;
+const MARK_AWAY = 5;
 /** Clear space between the two crosses of a seam, mm. */
-export const MARK_SPACE = 5;
+const MARK_SPACE = 5;
 
 const clampSize = (v: number) => Math.max(1, Math.min(50, v));
 
@@ -29,6 +30,11 @@ export const crossReach = (markSize: number) => MARK_AWAY + 2 * clampSize(markSi
 
 /** The smallest gap that keeps both crosses off the artwork and apart, mm. */
 export const gapMinimum = (markSize: number) => 2 * crossReach(markSize) + MARK_SPACE;
+
+/** One section's size, mm. */
+export function sectionFootprint(box: Box, cols: number, rows: number): { w: number; h: number } {
+  return { w: box.w / cols, h: box.h / rows };
+}
 
 export interface HoopSplitOptions {
   /** Sections across and down. */
@@ -42,7 +48,8 @@ export interface HoopSplitOptions {
   gap?: number;
 }
 
-export const DEFAULT_HOOP_SPLIT: HoopSplitOptions = { cols: 2, rows: 2, marks: true, markSize: 5, gap: 35 };
+export const DEFAULT_HOOP_GAP = 35;
+export const DEFAULT_HOOP_SPLIT: HoopSplitOptions = { cols: 2, rows: 2, marks: true, markSize: 5, gap: DEFAULT_HOOP_GAP };
 
 export interface HoopSection {
   /** "Hoop 2 · bottom left". */
@@ -79,22 +86,34 @@ export function gridFor(b: Box, hoop: { width: number; height: number }, margin 
   return { cols: fit(b.w, hoop.width), rows: fit(b.h, hoop.height) };
 }
 
+interface SeamGrid {
+  box: Box;
+  cellW: number;
+  cellH: number;
+  xs: number[];
+  ys: number[];
+}
+
+/** The design's box and its seam lines for a cols × rows split. */
+function seamGrid(doc: StitchDocument, cols: number, rows: number): SeamGrid | null {
+  const box = unionBoxes(doc.objects.filter((x) => x.visible).map(objectBounds));
+  if (!box) return null;
+  const xs = Array.from({ length: cols - 1 }, (_, i) => box.x + (box.w * (i + 1)) / cols);
+  const ys = Array.from({ length: rows - 1 }, (_, i) => box.y + (box.h * (i + 1)) / rows);
+  const { w: cellW, h: cellH } = sectionFootprint(box, cols, rows);
+  return { box, cellW, cellH, xs, ys };
+}
+
 /**
  * Visible shapes the split keeps whole that cross a seam, for the dialog's
  * warning: a satin, a line or a locked fill cannot be cut at the seam, so it
  * would sew across the gap between two sections.
  */
 export function wholeCrossingSeams(doc: StitchDocument, cols: number, rows: number): number {
-  const across = clampInt(cols);
-  const down = clampInt(rows);
-  const b = unionBoxes(doc.objects.filter((x) => x.visible).map(objectBounds));
-  if (!b) return 0;
-  const xs = Array.from({ length: across - 1 }, (_, i) => b.x + (b.w * (i + 1)) / across);
-  const ys = Array.from({ length: down - 1 }, (_, i) => b.y + (b.h * (i + 1)) / down);
-  return doc.objects.filter(
-    (x) =>
-      x.visible && (x.locked || x.stitch.type !== "fill") && (xs.some((s) => crossesSeam(x, [s, 0], [s, 0])) || ys.some((s) => crossesSeam(x, [0, s], [0, s]))),
-  ).length;
+  const grid = seamGrid(doc, clampInt(cols), clampInt(rows));
+  if (!grid) return 0;
+  const { xs, ys } = grid;
+  return doc.objects.filter((x) => x.visible && (x.locked || x.stitch.type !== "fill") && crossesAnySeam(x, xs, ys)).length;
 }
 
 /** "Hoop 3 · top right": where a section sits in the design. */
@@ -130,6 +149,10 @@ function crossesSeam(o: DesignObject, a: Vec2, c: Vec2): boolean {
   return a[0] === c[0] ? b.x < a[0] - 1e-6 && b.x + b.w > a[0] + 1e-6 : b.y < a[1] - 1e-6 && b.y + b.h > a[1] + 1e-6;
 }
 
+/** Does the object cross any of the grid's seam lines? */
+const crossesAnySeam = (o: DesignObject, xs: number[], ys: number[]) =>
+  xs.some((s) => crossesSeam(o, [s, 0], [s, 0])) || ys.some((s) => crossesSeam(o, [0, s], [0, s]));
+
 /** The cut piece's name without the " a"/" b" halves piled up by each seam. */
 const baseName = (name: string) => name.replace(/( [ab])+$/, "");
 
@@ -141,11 +164,9 @@ export function splitForHoops(doc: StitchDocument, o: HoopSplitOptions): HoopSpl
   const cols = clampInt(o.cols);
   const rows = clampInt(o.rows);
   if (cols === 1 && rows === 1) return null;
-  const b = unionBoxes(doc.objects.filter((x) => x.visible).map(objectBounds));
-  if (!b || b.w < 1e-6 || b.h < 1e-6) return null;
-
-  const xs = Array.from({ length: cols - 1 }, (_, i) => b.x + (b.w * (i + 1)) / cols);
-  const ys = Array.from({ length: rows - 1 }, (_, i) => b.y + (b.h * (i + 1)) / rows);
+  const grid = seamGrid(doc, cols, rows);
+  if (!grid || grid.box.w < 1e-6 || grid.box.h < 1e-6) return null;
+  const { box: b, cellW, cellH, xs, ys } = grid;
   const pad = 10 + Math.max(b.w, b.h); // past the design, so each seam meets every edge it crosses
 
   // fills are cut seam by seam, so each piece is cut by every line that crosses it
@@ -179,13 +200,9 @@ export function splitForHoops(doc: StitchDocument, o: HoopSplitOptions): HoopSpl
   const cut = dividedSets.size;
 
   // what still crosses a seam: shapes that were not cut
-  const whole = out.objects.filter(
-    (x) => x.visible && (xs.some((s) => crossesSeam(x, [s, 0], [s, 0])) || ys.some((s) => crossesSeam(x, [0, s], [0, s]))),
-  ).length;
+  const whole = out.objects.filter((x) => x.visible && crossesAnySeam(x, xs, ys)).length;
 
   // which section an object belongs to: the one its middle falls in
-  const cellW = b.w / cols;
-  const cellH = b.h / rows;
   const homeOf = (x: DesignObject) => {
     const bb = objectBounds(x);
     const c = bb ? boxCentre(bb) : [b.x, b.y];
@@ -198,7 +215,7 @@ export function splitForHoops(doc: StitchDocument, o: HoopSplitOptions): HoopSpl
   // moves by the gap only — the cell position is already in the objects — so a
   // gap of `gap` mm opens between neighbours
   const size = clampSize(o.markSize);
-  const wanted = Math.max(0, Math.min(400, o.gap ?? DEFAULT_HOOP_SPLIT.gap!));
+  const wanted = Math.max(0, Math.min(400, o.gap ?? DEFAULT_HOOP_GAP));
   // the gap holds both crosses with a clear space between them and off the art
   const gap = o.marks ? Math.max(wanted, gapMinimum(size)) : wanted;
   const home: [number, number][] = Array.from({ length: cols * rows }, (_, k) => [(k % cols) * gap, Math.floor(k / cols) * gap]);

@@ -1,7 +1,8 @@
 import { objectBoundsCached, objectOutline, objectPath, pathsToPath2D, shade, unionBoxes, type Box } from "../lib/geometry";
 import type { DensityField, DesignObject, NodeRef, PlanData, ReferenceImage, StitchDocument, SubPath, ThreadWeight, Vec2, ViewMode } from "../types";
 import { referenceBitmap, referencesLoaded, refCorners, refRotateKnob } from "../lib/references";
-import { FLAG, REGISTRATION_CROSS } from "../types";
+import { FLAG } from "../types";
+import { REGISTRATION_MARK, type RegistrationMark } from "../lib/registration";
 import type { View } from "../store";
 import { hoopRadius, threadWidth } from "../lib/materials";
 import { paintInteractive, paintUnderlays, type InteractiveOverlay } from "./interactive";
@@ -131,6 +132,8 @@ export interface RenderInput {
   glStitches?: boolean;
   /** Handles, satin drafting, cutter, troubleshoot markers, tooltip. */
   interactive?: InteractiveOverlay;
+  /** Centres of the hoop split's registration crosses, for the screen marker. */
+  registration?: RegistrationMark[] | null;
   showDensity?: boolean;
   density?: DensityField | null;
   densityMode?: DensityMode;
@@ -413,21 +416,17 @@ function jumpSegments(plan: PlanData, cutOnly: boolean): number[] {
  * carries the running-stitch cross in the section's own thread. At a closer
  * zoom the stitches are clear and no marker is drawn.
  */
-const REGISTRATION_MARK = "#d21f3c";
-function paintRegistrationCrosses(ctx: CanvasRenderingContext2D, doc: StitchDocument, scale: number) {
-  const crosses = doc.objects.filter((o) => o.visible && o.name === REGISTRATION_CROSS);
-  if (!crosses.length) return;
+function paintRegistrationCrosses(ctx: CanvasRenderingContext2D, marks: RegistrationMark[], scale: number) {
+  if (!marks.length) return;
   ctx.save();
   ctx.lineCap = "round";
-  for (const o of crosses) {
-    const b = objectBoundsCached(o);
-    if (!b) continue;
+  for (const { at, size } of marks) {
     // close enough that the sewn cross already reads as a cross: leave it alone
-    const realHalf = (Math.max(b.w, b.h) / 2) * scale;
+    const realHalf = size * scale;
     if (realHalf >= 20) continue;
     const arm = Math.max(10, realHalf) / scale;
-    const x = b.x + b.w / 2;
-    const y = b.y + b.h / 2;
+    const x = at[0];
+    const y = at[1];
     ctx.beginPath();
     ctx.moveTo(x - arm, y);
     ctx.lineTo(x + arm, y);
@@ -1161,7 +1160,7 @@ export class Renderer {
     }
 
     // the split's crosses, readable when the whole design is in view
-    if (!r.preview && r.animIndex == null) paintRegistrationCrosses(ctx, doc, scale);
+    if (!r.preview && r.animIndex == null && r.registration?.length) paintRegistrationCrosses(ctx, r.registration, scale);
 
     const sel = doc.objects.filter((o) => r.selection.includes(o.id));
     const ictx = { ctx, scale, dpr, ox, oy, select: theme.select, success: theme.success, danger: theme.danger, dark: theme.dark };

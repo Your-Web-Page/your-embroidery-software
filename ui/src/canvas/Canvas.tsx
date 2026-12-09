@@ -10,6 +10,7 @@ import { Digitize } from "../icons/stitch";
 import { applyMat, dist, objectBounds, transformObject, uid, unionBoxes, defaultStitch, type Box } from "../lib/geometry";
 import { activeThreadOf, useStore } from "../store";
 import type { DesignObject, NodeRef, ReferenceImage, StitchDocument, StitchParams, SubPath, Vec2 } from "../types";
+import { registrationMarks } from "../lib/registration";
 import { isRailSatin, joinNodes, nodeKey } from "../lib/nodeOps";
 import { addReference, refCenter, refContains, refCorners, refRotateKnob } from "../lib/references";
 import { ReferenceBar } from "../components/ReferenceBar";
@@ -291,6 +292,7 @@ export function Canvas() {
           showUnderlay: s.showUnderlay,
           hiddenShapes: s.showHidden ? s.hiddenShapes : null,
           animIndex: s.anim.index,
+          registration: registrationMarks(s.doc),
           fabricColor: s.fabricColor,
           fabricAll: s.fabricAll,
           width: w,

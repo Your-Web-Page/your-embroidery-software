@@ -5,7 +5,17 @@
 
 import { useState } from "react";
 import { objectBounds, unionBoxes } from "../lib/geometry";
-import { crossReach, DEFAULT_HOOP_SPLIT, gapMinimum, gridFor, splitForHoops, wholeCrossingSeams, type HoopSplitOptions } from "../lib/hoopSplit";
+import {
+  crossReach,
+  DEFAULT_HOOP_GAP,
+  DEFAULT_HOOP_SPLIT,
+  gapMinimum,
+  gridFor,
+  sectionFootprint,
+  splitForHoops,
+  wholeCrossingSeams,
+  type HoopSplitOptions,
+} from "../lib/hoopSplit";
 import { loadMerged, safeSetItem } from "../lib/storage";
 import { useStore } from "../store";
 import { Dialog, Num, Row, Toggle, Btn } from "./ui";
@@ -16,9 +26,6 @@ export function openHoopSplit() {
   useStore.getState().setDialog("hoopsplit");
 }
 
-/** The section size the grid gives, mm. */
-const each = (size: number, parts: number) => Math.round((size / parts) * 10) / 10;
-
 export function HoopSplitDialog({ onClose }: { onClose: () => void }) {
   const doc = useStore((s) => s.doc);
   const box = unionBoxes(doc.objects.filter((x) => x.visible).map(objectBounds));
@@ -26,7 +33,7 @@ export function HoopSplitDialog({ onClose }: { onClose: () => void }) {
   const [o, setO] = useState<HoopSplitOptions>(() => {
     const saved = loadMerged(KEY, DEFAULT_HOOP_SPLIT);
     // settings from a smaller cross keep a gap that is too small for this one
-    const start = { ...saved, gap: saved.marks ? Math.max(saved.gap ?? DEFAULT_HOOP_SPLIT.gap!, gapMinimum(saved.markSize)) : saved.gap };
+    const start = { ...saved, gap: saved.marks ? Math.max(saved.gap ?? DEFAULT_HOOP_GAP, gapMinimum(saved.markSize)) : saved.gap };
     // a design that needs dividing starts at the grid that fits its hoop with room for the crosses
     const fit = box ? gridFor(box, doc.hoop, saved.marks ? crossReach(saved.markSize) : 0) : null;
     return fit && fit.cols * fit.rows > 1 ? { ...start, ...fit } : start;
@@ -34,14 +41,16 @@ export function HoopSplitDialog({ onClose }: { onClose: () => void }) {
   const set = (p: Partial<HoopSplitOptions>) =>
     setO((v) => {
       const next = { ...v, ...p };
-      if (next.marks) next.gap = Math.max(next.gap ?? DEFAULT_HOOP_SPLIT.gap!, gapMinimum(next.markSize));
+      if (next.marks) next.gap = Math.max(next.gap ?? DEFAULT_HOOP_GAP, gapMinimum(next.markSize));
       safeSetItem(KEY, JSON.stringify(next));
       return next;
     });
   // a section plus the crosses on its four sides, mm: its footprint in the frame
   const grow = o.marks ? 2 * crossReach(o.markSize) : 0;
-  const withMarksW = box ? Math.round((each(box.w, o.cols) + grow) * 10) / 10 : 0;
-  const withMarksH = box ? Math.round((each(box.h, o.rows) + grow) * 10) / 10 : 0;
+  const section = box ? sectionFootprint(box, o.cols, o.rows) : { w: 0, h: 0 };
+  const round1 = (v: number) => Math.round(v * 10) / 10;
+  const withMarksW = round1(section.w + grow);
+  const withMarksH = round1(section.h + grow);
   const tooBig = !!box && (withMarksW > doc.hoop.width + 1e-6 || withMarksH > doc.hoop.height + 1e-6);
   const whole = box ? wholeCrossingSeams(doc, o.cols, o.rows) : 0;
   const blocked = !hasDesign || tooBig || whole > 0;
@@ -100,14 +109,7 @@ export function HoopSplitDialog({ onClose }: { onClose: () => void }) {
         label="Gap between sections"
         title="How far apart the sections move after the split, so the seam and its crosses are easy to see — at least enough to keep the two crosses off the artwork and a clear space between their tips"
       >
-        <Num
-          value={o.gap ?? DEFAULT_HOOP_SPLIT.gap!}
-          step={5}
-          min={o.marks ? gapMinimum(o.markSize) : 0}
-          max={400}
-          unit="mm"
-          onChange={(v) => set({ gap: v })}
-        />
+        <Num value={o.gap ?? DEFAULT_HOOP_GAP} step={5} min={o.marks ? gapMinimum(o.markSize) : 0} max={400} unit="mm" onChange={(v) => set({ gap: v })} />
       </Row>
       <Row
         label="Registration crosses"
@@ -123,7 +125,7 @@ export function HoopSplitDialog({ onClose }: { onClose: () => void }) {
       {box && (
         <p className="hint">
           {`Design ${Math.round(box.w * 10) / 10} × ${Math.round(box.h * 10) / 10} mm in a ${doc.hoop.width} × ${doc.hoop.height} mm hoop — `}
-          {`${o.cols} × ${o.rows} sections of ${each(box.w, o.cols)} × ${each(box.h, o.rows)} mm`}
+          {`${o.cols} × ${o.rows} sections of ${round1(section.w)} × ${round1(section.h)} mm`}
           {grow ? `, or ${withMarksW} × ${withMarksH} mm with their crosses.` : "."}
         </p>
       )}

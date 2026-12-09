@@ -2,9 +2,6 @@
 
 export type Vec2 = [number, number];
 
-/** The name Divide for hoops gives the crosses it sews first in each section. */
-export const REGISTRATION_CROSS = "Registration cross";
-
 export interface PathNode {
   p: Vec2;
   i?: Vec2;
