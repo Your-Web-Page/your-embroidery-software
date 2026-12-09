@@ -11,15 +11,29 @@ export const isNarrow = () => window.matchMedia(NARROW_QUERY).matches;
 
 /** `isNarrow()`, re-rendering when the window crosses the breakpoint. */
 export function useNarrow() {
-  return useSyncExternalStore(
-    (onChange) => {
-      const mq = window.matchMedia(NARROW_QUERY);
-      mq.addEventListener("change", onChange);
-      return () => mq.removeEventListener("change", onChange);
-    },
-    isNarrow,
-    () => false,
-  );
+  return useSyncExternalStore(watchNarrow, isNarrow, () => false);
+}
+
+/**
+ * Call `onChange` when the window crosses the breakpoint, and only then. The
+ * media query's own event is the fast path; the resize listener is the
+ * fallback for a window that changes width without it (an emulated viewport,
+ * a slow drag of the window's edge).
+ */
+export function watchNarrow(onChange: () => void) {
+  const mq = window.matchMedia(NARROW_QUERY);
+  let narrow = mq.matches;
+  const check = () => {
+    if (mq.matches === narrow) return;
+    narrow = mq.matches;
+    onChange();
+  };
+  mq.addEventListener("change", check);
+  window.addEventListener("resize", check);
+  return () => {
+    mq.removeEventListener("change", check);
+    window.removeEventListener("resize", check);
+  };
 }
 
 /**

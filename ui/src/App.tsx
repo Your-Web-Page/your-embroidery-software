@@ -15,7 +15,7 @@ import { StitchOutPanel, seek, stepBlock, stepStitch } from "./components/Stitch
 import { ContextBar, TitleBar, ToolRail } from "./components/Bars";
 import { Dialogs } from "./components/Dialogs";
 import { Workspace } from "./components/Panels";
-import { NARROW_QUERY, togglePanels, useNarrow } from "./lib/panelActions";
+import { isNarrow, togglePanels, useNarrow, watchNarrow } from "./lib/panelActions";
 import { isTauri } from "./lib/platform";
 import { laterVersion } from "./lib/updates";
 import { checkForUpdates } from "./lib/updateCheck";
@@ -366,11 +366,10 @@ export default function App() {
   // A phone or a small tablet: the canvas keeps the width and the side panels
   // open over it. The widths chosen on a wide window come back when it widens.
   useEffect(() => {
-    const mq = window.matchMedia(NARROW_QUERY);
     let wide: Partial<Layout> | null = null;
     const narrow = () => {
       const st = useStore.getState();
-      if (!mq.matches) {
+      if (!isNarrow()) {
         if (wide) st.setLayout(wide);
         wide = null;
         return;
@@ -380,8 +379,7 @@ export default function App() {
       st.setLayout({ showOutline: false, showInspector: false }, false);
     };
     narrow();
-    mq.addEventListener("change", narrow);
-    return () => mq.removeEventListener("change", narrow);
+    return watchNarrow(narrow);
   }, []);
   // A packaged app looks for a newer build shortly after it starts, and again
   // every few hours (a designer leaves Yes open all day); a page in a browser
