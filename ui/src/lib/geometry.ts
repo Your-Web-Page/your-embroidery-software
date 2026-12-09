@@ -167,6 +167,21 @@ export function flatten(sp: SubPath, steps = 12): Vec2[] {
   return out;
 }
 
+const flattenCache = new WeakMap<SubPath, Map<number, Vec2[]>>();
+
+/**
+ * `flatten`, remembered per sub-path: a sub-path never changes (an edit makes a
+ * new one), so the same points are not worked out again on every frame. The
+ * array is shared — read it, do not change it.
+ */
+export function flattenCached(sp: SubPath, steps = 12): Vec2[] {
+  let m = flattenCache.get(sp);
+  if (!m) flattenCache.set(sp, (m = new Map()));
+  let out = m.get(steps);
+  if (!out) m.set(steps, (out = flatten(sp, steps)));
+  return out;
+}
+
 /** Whether two polylines cross or touch. */
 function polylinesMeet(a: Vec2[], b: Vec2[]): boolean {
   const cross = (o: Vec2, p: Vec2, q: Vec2) => (p[0] - o[0]) * (q[1] - o[1]) - (p[1] - o[1]) * (q[0] - o[0]);

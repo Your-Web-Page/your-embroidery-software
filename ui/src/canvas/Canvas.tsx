@@ -59,7 +59,7 @@ import { issuesShown } from "../lib/panelActions";
 import { displayPlan } from "../lib/threads";
 import { cornerWidgets } from "../lib/shapeOps";
 import { openDroppedFile } from "../lib/actions";
-import { normAngle } from "../lib/geometry";
+import { normAngle, objectBoundsCached } from "../lib/geometry";
 import { freshCopies } from "../lib/copies";
 import { replaceObject } from "../lib/docEdit";
 import { fitView, MAX_SCALE, MIN_SCALE, zoomAt, type View } from "../lib/view";
@@ -467,6 +467,10 @@ export function Canvas() {
     for (let i = s.doc.objects.length - 1; i >= 0; i--) {
       const o = s.doc.objects[i];
       if (!o.visible || o.locked) continue;
+      // the box first: testing a point against a large shape's path is slow, and
+      // the pointer is usually nowhere near most objects
+      const b = objectBoundsCached(o);
+      if (b && (p[0] < b.x - tol || p[0] > b.x + b.w + tol || p[1] < b.y - tol || p[1] > b.y + b.h + tol)) continue;
       if (hitObject(o, p, tol)) return o;
     }
     return null;

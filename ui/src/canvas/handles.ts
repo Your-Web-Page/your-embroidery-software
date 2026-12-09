@@ -3,7 +3,7 @@
 // parameter by direct manipulation; the stitch plan regenerates live.
 
 import { byHand } from "../lib/fabricPresets";
-import { flatten, normAngle, objectBoundsCached } from "../lib/geometry";
+import { flattenCached, normAngle, objectBoundsCached } from "../lib/geometry";
 import { snapPin } from "../lib/pins";
 import type { DesignObject, PlanData, Vec2 } from "../types";
 import { FLAG, NO_OBJECT } from "../types";
@@ -87,8 +87,22 @@ export function stitchEnds(plan: PlanData, index: number): [Vec2, Vec2] | null {
   return m.get(index) ?? null;
 }
 
-/** Handles for one selected object. `scale` = CSS px per mm. */
+/**
+ * Handles for one selected object. `scale` = CSS px per mm. Remembered for the
+ * same object, plan and zoom: the canvas asks for them on every frame, and a
+ * large imported shape is thousands of points.
+ */
+const handlesCache = new WeakMap<DesignObject, { plan: PlanData | null; index: number; scale: number; numbered: boolean; out: Handle[] }>();
+
 export function computeHandles(o: DesignObject, index: number, plan: PlanData | null, scale: number, numbered = false): Handle[] {
+  const hit = handlesCache.get(o);
+  if (hit && hit.plan === plan && hit.index === index && hit.scale === scale && hit.numbered === numbered) return hit.out;
+  const out = computeHandlesNow(o, index, plan, scale, numbered);
+  handlesCache.set(o, { plan, index, scale, numbered, out });
+  return out;
+}
+
+function computeHandlesNow(o: DesignObject, index: number, plan: PlanData | null, scale: number, numbered: boolean): Handle[] {
   if (o.locked || !o.visible) return [];
   const out: Handle[] = [];
   const st = o.stitch;
@@ -101,7 +115,7 @@ export function computeHandles(o: DesignObject, index: number, plan: PlanData | 
     }
     // guided fill: the guide line, its anchors and Bézier handles
     if (st.method === "guided" && st.guide && st.guide.nodes.length >= 2) {
-      const curve = flatten(st.guide, 24);
+      const curve = flattenCached(st.guide, 24);
       st.guide.nodes.forEach((n, k) => {
         out.push({ kind: "guide", objId: o.id, p: n.p, index: k, part: "p", curve: k === 0 ? curve : undefined });
         if (n.i) out.push({ kind: "guide", objId: o.id, p: n.i, index: k, part: "i", anchor: n.p });
@@ -119,7 +133,7 @@ export function computeHandles(o: DesignObject, index: number, plan: PlanData | 
       out.push({ kind: "spacing", objId: o.id, p: [c[0] + n[0] * L, c[1] + n[1] * L], anchor: c, dir: n });
     }
   } else if (st.type === "satin" && o.paths.length === 1) {
-    const pts = flatten(o.paths[0], 16);
+    const pts = flattenCached(o.paths[0], 16);
     if (pts.length >= 2) {
       const { p, t } = midOf(pts);
       const n: Vec2 = [-t[1], t[0]];
@@ -131,7 +145,8 @@ export function computeHandles(o: DesignObject, index: number, plan: PlanData | 
   // stitch patterns drawn over the object
   for (const pat of o.patterns ?? [])
     for (const sp of pat.paths) {
-      const curve = flatten(sp, 16);
+      // a copy: the closed ring is closed here, and the cached points are shared
+      const curve = [...flattenCached(sp, 16)];
       if (sp.closed && curve.length) curve.push(curve[0]);
       if (curve.length >= 2) out.push({ kind: "guide", objId: o.id, p: curve[0], curve });
     }
@@ -139,7 +154,7 @@ export function computeHandles(o: DesignObject, index: number, plan: PlanData | 
   if (st.type === "running" && st.ripple) {
     const g = st.ripple.guide ?? [];
     if (g.length === 1 && g[0].nodes.length >= 2) {
-      const curve = flatten(g[0], 24);
+      const curve = flattenCached(g[0], 24);
       g[0].nodes.forEach((n, k) => {
         out.push({ kind: "guide", objId: o.id, p: n.p, index: k, part: "p", curve: k === 0 ? curve : undefined });
         if (n.i) out.push({ kind: "guide", objId: o.id, p: n.i, index: k, part: "i", anchor: n.p });
@@ -148,7 +163,7 @@ export function computeHandles(o: DesignObject, index: number, plan: PlanData | 
     } else if (g.length >= 2) {
       // a satin guide: its rails drawn (replace it from the Properties panel)
       g.forEach((sp) => {
-        const curve = flatten(sp, 24);
+        const curve = flattenCached(sp, 24);
         if (curve.length >= 2) out.push({ kind: "guide", objId: o.id, p: curve[0], curve });
       });
     }
@@ -156,7 +171,7 @@ export function computeHandles(o: DesignObject, index: number, plan: PlanData | 
   }
   // sewing direction toggle for paths
   if ((st.type === "satin" && o.paths.length === 1) || st.type === "running") {
-    const pts = flatten(o.paths[0], 16);
+    const pts = flattenCached(o.paths[0], 16);
     if (pts.length >= 2) {
       const { p, t } = midOf(pts);
       const n: Vec2 = [-t[1], t[0]];
@@ -202,9 +217,19 @@ export function pinHandles(o: DesignObject, index: number, plan: PlanData | null
   return out;
 }
 
-/** Every visible, unlocked object's pins, numbered in sewing order (but `skip`'s, whose own handles show them). */
+/**
+ * Every visible, unlocked object's pins, numbered in sewing order (but `skip`'s,
+ * whose own handles show them). Remembered for the same objects, plan and zoom:
+ * the canvas asks for them on every frame.
+ */
+const pinsCache = new WeakMap<DesignObject[], { plan: PlanData | null; scale: number; skip?: string; out: Handle[] }>();
+
 export function allPins(objects: DesignObject[], plan: PlanData | null, scale: number, skip?: string): Handle[] {
-  return objects.flatMap((o, i) => (o.visible && !o.locked && o.id !== skip ? pinHandles(o, i, plan, scale, true, true) : []));
+  const hit = pinsCache.get(objects);
+  if (hit && hit.plan === plan && hit.scale === scale && hit.skip === skip) return hit.out;
+  const out = objects.flatMap((o, i) => (o.visible && !o.locked && o.id !== skip ? pinHandles(o, i, plan, scale, true, true) : []));
+  pinsCache.set(objects, { plan, scale, skip, out });
+  return out;
 }
 
 export interface DragResult {
@@ -303,7 +328,7 @@ export function dragHandle(o: DesignObject, h: Handle, p: Vec2, scale: number, s
 export function reverseObject(o: DesignObject, h: Handle): DesignObject {
   if (o.start || o.end) return { ...o, start: o.end, end: o.start };
   // no explicit points: start from the end the arrow points to
-  const pts = flatten(o.paths[0], 16);
+  const pts = flattenCached(o.paths[0], 16);
   if (pts.length < 2) return o;
   const first = pts[0];
   const last = pts[pts.length - 1];
