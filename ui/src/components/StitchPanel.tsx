@@ -16,7 +16,7 @@ import { useEditTargets } from "./editTargets";
 import { mapObjects } from "../lib/docEdit";
 import { planBounds } from "../lib/planBounds";
 import { withDefaults } from "../lib/fabricPresets";
-import { addFill, addOutline } from "../lib/fillOutline";
+import { addFill, addOutline, removeOutline, showOutline } from "../lib/fillOutline";
 import { siblingOf, withFillAdded, withOutlineAdded } from "../lib/fillOutlineDoc";
 
 type St = StitchParams;
@@ -458,6 +458,8 @@ export function StylePicker({ o }: { o: DesignObject }) {
   // a fill and an outline on the same shape: each half has its own style
   const isLine = o.stitch.type === "running" || o.stitch.type === "satin";
   const sib = siblingOf(doc, o);
+  // the outline of this shape, when it has a fill and an outline: shown, hidden or removed here
+  const outlineObj = sib ? (o.stitch.type === "fill" ? sib : isLine ? o : undefined) : undefined;
   /** Does this card style the other half of the pair (an outline on a fill, or a fill on an outline)? */
   const otherHalf = (s: Style) => (LINE_STYLES.includes(s) && o.stitch.type === "fill") || (FILL_STYLES.includes(s) && isLine);
   /** Add the other half with this style, or restyle it when it is already there. */
@@ -579,18 +581,34 @@ export function StylePicker({ o }: { o: DesignObject }) {
           <div className="style-group-label">Fill</div>
           <div className="style-grid">{FILL_STYLES.map(card)}</div>
           <div className="style-group-label">Outline</div>
+          {outlineObj && (
+            <div className="style-extra" style={{ marginTop: 0, marginBottom: 6 }}>
+              <button
+                className="link"
+                title={outlineObj.visible ? "Hide the outline — it stays in the design, ready to show again" : "Show the outline again"}
+                onClick={() => showOutline(outlineObj.id, !outlineObj.visible)}
+              >
+                {outlineObj.visible ? "Hide the outline" : "Show the outline"}
+              </button>
+              <button className="link" title="Remove the outline from the design — the fill stays" onClick={() => removeOutline(outlineObj.id)}>
+                Remove the outline
+              </button>
+            </div>
+          )}
         </>
       )}
       {!closed && <div className="style-group-label">Line</div>}
       <div className="style-grid">{LINE_STYLES.map(card)}</div>
       <div className="style-extra">
-        <button
-          className="link"
-          title="Keep this stitch and add an outline on the same shape — the fill and the outline are grouped, so one click picks both"
-          onClick={() => addOutline()}
-        >
-          + Add an outline
-        </button>
+        {!outlineObj && (
+          <button
+            className="link"
+            title="Keep this stitch and add an outline on the same shape — the fill and the outline are grouped, so one click picks both"
+            onClick={() => addOutline()}
+          >
+            + Add an outline
+          </button>
+        )}
         {closed && o.stitch.type !== "fill" && o.stitch.type !== "applique" && (
           <button
             className="link"

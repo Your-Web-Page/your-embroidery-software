@@ -4,7 +4,7 @@
 import { useStore } from "../store";
 import type { StitchParams } from "../types";
 import { defaultRunning, defaultSatin } from "./geometry";
-import { withFillAdded, withOutlineAdded } from "./fillOutlineDoc";
+import { withFillAdded, withObjectRemoved, withObjectShown, withOutlineAdded } from "./fillOutlineDoc";
 
 const store = () => useStore.getState();
 
@@ -22,6 +22,25 @@ export function addOutline(kind: "running" | "satin" = "running"): void {
   s.commit(() => doc);
   s.select(made);
   s.toast(`Added ${made.length} outline${made.length > 1 ? "s" : ""} — the fill and the outline are grouped, so one click picks both`);
+}
+
+/** Show or hide an outline (or any object) without removing it. */
+export function showOutline(id: string, on: boolean): void {
+  const s = store();
+  if (!s.doc.objects.some((o) => o.id === id)) return;
+  s.commit((d) => withObjectShown(d, id, on));
+  s.toast(on ? "Outline shown" : "Outline hidden");
+}
+
+/** Remove an outline (or any object) in one undo step. */
+export function removeOutline(id: string): void {
+  const s = store();
+  const o = s.doc.objects.find((x) => x.id === id);
+  if (!o) return;
+  s.commit((d) => withObjectRemoved(d, id));
+  const now = store();
+  if (now.selection.includes(id)) now.select(now.selection.filter((x) => x !== id));
+  now.toast(`Removed ${o.name}`);
 }
 
 /**

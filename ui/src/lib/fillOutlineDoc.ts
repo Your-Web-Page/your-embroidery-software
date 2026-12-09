@@ -6,7 +6,7 @@
 
 import type { DesignObject, StitchDocument, StitchParams, Vec2 } from "../types";
 import { defaultFill, defaultRunning, uid } from "./geometry";
-import { nextGroupName } from "./layerRows";
+import { nextGroupName, pruneGroups } from "./layerRows";
 
 /** The objects an "add" works on: the selection, without hidden or locked ones. */
 const targets = (d: StitchDocument, ids: string[]) => d.objects.filter((o) => ids.includes(o.id) && o.visible && !o.locked);
@@ -24,6 +24,16 @@ const copyPaths = (o: DesignObject) =>
   }));
 
 const hasClosed = (o: DesignObject) => o.paths.some((p) => p.closed && p.nodes.length >= 3);
+
+/** The document without object `id` (its group goes when it is left empty). */
+export function withObjectRemoved(d: StitchDocument, id: string): StitchDocument {
+  return pruneGroups({ ...d, objects: d.objects.filter((x) => x.id !== id) });
+}
+
+/** The document with object `id` shown or hidden. */
+export function withObjectShown(d: StitchDocument, id: string, on: boolean): StitchDocument {
+  return { ...d, objects: d.objects.map((x) => (x.id === id ? { ...x, visible: on } : x)) };
+}
 
 /**
  * The other half of the pair: the outline of a fill, or the fill of an outline.
