@@ -15,6 +15,7 @@ in-app update notes.
 
 ### Fixed
 
+- The publish job now imports each build from its GitHub Release; the server downloads the file. This fills the update feed: Cloudflare refused the 155 MB Windows build and the 603 MB Android APK with HTTP 413 before the server could store them. The job waits for the import and fails with the server's reason.
 - The release workflow now uses the server address and key the repository already has: `SERVER_URL` and `API_KEY`, or `YES_SERVER_URL` and `YES_API_KEY`. If they are missing, the publish step fails instead of reporting a release that no device is offered, and the upload step now receives the server address.
 - An update address can no longer put its file outside the update folder with an encoded `..`; the download keeps only its last safe name.
 - **File ▸ Yes Cloud…** opens the cloud dialog again. Before, the command was missing from the menus and the dialog was never shown, so a design could not be saved to Yes Cloud by hand. The editor's automatic cloud save was not affected.

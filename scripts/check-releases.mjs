@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (path) => readFileSync(join(root, path), "utf8");
 import { EXTENSIONS, PLATFORMS, releaseName, tagOfVersion, validVersion, versionInName } from "./release-name.mjs";
+import { githubReleaseAsset } from "../server/cloud.mjs";
 
 let failures = 0;
 const check = (ok, name) => {
@@ -31,6 +32,14 @@ check(validVersion("0.3.4") && !validVersion("0.3") && !validVersion("v0.3.4"), 
 check(versionInName("Yes-0.3.5-android.apk") === "0.3.5", "a CI-named file says its version");
 check(versionInName("app-release.apk") === "", "an unnamed file says no version");
 check(tagOfVersion("v0.3.4") === "0.3.4", "the tag and the version differ only by the v");
+const releaseLink = "https://github.com/Your-Web-Page/your-embroidery-software/releases/download/v0.3.8/Yes-0.3.8-windows-x64.exe";
+check(githubReleaseAsset(releaseLink)?.filename === "Yes-0.3.8-windows-x64.exe", "a GitHub release download is an importable build");
+check(githubReleaseAsset("http://github.com/o/r/releases/download/v1/a.exe") === null, "an import link must be https");
+check(githubReleaseAsset("https://example.com/o/r/releases/download/v1/a.exe") === null, "an import link on another host is refused");
+check(
+  githubReleaseAsset("https://github.com/o/r/releases/download/v1/..%2F..%2Fetc%2Fpasswd") === null,
+  "an import link cannot climb out of the release's folder",
+);
 
 const version = JSON.parse(read("src-tauri/tauri.conf.json")).version;
 check(validVersion(version), `the shell's version (${version}) makes a release name`);

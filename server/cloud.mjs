@@ -18,6 +18,8 @@
 //   DELETE /payload/projects/:id        remove one
 //   GET    /payload/projects/file/:name the file, to its owner or an administrator
 //   GET    /payload/releases            published builds for ?where[platform][equals]=…
+//   POST   /payload/releases/import     import a build from its public GitHub Release
+//   GET    /payload/releases/import/:id  the import's status
 //   GET    /payload/releases/file/:name an installer (admins may read drafts too)
 //   /payload/admin and /payload/admin/… the admin panel's pages
 //
@@ -25,9 +27,11 @@
 // installer files are in MEDIA_DIR, like the design files in the server's folder.
 
 import { createHash, randomBytes, scrypt as scryptCallback, timingSafeEqual } from "node:crypto";
-import { createReadStream } from "node:fs";
+import { createReadStream, createWriteStream } from "node:fs";
 import { mkdir, readFile, rename, stat, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { Readable, Transform } from "node:stream";
+import { pipeline } from "node:stream/promises";
 import { promisify } from "node:util";
 import { EXTENSIONS, LABELS, PLATFORMS, releaseName, validVersion, versionInName, VERSION_PATTERN } from "../scripts/release-name.mjs";
 
@@ -64,6 +68,11 @@ const KEY_BYTES = 64;
 const MAX_STRIKES = 5;
 const LOCK_MS = 10 * 60 * 1000;
 const MAX_FILE = 256 * 1024 * 1024;
+// A build fetched from GitHub may be larger than an upload through the site:
+// the Windows app is about 155 MB and the Android APK about 600 MB, and a
+// reverse proxy in front of the server often refuses bodies over 100 MB.
+const MAX_RELEASE = 2 * 1024 * 1024 * 1024;
+const IMPORT_TTL = 60 * 60 * 1000;
 const PROJECT_EXT = ".yes";
 const INSTALLER_MIME = {
   apk: "application/vnd.android.package-archive",
@@ -229,6 +238,47 @@ function releaseQuery(search) {
   return { platform, limit };
 }
 
+/** Whether a host is one GitHub serves a release asset from, or redirects to. */
+function isGithubAssetHost(hostname) {
+  const host = String(hostname || "").toLowerCase();
+  return (
+    host === "github.com" ||
+    host === "www.github.com" ||
+    host === "objects.githubusercontent.com" ||
+    host === "release-assets.githubusercontent.com" ||
+    host.endsWith(".githubusercontent.com")
+  );
+}
+
+/**
+ * A build's link in a public GitHub Release, or null. Only such a link is
+ * imported: the server fetches it itself, so an arbitrary address would let a
+ * caller reach the server's network. The link is a normal release download:
+ *
+ *   https://github.com/<owner>/<repo>/releases/download/<tag>/<file>
+ */
+export function githubReleaseAsset(value) {
+  let url;
+  try {
+    url = new URL(String(value ?? "").trim());
+  } catch {
+    return null;
+  }
+  if (url.protocol !== "https:" || url.username || url.password) return null;
+  const host = url.hostname.toLowerCase();
+  if (host !== "github.com" && host !== "www.github.com") return null;
+  const parts = url.pathname.split("/").filter(Boolean);
+  if (parts.length !== 6 || parts[2] !== "releases" || parts[3] !== "download") return null;
+  let filename;
+  try {
+    filename = decodeURIComponent(parts[5]);
+  } catch {
+    return null;
+  }
+  if (!filename || filename === "." || filename === ".." || /[\\/]/.test(filename)) return null;
+  return { url: url.toString(), filename };
+}
+
 // ---------------------------------------------------------------------------
 // What the API does
 
@@ -245,6 +295,8 @@ function releaseQuery(search) {
 export function createCloud({ store, dataDir, mediaDir, secret, apiKey = "" }) {
   const designsDir = join(mediaDir, "designs");
   const releasesDir = join(mediaDir, "releases");
+  // imports the server fetches from GitHub: id → { status, message, doc, startedAt }
+  const importJobs = new Map();
   // wrong passwords, per account, until the lock runs out; in memory only, so a restart clears them
   const strikes = new Map();
   /** A cookie that proves the admin panel's sign-in, without a session row per page load. */
@@ -595,20 +647,140 @@ export function createCloud({ store, dataDir, mediaDir, secret, apiKey = "" }) {
    * version uploaded again replaces the file and the row, so a re-uploaded
    * build is never a second copy the check has to choose between.
    */
-  async function storeRelease({ platform, version, bytes, notes, published }) {
+  async function storeReleaseFile({ platform, version, temp, bytes, notes, published }) {
     const filename = releaseName(platform, version);
     if (!filename) throw new HttpError(400, `A version is numbers like 0.3.4 (or 0.4.0-beta.2), not “${version}”.`);
     await mkdir(releasesDir, { recursive: true });
     // replaced beside the old file and put in its place: an upload cut off leaves the old build
     const file = join(releasesDir, filename);
-    const temp = `${file}.${randomBytes(4).toString("hex")}.tmp`;
-    await writeFile(temp, bytes);
     await rename(temp, file);
     const existing = store.releases.byVersion(platform, version);
     const doc = existing
-      ? store.releases.update({ ...existing, notes, filename, filesize: bytes.length, published })
-      : store.releases.insert({ version, platform, published, notes, filename, filesize: bytes.length });
+      ? store.releases.update({ ...existing, notes, filename, filesize: bytes, published })
+      : store.releases.insert({ version, platform, published, notes, filename, filesize: bytes });
     return doc;
+  }
+
+  async function storeRelease({ platform, version, bytes, notes, published }) {
+    const filename = releaseName(platform, version);
+    if (!filename) throw new HttpError(400, `A version is numbers like 0.3.4 (or 0.4.0-beta.2), not “${version}”.`);
+    await mkdir(releasesDir, { recursive: true });
+    const temp = join(releasesDir, `.upload-${randomBytes(6).toString("hex")}.tmp`);
+    await writeFile(temp, bytes);
+    try {
+      return await storeReleaseFile({ platform, version, temp, bytes: bytes.length, notes, published });
+    } catch (e) {
+      await unlink(temp).catch(() => {});
+      throw e;
+    }
+  }
+
+  /** Fetch a build from GitHub to `file`, refusing a host outside GitHub and more than `maxBytes`. */
+  async function downloadReleaseFile(url, file, maxBytes) {
+    let answer;
+    try {
+      answer = await fetch(url, {
+        redirect: "follow",
+        headers: { "User-Agent": "Yes-Cloud" },
+        signal: AbortSignal.timeout(30 * 60 * 1000),
+      });
+    } catch {
+      throw new HttpError(502, "The server could not reach GitHub for that build.");
+    }
+    if (!answer.ok) throw new HttpError(502, `GitHub answered ${answer.status} for that build.`);
+    let final;
+    try {
+      final = new URL(answer.url);
+    } catch {
+      throw new HttpError(502, "GitHub sent an address the server cannot read.");
+    }
+    if (!isGithubAssetHost(final.hostname)) throw new HttpError(400, "That link did not stay on GitHub.");
+    const announced = Number(answer.headers.get("content-length") || 0);
+    if (announced > maxBytes) throw new HttpError(413, "That build is larger than 2 GB.");
+    if (!answer.body) throw new HttpError(502, "GitHub sent no build.");
+    let size = 0;
+    const limit = new Transform({
+      transform(chunk, _encoding, done) {
+        size += chunk.length;
+        if (size > maxBytes) return done(new HttpError(413, "That build is larger than 2 GB."));
+        done(null, chunk);
+      },
+    });
+    try {
+      await pipeline(Readable.fromWeb(answer.body), limit, createWriteStream(file, { flags: "wx" }));
+    } catch (e) {
+      if (e instanceof HttpError) throw e;
+      throw new HttpError(502, "The download from GitHub stopped before the build was complete.");
+    }
+    return size;
+  }
+
+  function pruneImports() {
+    const now = Date.now();
+    for (const [id, job] of importJobs) if (now - job.startedAt > IMPORT_TTL) importJobs.delete(id);
+  }
+
+  async function runImport(job, { platform, version, url, notes, published }) {
+    let temp = "";
+    try {
+      await mkdir(releasesDir, { recursive: true });
+      temp = join(releasesDir, `.import-${randomBytes(8).toString("hex")}.tmp`);
+      const bytes = await downloadReleaseFile(url, temp, MAX_RELEASE);
+      if (!bytes) throw new HttpError(400, "GitHub sent an empty build.");
+      const doc = await storeReleaseFile({ platform, version, temp, bytes, notes, published });
+      temp = ""; // the file now has the build's release name
+      job.status = "done";
+      job.doc = releaseOut(doc);
+      job.message = `Published ${doc.filename}.`;
+    } catch (e) {
+      job.status = "error";
+      job.message = e instanceof HttpError ? e.message : "The server could not import that build.";
+      if (!(e instanceof HttpError)) console.error(`Yes Cloud import: ${e?.stack ?? e}`);
+    } finally {
+      if (temp) await unlink(temp).catch(() => {});
+      job.finishedAt = Date.now();
+    }
+  }
+
+  /**
+   * Start importing a build from a public GitHub Release. The download runs
+   * after the answer: a large build takes longer than a proxy waits, but the
+   * CI can ask for its status until it is stored.
+   */
+  async function importRelease(req, res) {
+    requireAdminOrKey(req);
+    const { data } = accountFromBody(await readJson(req));
+    const platform = String(data.platform ?? "").trim();
+    const version = String(data.version ?? "")
+      .trim()
+      .replace(/^v/i, "")
+      .slice(0, 40);
+    if (!PLATFORMS.includes(platform)) throw new HttpError(400, "Say which platform the build is: windows or android.");
+    if (!validVersion(version)) throw new HttpError(400, "A version is numbers like 0.3.4 (or 0.4.0-beta.2).");
+    const asset = githubReleaseAsset(data.url);
+    if (!asset) throw new HttpError(400, "Give a GitHub release download link: https://github.com/<owner>/<repo>/releases/download/<tag>/<file>.");
+    const ext = (/\.[a-z0-9]+$/i.exec(asset.filename)?.[0] ?? "").slice(1).toLowerCase();
+    if (ext !== EXTENSIONS[platform].toLowerCase()) throw new HttpError(400, `A ${platform} build is a .${EXTENSIONS[platform]}, not a .${ext || "file"}.`);
+    pruneImports();
+    const id = randomBytes(8).toString("hex");
+    const job = { id, status: "downloading", message: `GitHub is sending ${asset.filename}…`, startedAt: Date.now() };
+    importJobs.set(id, job);
+    void runImport(job, {
+      platform,
+      version,
+      url: asset.url,
+      notes: String(data.notes ?? "").slice(0, 20000),
+      published: data.published !== false,
+    });
+    sendJson(res, 202, { job: id, message: job.message });
+  }
+
+  function importStatus(req, res, id) {
+    requireAdminOrKey(req);
+    pruneImports();
+    const job = importJobs.get(id);
+    if (!job) throw new HttpError(404, "That import is no longer running. Start it again.");
+    sendJson(res, 200, { done: job.status !== "downloading", ok: job.status === "done", message: job.message, doc: job.doc ?? null });
   }
 
   async function createRelease(req, res) {
@@ -1049,6 +1221,8 @@ ${notice ? `<div class="notice">${esc(notice)}</div>` : ""}
     if (head === "releases") {
       if (!rest.length && method === "GET") return void listReleases(req, res, url);
       if (rest.length === 1 && rest[0] === "latest" && method === "GET") return void latestRelease(req, res, url);
+      if (rest.length === 1 && rest[0] === "import" && method === "POST") return void (await importRelease(req, res));
+      if (rest.length === 2 && rest[0] === "import" && method === "GET") return void importStatus(req, res, rest[1]);
       if (!rest.length && method === "POST") return void (await createRelease(req, res));
       if (rest.length === 2 && rest[0] === "file" && method === "GET") return void (await sendReleaseFile(req, res, rest[1]));
       if (rest.length === 1) {
