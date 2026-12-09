@@ -2,7 +2,7 @@ import { objectBoundsCached, objectOutline, objectPath, pathsToPath2D, shade, un
 import type { DensityField, DesignObject, NodeRef, PlanData, ReferenceImage, StitchDocument, SubPath, ThreadWeight, Vec2, ViewMode } from "../types";
 import { referenceBitmap, referencesLoaded, refCorners, refRotateKnob } from "../lib/references";
 import { FLAG } from "../types";
-import { REGISTRATION_MARK, type RegistrationMark } from "../lib/registration";
+import { REGISTRATION_MARK, registrationMarks, type RegistrationMark } from "../lib/registration";
 import type { View } from "../store";
 import { hoopRadius, threadWidth } from "../lib/materials";
 import { paintInteractive, paintUnderlays, type InteractiveOverlay } from "./interactive";
@@ -132,8 +132,6 @@ export interface RenderInput {
   glStitches?: boolean;
   /** Handles, satin drafting, cutter, troubleshoot markers, tooltip. */
   interactive?: InteractiveOverlay;
-  /** Centres of the hoop split's registration crosses, for the screen marker. */
-  registration?: RegistrationMark[] | null;
   showDensity?: boolean;
   density?: DensityField | null;
   densityMode?: DensityMode;
@@ -1160,7 +1158,7 @@ export class Renderer {
     }
 
     // the split's crosses, readable when the whole design is in view
-    if (!r.preview && r.animIndex == null && r.registration?.length) paintRegistrationCrosses(ctx, r.registration, scale);
+    if (!r.preview && r.animIndex == null) paintRegistrationCrosses(ctx, registrationMarks(doc), scale);
 
     const sel = doc.objects.filter((o) => r.selection.includes(o.id));
     const ictx = { ctx, scale, dpr, ox, oy, select: theme.select, success: theme.success, danger: theme.danger, dark: theme.dark };

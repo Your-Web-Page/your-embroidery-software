@@ -80,6 +80,7 @@ const marks = registrationMarks(r.doc);
 check(marks.length === 16, `one screen mark per cross (${marks.length})`);
 check(marks[0]?.at[0] === 45 && marks[0]?.at[1] === 60 && marks[0]?.size === 5, "the first mark sits at the first cross");
 check(registrationMarks({ objects: [] }).length === 0, "no objects: no screen marks");
+check(registrationMarks({ objects: [{ ...crosses[0], visible: false }] }).length === 0, "a hidden cross has no screen mark");
 // a small gap is raised so the two crosses of a seam keep a clear space between their tips
 const tight = splitForHoops(doc, { cols: 2, rows: 2, marks: true, markSize: 5, gap: 12 })!;
 check(tight.gap === 35, `a 12 mm gap becomes 35 mm with 5 mm crosses (${tight.gap})`);
