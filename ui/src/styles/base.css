@@ -78,7 +78,7 @@ body {
 .app > .menubar {
   grid-row: 1;
 }
-.app > .titlebar {
+.app > .titlebar:not(.menubar) {
   grid-row: 2;
 }
 .app > .design-tabs {
