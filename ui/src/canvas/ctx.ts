@@ -58,8 +58,6 @@ export interface CanvasCtx {
   insertIntoObject: (o: DesignObject, si: number, seg: number, t: number, both?: boolean) => { obj: DesignObject; index: number };
   /** The freehand stroke being drawn. */
   fhRef: Ref<FreehandStroke | null>;
-  /** The Split into satins line being dragged. */
-  splitLiveRef: Ref<{ a: Vec2; b: Vec2; dir: boolean } | null>;
   /** The shape builder: the selection's regions and the one under the pointer. */
   builderRef: Ref<{ doc: unknown; key: string; ids: string[]; regions: ShapeRegion[] | null; hover: number | null }>;
   /** The shape builder's region at a point (mm), if any. */
@@ -68,7 +66,7 @@ export interface CanvasCtx {
   applyBuild: (faces: number[], del: boolean) => Promise<void>;
   /** A new object with the active thread and the next free name. */
   newObject: (paths: SubPath[], stitch: StitchParams, base: string) => DesignObject;
-  /** An object replaced by its parts (cut by the knife). */
+  /** An object replaced by its parts. */
   replaceObjects: (orig: DesignObject, parts: DesignObject[]) => void;
   /** The document before a satin's point pairs were freed to move one (a click puts it back). */
   guideFreedFrom: Ref<StitchDocument | null>;

@@ -36,8 +36,6 @@ export type Drag =
   | { kind: "pen-last"; moved: boolean; keepIn?: Vec2 }
   | { kind: "pen-anchor"; idx: number; orig: PathNode; start: Vec2; moved: boolean }
   | { kind: "pen-handle"; idx: number; part: "i" | "o"; orig: PathNode }
-  | { kind: "cut"; a: Vec2; moved: boolean }
-  | { kind: "split"; a: Vec2; dir: boolean; moved: boolean }
   | { kind: "nodes"; start: Vec2; orig: StitchDocument; sel: NodeRef[]; moved: boolean; anchor: Vec2 }
   | { kind: "nodemarquee"; a: Vec2; add: boolean; sub: boolean; base: NodeRef[]; hit: DesignObject | null }
   | { kind: "ref"; mode: "move" | "scale" | "rotate"; orig: ReferenceImage; start: Vec2; corner: number; a0: number; moved: boolean }

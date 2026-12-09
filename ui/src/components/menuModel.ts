@@ -155,7 +155,6 @@ import { useStore } from "../store";
 import type { Tool, ViewMode } from "../types";
 import { CONVERSIONS, openConvert } from "./ConvertTools";
 import { openKnockdown } from "./KnockdownDialog";
-import { openHoopSplit } from "./HoopSplitDialog";
 import { setSmartEditOpeningTool } from "./SmartEditDialog";
 import { openRoute } from "./RouteDialog";
 import { runCutwork } from "./CutworkPanel";
@@ -599,14 +598,6 @@ export function buildMenus(): Record<string, MenuItem[]> {
         disabledHint: "Draw or open a design first",
       },
       {
-        label: "Divide for hoops…",
-        icon: Grid2x2Check,
-        run: openHoopSplit,
-        disabled: !s.doc.objects.some((o) => o.visible),
-        hint: "Cut a design bigger than the frame into hoop-sized sections moved apart — one group per hoop",
-        disabledHint: "Draw or open a design first",
-      },
-      {
         label: "Stitch order",
         icon: ArrowDownUp,
         disabled: !hasSel,
@@ -1032,7 +1023,6 @@ export function buildMenus(): Record<string, MenuItem[]> {
         ],
       },
       tool("guides", "Stitch direction", "D", "Draw guide bars across a satin column or fill to steer its stitch angle"),
-      tool("split", "Split into satins", "K", "Draw cut lines and direction lines across a fill — each part becomes a satin sewn in that direction"),
       {
         label: "Test swatches…",
         icon: Grid2x2Check,
@@ -1450,8 +1440,6 @@ export function buildMenus(): Record<string, MenuItem[]> {
       tool("pan", "Pan", "H", "Drag to move around the canvas (or hold Space with any tool)"),
       tool("ruler", "Ruler", "M", "Drag between any two points to measure distance and angle in mm"),
       tool("node", "Edit nodes", "A", "Reshape outlines by moving, adding, deleting or smoothing points"),
-      tool("cut", "Cutter", "C", "Click a line to split it, or drag across a fill to slice it in two"),
-      tool("split", "Split into satins", "K", "Draw cut lines and direction lines across a fill — each part becomes a satin sewn in that direction"),
       "-",
       tool("pen", "Pen", "P", "Draw precise lines and shapes — click for corners, drag for curves"),
       tool("curve", "Curvature", "U", "Click points and the path curves smoothly through them — double-click a point for a corner"),

@@ -46,7 +46,7 @@ From top to bottom:
 
 1. **Top bar**: **☰ Menu**, the design's name (it opens **Designs**), the **Docs** book, **Undo**, **Redo**, **Save** and **Export**. At 330 px or narrower, **Export** leaves the top bar for **File** and the command sheet so the name keeps its room.
 2. **Options bar**: the same context bar the desktop shows under the design tabs. With a selection, **Delete** is pinned at its right end.
-3. **Canvas menu** (the **⋯** at the right of the zoom pill): **Tools — [the tool in hand]…** opens the tools drawer, and **Vector view**, **Stitch view**, **Realistic view** and **Finished piece** switch the canvas. The drawer holds one row per kind of work; **Draw** and **Shapes** open their own lists, and **More tools** holds **Measure**, **Direction**, **Split**, **Builder** and **Cut**. **Import** and **Auto-digitize** sit at the foot of the drawer. **Colour** on the task bar opens **Thread colours**.
+3. **Canvas menu** (the **⋯** at the right of the zoom pill): **Tools — [the tool in hand]…** opens the tools drawer, and **Vector view**, **Stitch view**, **Realistic view** and **Finished piece** switch the canvas. The drawer holds one row per kind of work; **Draw** and **Shapes** open their own lists, and **More tools** holds **Measure**, **Direction** and **Builder**. **Import** and **Auto-digitize** sit at the foot of the drawer. **Colour** on the task bar opens **Thread colours**.
 4. **Canvas**: the hoop, rulers and design, with the **zoom pill** and its **⋯** menu at the bottom, and the **size readout** beside them.
 5. **Task bar**: **Layers**, **Properties**, **Colour**, **History** and **AI**. One panel opens at a time, floats over the canvas, has a chevron to grow it and a × to close it; an open panel is replaced by the next task-bar button.
 6. **☰ Menu**: the command sheet. It opens on the ten menus; a menu or submenu opens in place; **Search every command** finds a command by its name, its menu or its hint.
@@ -62,7 +62,7 @@ The menu labels, checkmarks, disabled states and hints are the same in both shel
 | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- | -------------------- |
 | **File**    | New, open, import, the digitizer, references, save, Yes Cloud, export, DST workshop, group and batch export, customer mockup, print                                                                   | Menu bar ▸ **File**    | **☰** ▸ **File**    |
 | **Edit**    | Undo, redo, history, clipboard, duplicate, clones, select all, stitch-property clipboard, Preferences                                                                                                 | Menu bar ▸ **Edit**    | **☰** ▸ **Edit**    |
-| **Object**  | Align, centre, fit the hoop, divide for hoops, stitch order, rotate, mirror, repeat, groups, visibility, locks, combine shapes                                                                        | Menu bar ▸ **Object**  | **☰** ▸ **Object**  |
+| **Object**  | Align, centre, fit the hoop, stitch order, rotate, mirror, repeat, groups, visibility, locks, combine shapes                                                                        | Menu bar ▸ **Object**  | **☰** ▸ **Object**  |
 | **Create**  | Monogram, border and frame, quilting, in-the-hoop projects, photo stitch, logo styles, fabric presets                                                                                                 | Menu bar ▸ **Create**  | **☰** ▸ **Create**  |
 | **Path**    | Cutwork, offset, simplify, reverse, break and join, routing, conversion to satin or running, stitch effects                                                                                           | Menu bar ▸ **Path**    | **☰** ▸ **Path**    |
 | **Stitch**  | Stitch settings, appliqué and its cutting file, specialty stitching, Optimise stitch order, **What Optimise may change**, production tools, test swatches, hidden stitching, Smart edit, cross stitch | Menu bar ▸ **Stitch**  | **☰** ▸ **Stitch**  |
@@ -77,7 +77,7 @@ The full command list — including every submenu, shortcut and what it does —
 
 ## Tools and their words
 
-The desktop's Tools menu names the command; on a phone, open the **Canvas menu** (the **⋯** beside the zoom pill), choose **Tools — [the tool in hand]…**, then a row in the drawer. A row with alternatives opens its own list, so **Draw** leads to **Pen**, **Curve** and **Freehand**, and **Shapes** leads to **Shape** and **Ellipse**. **More tools** leads to the five less-used tools.
+The desktop's Tools menu names the command; on a phone, open the **Canvas menu** (the **⋯** beside the zoom pill), choose **Tools — [the tool in hand]…**, then a row in the drawer. A row with alternatives opens its own list, so **Draw** leads to **Pen**, **Curve** and **Freehand**, and **Shapes** leads to **Shape** and **Ellipse**. **More tools** leads to the three less-used tools.
 
 | Desktop menu label (key)             | Phone tool label | Where the phone keeps it                             |
 | ------------------------------------ | ---------------- | ---------------------------------------------------- |
@@ -85,8 +85,6 @@ The desktop's Tools menu names the command; on a phone, open the **Canvas menu**
 | **Pan** (<kbd>H</kbd>)               | **Pan**          | Canvas menu ▸ Tools ▸ **Pan**                        |
 | **Ruler** (<kbd>M</kbd>)             | **Measure**      | Canvas menu ▸ Tools ▸ **More tools** ▸ **Measure**   |
 | **Edit nodes** (<kbd>A</kbd>)        | **Nodes**        | Canvas menu ▸ Tools ▸ **Nodes**                      |
-| **Cutter** (<kbd>C</kbd>)            | **Cut**          | Canvas menu ▸ Tools ▸ **More tools** ▸ **Cut**       |
-| **Split into satins** (<kbd>K</kbd>) | **Split**        | Canvas menu ▸ Tools ▸ **More tools** ▸ **Split**     |
 | **Pen** (<kbd>P</kbd>)               | **Pen**          | Canvas menu ▸ Tools ▸ **Draw** ▸ **Pen**             |
 | **Curvature** (<kbd>U</kbd>)         | **Curve**        | Canvas menu ▸ Tools ▸ **Draw** ▸ **Curve**           |
 | **Freehand** (<kbd>F</kbd>)          | **Freehand**     | Canvas menu ▸ Tools ▸ **Draw** ▸ **Freehand**        |

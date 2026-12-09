@@ -1,14 +1,10 @@
-// Drawing, cutting and picking on the canvas: the selection marquee, shapes,
-// freehand lines, the ruler, Split into satins' lines, the knife, the shape builder.
+// Drawing and picking on the canvas: the selection marquee, shapes, freehand
+// lines, the ruler and the shape builder.
 
-import { addSplitLine, splittable } from "../../components/SplitTool";
 import { dist, ellipsePath, objectBounds, rectPath, defaultStitch } from "../../lib/geometry";
-import { useStore } from "../../store";
 import type { StitchParams, Vec2 } from "../../types";
 import { extendStroke, finishStroke, isClosedStroke, ropeLength, strokeToPath } from "../freehand";
-import { cutChords, cutFills, cutPathObject, cutSatinObject } from "../../lib/cut";
 import { shapeName, shapeToolPath } from "../../lib/shapeOps";
-import { isPathObject, crossesObject } from "../hit";
 import type { PointerEvent as RPointerEvent } from "react";
 import type { CanvasCtx, Drag, StoreState } from "../ctx";
 import { defaultRunning } from "../../lib/geometry";
@@ -27,11 +23,11 @@ export const runStitch = (kind: "running" | "triple", length: number): StitchPar
 export function moveDraw(
   c: CanvasCtx,
   s: StoreState,
-  d: Extract<Drag, { kind: "build" | "marquee" | "shape" | "freehand" | "ruler" | "split" | "cut" }>,
+  d: Extract<Drag, { kind: "build" | "marquee" | "shape" | "freehand" | "ruler" }>,
   p: Vec2,
   e: RPointerEvent,
 ) {
-  const { builderRef, draw, faceAt, fhRef, iRef, overlayRef, splitLiveRef } = c;
+  const { builderRef, draw, faceAt, fhRef, overlayRef } = c;
   switch (d.kind) {
     case "build": {
       const f = faceAt(p);
@@ -74,38 +70,12 @@ export function moveDraw(
       overlayRef.current.ruler = { a: d.a, b: p };
       draw();
       return;
-    case "split": {
-      if (!d.moved && dist(d.a, p) * s.view.scale < 4) return;
-      d.moved = true;
-      splitLiveRef.current = { a: d.a, b: p, dir: d.dir };
-      iRef.current.tooltip = { p, text: d.dir ? "The part under this line is sewn this way" : "Cuts where the line is solid: start and end outside the shape" };
-      draw();
-      return;
-    }
-    case "cut": {
-      if (!d.moved && dist(d.a, p) * s.view.scale < 4) return;
-      d.moved = true;
-      // the stretches that will cut: inside a fill from edge to edge
-      const chords = s.doc.objects
-        .filter((o) => o.visible && !o.locked && o.stitch.type === "fill" && crossesObject(o, d.a, p))
-        .flatMap((o) => cutChords(o, d.a, p));
-      iRef.current.cutLine = { a: d.a, b: p, chords };
-      iRef.current.cutPoint = null;
-      iRef.current.tooltip = { p, text: chords.length ? "Release to cut where the line is solid" : "Drag all the way across a fill to cut it" };
-      draw();
-      return;
-    }
   }
 }
 
-/** The release of a drawing, cutting or selecting drag. */
-export function upDraw(
-  c: CanvasCtx,
-  s: StoreState,
-  d: Extract<Drag, { kind: "build" | "marquee" | "shape" | "freehand" | "ruler" | "split" | "cut" }>,
-  e: RPointerEvent,
-) {
-  const { applyBuild, draw, fhRef, iRef, newObject, overlayRef, pick, replaceObjects, splitLiveRef, toMm } = c;
+/** The release of a drawing or selecting drag. */
+export function upDraw(c: CanvasCtx, s: StoreState, d: Extract<Drag, { kind: "build" | "marquee" | "shape" | "freehand" | "ruler" }>, e: RPointerEvent) {
+  const { applyBuild, draw, fhRef, newObject, overlayRef } = c;
   if (d.kind === "build") {
     void applyBuild(d.faces, d.del || e.altKey);
     draw();
@@ -175,67 +145,11 @@ export function upDraw(
     }
     case "ruler":
       return;
-    case "split": {
-      const p = toMm(e);
-      splitLiveRef.current = null;
-      iRef.current.tooltip = null;
-      if (d.moved && dist(d.a, p) > 0.3) {
-        if (!s.splitDraft.id) {
-          // no shape yet: the fill the line crosses
-          const f = s.doc.objects.find((o) => splittable(o) && o.visible && cutChords(o, d.a, p).length);
-          if (f) s.set({ splitDraft: { ...s.splitDraft, id: f.id } });
-        }
-        if (useStore.getState().splitDraft.id) addSplitLine([d.a, p], d.dir);
-        else s.toast("Draw the line across a fill shape to split it into satins");
-      }
-      draw();
-      return;
-    }
-    case "cut": {
-      const p = toMm(e);
-      iRef.current.cutLine = null;
-      iRef.current.cutPoint = null;
-      iRef.current.tooltip = null;
-      if (d.moved) {
-        const targets = s.doc.objects.filter((o) => o.visible && !o.locked && o.stitch.type === "fill" && crossesObject(o, d.a, p));
-        // gradients, tartans and colour blends: cut as one, each half a set of its own
-        const { doc, n, left } = cutFills(s.doc, targets, d.a, p);
-        if (n) {
-          s.setDoc(doc, { keepSelection: false });
-          s.toast(`Cut ${n} fill${n > 1 ? "s" : ""} in two`, "success");
-        }
-        if (left)
-          s.toast(
-            `${left} gradient${left > 1 ? "s, tartans or blends left whole: some of their layers are locked or hidden" : ", tartan or blend left whole: one of its layers is locked or hidden"}. Unlock or show them in Layers to cut`,
-            "error",
-          );
-        if (!n && !left && targets.length) s.toast("Nothing cut: drag all the way across the shape, starting and ending outside it", "info");
-      } else {
-        const hit = pick(p);
-        if (hit && isPathObject(hit)) {
-          // two-rail satins: both rails at once (a cut across the column)
-          const parts = cutSatinObject(hit, p) ?? cutPathObject(hit, p);
-          if (parts) {
-            replaceObjects(hit, parts);
-            s.select(parts.map((x) => x.id));
-            s.toast(parts.length > 1 ? "Split into two objects" : "Opened the closed path at this point", "success");
-          }
-        }
-      }
-      draw();
-      return;
-    }
   }
 }
 
-/** A press with the ruler, shape, freehand, knife, Split or builder tool: which drag it starts. */
-export function downDraw(
-  c: CanvasCtx,
-  tool: "ruler" | "rect" | "ellipse" | "freehand" | "cut" | "split" | "builder",
-  s: StoreState,
-  e: RPointerEvent,
-  p: Vec2,
-) {
+/** A press with the ruler, shape, freehand or builder tool: which drag it starts. */
+export function downDraw(c: CanvasCtx, tool: "ruler" | "rect" | "ellipse" | "freehand" | "builder", s: StoreState, e: RPointerEvent, p: Vec2) {
   const { dragRef, draw, faceAt, fhRef, iRef, pick, refreshRegions } = c;
   switch (tool) {
     case "ruler":
@@ -250,25 +164,6 @@ export function downDraw(
       dragRef.current = { kind: "freehand" };
       iRef.current.tooltip = null;
       return;
-    case "cut":
-      dragRef.current = { kind: "cut", a: p, moved: false };
-      return;
-    case "split": {
-      const dft = s.splitDraft;
-      const h = pick(p);
-      const cur = dft.id ? s.doc.objects.find((o) => o.id === dft.id) : undefined;
-      // the shape: the one clicked (while no line is drawn yet), else the one being split, else the selected fill
-      const lone = s.selection.length === 1 ? s.doc.objects.find((o) => o.id === s.selection[0]) : undefined;
-      const next =
-        splittable(h) && (!cur || (!dft.cuts.length && !dft.directions.length)) ? h : cur && splittable(cur) ? cur : splittable(lone) ? lone : undefined;
-      if (next && next.id !== dft.id) {
-        // not selected: its stitches and handles would cover the preview of the parts
-        s.set({ splitDraft: { ...dft, id: next.id, cuts: [], directions: [], order: [] } });
-        if (s.selection.length) s.select([]);
-      } else if (!next && h) s.toast("Split into satins works on fill shapes: click a fill to start");
-      dragRef.current = { kind: "split", a: p, dir: e.altKey || dft.draw === "direction", moved: false };
-      return;
-    }
     case "builder": {
       refreshRegions();
       const f = faceAt(p);

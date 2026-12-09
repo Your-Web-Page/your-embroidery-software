@@ -63,7 +63,6 @@ Shortcuts are written for Windows and Linux. On macOS, use <kbd>⌘</kbd> instea
 | Align ▸ Distribute horizontally / Distribute vertically                            | —                                                                                 | Spaces three or more objects evenly                                                                     |
 | Centre in hoop                                                                     | —                                                                                 | Centres the selection, or the whole design when nothing is selected                                     |
 | Scale to fit hoop                                                                  | —                                                                                 | Shrinks the selection (or the design) proportionally until it fits, and centres it. It never enlarges   |
-| Divide for hoops…                                                                  | —                                                                                 | Cuts a design bigger than the frame into hoop-sized sections moved apart with a gap, one group each |
 | Stitch order ▸ Sew first (to back) / Sew earlier / Sew later / Sew last (to front) | <kbd>Ctrl</kbd>+<kbd>[</kbd> / <kbd>]</kbd> (with <kbd>Shift</kbd>: first / last) | Moves the selection in the sewing order                                                                 |
 | Rotate ▸ 90° clockwise / 90° counter-clockwise / 180°                              | —                                                                                 | Turns the selection around its centre                                                                   |
 | Mirror horizontally / Mirror vertically                                            | —                                                                                 | Flips the selection. Editable lettering becomes shapes; Undo restores it                                |
@@ -200,7 +199,7 @@ Shortcuts are written for Windows and Linux. On macOS, use <kbd>⌘</kbd> instea
 
 ## Tools
 
-The menu lists every tool with its key: **Select** <kbd>V</kbd>, **Pan** <kbd>H</kbd>, **Ruler** <kbd>M</kbd>, **Edit nodes** <kbd>A</kbd>, **Cutter** <kbd>C</kbd>, **Split into satins** <kbd>K</kbd>, **Pen** <kbd>P</kbd>, **Curvature** <kbd>U</kbd>, **Freehand** <kbd>F</kbd>, **Satin column** <kbd>S</kbd>, **Shape** <kbd>R</kbd>, **Ellipse** <kbd>E</kbd>, **Lettering** <kbd>T</kbd>, **Gradient** <kbd>G</kbd>, **Stitch direction** <kbd>D</kbd> and **Shape builder** <kbd>B</kbd>. [Drawing and stitch types](Drawing-and-Stitch-Types.md) explains what each one does.
+The menu lists every tool with its key: **Select** <kbd>V</kbd>, **Pan** <kbd>H</kbd>, **Ruler** <kbd>M</kbd>, **Edit nodes** <kbd>A</kbd>, **Pen** <kbd>P</kbd>, **Curvature** <kbd>U</kbd>, **Freehand** <kbd>F</kbd>, **Satin column** <kbd>S</kbd>, **Shape** <kbd>R</kbd>, **Ellipse** <kbd>E</kbd>, **Lettering** <kbd>T</kbd>, **Gradient** <kbd>G</kbd>, **Stitch direction** <kbd>D</kbd> and **Shape builder** <kbd>B</kbd>. [Drawing and stitch types](Drawing-and-Stitch-Types.md) explains what each one does.
 
 ## Help
 

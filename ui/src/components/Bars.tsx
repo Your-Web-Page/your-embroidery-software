@@ -12,7 +12,6 @@ import { ArrangeButtons, openOutline, THICKNESS_PRESET } from "./ArrangeTools";
 import { BuilderToolBar, GuidesToolBar, NodeToolBar, ToolOptionsBar } from "./ToolOptions";
 import { TextBar, useSelectedTextGroup } from "./Lettering";
 import { ConvertMenuButton } from "./ConvertTools";
-import { SplitToolBar } from "./SplitTool";
 import { Circle, CircleCheck, Import, Layers3, Plus } from "lucide-react";
 import { fitHoopToDesign, importFile, newDesign } from "../lib/actions";
 import { OptimizeButton } from "./OptimizeMenu";
@@ -190,7 +189,6 @@ function ContextBody() {
   if (tool === "node") return <NodeToolBar />;
   if (tool === "builder") return <BuilderToolBar />;
   if (tool === "guides") return <GuidesToolBar />;
-  if (tool === "split") return <SplitToolBar />;
   if (tool === "rect") return <ShapeToolBar />;
   if (textGroup) return <TextBar group={textGroup} />;
   const sel = doc.objects.filter((o) => selection.includes(o.id));
@@ -535,11 +533,6 @@ const RAIL: ({ tool: Tool; title: string } | "-")[] = [
   { tool: "pan", title: "Pan (H or hold Space) — move around the canvas" },
   { tool: "ruler", title: "Ruler (M) — drag to measure distance and angle in mm" },
   { tool: "node", title: "Edit nodes (A) — move, add, delete or smooth shape points" },
-  { tool: "cut", title: "Cutter (C) — click a line to split it, or drag across a fill to cut it in two where the line crosses it" },
-  {
-    tool: "split",
-    title: "Split into satins (K) — drag cut lines across a fill and Alt-drag direction lines; Enter turns each part into a satin sewn that way",
-  },
   "-",
   { tool: "pen", title: "Pen (P) — click for corners, drag for curves; click the first point to close" },
   { tool: "curve", title: "Curvature (U) — click points and the path curves smoothly through them; double-click a point for a corner" },

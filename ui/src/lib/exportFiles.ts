@@ -53,11 +53,11 @@ export function sectionsZipName(name: string): string {
   return `${cleanFileName(name) || "design"}_groups.zip`;
 }
 
-/** One file per top-level group in a ZIP: the hoop sections Divide for hoops makes ("design_Hoop-1-top-left.dst"), or any groups the design has. The shop's files stay DST. */
+/** One file per top-level group in a ZIP ("design_Hoop-1-top-left.dst"): the groups the design is organised in. The shop's files stay DST. */
 export async function exportSections(name: string, opts: ExportOptions = {}) {
   const s = useStore.getState();
   const sections = designSections(s.doc);
-  if (!sections.length) return s.toast("The design has no groups to split: group its objects, or use Object ▸ Divide for hoops first", "error");
+  if (!sections.length) return s.toast("The design has no groups to export: group its objects first (Object ▸ Group)", "error");
   const count = sections.length;
   s.toast(`Exporting ${count} file${count === 1 ? "" : "s"}…`);
   try {

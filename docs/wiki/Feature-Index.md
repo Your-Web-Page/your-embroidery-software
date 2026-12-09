@@ -75,8 +75,6 @@ The features in Yes, grouped by what you want to do. Each row links to the page 
 | [Rename](Reference-Menus.md)                                         | Names objects or groups in order                                                                      |
 | [Select all](Reference-Menus.md)                                     | Selects every unlocked, visible object                                                                |
 | [Edit nodes tool](Drawing-and-Stitch-Types.md)                       | Reshapes paths, adds and deletes points, and switches corners and curves                              |
-| [Cutter](Drawing-and-Stitch-Types.md)                                | Splits a line, or cuts a fill in two where the cut crosses it                                          |
-| [Split into satins](Drawing-and-Stitch-Types.md)                     | Turns a fill into satin columns, with cuts and direction lines                                        |
 | [Pen and Curvature](Drawing-and-Stitch-Types.md)                     | Draws Bézier paths and smooth curved paths                                                            |
 | [Freehand](Drawing-and-Stitch-Types.md)                              | Draws by hand and smooths the line into a clean curve                                                 |
 | [Satin column](Drawing-and-Stitch-Types.md)                          | Draws a satin column along a path, as a centre line or two sides                                      |
@@ -213,7 +211,6 @@ The features in Yes, grouped by what you want to do. Each row links to the page 
 | [Hoop presets](Reference-Machines-and-Hoops.md)                      | The frame the design is hooped in, with square, rounded or oval corners                               |
 | [Custom hoops](Reference-Machines-and-Hoops.md)                      | Adds, names, sizes and shapes hoops, and resets the bundled list                                      |
 | [Fit to design and fit hoop](Reference-Machines-and-Hoops.md)        | Sizes a hoop to the design, or checks the design against the frame                                    |
-| [Divide for hoops](Reference-Machines-and-Hoops.md)                  | Cuts a design bigger than the frame into sections moved apart with a gap, one group each              |
 | [Optimise stitch order](Production-Tools.md)                         | Reorders objects for fewer colour changes and less travel                                             |
 | [What Optimise may change](Reference-Menus.md)                       | Chooses the steps Optimise may use: group colours, shortest way, centre out, outlines, 3D foam, end points, connections, locked objects and selection |
 | [AI optimise](Production-Tools.md)                                   | Asks the optional configured model for stitch-setting suggestions                                     |

@@ -2,7 +2,6 @@ import { FontPickerDialog } from "./Lettering";
 import { HoopManagerDialog } from "./HoopManager";
 import { RouteDialog } from "./RouteDialog";
 import { KnockdownDialog } from "./KnockdownDialog";
-import { HoopSplitDialog } from "./HoopSplitDialog";
 import { CrossStitchDialog } from "./CrossStitchAssistant";
 import { ScreenDialog } from "./ScreenDialog";
 import { CalibrateDialog } from "./CalibrateDialog";
@@ -79,7 +78,7 @@ function buildShortcuts(nudge: number, nudgeBig: number, nodeNudge: number, node
     {
       group: "Tools",
       rows: [
-        ["V / A / C / H / M", "Select · Edit nodes · Cutter · Pan · Ruler"],
+        ["V / A / H / M", "Select · Edit nodes · Pan · Ruler"],
         ["P / F / S", "Pen (running stitch) · Freehand · Satin column"],
         ["U", "Curvature: click points and the path curves smoothly through them · double-click a point for a corner"],
         ["R / E / T", "Shape · Ellipse · Lettering (click to place, type, Esc to finish)"],
@@ -157,7 +156,6 @@ function buildShortcuts(nudge: number, nudgeBig: number, nodeNudge: number, node
         ["Enter / Esc / Backspace", "Finish path (keep tool) / finish / remove last point"],
         ["Freehand", "Traces the pointer into a smooth curve · end near the start to close the shape"],
         ["Pen", "Points snap to existing points (Ctrl: off) · ending on another running path joins them"],
-        ["Cutter", "Click a line to split it · drag across fills to cut them"],
       ],
     },
     {
@@ -270,8 +268,6 @@ export function Dialogs() {
       return <RouteDialog onClose={close} />;
     case "knockdown":
       return <KnockdownDialog onClose={close} />;
-    case "hoopsplit":
-      return <HoopSplitDialog onClose={close} />;
     case "palette":
       return <CommandPalette onClose={close} />;
     case "export":

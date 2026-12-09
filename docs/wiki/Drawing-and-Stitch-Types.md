@@ -10,8 +10,6 @@ Every object in Yes is a shape plus a **stitch type**. Draw a shape with a tool,
 | ----------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Select            | <kbd>V</kbd>                     | Select, move, scale, rotate and skew. <kbd>Alt</kbd>+drag moves a copy, <kbd>Shift</kbd>-click adds to the selection, and double-clicking an object edits its points.                                                                                                          |
 | Edit nodes        | <kbd>A</kbd>                     | Reshape a path: drag a segment to bend the curve, click a segment to add a point, <kbd>Alt</kbd>-click a point to delete it, double-click to switch between smooth and corner. <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>J</kbd> moves the selected points onto their average point. |
-| Cutter            | <kbd>C</kbd>                     | Click a line to split it, or drag across a fill to cut it in two. A fill is cut only where your line crosses it, so a short cut across one stroke of a letter leaves the other strokes whole. While you drag, the stretches that will cut are drawn solid.                     |
-| Split into satins | <kbd>K</kbd>                     | Turn a fill into satins: draw where to cut it and which way to sew each part. See [Split into satins](#split-into-satins).                                                                                                                                                     |
 | Pan               | <kbd>H</kbd> or <kbd>Space</kbd> | Move around the canvas.                                                                                                                                                                                                                                                        |
 | Ruler             | <kbd>M</kbd>                     | Drag to measure.                                                                                                                                                                                                                                                               |
 | Pen               | <kbd>P</kbd>                     | Draw a running-stitch path with Bézier curves. Click for a corner, drag for a curve, <kbd>Enter</kbd> to finish. Close the shape to make a fill.                                                                                                                               |
@@ -26,20 +24,6 @@ Every object in Yes is a shape plus a **stitch type**. Draw a shape with a tool,
 | Shape builder     | <kbd>B</kbd>                     | Drag across overlapping shapes to merge them. <kbd>Alt</kbd>+drag deletes pieces.                                                                                                                                                                                              |
 
 While a tool is active, the hints line at the bottom shows what each click and key does.
-
-### Split into satins
-
-For letters and shapes you'd rather sew as satin columns than fill: pick the **Split into satins** tool (<kbd>K</kbd>) and click a fill.
-
-- **Drag across the shape** to draw a cut line. The shape is cut where the line runs inside it, so start and end it outside the shape. A cut from the edge into a counter (the hole of an O) opens the counter.
-- Each part becomes a column along its outline, with the cuts as its ends, and its stitches lie across it all the way round a curve: the bowl of an _a_ is sewn round the bowl. A part without a cut takes the ends that make the most slender column, and a flat end is taken whole.
-- **<kbd>Alt</kbd>+drag** (or switch the bar to **Direction lines**) to set the stitch direction somewhere: the part it lies in gets a stitch exactly along it there, and the stitches around it turn to follow. Several lines in one part set it in several places.
-- The canvas shows the parts as you go, tinted, with lines in the direction each will be sewn; the lines of a part without a direction line are dashed. A part that still has a counter in it is sewn straight across, along its direction line or across its long side. If that part is drawn red, it isn't one column in that direction: only its longest stretch would be sewn, so cut it again.
-- **<kbd>Enter</kbd>** replaces the shape with the satins, grouped, in its place in the sewing order. <kbd>Backspace</kbd> takes back the last line and <kbd>Esc</kbd> clears them.
-
-Neighbouring parts reach 0.1 mm over each cut, so no gap opens when the fabric pulls. With the NOVAstitch fabric preset, they use the preset's overlap instead. Each satin is two rails with as many points on each, so you can reshape it with the node tool like any two-sided satin.
-
-**Path ▸ Convert ▸ Fill to satin** still works the Ink/Stitch way, with rung lines drawn across the shape as objects of their own. The idea and the cutting come from the [NOVAstitch Designer](https://github.com/effepol/NOVAstitch-designer) fork.
 
 ### Path commands
 
@@ -100,7 +84,7 @@ A running, triple, zig-zag or stem line can begin and end partway along too. Wit
 
 A closed outline or a closed satin begins right at the point nearest the pin. With both pins on a closed line, the needle runs the shorter way from S to E under the line, then sews the whole loop round to E in the direction it was drawn.
 
-Pins stay put when you edit the object: they move with it, a pin on a line follows the line when you change its points, and when you cut, split, release or rebuild an object, each pin goes to the piece it is on (or one within 2 mm). **Path ▸ Route** begins at a start pin and ends at an end pin on the lines or columns it joins. A gradient or tartan begins at its first colour's S pin and ends at its last colour's E pin, even when you add or remove colours. A new clone starts with its original's pins.
+Pins stay put when you edit the object: they move with it, a pin on a line follows the line when you change its points, and when you release or rebuild an object, each pin goes to the piece it is on (or one within 2 mm). **Path ▸ Route** begins at a start pin and ends at an end pin on the lines or columns it joins. A gradient or tartan begins at its first colour's S pin and ends at its last colour's E pin, even when you add or remove colours. A new clone starts with its original's pins.
 
 A drawing imported as many short strokes can be tidied with **Path ▸ Convert ▸ Connect lines…**: select the pieces and they become as few continuous lines as possible. Ends that meet are joined, loose ends a little apart are bridged by a short straight line (_Bridge gaps up to_), the line carries straight on where strokes cross, and pieces lying on top of another are left out. Each piece is still sewn once, so a branching network needs one line per pair of loose ends. The preview shows how many lines you get before you apply it.
 

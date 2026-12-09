@@ -52,7 +52,6 @@ import { ROTATE_CURSOR, SKEW_CURSOR, rotateZone, unitIds } from "./transform";
 import { finishedPlan } from "../lib/cuts";
 import { commit2D, meshInsert, meshLineHit, meshLocate, meshValid, nodeHit, removeNodes, selectedGradient, stopsOf, weightsAt } from "../lib/gradient";
 import { pxPerMm } from "../lib/screen";
-import { nearestOnPaths } from "../lib/bezier";
 import { insideRings } from "../lib/regions";
 import { keepPinsOn } from "../lib/pins";
 import { issuesOrError } from "../lib/issues";
@@ -64,9 +63,9 @@ import { normAngle } from "../lib/geometry";
 import { freshCopies } from "../lib/copies";
 import { replaceObject } from "../lib/docEdit";
 import { fitView, MAX_SCALE, MIN_SCALE, zoomAt, type View } from "../lib/view";
-import { transformBox, hitObject, isPathObject, nextName } from "./hit";
+import { transformBox, hitObject, nextName } from "./hit";
 import { Drag, handleHint } from "./drag";
-import { splitOverlay, liveFrame } from "./overlays";
+import { liveFrame } from "./overlays";
 import { AutoFit, keepInView, layers, captureFrame } from "./viewport";
 import { downSelect, moveTransform, upTransform } from "./gestures/transform";
 import type { CanvasCtx } from "./ctx";
@@ -96,8 +95,6 @@ export function Canvas() {
   const pivotRef = useRef<{ key: string; p: Vec2 } | null>(null);
   if (import.meta.env.DEV) Object.assign(window, { __pen: penRef });
   const iRef = useRef<InteractiveOverlay>({});
-  /** Split into satins: the line being dragged. */
-  const splitLiveRef = useRef<{ a: Vec2; b: Vec2; dir: boolean } | null>(null);
   /** Fingers on the canvas: two of them pinch-zoom and pan it (phones, tablets). */
   const touchesRef = useRef(new Map<number, { x: number; y: number }>());
   const pinchRef = useRef<{ a: number; b: number; dist: number; mid: { x: number; y: number }; view: View } | null>(null);
@@ -255,7 +252,6 @@ export function Canvas() {
         pen: penOv,
         freehand: freehandOv,
         issues: issuesShown(s) ? issuesOrError(s.doc, s.plan).issues : undefined,
-        split: s.tool === "split" ? splitOverlay(s.doc, s.splitDraft, splitLiveRef.current) : undefined,
       };
       const more = rendererRef.current.render(
         bg.getContext("2d")!,
@@ -1083,8 +1079,6 @@ export function Canvas() {
       case "rect":
       case "ellipse":
       case "freehand":
-      case "cut":
-      case "split":
       case "builder":
         return downDraw(ctx, s.tool, s, e, p);
       case "pen":
@@ -1256,14 +1250,6 @@ export function Canvas() {
         draw();
         return;
       }
-      if (s.tool === "cut") {
-        const hit = pick(p);
-        const np = hit && isPathObject(hit) ? nearestOnPaths(hit.paths, p) : null;
-        iRef.current.cutPoint = np && np.d < 10 / s.view.scale ? np.p : null;
-        iRef.current.tooltip = { p, text: iRef.current.cutPoint ? "Click to cut here" : "Click a line to split it · drag across a fill to cut it" };
-        draw();
-        return;
-      }
       if (s.tool === "select") {
         const hh = handleAt(handlesRef.current, p, s.view.scale);
         const changed = hh?.kind !== iRef.current.hoverHandle?.kind || hh?.objId !== iRef.current.hoverHandle?.objId;
@@ -1337,8 +1323,6 @@ export function Canvas() {
       case "shape":
       case "freehand":
       case "ruler":
-      case "split":
-      case "cut":
         return moveDraw(ctx, s, d, p, e);
       case "move":
       case "scale":
@@ -1401,16 +1385,7 @@ export function Canvas() {
       return upPen(ctx, s, d, e);
     if (d.kind === "guideend" || d.kind === "guidemove" || d.kind === "guidedraw" || d.kind === "ref" || d.kind === "texthandle" || d.kind === "handle")
       return upHandles(ctx, s, d);
-    if (
-      d.kind === "build" ||
-      d.kind === "marquee" ||
-      d.kind === "shape" ||
-      d.kind === "freehand" ||
-      d.kind === "ruler" ||
-      d.kind === "split" ||
-      d.kind === "cut"
-    )
-      return upDraw(ctx, s, d, e);
+    if (d.kind === "build" || d.kind === "marquee" || d.kind === "shape" || d.kind === "freehand" || d.kind === "ruler") return upDraw(ctx, s, d, e);
     switch (d.kind) {
       default:
         void e;
@@ -1538,7 +1513,6 @@ export function Canvas() {
     finishPen,
     insertIntoObject,
     fhRef,
-    splitLiveRef,
     builderRef,
     faceAt,
     applyBuild,

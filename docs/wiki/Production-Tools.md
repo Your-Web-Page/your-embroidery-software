@@ -157,9 +157,9 @@ To sew several copies of a patch or badge at once, select the whole design and c
 
 ## Bigger than the frame
 
-**Object ▸ Divide for hoops…** cuts a design that is bigger than the hoop into sections along a grid of seams, groups each section (_Hoop 1 · top left_ …), moves the sections apart with a gap between them, and sews two 20 mm crosshairs at each corner a cut makes: a start crosshair it begins on, and an alignment crosshair last, which a laser follows to line up the next hoop. Set the **Gap between sections** so the seam is easy to see. The dialog warns if a satin or line crosses a seam and would stay whole, and keeps **Divide** disabled until you cut it with the **Cutter** (<kbd>C</kbd>). Sew the sections hoop by hoop. **File ▸ Export each group as ZIP…** gives you one DST per section for the machine (one group is enough; loose objects go in an `Ungrouped` file).
+**Object ▸ Scale to fit hoop** shrinks it in proportion until it fits the frame and centres it; it never makes a design bigger, and locked or hidden objects stay where they are.
 
-If the design should fit one hooping instead, **Object ▸ Scale to fit hoop** shrinks it in proportion until it fits the frame and centres it; it never makes a design bigger, and locked or hidden objects stay where they are.
+To sew a design that is too big for one hooping, group its objects into the parts you will sew one at a time (**Object ▸ Group**), then **File ▸ Export each group as ZIP…** writes one DST per group for the machine (one group is enough; loose objects go in an `Ungrouped` file).
 
 ## Cutwork
 

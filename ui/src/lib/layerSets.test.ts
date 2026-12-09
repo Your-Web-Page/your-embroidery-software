@@ -1,11 +1,10 @@
 // Gradient / tartan layer sets kept consistent through clones, copies,
-// pasted properties, style changes, the cutter and cleanup; thread merging
-// and loading checks (npm run test:match).
+// pasted properties, style changes and cleanup; thread merging and loading
+// checks (npm run test:match).
 
 import type { DesignObject, GradientParams, StitchDocument, Thread } from "../types";
 import { makeClone, syncClones, unlinkClone } from "./clones";
 import { freshCopies, mergeThreads } from "./copies";
-import { cutFills } from "./cut";
 import { checkDoc } from "./docCheck";
 import { collapseLayers, gradientLayers, pastedStitch, pastedStitchDoc, repairLayers, repairTartans } from "./fillLayers";
 import { defaultDesignOptions } from "./geometry";
@@ -146,36 +145,6 @@ ok(
   gst(pf.doc.objects.find((o) => o.id === "G1")!)?.layer === 1 && gradientLayers(pf.doc, "G").length === 3,
   "a fill pasted on a gradient layer keeps the gradient",
 );
-
-// ---- 5. the cutter: a gradient cut as one, each half a gradient of its own
-const cutDoc = doc(g3, { groupParents: { G: "U" } });
-const cut = cutFills(cutDoc, g3, [5, -5], [5, 15]);
-ok(cut.n === 1 && cut.left === 0 && cut.doc.objects.length === 6, "three layers cut: six pieces");
-const halves = [...new Set(cut.doc.objects.map((o) => gst(o)!.group))];
-ok(halves.length === 2 && !halves.includes("G"), "in two new gradients");
-for (const h of halves) {
-  const ls = gradientLayers(cut.doc, h);
-  ok(
-    ls.length === 3 && ls.map((o) => gst(o)!.layer).join() === "0,1,2" && ls.every((o) => o.group === h) && cut.doc.groupParents?.[h] === "U",
-    `half ${h.slice(0, 2)}…: whole, in its own group inside U`,
-  );
-}
-const lockedOne = cutFills(cutDoc, g3.slice(0, 2), [5, -5], [5, 15]);
-ok(lockedOne.n === 0 && lockedOne.left === 1 && lockedOne.doc === cutDoc, "a gradient with a layer that can't be cut is left whole");
-const tcut = cutFills(td, tls, [5, -5], [5, 15]);
-const tHalves = [...new Set(tcut.doc.objects.filter((o) => tst(o)).map((o) => tst(o)!.group))];
-ok(
-  tHalves.length === 2 &&
-    tHalves.every(
-      (h) =>
-        tartanLayers(tcut.doc, h)
-          .map((o) => tst(o)!.layer)
-          .join() === tls.map((_, i) => i).join(),
-    ),
-  "a tartan cut: two whole tartans",
-);
-const pcut = cutFills(doc([obj("p")]), [obj("p")], [5, -5], [5, 15]);
-ok(pcut.n === 1 && pcut.doc.objects.map((o) => o.name).join() === "p a,p b", "a plain fill is cut as before");
 
 // ---- 6. cleanup: a gradient that lost a layer is renumbered, lone groups go
 let cleaned = gd;

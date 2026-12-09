@@ -124,11 +124,6 @@ const TOPICS: Topic[] = [
     phone: "the ⋯ Canvas menu beside the zoom pill ▸ Tools",
   },
   {
-    match: /\b(split|split into satins)\b/i,
-    desktop: "Tools ▸ Split into satins (K)",
-    phone: "Canvas menu ▸ Tools ▸ More tools ▸ Split",
-  },
-  {
     match: /\b(shape builder|builder)\b/i,
     desktop: "Tools ▸ Shape builder (B)",
     phone: "Canvas menu ▸ Tools ▸ More tools ▸ Builder",
@@ -147,11 +142,6 @@ const TOPICS: Topic[] = [
     match: /\b(shape|ellipse)\b/i,
     desktop: "Tools ▸ Shape / Ellipse",
     phone: "Canvas menu ▸ Tools ▸ Shapes ▸ Shape or Ellipse",
-  },
-  {
-    match: /\b(cutter|cut tool)\b/i,
-    desktop: "Tools ▸ Cutter (C)",
-    phone: "Canvas menu ▸ Tools ▸ More tools ▸ Cut",
   },
   {
     match: /\b(satin column|satin tool)\b/i,

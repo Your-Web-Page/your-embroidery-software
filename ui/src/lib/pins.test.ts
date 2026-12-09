@@ -1,8 +1,7 @@
 // Start and end pins: where they snap, and how they stay on an object that is
-// cut, released or edited (npm run test:match).
+// released or edited (npm run test:match).
 
 import type { DesignObject, StitchDocument, StitchParams, SubPath, Vec2 } from "../types";
-import { cutFillObject, cutPathObject } from "./cut";
 import { releaseCompound } from "./pathOps";
 import { followPins, keepPins, layerPins, setPins, snapPin } from "./pins";
 
@@ -87,7 +86,6 @@ const sat = obj(
 );
 check(at(snapPin(sat, [10, 1]), [10, 1]) && at(snapPin(sat, [10, 8]), [10, 2], 1e-3), "a satin's pin stays in its column");
 
-// split: each pin goes with the piece it lies on
 const pinned = obj(
   [
     line([
@@ -98,14 +96,6 @@ const pinned = obj(
   run,
   { start: [5, 0], end: [25, 0] },
 );
-const halves = cutPathObject(pinned, [15, 0])!;
-check(
-  halves.length === 2 && at(halves[0].start, [5, 0]) && !halves[0].end && at(halves[1].end, [25, 0]) && !halves[1].start,
-  "cut line: start with the first half, end with the second",
-);
-const fillPinned = { ...sq, start: [2, 2] as Vec2, end: [18, 18] as Vec2 };
-const cutFill = cutFillObject(fillPinned, [10, -5], [10, 25])!;
-check(!!cutFill && cutFill.filter((x) => x.start).length === 1 && cutFill.filter((x) => x.end).length === 1, "cut fill: one piece each");
 const far = keepPins({ start: [100, 100] }, [l]);
 check(!far[0].start && !far[0].end, "a pin far from every piece is let go");
 const near = keepPins({ start: [12, 1.5] }, [l]);

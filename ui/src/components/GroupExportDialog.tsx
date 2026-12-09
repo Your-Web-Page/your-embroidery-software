@@ -1,7 +1,6 @@
-// File ▸ Export each group: one DST per top-level group in a ZIP.
-// The groups Divide for hoops makes ("Hoop 1 · top left") become one file per
-// hoop, each holding that section's objects; any other grouping of the design
-// works the same way.
+// File ▸ Export each group: one DST per top-level group in a ZIP. Each group
+// ("Hoop 1 · top left", or any grouping of the design) becomes a file of its
+// own, holding that group's objects.
 
 import { useMemo } from "react";
 import { FileArchive } from "lucide-react";
@@ -43,18 +42,10 @@ export function GroupExportDialog({ onClose }: { onClose: () => void }) {
       {none ? (
         <div>
           <p>
-            This design has no groups to split. <b>Object ▸ Divide for hoops…</b> cuts a design that is bigger than the frame into hoop-sized sections and
-            groups each one; grouping objects by hand (<b>Object ▸ Group</b>) works too.
+            This design has no groups to export. Group objects by hand (<b>Object ▸ Group</b>), or name the groups in Layers, and each one becomes a file of its
+            own.
           </p>
           <p className="hint">Each group then becomes a DST of its own in the ZIP, named after the group.</p>
-          <Btn
-            onClick={() => {
-              onClose();
-              useStore.getState().setDialog("hoopsplit");
-            }}
-          >
-            Divide for hoops…
-          </Btn>
         </div>
       ) : (
         <>
@@ -70,8 +61,7 @@ export function GroupExportDialog({ onClose }: { onClose: () => void }) {
             <b title={EXPORT_FORMAT_HINT}>{EXPORT_FORMAT_LABEL}</b>
           </div>
           <div className="hint" style={{ marginBottom: 4 }}>
-            Saved as <b>{sectionsZipName(name)}</b>. Each file begins the needle on its own start crosshair, the first thing it sews. The alignment crosshair in
-            the gap is only for the laser:
+            Saved as <b>{sectionsZipName(name)}</b>. A file whose group holds a start crosshair begins the needle there, the first thing it sews:
           </div>
           <ol className="ge-files">
             {files.map((f, i) => (

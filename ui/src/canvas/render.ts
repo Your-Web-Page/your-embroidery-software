@@ -129,7 +129,7 @@ export interface RenderInput {
   dpr: number;
   /** Stitches are drawn by the WebGL renderer: paint background/overlays only. */
   glStitches?: boolean;
-  /** Handles, satin drafting, cutter, troubleshoot markers, tooltip. */
+  /** Handles, satin drafting, troubleshoot markers, tooltip. */
   interactive?: InteractiveOverlay;
   showDensity?: boolean;
   density?: DensityField | null;

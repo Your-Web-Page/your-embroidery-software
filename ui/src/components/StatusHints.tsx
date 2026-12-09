@@ -176,11 +176,6 @@ function hintsFor(s: ReturnType<typeof useStore.getState>): Hint[] {
         [["LMB"], "Place lettering"],
         [["LMB", "lettering"], "Edit it"],
       ];
-    case "cut":
-      return [
-        [["LMB", "line"], "Split it"],
-        [["Drag", "across a fill"], "Cut it in two"],
-      ];
     case "gradient": {
       const m = s.toolOptions.gradient.mode ?? "colour";
       if (m !== "colour" || s.doc.objects.some((o) => s.selection.includes(o.id) && o.stitch.type === "fill" && o.stitch.ramp))
@@ -209,16 +204,6 @@ function hintsFor(s: ReturnType<typeof useStore.getState>): Hint[] {
             [["LMB", "other"], "Pick another satin"],
           ]
         : [[["LMB"], "Choose a satin column"]];
-    case "split":
-      return s.splitDraft.id
-        ? [
-            [["Drag", "across"], "Cut line"],
-            [["Alt", "Drag"], "Direction line"],
-            [["Enter"], "Make the satins"],
-            [["Backspace"], "Remove the last line"],
-            [["Esc"], "Clear"],
-          ]
-        : [[["LMB"], "Choose a fill shape"]];
     case "builder":
       return sel
         ? [

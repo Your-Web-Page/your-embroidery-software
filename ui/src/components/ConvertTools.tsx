@@ -356,13 +356,6 @@ export function ConvertDialog({ onClose }: { onClose: () => void }) {
                 Select a fill shape together with open lines drawn right across it (rungs): each rung crosses the outline twice to set stitch direction, while
                 the outline becomes the two outer edges (rails). Where more than two paths meet, the satin stops.
               </p>
-              <p className="hint">
-                Or draw on the canvas:{" "}
-                <button className="link" onClick={() => (useStore.getState().setDialog(null), useStore.getState().setTool("split"))}>
-                  Split into satins
-                </button>{" "}
-                (K) — cut lines where to cut, direction lines which way to sew each part.
-              </p>
               <Row label="Start / end at rung" title="Leave out the rounded tips before the first rung and after the last rung (requires at least two rungs)">
                 <Toggle on={o.fillToSatin.skipEndSection} onChange={(v) => set("fillToSatin", { skipEndSection: v })} />
               </Row>

@@ -34,9 +34,9 @@ An imported machine file arrives as editable objects, so you can recolour, resiz
 
 ### Hoop by hoop: one DST per group
 
-A design bigger than the frame is sewn in several hoopings. **Object ▸ Divide for hoops…** cuts it into sections and groups each one (_Hoop 1 · top left_, _Hoop 2 · top right_ …). **File ▸ Export each group as ZIP…** then writes one DST per group — `design_Hoop-1-top-left.dst`, `design_Hoop-2-top-right.dst` … — in one ZIP, each with that section's objects.
+A design bigger than the frame is sewn in several hoopings, one part at a time. Group the objects of each part (**Object ▸ Group**) and name the groups in Layers (_Hoop 1 · top left_, _Hoop 2 · top right_ …). **File ▸ Export each group as ZIP…** then writes one DST per group — `design_Hoop-1-top-left.dst`, `design_Hoop-2-top-right.dst` … — in one ZIP, each with that group's objects.
 
-Any groups work the same way: the dialog makes one file per group at the top of the Layers list, so grouping objects by part, by colourway or by customer does it too; a single group still exports, and objects no group holds go into an `Ungrouped` file so nothing is left out. Each file is a DST of its section, and the dialog lists every file before it writes the ZIP.
+Any groups work the same way: the dialog makes one file per group at the top of the Layers list, so grouping objects by part, by colourway or by customer does it too; a single group still exports, and objects no group holds go into an `Ungrouped` file so nothing is left out. Each file is a DST of its group, and the dialog lists every file before it writes the ZIP.
 
 ### If the design doesn't fit
 

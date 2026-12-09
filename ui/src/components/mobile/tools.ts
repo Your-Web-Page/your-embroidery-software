@@ -23,9 +23,7 @@ export const TOOL_INFO: Record<Tool, ToolInfo> = {
   text: { label: "Lettering", hint: "Add stitched text, straight or on a curve" },
   gradient: { label: "Gradient", hint: "Blend fills, shade them or vary their density" },
   guides: { label: "Direction", hint: "Steer a satin's stitch angle with direction guides" },
-  split: { label: "Split", hint: "Cut a fill into satin columns" },
   builder: { label: "Builder", hint: "Combine overlapping shapes into one" },
-  cut: { label: "Cut", hint: "Cut paths at a point, or a fill in two" },
 };
 
 export interface ToolGroup {
@@ -39,8 +37,8 @@ export interface ToolGroup {
 export const MORE_TOOLS: ToolGroup = {
   id: "more",
   label: "More tools",
-  hint: "Measure, direction, split, builder and cut",
-  tools: ["ruler", "guides", "split", "builder", "cut"],
+  hint: "Measure, direction and builder",
+  tools: ["ruler", "guides", "builder"],
 };
 
 /** The drawer from top to bottom: one kind of work per row. A single-tool kind

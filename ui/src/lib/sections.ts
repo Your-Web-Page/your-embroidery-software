@@ -1,13 +1,14 @@
-// One file per top-level group: the hoop sections Divide for hoops makes
-// ("Hoop 1 · top left"), or any groups the design is organised in. Objects no
-// group holds go into a final "Ungrouped" section, so nothing is left out.
+// One file per top-level group: the groups the design is organised in. Objects
+// no group holds go into a final "Ungrouped" section, so nothing is left out.
 // Pure functions on documents.
 
 import type { StitchDocument } from "../types";
 import { boxCentre, objectBounds } from "./geometry";
 import { topGroupOf } from "./groups";
-import { SECTION_CROSSHAIR } from "./hoopSplit";
 import { cleanFileName } from "./machines";
+
+/** The name of the crosshair a section starts sewing on, if it has one. */
+export const SECTION_CROSSHAIR = "Start crosshair";
 
 export interface DesignSection {
   /** The group's name, or "Ungrouped". */

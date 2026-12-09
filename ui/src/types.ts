@@ -1121,22 +1121,7 @@ export interface RegionEdit {
 export type ViewMode = "vector" | "stitch" | "realistic";
 
 export type Tool =
-  | "select"
-  | "node"
-  | "pan"
-  | "ruler"
-  | "pen"
-  | "curve"
-  | "freehand"
-  | "satin"
-  | "rect"
-  | "ellipse"
-  | "text"
-  | "cut"
-  | "gradient"
-  | "builder"
-  | "guides"
-  | "split";
+  "select" | "node" | "pan" | "ruler" | "pen" | "curve" | "freehand" | "satin" | "rect" | "ellipse" | "text" | "gradient" | "builder" | "guides";
 
 /** A user-drawn stitch pattern: lines add needle points where stitches cross them, shapes leave the points inside out. */
 export interface StitchPattern {

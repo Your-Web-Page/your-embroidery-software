@@ -3,7 +3,6 @@
 import { cubicAt, flattenSubPath, segmentOf } from "./bezier";
 import { alignNodes, breakAtNodes, deleteSelectedNodes, joinNodes, moveNodes, removeNodes, setNodeType, setSegmentType, toggleClosed } from "./nodeOps";
 import type { DesignObject, StitchDocument, SubPath, Vec2 } from "../types";
-import { cutSatinObject } from "./cut";
 
 let failed = 0;
 const check = (ok: boolean, msg: string) => {
@@ -157,41 +156,6 @@ check(sq3.closed && sq3.nodes.length === 3 && !sq3.nodes.some((n) => n.i || n.o)
     "h",
   ).objects[0].paths[0].nodes;
   check(a[1].p[1] === 5 && a[2].p[1] === 5 && a[0].p[1] === 0, "align horizontally on the average");
-}
-
-// ---- cutting a two-rail satin across (both rails, rungs and guides follow their half)
-{
-  const rail = (y: number) => ({ closed: false, nodes: [{ p: [0, y] as Vec2 }, { p: [10, y] as Vec2 }, { p: [20, y] as Vec2 }] });
-  const sat = {
-    id: "s",
-    name: "S",
-    thread: "t",
-    visible: true,
-    locked: false,
-    trimAfter: false,
-    stopAfter: false,
-    paths: [rail(0), rail(4), { closed: false, nodes: [{ p: [15, -1] as Vec2 }, { p: [15, 5] as Vec2 }] }],
-    stitch: {
-      type: "satin",
-      guides: [
-        [
-          [5, -1],
-          [5, 5],
-        ],
-      ],
-    } as unknown as DesignObject["stitch"],
-  } as DesignObject;
-  const parts = cutSatinObject(sat, [10, 0.1]);
-  check(!!parts && parts.length === 2, "satin cut: two halves");
-  if (parts) {
-    const xs = (o: DesignObject) => o.paths.slice(0, 2).flatMap((sp) => sp.nodes.map((n) => n.p[0]));
-    check(Math.max(...xs(parts[0])) <= 10.01 && Math.min(...xs(parts[1])) >= 9.99, "satin cut: both rails split at x = 10");
-    check(parts[0].paths.length === 2 && parts[1].paths.length === 3, "satin cut: the rung goes with its half");
-    check(
-      ((parts[0].stitch as { guides?: unknown[] }).guides ?? []).length === 1 && ((parts[1].stitch as { guides?: unknown[] }).guides ?? []).length === 0,
-      "satin cut: the guide goes with its half",
-    );
-  }
 }
 
 console.log(failed ? `${failed} FAILED` : "all passed");

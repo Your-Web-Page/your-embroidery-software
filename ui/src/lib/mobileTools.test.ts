@@ -34,7 +34,7 @@ check(
   "no tool is missing from the drawer",
 );
 
-check(MORE_TOOLS.tools.join(",") === "ruler,guides,split,builder,cut", "More tools holds Measure, Direction, Split, Builder and Cut");
+check(MORE_TOOLS.tools.join(",") === "ruler,guides,builder", "More tools holds Measure, Direction and Builder");
 
 // A row with more than one tool opens its own list; the rest pick straight away.
 const lists = TOOL_GROUPS.filter((group) => group.tools.length > 1).map((group) => group.id);

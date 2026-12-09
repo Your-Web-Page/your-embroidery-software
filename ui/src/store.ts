@@ -29,7 +29,6 @@ import type {
   SubPath,
   Thread,
   Tool,
-  Vec2,
   ViewMode,
 } from "./types";
 import { mapObjects } from "./lib/docEdit";
@@ -56,7 +55,6 @@ export type DialogName =
   | "digitize"
   | "fonts"
   | "hoops"
-  | "hoopsplit"
   | "threads"
   | "production"
   | "shortcuts"
@@ -89,16 +87,6 @@ export type DialogName =
   | "batchexport"
   | "mockup"
   | null;
-
-export interface SplitDraft {
-  id: string | null;
-  cuts: [Vec2, Vec2][];
-  directions: [Vec2, Vec2][];
-  /** The kinds in the order drawn (Backspace takes back the last). */
-  order: ("cut" | "direction")[];
-  draw: "cut" | "direction";
-}
-export const EMPTY_SPLIT: SplitDraft = { id: null, cuts: [], directions: [], order: [], draw: "cut" };
 
 export interface Toast {
   id: number;
@@ -231,8 +219,6 @@ export interface State {
   drawHint: string | null;
   /** Selected mesh nodes / freeform points of the selected gradient. */
   gradNodes: number[];
-  /** Split into satins: the shape being split, the cut and direction lines drawn on it, and which kind a drag draws. */
-  splitDraft: SplitDraft;
   /** Selected path nodes (node tool). */
   nodeSel: NodeRef[];
   /** Reference picture being adjusted on the canvas. */
@@ -456,7 +442,6 @@ const shownTab = (m: TabMemory, anim: State["anim"]) => ({
   density: null,
   editingText: null,
   refEdit: null,
-  splitDraft: EMPTY_SPLIT,
 });
 
 /** Whether a tab has changes not in a file (the shown one from the store, the others from their memory). */
@@ -544,7 +529,6 @@ export const useStore = create<State>((set, get) => ({
   smartGuides: true,
   drawHint: null,
   gradNodes: [],
-  splitDraft: EMPTY_SPLIT,
   nodeSel: [],
   refEdit: null,
   stitchColors: "thread",
@@ -793,7 +777,7 @@ export const useStore = create<State>((set, get) => ({
     });
   },
   select: (ids) => set({ selection: ids, gradNodes: [], nodeSel: get().nodeSel.filter((n) => ids.includes(n.id)) }),
-  setTool: (tool) => set({ tool, nodeSel: [], refEdit: null, ...(tool !== "split" ? { splitDraft: { ...EMPTY_SPLIT, draw: get().splitDraft.draw } } : {}) }),
+  setTool: (tool) => set({ tool, nodeSel: [], refEdit: null }),
   setViewMode: (viewMode) => set({ viewMode }),
   setTheme: (theme) => {
     safeSetItem(THEME_KEY, theme);
