@@ -68,6 +68,7 @@ The features in Yes, grouped by what you want to do. Each row links to the page 
 | Feature                                                              | What it does                                                                                          |
 | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | [Select tool](Drawing-and-Stitch-Types.md)                           | Selects, moves, scales, rotates and skews objects                                                     |
+| [Pan and Ruler](Drawing-and-Stitch-Types.md)                         | Moves around the canvas, or drags to measure a distance                                                |
 | [Undo and Redo](Reference-Menus.md)                                  | Steps back or forward one change                                                                      |
 | [Cut, copy and paste](Reference-Menus.md)                            | Removes, copies and pastes the selection, with Paste in place                                         |
 | [Duplicate and delete](Reference-Menus.md)                           | Makes an independent copy, or deletes the selection                                                   |
@@ -175,7 +176,7 @@ The features in Yes, grouped by what you want to do. Each row links to the page 
 
 | Feature                                                              | What it does                                                                                          |
 | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| [Digitizer presets](Auto-Digitize.md)                                | Logo, Patch, Line art, Photo, Pixel art and more, each choosing stitch types for the regions          |
+| [Digitizer presets](Auto-Digitize.md)                                | Logo, Illustration, Line art, Photo and Pixel art, each choosing stitch types for the regions         |
 | [Camera](Auto-Digitize.md)                                           | Takes a picture with the device camera and sends it to the digitizer                                  |
 | [Colours and fine-tuning](Auto-Digitize.md)                          | Reduces colours and adjusts shapes, lines, detail and cleanup                                         |
 | [Cross stitch from a picture](Auto-Digitize.md)                      | Turns a picture into a cross-stitch grid with its own settings                                        |

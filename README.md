@@ -31,7 +31,7 @@ Under the hood is a fast stitch engine written in Rust. It's a port of the algor
 
 ![The same badge in the vector, stitch and realistic views](docs/wiki/images/views.webp)
 
-**Auto-digitize a picture.** Drop in a logo or a drawing and pick a preset (Logo, Patch, Line art, Photo, Pixel art and more). Yes reduces the colours and chooses a stitch type for every region: fills for areas, satin for strokes and running stitch for fine lines. It can also turn the picture into cross stitch. The optional AI helpers run on your own device.
+**Auto-digitize a picture.** Drop in a logo or a drawing and pick a preset (Logo, Illustration, Line art, Photo and Pixel art). Yes reduces the colours and chooses a stitch type for every region: fills for areas, satin for strokes and running stitch for fine lines. It can also turn the picture into cross stitch. The optional AI helpers run on your own device.
 
 ![Auto-digitizing a cactus illustration](docs/wiki/images/digitize.webp)
 
