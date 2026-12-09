@@ -23,8 +23,10 @@
 #   ANDROID_KEYSTORE_PASSWORD    the keystore password
 #   ANDROID_KEY_ALIAS            the key alias inside the keystore
 #   ANDROID_KEY_PASSWORD         optional; defaults to the keystore password
+#   API_KEY                      the server's API_KEY (YES_API_KEY is also read)
 # Repository variables:
 #   DOKPLOY_WEBHOOK              webhook URL from the service's Deployments tab
+#   SERVER_URL                   the server's public address (YES_SERVER_URL is also read)
 name: CI
 
 on:
@@ -456,14 +458,14 @@ jobs:
 
       - name: The server's address and its release key
         env:
-          YES_SERVER_URL: ${{ vars.YES_SERVER_URL }}
-          YES_API_KEY: ${{ secrets.YES_API_KEY }}
+          YES_SERVER_URL: ${{ vars.YES_SERVER_URL || vars.SERVER_URL }}
+          YES_API_KEY: ${{ secrets.YES_API_KEY || secrets.API_KEY }}
         run: |
           set -euo pipefail
           for name in YES_SERVER_URL YES_API_KEY; do
             if [ -z "${!name}" ]; then
-              echo "::warning::$name is not set, so the new build is on GitHub but no app is offered it. Set the YES_SERVER_URL repository variable and the YES_API_KEY secret (the server's API_KEY)."
-              exit 0
+              echo "::error::SERVER_URL (or YES_SERVER_URL) and API_KEY (or YES_API_KEY) are not both set. The new build is on GitHub, but no app is offered it. Set them and run the publish job again."
+              exit 1
             fi
           done
           echo "PUBLISHING=1" >> "$GITHUB_ENV"
@@ -485,7 +487,7 @@ jobs:
       - name: Wait for the deployed server
         if: env.PUBLISHING == '1'
         env:
-          YES_SERVER_URL: ${{ vars.YES_SERVER_URL }}
+          YES_SERVER_URL: ${{ vars.YES_SERVER_URL || vars.SERVER_URL }}
         run: |
           set -euo pipefail
           server=$(node -e 'console.log(process.env.YES_SERVER_URL.replace(/\/+$/, "").replace(/\/payload$/, ""))')
@@ -504,7 +506,8 @@ jobs:
       - name: Upload the Windows build, then the Android build
         if: env.PUBLISHING == '1'
         env:
-          YES_API_KEY: ${{ secrets.YES_API_KEY }}
+          YES_SERVER_URL: ${{ vars.YES_SERVER_URL || vars.SERVER_URL }}
+          YES_API_KEY: ${{ secrets.YES_API_KEY || secrets.API_KEY }}
         run: |
           set -euo pipefail
           server=$(node -e 'console.log(process.env.YES_SERVER_URL.replace(/\/+$/, "").replace(/\/payload$/, ""))')
@@ -528,7 +531,7 @@ jobs:
               case "$code" in
                 200) echo "  published: $(cat answer.json)"; published=1; break ;;
                 401 | 403)
-                  echo "::error::The server refused YES_API_KEY ($code): $(cat answer.json). Put the same value in the server's API_KEY and in the YES_API_KEY secret, then deploy again."
+                  echo "::error::The server refused API_KEY ($code): $(cat answer.json). Put the same value in the server's API_KEY and in the API_KEY secret (or YES_API_KEY), then deploy again."
                   exit 1
                   ;;
                 *) echo "  attempt $attempt answered $code: $(head -c 300 answer.json 2>/dev/null || true); retrying in 5 s" ;;

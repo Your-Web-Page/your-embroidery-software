@@ -32,14 +32,21 @@ pub fn workdir() -> PathBuf {
 
 /// The name a release file has (scripts/release-name.mjs): the last part of
 /// its address, decoded, which is what the server names the download.
+///
+/// A decoded name can hide another path (`%2e%2e%2f` is `../`). Only its last
+/// part is kept, without characters a file name cannot hold, so a download
+/// always stays in the update folder.
 pub fn file_name(url: &str) -> String {
     let path = url.split('?').next().unwrap_or("");
     let last = path.rsplit('/').next().unwrap_or("");
     let decoded = percent_decode(last);
-    if decoded.is_empty() {
+    let base = decoded.rsplit(|c| c == '/' || c == '\\').next().unwrap_or("");
+    let safe: String = base.chars().filter(|c| !c.is_control() && !"<>:\"/\\|?*".contains(*c)).collect();
+    let name = safe.trim();
+    if name.is_empty() || name == "." || name == ".." {
         "Yes-update".to_string()
     } else {
-        decoded
+        name.to_string()
     }
 }
 
@@ -285,6 +292,19 @@ mod tests {
         assert!(!update_url_allowed("http://user:secret@127.0.0.1/x.exe"));
         assert!(!update_url_allowed("ftp://example.com/x.exe"));
         assert!(!update_url_allowed("file:///C:/Yes.exe"));
+    }
+
+    #[test]
+    fn an_update_file_name_stays_in_the_update_folder() {
+        assert_eq!(file_name("https://host/Yes-0.3.7-windows-x64.exe"), "Yes-0.3.7-windows-x64.exe");
+        assert_eq!(file_name("https://host/Yes.exe?token=abc"), "Yes.exe");
+        assert_eq!(file_name("https://host/%2e%2e%2f%2e%2e%2fevil.exe"), "evil.exe");
+        assert_eq!(file_name("https://host/a%5C..%5Cevil.exe"), "evil.exe");
+        assert_eq!(file_name("https://host/%2e%2e"), "Yes-update");
+        assert_eq!(file_name("https://host/..%2f"), "Yes-update");
+        assert_eq!(file_name("https://host/"), "Yes-update");
+        let escaped = file_name("https://host/..%2f..%2fevil.exe");
+        assert!(!escaped.contains('/') && !escaped.contains('\\'), "{escaped}");
     }
 
     #[test]

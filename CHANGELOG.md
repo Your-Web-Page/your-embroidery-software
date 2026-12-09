@@ -15,6 +15,8 @@ in-app update notes.
 
 ### Fixed
 
+- The release workflow now uses the server address and key the repository already has: `SERVER_URL` and `API_KEY`, or `YES_SERVER_URL` and `YES_API_KEY`. If they are missing, the publish step fails instead of reporting a release that no device is offered, and the upload step now receives the server address.
+- An update address can no longer put its file outside the update folder with an encoded `..`; the download keeps only its last safe name.
 - **File ▸ Yes Cloud…** opens the cloud dialog again. Before, the command was missing from the menus and the dialog was never shown, so a design could not be saved to Yes Cloud by hand. The editor's automatic cloud save was not affected.
 - A Windows update no longer deletes the old build before the new one is in place. The old build is now moved aside, the new build takes its place, and a helper starts it after Yes closes. If a step fails, the old build is put back and Yes stays open with the reason.
 - A Windows update refuses a download that is not a Windows program (for example a sign-in web page from a proxy), so it cannot replace Yes with the wrong file.
