@@ -186,7 +186,12 @@ export function Num({
         disabled={disabled}
         onFocus={(e) => {
           setFocus(true);
-          e.currentTarget.select();
+          // the click that focused the field places the caret after this event,
+          // so select in the next frame: typing then replaces the old number
+          const el = e.currentTarget;
+          requestAnimationFrame(() => {
+            if (document.activeElement === el) el.select();
+          });
         }}
         onBlur={(e) => {
           setFocus(false);
@@ -725,7 +730,12 @@ export function PatternInput({
         placeholder={placeholder}
         onFocus={(e) => {
           setFocus(true);
-          e.currentTarget.select();
+          // the click that focused the field places the caret after this event,
+          // so select in the next frame: typing then replaces the old number
+          const el = e.currentTarget;
+          requestAnimationFrame(() => {
+            if (document.activeElement === el) el.select();
+          });
         }}
         onBlur={(e) => {
           setFocus(false);
