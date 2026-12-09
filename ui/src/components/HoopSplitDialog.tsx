@@ -1,15 +1,13 @@
 // Divide a design for hoops: a design bigger than the frame is cut along a
-// grid of seams. The sections move apart with a gap between them, and each
-// side of every seam gets two registration crosses at the ends of that side,
-// set a small distance from the design, so the next hoop lines up on them.
+// grid of seams. The sections move apart with a gap between them, so each one
+// fits its hoop.
 
 import { useState } from "react";
 import { objectBounds, unionBoxes } from "../lib/geometry";
 import {
-  crossReach,
+  crosshairArm,
   DEFAULT_HOOP_GAP,
   DEFAULT_HOOP_SPLIT,
-  gapMinimum,
   gridFor,
   sectionFootprint,
   splitForHoops,
@@ -22,6 +20,9 @@ import { Dialog, Num, Row, Toggle, Btn } from "./ui";
 
 const KEY = "yes.hoopSplit";
 
+/** Millimetres to one decimal, as the dialog shows them. */
+const round1 = (v: number) => Math.round(v * 10) / 10;
+
 export function openHoopSplit() {
   useStore.getState().setDialog("hoopsplit");
 }
@@ -31,27 +32,21 @@ export function HoopSplitDialog({ onClose }: { onClose: () => void }) {
   const box = unionBoxes(doc.objects.filter((x) => x.visible).map(objectBounds));
   const hasDesign = !!box;
   const [o, setO] = useState<HoopSplitOptions>(() => {
+    // settings saved by an earlier version may still carry the crosses' fields
     const saved = loadMerged(KEY, DEFAULT_HOOP_SPLIT);
-    // settings from a smaller cross keep a gap that is too small for this one
-    const start = { ...saved, gap: saved.marks ? Math.max(saved.gap ?? DEFAULT_HOOP_GAP, gapMinimum(saved.markSize)) : saved.gap };
-    // a design that needs dividing starts at the grid that fits its hoop with room for the crosses
-    const fit = box ? gridFor(box, doc.hoop, saved.marks ? crossReach(saved.markSize) : 0) : null;
+    const start: HoopSplitOptions = { cols: saved.cols, rows: saved.rows, gap: saved.gap ?? DEFAULT_HOOP_GAP, crosshairs: saved.crosshairs ?? true };
+    // a design that needs dividing starts at the grid that fits its hoop
+    const fit = box ? gridFor(box, doc.hoop) : null;
     return fit && fit.cols * fit.rows > 1 ? { ...start, ...fit } : start;
   });
   const set = (p: Partial<HoopSplitOptions>) =>
     setO((v) => {
       const next = { ...v, ...p };
-      if (next.marks) next.gap = Math.max(next.gap ?? DEFAULT_HOOP_GAP, gapMinimum(next.markSize));
       safeSetItem(KEY, JSON.stringify(next));
       return next;
     });
-  // a section plus the crosses on its four sides, mm: its footprint in the frame
-  const grow = o.marks ? 2 * crossReach(o.markSize) : 0;
-  const section = box ? sectionFootprint(box, o.cols, o.rows) : { w: 0, h: 0 };
-  const round1 = (v: number) => Math.round(v * 10) / 10;
-  const withMarksW = round1(section.w + grow);
-  const withMarksH = round1(section.h + grow);
-  const tooBig = !!box && (withMarksW > doc.hoop.width + 1e-6 || withMarksH > doc.hoop.height + 1e-6);
+  const cell = box ? sectionFootprint(box, o.cols, o.rows) : { w: 0, h: 0 };
+  const tooBig = !!box && (cell.w > doc.hoop.width + 1e-6 || cell.h > doc.hoop.height + 1e-6);
   const whole = box ? wholeCrossingSeams(doc, o.cols, o.rows) : 0;
   const blocked = !hasDesign || tooBig || whole > 0;
   const divide = () => {
@@ -65,9 +60,15 @@ export function HoopSplitDialog({ onClose }: { onClose: () => void }) {
     s.select([]);
     const parts = [`${r.sections.length} hoops`];
     if (r.cut) parts.push(`${r.cut} fill${r.cut === 1 ? "" : "s"} cut`);
-    if (r.marks) parts.push(`${r.marks} registration cross${r.marks === 1 ? "" : "es"}`);
     if (r.gap) parts.push(`${r.gap} mm apart`);
+    if (r.crosshairs) parts.push(`${r.crosshairs} start crosshair${r.crosshairs === 1 ? "" : "s"}`);
+    if (r.alignments) parts.push(`${r.alignments} alignment crosshair${r.alignments === 1 ? "" : "s"}`);
     s.toast(`Divided into ${parts.join(" · ")}`, "success");
+    if (r.withoutCrosshair.length)
+      s.toast(
+        `${r.withoutCrosshair.join(", ")} ${r.withoutCrosshair.length === 1 ? "is" : "are"} too narrow for a crosshair — add a column or row, or a wider gap`,
+        "info",
+      );
     if (r.whole) s.toast(`${r.whole} shape${r.whole === 1 ? "" : "s"} still cross a seam — cut those with the cutter (C) if they must be divided`, "info");
     onClose();
   };
@@ -88,7 +89,7 @@ export function HoopSplitDialog({ onClose }: { onClose: () => void }) {
               !hasDesign
                 ? "Draw or open a design first"
                 : tooBig
-                  ? "The section with its crosses is bigger than the hoop — add a column or row, or pick a bigger hoop"
+                  ? "A section is bigger than the hoop — add a column or row, or pick a bigger hoop"
                   : whole > 0
                     ? `Cut the ${whole === 1 ? "shape" : "shapes"} that cross a seam with the cutter (C) first`
                     : "Cut the design into these sections, one group per hoop"
@@ -105,33 +106,24 @@ export function HoopSplitDialog({ onClose }: { onClose: () => void }) {
       <Row label="Rows" title="Sections down the design — more rows for a tall design">
         <Num value={o.rows} step={1} min={1} max={12} digits={0} onChange={(v) => set({ rows: Math.round(v) })} />
       </Row>
-      <Row
-        label="Gap between sections"
-        title="How far apart the sections move after the split, so the seam and its crosses are easy to see — at least enough to keep the two crosses off the artwork and a clear space between their tips"
-      >
-        <Num value={o.gap ?? DEFAULT_HOOP_GAP} step={5} min={o.marks ? gapMinimum(o.markSize) : 0} max={400} unit="mm" onChange={(v) => set({ gap: v })} />
+      <Row label="Gap between sections" title="How far apart the sections move after the split, so the seam is easy to see">
+        <Num value={o.gap ?? DEFAULT_HOOP_GAP} step={5} min={0} max={400} unit="mm" onChange={(v) => set({ gap: v })} />
       </Row>
       <Row
-        label="Registration crosses"
-        title="Stitch two small crosses on each side of every seam, one at each end, in the gap between the sections — line the next hoop up on them and measure the alignment"
+        label="Crosshairs"
+        title={`A ${2 * crosshairArm()} mm cross at each corner a cut makes: one where the sewing starts, and one in the gap outside for lining up the next hoop with a laser`}
       >
-        <Toggle on={o.marks} onChange={(v) => set({ marks: v })} />
+        <Toggle on={o.crosshairs} onChange={(v) => set({ crosshairs: v })} />
       </Row>
-      {o.marks && (
-        <Row label="Cross size" title="Arm length of the cross — long enough to find on the fabric, short enough not to show beside the design">
-          <Num value={o.markSize} step={1} min={1} max={50} unit="mm" onChange={(v) => set({ markSize: v })} />
-        </Row>
-      )}
       {box && (
         <p className="hint">
-          {`Design ${Math.round(box.w * 10) / 10} × ${Math.round(box.h * 10) / 10} mm in a ${doc.hoop.width} × ${doc.hoop.height} mm hoop — `}
-          {`${o.cols} × ${o.rows} sections of ${round1(section.w)} × ${round1(section.h)} mm`}
-          {grow ? `, or ${withMarksW} × ${withMarksH} mm with their crosses.` : "."}
+          {`Design ${round1(box.w)} × ${round1(box.h)} mm in a ${doc.hoop.width} × ${doc.hoop.height} mm hoop — `}
+          {`${o.cols} × ${o.rows} sections of ${round1(cell.w)} × ${round1(cell.h)} mm.`}
         </p>
       )}
       {tooBig && (
         <p className="hint warn">
-          {`A section with its crosses is ${withMarksW} × ${withMarksH} mm, which is bigger than the ${doc.hoop.width} × ${doc.hoop.height} mm hoop. Add a column or row, or pick a bigger hoop. Divide is blocked until it fits.`}
+          {`A section is ${round1(cell.w)} × ${round1(cell.h)} mm, which is bigger than the ${doc.hoop.width} × ${doc.hoop.height} mm hoop. Add a column or row, or pick a bigger hoop. Divide is blocked until it fits.`}
         </p>
       )}
       {whole > 0 && (
@@ -141,10 +133,11 @@ export function HoopSplitDialog({ onClose }: { onClose: () => void }) {
       )}
       {!box && <p className="hint warn">Draw or open a design first.</p>}
       <p className="hint">
-        Each section becomes a group named for its hoop, sewn in order, and moves out on its own with the gap between it and its neighbours. Each side of every
-        seam gets two crosses, one at each end, sewn first in their hoop. Fills are cut along the seams; satins, running lines, appliqué and locked objects keep
-        their shape and go whole into the hoop their middle falls in, so cut those across a seam with the cutter (C) first if they must be divided. Sew the
-        first hoop, then line the next one up on its crosses before you start it.
+        Each section becomes a group named for its hoop, sewn in order, and moves out on its own with the gap between it and its neighbours. Each corner a cut
+        makes gets two crosshairs. The <b>start crosshair</b> is sewn first: the sewing begins there. The <b>alignment crosshair</b> sits outside it in the gap
+        and is sewn last, so it is easy to remove: run the laser along its two lines to line up the next hoop. Fills are cut along the seams; satins, running
+        lines, appliqué and locked objects keep their shape and go whole into the hoop their middle falls in, so cut those across a seam with the cutter (C)
+        first if they must be divided.
       </p>
     </Dialog>
   );

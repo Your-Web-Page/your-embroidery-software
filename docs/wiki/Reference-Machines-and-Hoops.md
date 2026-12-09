@@ -85,21 +85,46 @@ A design bigger than the frame is sewn in sections.
 
 1. Set the **hoop** the design will actually be sewn in.
 2. **Object ▸ Divide for hoops…** opens the split dialog. It starts at the grid that fits the design in your hoop.
-3. Choose **Columns** and **Rows** (up to 12 each). The first grid leaves room for the crosses, so a section and its crosses still fit the hoop. The hint shows the design's size, the size of each section and its size with the crosses; a warning shows if that does not fit your hoop.
-4. Set the **Gap between sections** — the space the sections move apart after the split — so the seam and its marks are easy to see. With the crosses on, the smallest gap keeps the crosses off the artwork and keeps a clear space between them.
-5. Leave **Registration crosses** on. Each side of every seam gets two crosses, one at each end of that side, in the gap just off the design, so you can find the start and measure the alignment. A side too short for two crosses gets one in the middle. Set the **Cross size** (arm length in millimetres) to suit the fabric. When the whole design is in view, the editor draws each cross as a red plus marker; zoom in to see the stitches that will be sewn.
-6. **Divide** cuts the design into groups named _Hoop 1 · top left_, _Hoop 2 · top right_ and so on, in sewing order, and moves them apart. The button stays disabled while a satin, line or locked shape crosses a seam; cut it with the **Cutter** (<kbd>C</kbd>) first. It also stays disabled when a section with its crosses is bigger than the hoop; add a column or row, or pick a bigger hoop.
+3. Choose **Columns** and **Rows** (up to 12 each). The hint shows the design's size and the size of each section; a warning shows if a section is bigger than your hoop.
+4. Set the **Gap between sections** — the space the sections move apart after the split, from 0 to 400 mm — so the seam is easy to see. Leave **Crosshairs** on; the next step explains them.
+5. **Divide** cuts the design into groups named _Hoop 1 · top left_, _Hoop 2 · top right_ and so on, in sewing order, and moves them apart.
 
-Fills are cut along the seams. Satins, running lines, appliqué and locked objects keep their shape and go whole into the hoop their middle falls in; if one must be divided, cut it with the **Cutter** (<kbd>C</kbd>) before dividing. The dialog warns you before you divide when a shape such as a satin border crosses a seam and would stay whole, and keeps **Divide** disabled until you cut it. The toast tells you how many hoops, fills cut, crosses made and shapes still crossing a seam.
+### Crosshairs
+
+Every corner a cut makes gets **two** crosshairs in its section, each a 20 mm cross of two running lines sewn in the section's own thread:
+
+- the **start crosshair**, an arm's reach in from the corner. It is sewn **first** in the section, so the sewing begins on it: that point is already lined up.
+- the **alignment crosshair**, outside the corner in the gap, 12 mm off the cut edge. It is sewn **last**, so it is quick to remove.
+
+A corner where a column seam and a row seam meet gets one of each. A section cut only one way has no such corner, so it gets two start crosshairs, one at each end of the cut, and one alignment crosshair.
+
+The lines run 24 mm each way, 2 mm past the cross's arms. They lie on the cut's lines, which carry on into the neighbouring section, so the two sections' crosshairs face each other across the gap and their lines touch: together they make one longer line for the laser.
+
+The next hoop is lined up on the crosshairs of the section sewn before it. Most people use **one physical hoop** again and again: take the first section out, put the hoop back on the machine, line it up, and start.
+
+- The alignment crosshair of the first section is **outside its own corner**, in the gap. Its lines lie on the cut lines.
+- The start crosshair of the next section is **inside that same corner**, one arm in. Its lines lie on the same cut lines.
+
+So the two crosses sit on one straight line, close together. Line the laser up first, on the first section's alignment crosshair. Then start the next section either on its own start crosshair, or on that same first crosshair: it is in the same place on the fabric, and the needle reaches it before the next section's stitches.
+
+A section whose crosshairs cannot fit, such as a thin one with a large cut, gets none of that kind; the toast names it. Without a gap, the crosshairs sit inside the section instead, off the design. The button stays disabled while a satin, line or locked shape crosses a seam; cut it with the **Cutter** (<kbd>C</kbd>) first. It also stays disabled when a section is bigger than the hoop; add a column or row, or pick a bigger hoop.
+
+Fills are cut along the seams. Satins, running lines, appliqué and locked objects keep their shape and go whole into the hoop their middle falls in; if one must be divided, cut it with the **Cutter** (<kbd>C</kbd>) before dividing. The dialog warns you before you divide when a shape such as a satin border crosses a seam and would stay whole, and keeps **Divide** disabled until you cut it. The toast tells you how many hoops, fills cut and shapes still crossing a seam.
 
 After dividing, **File ▸ Export each group as ZIP…** writes one DST per group inside one ZIP, named after the design and the section, each with that section's objects. Objects outside any group go into an `Ungrouped` file so nothing is lost; a single group still exports.
 
+**Where each file starts.** Each hoop's file starts the needle on its own **start crosshair**, the first thing that section sews. The start crosshair is inside the section, at the cut corner. The **alignment crosshair** in the gap is only for the laser, so the file does not start there. A section with no start crosshair, such as one too small to hold one, starts where the design's **Origin** says. The dialog lists each file's start point.
+
 ### Sewing the sections
 
-1. Hoop the fabric for section 1. Sew it, including its registration crosses.
-2. Unhoop, then rehoop for section 2, lining the needle up on a cross the first section sewed.
-3. Check the other cross the first section sewed, at the far end of the seam: it shows whether the hoop turned or the fabric pulled, so you can measure the error before you sew.
-4. Sew section 2, and so on. Each section sews its own crosses on its side of the seam, so a neighbour never sews over them.
+With **one hoop used again** for each section (the usual way):
+
+1. Hoop the fabric for section 1 and sew it. It ends on its alignment crosshair, in the gap, next to the cut.
+2. Draw a small mark on the fabric, outside the design, where the hoop's frame sits. That shows where the hoop goes back, so it is close to lined up before you check with the laser.
+3. Unhoop section 1 and hoist the same hoop for section 2. Put the frame back on the mark.
+4. Run the laser along the alignment crosshair of section 1. When both its lines follow the laser, the hoop is straight.
+5. Start section 2. Its file begins the needle on its own start crosshair, inside the section, so the sewing starts there. Do not move the hoop between the laser check and the start.
+6. Repeat for each section. Pull each alignment crosshair out once the next section is started on it, so no extra stitches show.
 
 Test the whole sequence on scrap fabric before sewing the garment, and adjust the seam by hand if the fabric pulls.
 

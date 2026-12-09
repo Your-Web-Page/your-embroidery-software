@@ -214,7 +214,6 @@ The features in Yes, grouped by what you want to do. Each row links to the page 
 | [Custom hoops](Reference-Machines-and-Hoops.md)                      | Adds, names, sizes and shapes hoops, and resets the bundled list                                      |
 | [Fit to design and fit hoop](Reference-Machines-and-Hoops.md)        | Sizes a hoop to the design, or checks the design against the frame                                    |
 | [Divide for hoops](Reference-Machines-and-Hoops.md)                  | Cuts a design bigger than the frame into sections moved apart with a gap, one group each              |
-| [Registration crosses](Reference-Machines-and-Hoops.md)              | Sews two crosses on each side of every seam, and draws a red plus when zoomed out                     |
 | [Optimise stitch order](Production-Tools.md)                         | Reorders objects for fewer colour changes and less travel                                             |
 | [What Optimise may change](Reference-Menus.md)                       | Chooses the steps Optimise may use: group colours, shortest way, centre out, outlines, 3D foam, end points, connections, locked objects and selection |
 | [AI optimise](Production-Tools.md)                                   | Asks the optional configured model for stitch-setting suggestions                                     |

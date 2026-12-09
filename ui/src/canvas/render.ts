@@ -2,7 +2,6 @@ import { objectBoundsCached, objectOutline, objectPath, pathsToPath2D, shade, un
 import type { DensityField, DesignObject, NodeRef, PlanData, ReferenceImage, StitchDocument, SubPath, ThreadWeight, Vec2, ViewMode } from "../types";
 import { referenceBitmap, referencesLoaded, refCorners, refRotateKnob } from "../lib/references";
 import { FLAG } from "../types";
-import { REGISTRATION_MARK, registrationMarks, type RegistrationMark } from "../lib/registration";
 import type { View } from "../store";
 import { hoopRadius, threadWidth } from "../lib/materials";
 import { paintInteractive, paintUnderlays, type InteractiveOverlay } from "./interactive";
@@ -405,40 +404,6 @@ function jumpSegments(plan: PlanData, cutOnly: boolean): number[] {
   }
   jumpCache.set(plan, { cutOnly, segs });
   return segs;
-}
-
-/**
- * The registration crosses as a clear screen-sized plus. At the zoom that shows
- * a whole multi-hoop design the sewn crosses are only a few pixels, so their
- * stitches read as short dashes. This marker is screen-only: the file still
- * carries the running-stitch cross in the section's own thread. At a closer
- * zoom the stitches are clear and no marker is drawn.
- */
-function paintRegistrationCrosses(ctx: CanvasRenderingContext2D, marks: RegistrationMark[], scale: number) {
-  if (!marks.length) return;
-  ctx.save();
-  ctx.lineCap = "round";
-  for (const { at, size } of marks) {
-    // close enough that the sewn cross already reads as a cross: leave it alone
-    const realHalf = size * scale;
-    if (realHalf >= 20) continue;
-    const arm = Math.max(10, realHalf) / scale;
-    const x = at[0];
-    const y = at[1];
-    ctx.beginPath();
-    ctx.moveTo(x - arm, y);
-    ctx.lineTo(x + arm, y);
-    ctx.moveTo(x, y - arm);
-    ctx.lineTo(x, y + arm);
-    // a white rim lifts the mark off fabric and artwork of any colour
-    ctx.strokeStyle = "rgba(255,255,255,.9)";
-    ctx.lineWidth = 5 / scale;
-    ctx.stroke();
-    ctx.strokeStyle = REGISTRATION_MARK;
-    ctx.lineWidth = 1.8 / scale;
-    ctx.stroke();
-  }
-  ctx.restore();
 }
 
 /** The jumps sewn so far, dashed, over all the stitching: a later colour never
@@ -1156,9 +1121,6 @@ export class Renderer {
       ctx.lineWidth = 1.5 / scale;
       ctx.stroke();
     }
-
-    // the split's crosses, readable when the whole design is in view
-    if (!r.preview && r.animIndex == null) paintRegistrationCrosses(ctx, registrationMarks(doc), scale);
 
     const sel = doc.objects.filter((o) => r.selection.includes(o.id));
     const ictx = { ctx, scale, dpr, ox, oy, select: theme.select, success: theme.success, danger: theme.danger, dark: theme.dark };

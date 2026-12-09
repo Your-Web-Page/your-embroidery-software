@@ -2,7 +2,7 @@
 // what is left out, and the file names.
 
 import type { DesignObject, StitchDocument } from "../types";
-import { designSections, fileSlug, sectionDoc, sectionFileBase } from "./sections";
+import { designSections, fileSlug, sectionDoc, sectionFileBase, startAt } from "./sections";
 
 let failed = 0;
 const check = (ok: boolean, msg: string) => {
@@ -60,6 +60,44 @@ const part = sectionDoc(doc, sections[0]);
 check(part.objects.map((o) => o.id).join(",") === "a,c", "the section document holds its objects only");
 check(part.groupNames === undefined && part.groupParents === undefined, "the section document has no groups");
 check(doc.objects.length === 5, "the design is unchanged");
+check(part.options === undefined || part.options.origin === undefined, "a design without crosshairs keeps its own origin");
+
+// a section starts at its own start crosshair, the first thing it sews. The
+// alignment crosshair in the gap is only for the laser. An ordinary design has
+// no start crosshair, so its sections start as the origin says.
+const line = (id: string, group: string, x: number, y: number, name = id): DesignObject =>
+  ({
+    ...obj(id, group),
+    name,
+    paths: [{ closed: false, nodes: [{ p: [x - 1, y] }, { p: [x + 1, y] }] }],
+    stitch: { type: "running" } as DesignObject["stitch"],
+  }) as DesignObject;
+const split = {
+  version: 1,
+  name: "split",
+  threads: [],
+  hoop: { name: "200 × 200 mm", width: 200, height: 200 },
+  options: { origin: [50, 50] },
+  objects: [
+    line("s1", "g1", 40, 40, "Start crosshair"),
+    line("p1", "g1", 20, 20),
+    line("a1", "g1", 38, 38, "Alignment crosshair"),
+    line("s2", "g2", 62, 62, "Start crosshair"),
+    line("p2", "g2", 80, 80),
+    line("a2", "g2", 72, 72, "Alignment crosshair"),
+  ],
+  groupNames: { g1: "Hoop 1 · top left", g2: "Hoop 2 · bottom right" },
+} as unknown as StitchDocument;
+const splitSections = designSections(split);
+const first = startAt(split, splitSections[0]);
+check(first?.[0] === 40 && first?.[1] === 40, `the first hoop starts on its own start crosshair (${first})`);
+const second = startAt(split, splitSections[1]);
+check(second?.[0] === 62 && second?.[1] === 62, `the second hoop starts on its own start crosshair, not the gap (${second})`);
+const secondDoc = sectionDoc(split, splitSections[1]);
+check(secondDoc.options?.origin?.[0] === 62 && secondDoc.options?.origin?.[1] === 62, "its file's origin is that point, so the needle starts there");
+check(secondDoc.objects.length === 3, "the file holds that section's objects only");
+check(sectionDoc(split, splitSections[0]).options?.origin?.[0] === 40, "the first hoop's file starts on its start crosshair too");
+check(startAt(doc, sections[1]) === null, "sections with no crosshairs start where the origin says");
 
 // file names
 check(fileSlug("Hoop 1 · top left") === "Hoop-1-top-left", `the section's name becomes a file name (${fileSlug("Hoop 1 · top left")})`);

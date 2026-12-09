@@ -603,7 +603,7 @@ export function buildMenus(): Record<string, MenuItem[]> {
         icon: Grid2x2Check,
         run: openHoopSplit,
         disabled: !s.doc.objects.some((o) => o.visible),
-        hint: "Cut a design bigger than the frame into hoop-sized sections — one group per hoop, with registration crosses at the seams",
+        hint: "Cut a design bigger than the frame into hoop-sized sections moved apart — one group per hoop",
         disabledHint: "Draw or open a design first",
       },
       {
