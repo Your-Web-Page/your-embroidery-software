@@ -1,7 +1,7 @@
 import { objectBoundsCached, objectOutline, objectPath, pathsToPath2D, shade, unionBoxes, type Box } from "../lib/geometry";
 import type { DensityField, DesignObject, NodeRef, PlanData, ReferenceImage, StitchDocument, SubPath, ThreadWeight, Vec2, ViewMode } from "../types";
 import { referenceBitmap, referencesLoaded, refCorners, refRotateKnob } from "../lib/references";
-import { FLAG } from "../types";
+import { FLAG, REGISTRATION_CROSS } from "../types";
 import type { View } from "../store";
 import { hoopRadius, threadWidth } from "../lib/materials";
 import { paintInteractive, paintUnderlays, type InteractiveOverlay } from "./interactive";
@@ -404,6 +404,44 @@ function jumpSegments(plan: PlanData, cutOnly: boolean): number[] {
   }
   jumpCache.set(plan, { cutOnly, segs });
   return segs;
+}
+
+/**
+ * The registration crosses as a clear screen-sized plus. At the zoom that shows
+ * a whole multi-hoop design the sewn crosses are only a few pixels, so their
+ * stitches read as short dashes. This marker is screen-only: the file still
+ * carries the running-stitch cross in the section's own thread. At a closer
+ * zoom the stitches are clear and no marker is drawn.
+ */
+const REGISTRATION_MARK = "#d21f3c";
+function paintRegistrationCrosses(ctx: CanvasRenderingContext2D, doc: StitchDocument, scale: number) {
+  const crosses = doc.objects.filter((o) => o.visible && o.name === REGISTRATION_CROSS);
+  if (!crosses.length) return;
+  ctx.save();
+  ctx.lineCap = "round";
+  for (const o of crosses) {
+    const b = objectBoundsCached(o);
+    if (!b) continue;
+    // close enough that the sewn cross already reads as a cross: leave it alone
+    const realHalf = (Math.max(b.w, b.h) / 2) * scale;
+    if (realHalf >= 20) continue;
+    const arm = Math.max(10, realHalf) / scale;
+    const x = b.x + b.w / 2;
+    const y = b.y + b.h / 2;
+    ctx.beginPath();
+    ctx.moveTo(x - arm, y);
+    ctx.lineTo(x + arm, y);
+    ctx.moveTo(x, y - arm);
+    ctx.lineTo(x, y + arm);
+    // a white rim lifts the mark off fabric and artwork of any colour
+    ctx.strokeStyle = "rgba(255,255,255,.9)";
+    ctx.lineWidth = 5 / scale;
+    ctx.stroke();
+    ctx.strokeStyle = REGISTRATION_MARK;
+    ctx.lineWidth = 1.8 / scale;
+    ctx.stroke();
+  }
+  ctx.restore();
 }
 
 /** The jumps sewn so far, dashed, over all the stitching: a later colour never
@@ -1121,6 +1159,9 @@ export class Renderer {
       ctx.lineWidth = 1.5 / scale;
       ctx.stroke();
     }
+
+    // the split's crosses, readable when the whole design is in view
+    if (!r.preview && r.animIndex == null) paintRegistrationCrosses(ctx, doc, scale);
 
     const sel = doc.objects.filter((o) => r.selection.includes(o.id));
     const ictx = { ctx, scale, dpr, ox, oy, select: theme.select, success: theme.success, danger: theme.danger, dark: theme.dark };

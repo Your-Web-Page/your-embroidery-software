@@ -85,21 +85,23 @@ A design bigger than the frame is sewn in sections.
 
 1. Set the **hoop** the design will actually be sewn in.
 2. **Object ▸ Divide for hoops…** opens the split dialog. It starts at the grid that fits the design in your hoop.
-3. Choose **Columns** and **Rows** (up to 12 each). The hint shows the design's size and the size of each section.
-4. Leave **Registration crosses** on so each hoop stitches crosses at the seam corners; set the **Cross size** (arm length in millimetres) so the marks are findable but hidden by the next section.
-5. **Divide** cuts the design into groups named _Hoop 1 · top left_, _Hoop 2 · top right_ and so on, in sewing order.
+3. Choose **Columns** and **Rows** (up to 12 each). The first grid leaves room for the crosses, so a section and its crosses still fit the hoop. The hint shows the design's size, the size of each section and its size with the crosses; a warning shows if that does not fit your hoop.
+4. Set the **Gap between sections** — the space the sections move apart after the split — so the seam and its marks are easy to see. With the crosses on, the smallest gap keeps the crosses off the artwork and keeps a clear space between them.
+5. Leave **Registration crosses** on. Each side of every seam gets two crosses, one at each end of that side, in the gap just off the design, so you can find the start and measure the alignment. A side too short for two crosses gets one in the middle. Set the **Cross size** (arm length in millimetres) to suit the fabric. When the whole design is in view, the editor draws each cross as a red plus marker; zoom in to see the stitches that will be sewn.
+6. **Divide** cuts the design into groups named _Hoop 1 · top left_, _Hoop 2 · top right_ and so on, in sewing order, and moves them apart. The button stays disabled while a satin, line or locked shape crosses a seam; cut it with the **Cutter** (<kbd>C</kbd>) first. It also stays disabled when a section with its crosses is bigger than the hoop; add a column or row, or pick a bigger hoop.
 
-Fills are cut along the seams. Satins, running lines, appliqué and locked objects keep their shape and go whole into the hoop their middle falls in; if one must be divided, cut it with the **Cutter** (<kbd>C</kbd>) before dividing. The toast tells you how many hoops, fills cut, crosses made and shapes still crossing a seam.
+Fills are cut along the seams. Satins, running lines, appliqué and locked objects keep their shape and go whole into the hoop their middle falls in; if one must be divided, cut it with the **Cutter** (<kbd>C</kbd>) before dividing. The dialog warns you before you divide when a shape such as a satin border crosses a seam and would stay whole, and keeps **Divide** disabled until you cut it. The toast tells you how many hoops, fills cut, crosses made and shapes still crossing a seam.
 
 After dividing, **File ▸ Export each group as ZIP…** writes one DST per group inside one ZIP, named after the design and the section, each with that section's objects. Objects outside any group go into an `Ungrouped` file so nothing is lost; a single group still exports.
 
 ### Sewing the sections
 
 1. Hoop the fabric for section 1. Sew it, including its registration crosses.
-2. Unhoop, then rehoop for section 2, lining the fabric up on the crosses the first section sewed.
-3. Sew section 2, and so on. The crosses of each section are sewn in the same places at the seam, so the sections meet exactly.
+2. Unhoop, then rehoop for section 2, lining the needle up on a cross the first section sewed.
+3. Check the other cross the first section sewed, at the far end of the seam: it shows whether the hoop turned or the fabric pulled, so you can measure the error before you sew.
+4. Sew section 2, and so on. Each section sews its own crosses on its side of the seam, so a neighbour never sews over them.
 
-The split cuts fills at the seam, so the sections butt together rather than overlap; the registration crosses are what line them up. Test the whole sequence on scrap fabric before sewing the garment, and adjust the seam by hand if the fabric pulls.
+Test the whole sequence on scrap fabric before sewing the garment, and adjust the seam by hand if the fabric pulls.
 
 ## Which hoop does Yes check against?
 
