@@ -18,8 +18,10 @@
 //   DELETE /payload/projects/:id        remove one
 //   GET    /payload/projects/file/:name the file, to its owner or an administrator
 //   GET    /payload/releases            published builds for ?where[platform][equals]=…
-//   POST   /payload/releases/import     import a build from its public GitHub Release
+//   POST   /payload/releases/import     import a build from its public GitHub Release (admin or API_KEY)
 //   GET    /payload/releases/import/:id  the import's status
+//   POST   /payload/releases/sync       import the newest official GitHub Release (public)
+//   GET    /payload/releases/sync/:id    the sync's status
 //   GET    /payload/releases/file/:name an installer (admins may read drafts too)
 //   /payload/admin and /payload/admin/… the admin panel's pages
 //
@@ -73,6 +75,9 @@ const MAX_FILE = 256 * 1024 * 1024;
 // reverse proxy in front of the server often refuses bodies over 100 MB.
 const MAX_RELEASE = 2 * 1024 * 1024 * 1024;
 const IMPORT_TTL = 60 * 60 * 1000;
+// The public repository whose GitHub Releases are the app's updates. A
+// self-hosted server can point this at its own fork.
+const RELEASE_REPO = String(process.env.RELEASE_REPO || "Your-Web-Page/your-embroidery-software").trim();
 const PROJECT_EXT = ".yes";
 const INSTALLER_MIME = {
   apk: "application/vnd.android.package-archive",
@@ -297,6 +302,9 @@ export function createCloud({ store, dataDir, mediaDir, secret, apiKey = "" }) {
   const releasesDir = join(mediaDir, "releases");
   // imports the server fetches from GitHub: id → { status, message, doc, startedAt }
   const importJobs = new Map();
+  // the newest release's sync, which anyone may ask for, and its statuses
+  const syncJobs = new Map();
+  let syncRunning = null;
   // wrong passwords, per account, until the lock runs out; in memory only, so a restart clears them
   const strikes = new Map();
   /** A cookie that proves the admin panel's sign-in, without a session row per page load. */
@@ -718,6 +726,7 @@ export function createCloud({ store, dataDir, mediaDir, secret, apiKey = "" }) {
   function pruneImports() {
     const now = Date.now();
     for (const [id, job] of importJobs) if (now - job.startedAt > IMPORT_TTL) importJobs.delete(id);
+    for (const [id, job] of syncJobs) if (now - job.startedAt > IMPORT_TTL) syncJobs.delete(id);
   }
 
   async function runImport(job, { platform, version, url, notes, published }) {
@@ -781,6 +790,117 @@ export function createCloud({ store, dataDir, mediaDir, secret, apiKey = "" }) {
     const job = importJobs.get(id);
     if (!job) throw new HttpError(404, "That import is no longer running. Start it again.");
     sendJson(res, 200, { done: job.status !== "downloading", ok: job.status === "done", message: job.message, doc: job.doc ?? null });
+  }
+
+  /** Whether a release's file is already stored and published. */
+  async function releaseIsStored(platform, version) {
+    const filename = releaseName(platform, version);
+    if (!filename) return false;
+    const doc = store.releases.byVersion(platform, version);
+    if (!doc || doc.published !== 1) return false;
+    const file = await stat(join(releasesDir, doc.filename)).catch(() => null);
+    return !!file?.isFile();
+  }
+
+  /**
+   * The newest official GitHub Release: its version, notes and the two
+   * installers. It must be a normal release, not a draft or a pre-release, and
+   * each installer must have the one release name the app expects.
+   */
+  async function newestGithubRelease() {
+    let answer;
+    try {
+      answer = await fetch(`https://api.github.com/repos/${RELEASE_REPO}/releases/latest`, {
+        headers: { Accept: "application/vnd.github+json", "User-Agent": "Yes-Cloud" },
+        signal: AbortSignal.timeout(30_000),
+      });
+    } catch {
+      throw new HttpError(502, "The server could not reach GitHub for the newest release.");
+    }
+    if (!answer.ok) throw new HttpError(502, `GitHub answered ${answer.status} for the newest release.`);
+    let release;
+    try {
+      release = await answer.json();
+    } catch {
+      throw new HttpError(502, "GitHub sent a release the server cannot read.");
+    }
+    if (!release || release.prerelease === true) throw new HttpError(409, "The newest GitHub release is a pre-release.");
+    const version = String(release.tag_name ?? "")
+      .trim()
+      .replace(/^v/i, "")
+      .slice(0, 40);
+    if (!validVersion(version)) throw new HttpError(502, "GitHub's newest release has no version.");
+    const assets = [];
+    for (const platform of ["windows", "android"]) {
+      const filename = releaseName(platform, version);
+      const asset = Array.isArray(release.assets) ? release.assets.find((a) => a?.name === filename && typeof a?.browser_download_url === "string") : null;
+      if (!asset) continue;
+      const link = githubReleaseAsset(asset.browser_download_url);
+      if (link && link.filename === filename) assets.push({ platform, filename, url: link.url });
+    }
+    if (!assets.length) throw new HttpError(502, `GitHub's ${version} release has no Windows or Android build.`);
+    return { version, notes: String(release.body ?? "").slice(0, 20000), assets };
+  }
+
+  async function runSync(job, latest, assets) {
+    try {
+      await mkdir(releasesDir, { recursive: true });
+      for (const asset of assets) {
+        if (await releaseIsStored(asset.platform, latest.version)) continue;
+        job.message = `Fetching ${asset.filename}…`;
+        const temp = join(releasesDir, `.sync-${randomBytes(8).toString("hex")}.tmp`);
+        try {
+          const bytes = await downloadReleaseFile(asset.url, temp, MAX_RELEASE);
+          if (!bytes) throw new HttpError(400, "GitHub sent an empty build.");
+          await storeReleaseFile({ platform: asset.platform, version: latest.version, temp, bytes, notes: latest.notes, published: true });
+        } finally {
+          await unlink(temp).catch(() => {});
+        }
+        job.message = `Stored ${asset.filename}.`;
+      }
+      job.status = "done";
+      job.message = `Published ${latest.version}.`;
+    } catch (e) {
+      job.status = "error";
+      job.message = e instanceof HttpError ? e.message : "The server could not import that release.";
+      if (!(e instanceof HttpError)) console.error(`Yes Cloud sync: ${e?.stack ?? e}`);
+    } finally {
+      job.finishedAt = Date.now();
+      syncRunning = null;
+    }
+  }
+
+  /**
+   * Put the newest official GitHub Release in the update feed. This is public
+   * on purpose: it only mirrors the project's own releases, and the release
+   * job's API key cannot be a single point of failure for every device. A
+   * second call while a sync runs joins that job, and a version already stored
+   * is answered without a new download.
+   */
+  async function syncRelease(req, res) {
+    if (syncRunning) return sendJson(res, 202, { job: syncRunning.id, version: syncRunning.version, message: syncRunning.message });
+    const latest = await newestGithubRelease();
+    const missing = [];
+    for (const asset of latest.assets) if (!(await releaseIsStored(asset.platform, latest.version))) missing.push(asset);
+    if (!missing.length) return sendJson(res, 200, { done: true, ok: true, version: latest.version, message: `${latest.version} is already published.` });
+    const id = randomBytes(8).toString("hex");
+    const job = { id, version: latest.version, status: "downloading", message: `Fetching ${latest.version} from GitHub…`, startedAt: Date.now() };
+    syncRunning = job;
+    syncJobs.set(id, job);
+    void runSync(job, latest, missing);
+    sendJson(res, 202, { job: id, version: latest.version, message: job.message });
+  }
+
+  function syncStatus(req, res, id) {
+    pruneImports();
+    const job = syncJobs.get(id);
+    if (!job) throw new HttpError(404, "That sync is no longer running. Ask for it again.");
+    sendJson(res, 200, {
+      done: job.status !== "downloading",
+      ok: job.status === "done",
+      version: job.version,
+      message: job.message,
+    });
   }
 
   async function createRelease(req, res) {
@@ -1221,6 +1341,8 @@ ${notice ? `<div class="notice">${esc(notice)}</div>` : ""}
     if (head === "releases") {
       if (!rest.length && method === "GET") return void listReleases(req, res, url);
       if (rest.length === 1 && rest[0] === "latest" && method === "GET") return void latestRelease(req, res, url);
+      if (rest.length === 1 && rest[0] === "sync" && method === "POST") return void (await syncRelease(req, res));
+      if (rest.length === 2 && rest[0] === "sync" && method === "GET") return void syncStatus(req, res, rest[1]);
       if (rest.length === 1 && rest[0] === "import" && method === "POST") return void (await importRelease(req, res));
       if (rest.length === 2 && rest[0] === "import" && method === "GET") return void importStatus(req, res, rest[1]);
       if (!rest.length && method === "POST") return void (await createRelease(req, res));

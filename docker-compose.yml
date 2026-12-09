@@ -6,6 +6,8 @@ services:
       - "80"
     environment:
       SERVER_URL: ${SERVER_URL:-http://localhost:8080}
+      # The public repository whose newest GitHub Release the server offers.
+      RELEASE_REPO: ${RELEASE_REPO:-Your-Web-Page/your-embroidery-software}
       # Signs the admin panel's cookie (openssl rand -base64 32).
       SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET (openssl rand -base64 32)}
       # Lets CI publish releases (openssl rand -base64 32); empty means only an administrator's session can.

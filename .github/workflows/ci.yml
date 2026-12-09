@@ -6,8 +6,8 @@
 #   docker     builds the image and pushes it to ghcr.io      ┘
 #   deploy     calls the Dokploy webhook (after docker)
 #   release    creates the GitHub Release and uploads the exe + signed APK
-#   publish    after the deploy: publishes the exe + APK to the app itself, so
-#              every device is offered the update on its next start
+#   publish    after the deploy: the server reads the newest GitHub Release and
+#              stores it, so every device is offered the update on its next start
 #
 # Names: every build has one name, from scripts/release-name.mjs:
 #   Yes-<version>-windows-x64.exe, Yes-<version>-android.apk. It is the same on
@@ -23,7 +23,8 @@
 #   ANDROID_KEYSTORE_PASSWORD    the keystore password
 #   ANDROID_KEY_ALIAS            the key alias inside the keystore
 #   ANDROID_KEY_PASSWORD         optional; defaults to the keystore password
-#   API_KEY                      the server's API_KEY (YES_API_KEY is also read)
+#   API_KEY                      optional: lets CI/admin import a build by hand; the
+#                                release feed itself needs no key
 # Repository variables:
 #   DOKPLOY_WEBHOOK              webhook URL from the service's Deployments tab
 #   SERVER_URL                   the server's public address (YES_SERVER_URL is also read)
@@ -443,9 +444,10 @@ jobs:
   # step puts the release there, so every device is offered it on its next
   # start. It runs after the deploy, on the version the image now runs, and an
   # automatic build (no changelog entries) is not offered: only a version bump is.
-  # The server fetches the files from the GitHub Release itself: a reverse proxy
+  # The server reads the newest official GitHub Release itself: a reverse proxy
   # in front of it (Cloudflare) refuses request bodies over 100 MB, and the
-  # Windows app is about 155 MB and the Android APK about 600 MB.
+  # Windows app is about 155 MB and the Android APK about 600 MB. No API key
+  # is needed, so a mismatch cannot stop the update feed.
   publish:
     name: Publish the update to the app
     needs: [changelog, release, deploy]
@@ -459,22 +461,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: The server's address and its release key
+      - name: The server's address
         env:
           YES_SERVER_URL: ${{ vars.YES_SERVER_URL || vars.SERVER_URL }}
-          YES_API_KEY: ${{ secrets.YES_API_KEY || secrets.API_KEY }}
         run: |
           set -euo pipefail
-          for name in YES_SERVER_URL YES_API_KEY; do
-            if [ -z "${!name}" ]; then
-              echo "::error::SERVER_URL (or YES_SERVER_URL) and API_KEY (or YES_API_KEY) are not both set. The new build is on GitHub, but no app is offered it. Set them and run the publish job again."
-              exit 1
-            fi
-          done
+          if [ -z "$YES_SERVER_URL" ]; then
+            echo "::error::SERVER_URL (or YES_SERVER_URL) is not set. The release is on GitHub, but the server has no address to publish it to."
+            exit 1
+          fi
           echo "PUBLISHING=1" >> "$GITHUB_ENV"
 
       # Dokploy answers when it starts deploying, not when the new image is
-      # serving: wait for the server, or the import reaches the old container.
+      # serving: wait for the server, or the sync reaches the old container.
       - name: Wait for the deployed server
         if: env.PUBLISHING == '1'
         env:
@@ -494,121 +493,95 @@ jobs:
           echo "::error::$server did not answer within five minutes. The image may still be deploying; the release is on GitHub, so run the publish job again when the server answers."
           exit 1
 
-      # A server started before this step existed answers 404. Its own POST
-      # with an empty body answers 400, which proves the import is there.
-      - name: Wait for the import endpoint
+      # The server reads the newest official GitHub Release and stores its
+      # builds itself. No API key is needed: a key mismatch cannot leave every
+      # device without an update. The feed is checked after the sync.
+      - name: Publish the newest GitHub Release
         if: env.PUBLISHING == '1'
         env:
           YES_SERVER_URL: ${{ vars.YES_SERVER_URL || vars.SERVER_URL }}
-          YES_API_KEY: ${{ secrets.YES_API_KEY || secrets.API_KEY }}
-        run: |
-          set -euo pipefail
-          server=$(node -e 'console.log(process.env.YES_SERVER_URL.replace(/\/+$/, "").replace(/\/payload$/, ""))')
-          for attempt in $(seq 1 60); do
-            code=$(curl -sS --max-time 15 -o answer.json -w '%{http_code}' -X POST "$server/payload/releases/import" \
-              -H "Authorization: Bearer $YES_API_KEY" \
-              -H 'Accept: application/json' \
-              -H 'Content-Type: application/json' \
-              -d '{}' || true)
-            case "$code" in
-              400) echo "The server has the import endpoint."; exit 0 ;;
-              401 | 403)
-                echo "::error::The server refused API_KEY ($code): $(cat answer.json 2>/dev/null || true). Put the same value in the server's API_KEY and in the API_KEY secret (or YES_API_KEY), then deploy again."
-                exit 1
-                ;;
-              404) echo "Waiting for the new server (attempt $attempt/60)…" ;;
-              *) echo "  the import endpoint answered $code; retrying in 5 s" ;;
-            esac
-            sleep 5
-          done
-          echo "::error::The deployed server did not get the import endpoint within five minutes. The release is on GitHub; run the publish job again when the deployment has finished."
-          exit 1
-
-      - name: Import the builds from the GitHub Release
-        if: env.PUBLISHING == '1'
-        env:
-          YES_SERVER_URL: ${{ vars.YES_SERVER_URL || vars.SERVER_URL }}
-          YES_API_KEY: ${{ secrets.YES_API_KEY || secrets.API_KEY }}
         run: |
           set -euo pipefail
           server=$(node -e 'console.log(process.env.YES_SERVER_URL.replace(/\/+$/, "").replace(/\/payload$/, ""))')
           version=${TAG#v}
-          notes=$(gh release view "$TAG" --json body --jq .body)
-          # Windows first: the desktop copy is where the designer works. The
-          # server downloads the asset and names the file itself.
-          for platform in windows android; do
-            suffix=exe
-            if [ "$platform" = android ]; then suffix=apk; fi
-            asset=$(gh release view "$TAG" --json assets | jq -r --arg suffix ".$suffix" '[.assets[] | select(.name | endswith($suffix)) | .name][0] // ""')
-            if [ -z "$asset" ]; then
-              echo "::error::The $TAG release has no .$suffix build to publish."
-              exit 1
-            fi
-            url="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/${asset}"
-            echo "Asking the server to import $asset as $platform $version"
-            PLATFORM="$platform" VERSION="$version" NOTES="$notes" URL="$url" node -e 'process.stdout.write(JSON.stringify({ platform: process.env.PLATFORM, version: process.env.VERSION, notes: process.env.NOTES, url: process.env.URL }))' > import.json
-            job=""
-            for attempt in $(seq 1 3); do
-              code=$(curl -sS --max-time 120 -o answer.json -w '%{http_code}' "$server/payload/releases/import" \
-                -H "Authorization: Bearer $YES_API_KEY" \
-                -H 'Accept: application/json' \
-                -H 'Content-Type: application/json' \
-                --data-binary @import.json || true)
-              case "$code" in
-                202)
-                  job=$(node -e 'process.stdout.write(String(JSON.parse(require("fs").readFileSync("answer.json", "utf8")).job || ""))')
-                  if [ -n "$job" ]; then break; fi
-                  echo "  the server did not name the import; retrying in 10 s"
-                  ;;
-                400)
-                  echo "::error::The server will not import $asset: $(cat answer.json 2>/dev/null || true)"
-                  exit 1
-                  ;;
-                401 | 403)
-                  echo "::error::The server refused API_KEY ($code): $(cat answer.json 2>/dev/null || true). Put the same value in the server's API_KEY and in the API_KEY secret (or YES_API_KEY), then deploy again."
-                  exit 1
-                  ;;
-                *) echo "  attempt $attempt answered $code: $(head -c 300 answer.json 2>/dev/null || true); retrying in 10 s" ;;
-              esac
-              sleep 10
-            done
-            if [ -z "$job" ]; then
-              echo "::error::The server did not start importing $asset."
-              exit 1
-            fi
-            published=0
+          job=""
+          already=0
+          for attempt in $(seq 1 12); do
+            code=$(curl -sS --max-time 30 -o answer.json -w '%{http_code}' -X POST "$server/payload/releases/sync" \
+              -H 'Accept: application/json' || true)
+            case "$code" in
+              200)
+                state=$(node -e 'const a = JSON.parse(require("fs").readFileSync("answer.json", "utf8")); process.stdout.write(a.done && a.ok ? "ready" : "waiting")' 2>/dev/null || echo waiting)
+                if [ "$state" = ready ]; then
+                  echo "The feed already has this release: $(cat answer.json)"
+                  already=1
+                  break
+                fi
+                ;;
+              202)
+                job=$(node -e 'process.stdout.write(String(JSON.parse(require("fs").readFileSync("answer.json", "utf8")).job || ""))' 2>/dev/null || true)
+                if [ -n "$job" ]; then
+                  echo "The server is fetching the release (job $job)."
+                  break
+                fi
+                ;;
+              404) echo "Waiting for the server's sync endpoint (attempt $attempt/12)…" ;;
+              *) echo "  sync answered $code: $(head -c 300 answer.json 2>/dev/null || true); retrying in 10 s" ;;
+            esac
+            sleep 10
+          done
+          if [ -z "$job" ] && [ "$already" != 1 ]; then
+            echo "::error::The server did not accept the sync. The release is on GitHub; run the publish job again when the deployment has finished."
+            exit 1
+          fi
+          if [ -n "$job" ]; then
+            synced=0
             for poll in $(seq 1 120); do
-              code=$(curl -sS --max-time 30 -o answer.json -w '%{http_code}' "$server/payload/releases/import/$job" \
-                -H "Authorization: Bearer $YES_API_KEY" \
+              code=$(curl -sS --max-time 30 -o answer.json -w '%{http_code}' "$server/payload/releases/sync/$job" \
                 -H 'Accept: application/json' || true)
               case "$code" in
                 200)
                   state=$(node -e 'const a = JSON.parse(require("fs").readFileSync("answer.json", "utf8")); process.stdout.write(a.done ? (a.ok ? "ready" : "error") : "waiting")')
                   if [ "$state" = ready ]; then
-                    echo "  published: $(cat answer.json)"
-                    published=1
+                    echo "  stored: $(cat answer.json)"
+                    synced=1
                     break
                   fi
                   if [ "$state" = error ]; then
-                    echo "::error::The server could not import $asset: $(cat answer.json 2>/dev/null || true)"
+                    echo "::error::The server could not store the release: $(cat answer.json 2>/dev/null || true)"
                     exit 1
                   fi
                   ;;
-                401 | 403)
-                  echo "::error::The server refused API_KEY ($code): $(cat answer.json 2>/dev/null || true)"
-                  exit 1
-                  ;;
                 404)
-                  echo "::error::The server lost the import (it may have restarted). Run the publish job again."
+                  echo "::error::The server lost the sync (it may have restarted). Run the publish job again."
                   exit 1
                   ;;
-                *) echo "  import still running (HTTP $code); waiting" ;;
+                *) echo "  sync still running (HTTP $code); waiting" ;;
               esac
-              sleep 10
+              sleep 5
             done
-            if [ "$published" != 1 ]; then
-              echo "::error::$asset was not imported within 20 minutes. The release is on GitHub; run the publish job again."
+            if [ "$synced" != 1 ]; then
+              echo "::error::The server did not store the release within 10 minutes. The release is on GitHub; run the publish job again."
               exit 1
             fi
+          fi
+          # The app reads this public feed, so it is the proof that devices
+          # will be offered the release, not the sync's own answer.
+          for platform in windows android; do
+            offered=0
+            for poll in $(seq 1 120); do
+              curl -sS --max-time 30 -o feed.json "$server/payload/releases/latest?platform=$platform" || true
+              got=$(node -e 'try { const a = JSON.parse(require("fs").readFileSync("feed.json", "utf8")); process.stdout.write(a.doc?.version || "") } catch { process.stdout.write("") }' 2>/dev/null || true)
+              if [ "$got" = "$version" ]; then
+                offered=1
+                break
+              fi
+              sleep 5
+            done
+            if [ "$offered" != 1 ]; then
+              echo "::error::The $platform feed still does not offer $version. The release is on GitHub; run the publish job again."
+              exit 1
+            fi
+            echo "  $platform feed offers $version"
           done
           echo "Devices are offered $version on their next start."

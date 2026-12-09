@@ -93,17 +93,16 @@ Set these under **Settings ▸ Secrets and variables ▸ Actions**:
 | Kind     | Name            | What it is                                                               |
 | -------- | --------------- | ------------------------------------------------------------------------ |
 | Variable | `SERVER_URL` (or `YES_SERVER_URL`) | the server's public address, such as `https://embroidery.yourwebpage.ca` |
-| Secret   | `API_KEY` (or `YES_API_KEY`)       | the server's `API_KEY`: the same long random string                       |
 
-The key, not an account, does the upload: set `API_KEY` (any long random string, `openssl rand -base64 32`) in the server's environment, and the same value as the `API_KEY` secret. The key may only publish, change and delete builds; it cannot sign in to the panel or read anyone's designs. If `API_KEY` is missing on the server, or the address and key are missing in the repository, the publish step fails with a message: the release is on GitHub, and the publish job can be run again when the key is set.
+The server reads the newest official GitHub Release of the repository in `RELEASE_REPO` (by default `Your-Web-Page/your-embroidery-software`) and stores its Windows and Android builds. The publish step only needs the server's address, asks for a sync, and then checks the public feed until both platforms offer the new version. It does not need an API key, so a key mismatch cannot leave every device without an update.
 
-The publish step asks the server to fetch each build from the GitHub Release: `POST /payload/releases/import` with `Authorization: Bearer $API_KEY`. The reverse proxy in front of the server (Cloudflare) refuses request bodies over 100 MB, and the current Windows and Android builds are larger, so the server downloads the file itself. It answers with a job number, and the step asks for the job until the build is stored. The version comes from the release tag and the platform from the asset's extension. A refused key fails the step with a message: the server's `API_KEY` and the repository's `API_KEY` secret must be the same value.
+The reverse proxy in front of the server (Cloudflare) refuses request bodies over 100 MB, and the current Windows and Android builds are larger, so the server downloads the file itself. `RELEASE_REPO` can point at a fork. An optional `API_KEY` (any long random string, `openssl rand -base64 32`) still lets an administrator import a build by hand; it may only publish, change and delete builds, and cannot sign in to the panel or read anyone's designs.
 
 ### Manual upload
 
 In the admin panel (`https://<your-server>/payload/admin`) ▸ **App releases**, choose the build; it is published on upload. The file's extension says the platform (`.exe` Windows, `.apk` Android) and its name gives the version when the field is empty. Uploading a version again replaces it; **Unpublish** keeps a build in the folder without offering it.
 
-A build can be uploaded through the panel only when it is smaller than the proxy's body limit (100 MB on Cloudflare's free plan). To import a larger build by hand, send its GitHub Release download link to `/payload/releases/import` with `{"url": "https://github.com/<owner>/<repo>/releases/download/<tag>/<file>", "platform": "windows", "version": "0.3.8"}` and the same `Authorization: Bearer $API_KEY` header. The answer names a job; `GET /payload/releases/import/<job>` says when the build is stored.
+A build can be uploaded through the panel only when it is smaller than the proxy's body limit (100 MB on Cloudflare's free plan). To import a larger build by hand, send its GitHub Release download link to `/payload/releases/import` with `{"url": "https://github.com/<owner>/<repo>/releases/download/<tag>/<file>", "platform": "windows", "version": "0.3.9"}` and an `Authorization: Bearer $API_KEY` header. The answer names a job; `GET /payload/releases/import/<job>` says when the build is stored. `POST /payload/releases/sync` does the same for the newest official release and needs no key.
 
 ### How the app updates itself
 

@@ -1,7 +1,7 @@
 {
   "name": "yes-ui",
   "private": true,
-  "version": "0.3.8",
+  "version": "0.3.9",
   "type": "module",
   "scripts": {
     "wasm": "node scripts/build-wasm.mjs",
