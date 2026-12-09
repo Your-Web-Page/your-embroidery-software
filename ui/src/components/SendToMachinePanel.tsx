@@ -9,7 +9,18 @@
 import { CheckCircle2, Loader2, RefreshCw, Send, Terminal, WifiOff } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { stitchFileBytes } from "../lib/exportFiles";
-import { listEmbDesigns, MACHINE_EMB_PORT, machineTransport, scanMachines, sendEmbDesign, uniqueDesignName, type MachineTransport } from "../lib/machineLink";
+import {
+  listEmbDesigns,
+  MACHINE_EMB_PORT,
+  MACHINE_FILE_PORT,
+  MACHINE_SCAN_PORTS,
+  machineTransport,
+  scanMachines,
+  sendEmbDesign,
+  sendToMachine,
+  uniqueDesignName,
+  type MachineTransport,
+} from "../lib/machineLink";
 import { safeSetItem } from "../lib/storage";
 import { useStore } from "../store";
 import type { ExportOptions } from "../types";
@@ -21,6 +32,15 @@ const BRIDGE_COMMAND = "yes-link serve";
 /** The last machine this browser (or the desktop app) sent to. */
 function lastHost(): string {
   return (localStorage.getItem("yes.machine") ?? "").split(":")[0];
+}
+
+/** The ports a machine takes a print job on: a raw job, or the print queue. */
+const PRINT_PORTS = [9100, 515];
+
+/** One address found on the network, and the ports it answered on. */
+interface Found {
+  ip: string;
+  ports: number[];
 }
 
 /** A dotted address, as a machine is typed in. */
@@ -46,7 +66,8 @@ export function SendToMachinePanel({
   const toast = useStore((s) => s.toast);
 
   const [transport, setTransport] = useState<MachineTransport | null>(null);
-  const [hosts, setHosts] = useState<string[]>([]);
+  const [found, setFound] = useState<Found[]>([]);
+  const [scanError, setScanError] = useState<string | null>(null);
   const [ip, setIp] = useState(lastHost);
   const [scanning, setScanning] = useState(false);
   const [sending, setSending] = useState(false);
@@ -68,16 +89,33 @@ export function SendToMachinePanel({
 
   const scan = useCallback(async () => {
     setScanning(true);
+    setScanError(null);
     try {
-      const found = await scanMachines({ ports: String(MACHINE_EMB_PORT) });
+      // every port a machine or printer answers on, not only its own protocol:
+      // a printer that takes print jobs on 9100 says nothing on 222
+      const devices = await scanMachines({ ports: MACHINE_SCAN_PORTS });
       if (!mounted.current) return;
-      const list = [...new Set(found.map((d) => d.ip))];
-      setHosts(list);
+      const byIp = new Map<string, number[]>();
+      for (const d of devices) {
+        // the file service alone says there is something there, not that it prints
+        if (d.port === MACHINE_FILE_PORT) continue;
+        byIp.set(
+          d.ip,
+          [...new Set([...(byIp.get(d.ip) ?? []), d.port])].sort((a, b) => a - b),
+        );
+      }
+      const list = [...byIp].map(([ip, ports]) => ({ ip, ports }));
+      setFound(list);
       // the machine sent to last, else the only one that answered
-      const pick = list.includes(lastHost()) ? lastHost() : list.length === 1 ? list[0] : "";
+      const hosts = list.map((f) => f.ip);
+      const pick = hosts.includes(lastHost()) ? lastHost() : hosts.length === 1 ? hosts[0] : "";
       setIp((current) => current || pick);
-    } catch {
-      if (mounted.current) setHosts([]);
+    } catch (e) {
+      if (!mounted.current) return;
+      setFound([]);
+      // say why: no Wi-Fi, a blocked app or an unreachable bridge is not the
+      // same as a machine that is switched off
+      setScanError((e as Error).message || "The network search failed.");
     } finally {
       if (mounted.current) setScanning(false);
     }
@@ -94,6 +132,12 @@ export function SendToMachinePanel({
   }, [scan]);
 
   const host = ip.trim();
+  // how this address takes a file: its own protocol when it answers on 222,
+  // else a print job on the port it was found on, else its own protocol
+  const ports = found.find((f) => f.ip === host)?.ports ?? [];
+  // a raw job (9100) before the print queue (515): every machine takes it
+  const printPort = PRINT_PORTS.find((p) => ports.includes(p));
+  const ownProtocol = ports.length === 0 || ports.includes(MACHINE_EMB_PORT);
   const canSend = !disabled && !!stitches && transport !== null && transport !== "none" && !sending;
 
   // Read what the machine holds as soon as it has an address: a file with this
@@ -101,7 +145,7 @@ export function SendToMachinePanel({
   useEffect(() => {
     setConflict(null);
     const at = ip.trim();
-    if (!isAddress(at) || !transport || transport === "none") return;
+    if (!ownProtocol || !isAddress(at) || !transport || transport === "none") return;
     let live = true;
     listEmbDesigns({ ip: at })
       .then((list) => {
@@ -113,7 +157,7 @@ export function SendToMachinePanel({
     return () => {
       live = false;
     };
-  }, [ip, name, transport, reload]);
+  }, [ip, name, transport, reload, ownProtocol]);
 
   const send = async () => {
     if (disabled) return;
@@ -127,18 +171,27 @@ export function SendToMachinePanel({
     try {
       // the bytes Export would write, so what goes out is what was chosen
       const bytes = await stitchFileBytes(useStore.getState().doc, opts, format);
-      // read the machine's list once more, so a name it holds is never reused
-      let chosen = conflict ?? name;
-      try {
-        chosen = uniqueDesignName(await listEmbDesigns({ ip: host }), name);
-      } catch {
-        // the list may fail; the upload then renames the design on the machine
+      let text: string;
+      if (!ownProtocol && printPort) {
+        // found as a printer: the file goes on as a print job, the way the
+        // machine's print queue expects it
+        const sent = await sendToMachine({ ip: host, port: printPort, name, bytes });
+        text = `Sent ${name} to ${host} as a print job on port ${printPort} (${sent.toLocaleString()} bytes)`;
+      } else {
+        // read the machine's list once more, so a name it holds is never reused
+        let chosen = conflict ?? name;
+        try {
+          chosen = uniqueDesignName(await listEmbDesigns({ ip: host }), name);
+        } catch {
+          // the list may fail; the upload then renames the design on the machine
+        }
+        const sent = await sendEmbDesign({ ip: host, name: chosen, bytes });
+        if (!mounted.current) return;
+        const stored = sent.name || chosen;
+        text =
+          sent.renamed || stored !== name ? `A design named ${name} is already on the machine, so this one went on as ${stored}` : `Sent ${name} to ${host}`;
       }
-      const sent = await sendEmbDesign({ ip: host, name: chosen, bytes });
       if (!mounted.current) return;
-      const stored = sent.name || chosen;
-      const text =
-        sent.renamed || stored !== name ? `A design named ${name} is already on the machine, so this one went on as ${stored}` : `Sent ${name} to ${host}`;
       setResult(text);
       toast(text, "success");
       safeSetItem("yes.machine", host);
@@ -222,16 +275,25 @@ export function SendToMachinePanel({
             <div className="ml-scan">
               <Loader2 size={14} className="ml-spin" /> Searching your network…
             </div>
-          ) : hosts.length > 0 ? (
+          ) : found.length > 0 ? (
             <div className="ml-hosts">
-              {hosts.map((h) => (
-                <Btn key={h} size="small" variant={h === host ? "primary" : "secondary"} onClick={() => setIp(h)} title={`Send to ${h}`}>
-                  {h}
+              {found.map((f) => (
+                <Btn
+                  key={f.ip}
+                  size="small"
+                  variant={f.ip === host ? "primary" : "secondary"}
+                  onClick={() => setIp(f.ip)}
+                  title={`Send to ${f.ip} — it answered on port ${f.ports.join(", ")}`}
+                >
+                  {f.ip}
                 </Btn>
               ))}
             </div>
           ) : (
-            <p className="hint">No machine answered — check it is switched on and on this network, or type its address.</p>
+            <p className="hint">
+              {scanError ??
+                `No machine answered on port ${MACHINE_SCAN_PORTS.replaceAll(",", ", ")} — check it is switched on and on this Wi-Fi, or type its address.`}
+            </p>
           )}
           <div className="ml-actions">
             <Btn size="small" variant="subtle" icon={<RefreshCw size={13} />} disabled={scanning} onClick={() => void scan()} title="Search the network again">
@@ -247,8 +309,16 @@ export function SendToMachinePanel({
         </p>
       )}
       <p className="hint">
-        Sent as {name} over the machine's own protocol, port {MACHINE_EMB_PORT} — the same file Export writes. A name the machine already holds goes on as{" "}
-        <code>_2</code>, so nothing there is overwritten.
+        {ownProtocol ? (
+          <>
+            Sent as {name} over the machine's own protocol, port {MACHINE_EMB_PORT} — the same file Export writes. A name the machine already holds goes on as{" "}
+            <code>_2</code>, so nothing there is overwritten.
+          </>
+        ) : (
+          <>
+            Found as a printer: sent as {name} on port {printPort}, the same file Export writes.
+          </>
+        )}
       </p>
       {!stitches && <p className="hint ml-error">This design has no stitches yet — draw or add something first.</p>}
       {result && (

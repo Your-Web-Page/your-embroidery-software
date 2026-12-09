@@ -81,6 +81,51 @@ check(
   "a closed path can't be joined",
 );
 
+// several open paths: every one joins, not only the first of each object
+const many = joinObjects(
+  doc([
+    obj("a", [
+      line([
+        [0, 0],
+        [10, 0],
+      ]),
+      line([
+        [0, 20],
+        [10, 20],
+      ]),
+    ]),
+    obj("b", [
+      line([
+        [20, 0],
+        [30, 0],
+      ]),
+      line([
+        [20, 20],
+        [30, 20],
+      ]),
+    ]),
+  ]),
+  ["a", "b"],
+);
+check(many.doc.objects.length === 1 && many.doc.objects[0].paths.length === 1, "every open path of each object joins into one");
+check(many.doc.objects[0].paths[0].nodes.length === 8, "no point is left behind");
+const own = joinObjects(
+  doc([
+    obj("a", [
+      line([
+        [0, 0],
+        [10, 0],
+      ]),
+      line([
+        [10, 1],
+        [20, 1],
+      ]),
+    ]),
+  ]),
+  ["a"],
+);
+check(own.doc.objects[0].paths.length === 1 && own.doc.objects[0].paths[0].nodes.length === 4, "an object's own open paths join too");
+
 // compound paths
 const outer = obj(
   "o",

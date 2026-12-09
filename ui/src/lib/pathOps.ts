@@ -39,10 +39,41 @@ function endsOf(o: DesignObject): End[] {
   return out;
 }
 
+/** The open paths of one object. */
+const openPathsOf = (o: DesignObject) => o.paths.map((sp, si) => ({ sp, si })).filter(({ sp }) => !sp.closed && sp.nodes.length >= 2);
+
+/**
+ * Join every open path of one object into a single path, each time at the two
+ * nearest ends of two different paths. One open path is left as it is (its two
+ * ends are closed by the caller when that is what was asked for).
+ */
+function joinOpenPaths(doc: StitchDocument, id: string): StitchDocument {
+  let d = doc;
+  // each join takes one path in, so this runs out long before the guard
+  for (let guard = 0; guard < 256; guard++) {
+    const o = d.objects.find((x) => x.id === id);
+    if (!o) return d;
+    const ends = endsOf(o);
+    let best: { a: End; b: End; dist: number } | null = null;
+    for (const a of ends)
+      for (const b of ends) {
+        if (a.ref.sp >= b.ref.sp) continue;
+        const dd = vdist(a.p, b.p);
+        if (!best || dd < best.dist) best = { a, b, dist: dd };
+      }
+    if (!best) return d;
+    const r = joinNodes(d, [best.a.ref, best.b.ref]);
+    if (r.error) return d;
+    d = r.doc;
+  }
+  return d;
+}
+
 /**
  * Join (Ctrl+J): one object with an open path closes it; several objects are
  * joined into one path, each time at the two nearest ends of different paths
- * (into the first object, in stitch order).
+ * (into the first object, in stitch order). An object that holds more than one
+ * open path joins them all: the result is one path, not a few of them.
  */
 export function joinObjects(doc: StitchDocument, ids: string[]): { doc: StitchDocument; error?: string } {
   const objs = doc.objects.filter((o) => ids.includes(o.id) && !o.locked);
@@ -51,13 +82,16 @@ export function joinObjects(doc: StitchDocument, ids: string[]): { doc: StitchDo
   if (objs.some(isRailSatin)) return { doc, error: "Satin rails are joined in pairs — use the satin tool" };
   if (objs.length === 1) {
     const o = objs[0];
-    const open = o.paths.findIndex((sp) => !sp.closed && sp.nodes.length >= 2);
-    if (open < 0) return { doc, error: "This path is already closed — there are no ends to join" };
-    const sp = o.paths[open];
-    return joinNodes(doc, [
-      { id: o.id, sp: open, ni: 0 },
-      { id: o.id, sp: open, ni: sp.nodes.length - 1 },
-    ]);
+    const open = openPathsOf(o);
+    if (!open.length) return { doc, error: "This path is already closed — there are no ends to join" };
+    if (open.length === 1) {
+      const sp = open[0].sp;
+      return joinNodes(doc, [
+        { id: o.id, sp: open[0].si, ni: 0 },
+        { id: o.id, sp: open[0].si, ni: sp.nodes.length - 1 },
+      ]);
+    }
+    return { doc: pruneGroups(joinOpenPaths(doc, o.id)) };
   }
   if (objs.length < 2) return { doc, error: "Select one open path to close, or several to join (locked objects are skipped)" };
   let d = doc;
@@ -78,10 +112,12 @@ export function joinObjects(doc: StitchDocument, ids: string[]): { doc: StitchDo
     const r = joinNodes(d, [best.x.ref, best.y.ref]);
     if (r.error) return { doc, error: r.error };
     d = r.doc;
-    // the other object is taken in (a path of it that is left stays an object of its own)
-    left = left.filter((id) => id !== best!.y.ref.id);
+    // the other object is taken in once none of its open paths is left to join
+    const other = d.objects.find((o) => o.id === best!.y.ref.id);
+    if (!other || !endsOf(other).length) left = left.filter((id) => id !== best!.y.ref.id);
   }
-  return { doc: pruneGroups(d) };
+  // the object they went into may hold open paths of its own: join those too
+  return { doc: pruneGroups(joinOpenPaths(d, into)) };
 }
 
 /**
