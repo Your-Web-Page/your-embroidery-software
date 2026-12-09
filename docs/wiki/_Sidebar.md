@@ -27,6 +27,7 @@
 
 **Reference**
 
+- [Feature index](Feature-Index.md)
 - [Menu and command reference](Reference-Menus.md)
 - [Panel reference](Reference-Panels.md)
 - [Stitch settings reference](Reference-Stitch-Settings.md)

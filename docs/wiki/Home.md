@@ -35,6 +35,7 @@ Look here when you know what you want to change but not where it lives.
 
 | Page                                                          | What it lists                                                                           |
 | ------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| [Feature index](Feature-Index.md)                             | The features in Yes, grouped by task, with a link to the page that explains it          |
 | [Desktop and phone reference](Reference-Desktop-and-Phone.md) | Every function and exact label, with where it lives on the desktop and on a phone       |
 | [Menu and command reference](Reference-Menus.md)              | Every command in every menu, its shortcut and what it does                              |
 | [Panel reference](Reference-Panels.md)                        | The title bar, panels, tabs, bars and dialogs, section by section                       |

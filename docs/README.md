@@ -39,6 +39,7 @@ Yes's documentation is a single set of Markdown pages in [`wiki/`](wiki/). They 
 
 | Page                                                               | What it lists                                                                |
 | ------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| [Feature index](wiki/Feature-Index.md)                             | The features in Yes, grouped by task, with a link to the page that explains it |
 | [Desktop and phone reference](wiki/Reference-Desktop-and-Phone.md) | Every function and label, and where it lives in each shell                   |
 | [Menu and command reference](wiki/Reference-Menus.md)              | Every command in every menu, with shortcuts                                  |
 | [Panel reference](wiki/Reference-Panels.md)                        | Every panel, tab, bar and dialog, section by section                         |
