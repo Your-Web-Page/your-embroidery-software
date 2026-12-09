@@ -16,6 +16,8 @@ import { useEditTargets } from "./editTargets";
 import { mapObjects } from "../lib/docEdit";
 import { planBounds } from "../lib/planBounds";
 import { withDefaults } from "../lib/fabricPresets";
+import { addFill, addOutline } from "../lib/fillOutline";
+import { siblingOf, withFillAdded, withOutlineAdded } from "../lib/fillOutlineDoc";
 
 type St = StitchParams;
 
@@ -452,6 +454,38 @@ export function StylePicker({ o }: { o: DesignObject }) {
   const closed = hasClosed(o);
   const targets = useEditTargets(o);
   const many = targets.length > 1;
+  const doc = useStore((s) => s.doc);
+  // a fill and an outline on the same shape: each half has its own style
+  const isLine = o.stitch.type === "running" || o.stitch.type === "satin";
+  const sib = siblingOf(doc, o);
+  /** Does this card style the other half of the pair (an outline on a fill, or a fill on an outline)? */
+  const otherHalf = (s: Style) => (LINE_STYLES.includes(s) && o.stitch.type === "fill") || (FILL_STYLES.includes(s) && isLine);
+  /** Add the other half with this style, or restyle it when it is already there. */
+  const pickOtherHalf = (s: Style, kind: "outline" | "fill") => {
+    const st = useStore.getState();
+    const plain = kind === "outline" ? { type: "running", ...defaultRunning(), beanRepeats: 0 } : { type: "fill", ...defaultFill() };
+    const styleOf = (x: DesignObject): StitchParams => {
+      const r = s.apply(x);
+      return typeof r === "string" ? (plain as StitchParams) : r;
+    };
+    if (sib && !many) {
+      const style = styleOf(sib);
+      st.commit((d) => mapObjects(d, sib.id, (x) => ({ ...x, stitch: style })));
+      st.select([sib.id]);
+      return;
+    }
+    let next = st.doc;
+    const made: string[] = [];
+    for (const x of st.doc.objects.filter((y) => (many ? targets : [o.id]).includes(y.id))) {
+      const res = kind === "outline" ? withOutlineAdded(next, [x.id], styleOf(x)) : withFillAdded(next, [x.id], styleOf(x));
+      next = res.doc;
+      made.push(...res.made);
+    }
+    if (!made.length) return st.toast(kind === "outline" ? "Select a closed shape to give an outline" : "Select a closed outline to give a fill", "error");
+    st.commit(() => next);
+    st.select(made);
+    st.toast(`Added ${made.length} ${kind}${made.length > 1 ? "s" : ""} — the fill and the outline are grouped, so one click picks both`);
+  };
   // several objects: each takes the style with its own settings carried over
   const pickMany = (s: Style) => {
     const ids = new Set(targets);
@@ -466,6 +500,8 @@ export function StylePicker({ o }: { o: DesignObject }) {
     }));
   };
   const pickStyle = (s: Style) => {
+    // an outline card on a fill, or a fill card on an outline: keep both
+    if (otherHalf(s)) return pickOtherHalf(s, LINE_STYLES.includes(s) ? "outline" : "fill");
     if (many) return pickMany(s);
     const r = s.apply(o);
     if (r === "shading") {
@@ -521,10 +557,12 @@ export function StylePicker({ o }: { o: DesignObject }) {
     // shading, gradients and tartans are made on one shape at a time
     const special = many && typeof s.apply(o) === "string";
     const missing = special ? `${s.label} works on one object at a time — select just one to use it` : (s.needs?.(o) ?? null);
+    // the other half's style shows as on too, so a fill and an outline both light up
+    const shown = otherHalf(s) && sib ? sib : o;
     return (
       <button
         key={s.id}
-        className={`style-card ${s.matches(o.stitch) ? "on" : ""}`}
+        className={`style-card ${s.matches(shown.stitch) ? "on" : ""}`}
         title={missing ?? s.title}
         disabled={!!missing}
         onClick={() => pickStyle(s)}
@@ -546,6 +584,22 @@ export function StylePicker({ o }: { o: DesignObject }) {
       {!closed && <div className="style-group-label">Line</div>}
       <div className="style-grid">{LINE_STYLES.map(card)}</div>
       <div className="style-extra">
+        <button
+          className="link"
+          title="Keep this stitch and add an outline on the same shape — the fill and the outline are grouped, so one click picks both"
+          onClick={() => addOutline()}
+        >
+          + Add an outline
+        </button>
+        {closed && o.stitch.type !== "fill" && o.stitch.type !== "applique" && (
+          <button
+            className="link"
+            title="Add a fill under this outline on the same shape — the fill and the outline are grouped, so one click picks both"
+            onClick={addFill}
+          >
+            + Add a fill
+          </button>
+        )}
         <button
           className={`link ${o.stitch.type === "none" ? "on" : ""}`}
           title="Keep this shape as a non-stitching guide — it will not appear in exported machine files"
