@@ -1,7 +1,7 @@
 {
  "source": "C:\\WINDOWS\\Fonts",
  "copied": "2026-12-13",
- "note": "Fonts from this computer's Windows Fonts folder, kept in the app's own folder. They belong to their publishers and go with the repository; remove this folder before you build an installer for other people.",
+ "note": "Fonts from this computer's Windows Fonts folder, kept in the app's own folder. They belong to their publishers: remove this folder before you build an installer for other people.",
  "fonts": [
   {
    "name": "Agency FB",
@@ -492,6 +492,14 @@
    "license": "From the Windows Fonts folder"
   },
   {
+   "name": "Cambria",
+   "file": "cambria-0.ttf",
+   "fullName": "Cambria",
+   "family": "Cambria",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
    "name": "Cambria Bold",
    "file": "cambriab.ttf",
    "fullName": "Cambria Bold",
@@ -513,6 +521,14 @@
    "fullName": "Cambria Italic",
    "family": "Cambria",
    "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Cambria Math",
+   "file": "cambria-1.ttf",
+   "fullName": "Cambria Math",
+   "family": "Cambria Math",
+   "style": "Regular",
    "license": "From the Windows Fonts folder"
   },
   {
@@ -1628,6 +1644,22 @@
    "license": "From the Windows Fonts folder"
   },
   {
+   "name": "Malgun Gothic",
+   "file": "malgun.ttf",
+   "fullName": "Malgun Gothic",
+   "family": "Malgun Gothic",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Malgun Gothic Bold",
+   "file": "malgunbd.ttf",
+   "fullName": "Malgun Gothic Bold",
+   "family": "Malgun Gothic",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
    "name": "Malgun Gothic Semilight",
    "file": "malgunsl.ttf",
    "fullName": "Malgun Gothic Semilight",
@@ -1656,6 +1688,54 @@
    "file": "himalaya.ttf",
    "fullName": "Microsoft Himalaya",
    "family": "Microsoft Himalaya",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Microsoft JhengHei",
+   "file": "msjh-0.ttf",
+   "fullName": "Microsoft JhengHei",
+   "family": "Microsoft JhengHei",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Microsoft JhengHei Bold",
+   "file": "msjhbd-0.ttf",
+   "fullName": "Microsoft JhengHei Bold",
+   "family": "Microsoft JhengHei",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Microsoft JhengHei Light",
+   "file": "msjhl-0.ttf",
+   "fullName": "Microsoft JhengHei Light",
+   "family": "Microsoft JhengHei Light",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Microsoft JhengHei UI",
+   "file": "msjh-1.ttf",
+   "fullName": "Microsoft JhengHei UI",
+   "family": "Microsoft JhengHei UI",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Microsoft JhengHei UI Bold",
+   "file": "msjhbd-1.ttf",
+   "fullName": "Microsoft JhengHei UI Bold",
+   "family": "Microsoft JhengHei UI",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Microsoft JhengHei UI Light",
+   "file": "msjhl-1.ttf",
+   "fullName": "Microsoft JhengHei UI Light",
+   "family": "Microsoft JhengHei UI Light",
    "style": "Regular",
    "license": "From the Windows Fonts folder"
   },
@@ -1716,10 +1796,82 @@
    "license": "From the Windows Fonts folder"
   },
   {
+   "name": "Microsoft YaHei",
+   "file": "msyh-0.ttf",
+   "fullName": "Microsoft YaHei",
+   "family": "Microsoft YaHei",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Microsoft YaHei Bold",
+   "file": "msyhbd-0.ttf",
+   "fullName": "Microsoft YaHei Bold",
+   "family": "Microsoft YaHei",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Microsoft YaHei Light",
+   "file": "msyhl-0.ttf",
+   "fullName": "Microsoft YaHei Light",
+   "family": "Microsoft YaHei Light",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Microsoft YaHei UI",
+   "file": "msyh-1.ttf",
+   "fullName": "Microsoft YaHei UI",
+   "family": "Microsoft YaHei UI",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Microsoft YaHei UI Bold",
+   "file": "msyhbd-1.ttf",
+   "fullName": "Microsoft YaHei UI Bold",
+   "family": "Microsoft YaHei UI",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Microsoft YaHei UI Light",
+   "file": "msyhl-1.ttf",
+   "fullName": "Microsoft YaHei UI Light",
+   "family": "Microsoft YaHei UI Light",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
    "name": "Microsoft Yi Baiti",
    "file": "msyi.ttf",
    "fullName": "Microsoft Yi Baiti",
    "family": "Microsoft Yi Baiti",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "MingLiU_HKSCS-ExtB",
+   "file": "mingliub-2.ttf",
+   "fullName": "MingLiU_HKSCS-ExtB",
+   "family": "MingLiU_HKSCS-ExtB",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "MingLiU_MSCS-ExtB",
+   "file": "mingliub-3.ttf",
+   "fullName": "MingLiU_MSCS-ExtB",
+   "family": "MingLiU_MSCS-ExtB",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "MingLiU-ExtB",
+   "file": "mingliub-0.ttf",
+   "fullName": "MingLiU-ExtB",
+   "family": "MingLiU-ExtB",
    "style": "Regular",
    "license": "From the Windows Fonts folder"
   },
@@ -1756,10 +1908,26 @@
    "license": "From the Windows Fonts folder"
   },
   {
+   "name": "MS Gothic",
+   "file": "msgothic-0.ttf",
+   "fullName": "MS Gothic",
+   "family": "MS Gothic",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
    "name": "MS Outlook",
    "file": "outlook.ttf",
    "fullName": "MS Outlook",
    "family": "MS Outlook",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "MS PGothic",
+   "file": "msgothic-2.ttf",
+   "fullName": "MS PGothic",
+   "family": "MS PGothic",
    "style": "Regular",
    "license": "From the Windows Fonts folder"
   },
@@ -1776,6 +1944,14 @@
    "file": "refspcl.ttf",
    "fullName": "MS Reference Specialty",
    "family": "MS Reference Specialty",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "MS UI Gothic",
+   "file": "msgothic-1.ttf",
+   "fullName": "MS UI Gothic",
+   "family": "MS UI Gothic",
    "style": "Regular",
    "license": "From the Windows Fonts folder"
   },
@@ -1824,6 +2000,62 @@
    "file": "niagsol.ttf",
    "fullName": "Niagara Solid",
    "family": "Niagara Solid",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Nirmala Text",
+   "file": "nirmala-3.ttf",
+   "fullName": "Nirmala Text",
+   "family": "Nirmala Text",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Nirmala Text Bold",
+   "file": "nirmala-4.ttf",
+   "fullName": "Nirmala Text Bold",
+   "family": "Nirmala Text",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Nirmala Text Semilight",
+   "file": "nirmala-5.ttf",
+   "fullName": "Nirmala Text Semilight",
+   "family": "Nirmala Text Semilight",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Nirmala UI",
+   "file": "nirmala-0.ttf",
+   "fullName": "Nirmala UI",
+   "family": "Nirmala UI",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Nirmala UI Bold",
+   "file": "nirmala-1.ttf",
+   "fullName": "Nirmala UI Bold",
+   "family": "Nirmala UI",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Nirmala UI Semilight",
+   "file": "nirmala-2.ttf",
+   "fullName": "Nirmala UI Semilight",
+   "family": "Nirmala UI Semilight",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "NSimSun",
+   "file": "simsun-1.ttf",
+   "fullName": "NSimSun",
+   "family": "NSimSun",
    "style": "Regular",
    "license": "From the Windows Fonts folder"
   },
@@ -1960,6 +2192,14 @@
    "file": "playbill.ttf",
    "fullName": "Playbill",
    "family": "Playbill",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "PMingLiU-ExtB",
+   "file": "mingliub-1.ttf",
+   "fullName": "PMingLiU-ExtB",
+   "family": "PMingLiU-ExtB",
    "style": "Regular",
    "license": "From the Windows Fonts folder"
   },
@@ -2156,6 +2396,14 @@
    "license": "From the Windows Fonts folder"
   },
   {
+   "name": "Segoe UI Emoji",
+   "file": "seguiemj.ttf",
+   "fullName": "Segoe UI Emoji",
+   "family": "Segoe UI Emoji",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
    "name": "Segoe UI Historic",
    "file": "seguihis.ttf",
    "fullName": "Segoe UI Historic",
@@ -2240,6 +2488,22 @@
    "file": "showg.ttf",
    "fullName": "Showcard Gothic",
    "family": "Showcard Gothic",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "SimSun",
+   "file": "simsun-0.ttf",
+   "fullName": "SimSun",
+   "family": "SimSun",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "SimSun-ExtB",
+   "file": "simsunb.ttf",
+   "fullName": "SimSun-ExtB",
+   "family": "SimSun-ExtB",
    "style": "Regular",
    "license": "From the Windows Fonts folder"
   },
@@ -2536,6 +2800,78 @@
    "file": "wingdng3.ttf",
    "fullName": "Wingdings 3",
    "family": "Wingdings 3",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Yu Gothic",
+   "file": "yugothr-0.ttf",
+   "fullName": "Yu Gothic Regular",
+   "family": "Yu Gothic",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Yu Gothic Bold",
+   "file": "yugothb-0.ttf",
+   "fullName": "Yu Gothic Bold",
+   "family": "Yu Gothic",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Yu Gothic Light",
+   "file": "yugothl-0.ttf",
+   "fullName": "Yu Gothic Light",
+   "family": "Yu Gothic Light",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Yu Gothic Medium",
+   "file": "yugothm-0.ttf",
+   "fullName": "Yu Gothic Medium",
+   "family": "Yu Gothic Medium",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Yu Gothic UI",
+   "file": "yugothm-1.ttf",
+   "fullName": "Yu Gothic UI Regular",
+   "family": "Yu Gothic UI",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Yu Gothic UI Bold",
+   "file": "yugothb-1.ttf",
+   "fullName": "Yu Gothic UI Bold",
+   "family": "Yu Gothic UI",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Yu Gothic UI Light",
+   "file": "yugothl-1.ttf",
+   "fullName": "Yu Gothic UI Light",
+   "family": "Yu Gothic UI Light",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Yu Gothic UI Semibold",
+   "file": "yugothb-2.ttf",
+   "fullName": "Yu Gothic UI Semibold",
+   "family": "Yu Gothic UI Semibold",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Yu Gothic UI Semilight",
+   "file": "yugothr-1.ttf",
+   "fullName": "Yu Gothic UI Semilight",
+   "family": "Yu Gothic UI Semilight",
    "style": "Regular",
    "license": "From the Windows Fonts folder"
   }

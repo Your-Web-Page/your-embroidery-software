@@ -2,12 +2,11 @@
 //
 //  • Embroidery fonts: the Ink/Stitch embroidery-fonts collection is bundled
 //    (see scripts/bundle-fonts.mjs). Every glyph is pre-digitized (satin
-//    columns with rungs and underlay, running stitch, fills). Fonts whose
-//    licence doesn't allow bundling are listed too (`download` in the index)
-//    and load from the optional downloads once the user has fetched them.
-//  • Outline fonts (TTF/OTF): bundled, imported (kept in IndexedDB) or the
-//    system's fonts via the Local Font Access API. Stitched as fill, satin
-//    border or outline.
+//    columns with rungs and underlay, running stitch, fills).
+//  • Outline fonts (TTF/OTF): every one comes from the app's own folders,
+//    listed in public/fonts/sets.json (bundled, Windows, custom and Google).
+//    Nothing is imported, downloaded or read from this computer's installed
+//    fonts. Stitched as fill, satin border or outline.
 
 import opentype from "opentype.js";
 import { buildFont, fontMetrics, variantId, VARIANTS, type PackedFont } from "./inkFontPack.mjs";
