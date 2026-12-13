@@ -4,7 +4,7 @@ import App from "./App";
 import "./styles.css";
 import { emptyDoc, flushAutosave, loadAutosave, tabsWithChanges, useStore } from "./store";
 import { engine } from "./engine/client";
-import { openDroppedFile, openLaunchFiles } from "./lib/actions";
+import { openDroppedFile, openLaunchFiles, openLaunchedFile } from "./lib/actions";
 import { setFabricDefaults } from "./lib/geometry";
 import { calibratedDefaults } from "./lib/calibration";
 import { newObjectDefaults } from "./lib/fabricPresets";
@@ -59,6 +59,31 @@ document.documentElement.dataset.theme = useStore.getState().theme;
 // Android's Back closes what is in front (a sheet, a dialog, a tool) before it
 // leaves the app — see lib/androidBack.ts.
 listenAndroidBack();
+
+// The browser build installs as an app: the manifest (public/manifest.webmanifest)
+// and a service worker are what a browser asks for. The worker keeps no cache.
+if (!isTauri && import.meta.env.PROD && "serviceWorker" in navigator) {
+  void navigator.serviceWorker.register("/sw.js").catch(() => {
+    // no worker: the page still works, it just cannot be installed
+  });
+}
+
+// A file the installed app was opened with (the manifest's file_handlers) comes
+// through launchQueue: it opens like a dropped file, or waits on the sign-in screen.
+type LaunchQueue = { setConsumer: (consumer: (params: { files?: { getFile: () => Promise<File> }[] }) => void) => void };
+const launchQueue = (window as unknown as { launchQueue?: LaunchQueue }).launchQueue;
+if (!isTauri && launchQueue) {
+  launchQueue.setConsumer((params) => {
+    void (async () => {
+      for (const handle of params.files ?? []) {
+        const file = await handle.getFile().catch(() => null);
+        if (!file) continue;
+        if (gateOpen()) holdDroppedFile(file);
+        else await openLaunchedFile(file);
+      }
+    })();
+  });
+}
 
 /**
  * The editor opens only after an account is signed in. A server started with

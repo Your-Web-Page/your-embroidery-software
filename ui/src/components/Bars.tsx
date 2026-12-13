@@ -13,39 +13,37 @@ import { BuilderToolBar, GuidesToolBar, NodeToolBar, ToolOptionsBar } from "./To
 import { TextBar, useSelectedTextGroup } from "./Lettering";
 import { ConvertMenuButton } from "./ConvertTools";
 import { Circle, CircleCheck, Import, Layers3, Plus } from "lucide-react";
-import { fitHoopToDesign, importFile, newDesign } from "../lib/actions";
+import { fitHoopToDesign, importFile, newDocument } from "../lib/actions";
 import { OptimizeButton } from "./OptimizeMenu";
 import { normAngle } from "../lib/geometry";
 import { FABRICS } from "../lib/materials";
-import { HOOPS, hoopIndex, hoopOf, type HoopPreset } from "../lib/hoops";
-import { useHoopList } from "../lib/useHoops";
+import { hoopCopy, sameHoop, setupOfDesign, useMachineSetups } from "../lib/needleSetup";
 import { useStore } from "../store";
 import { useScrollHint } from "../lib/useScrollHint";
 import type { DesignObject, Fabric, StitchType, Tool } from "../types";
 import { stitchesPerObject } from "../lib/planPerObject";
 import { Btn, Num, placeNear, Row, Seg, SelectBox, Toggle, trapTab, useDismiss } from "./ui";
 
-/** Hoop presets grouped by brand (option values are indices into the list). */
-export function HoopOptions({ hoops = HOOPS }: { hoops?: HoopPreset[] }) {
-  const groups = [...new Set(hoops.map((h) => h.brand))];
+export { FABRICS } from "../lib/materials";
+
+/** The machine the design is set to: opens Machine, hoop & needles. */
+function MachineChip() {
+  const setDialog = useStore((s) => s.setDialog);
+  const profile = useStore((s) => s.doc.machine.profile);
+  const setups = useMachineSetups();
+  const setup = setups.find((s) => s.id === profile) ?? setupOfDesign(profile);
   return (
-    <>
-      {groups.map((g) => (
-        <optgroup key={g} label={g}>
-          {hoops.map((h, i) =>
-            h.brand === g ? (
-              <option key={h.name} value={i} title={`${h.width} × ${h.height} mm (width × height)`}>
-                {h.name}
-              </option>
-            ) : null,
-          )}
-        </optgroup>
-      ))}
-    </>
+    <button
+      className="machine-chip"
+      title={`Machine: ${setup.name} — choose your machine, its hoop and the colour in each needle`}
+      aria-label={`Machine: ${setup.name} — needles and hoop`}
+      onClick={() => setDialog("needles")}
+    >
+      <Spool size={14} />
+      <span>{setup.name}</span>
+    </button>
   );
 }
-
-export { FABRICS } from "../lib/materials";
 
 export function TitleBar() {
   const doc = useStore((s) => s.doc);
@@ -53,8 +51,10 @@ export function TitleBar() {
   const commit = useStore((s) => s.commit);
   const setDialog = useStore((s) => s.setDialog);
   const tabCount = useStore((s) => s.tabs.length);
-  const hoops = useHoopList();
-  const hoopIdx = hoopIndex(doc.hoop);
+  useMachineSetups();
+  const setup = setupOfDesign(doc.machine.profile);
+  const hoops = setup.hoops;
+  const hoopIdx = hoops.findIndex((h) => sameHoop(h, doc.hoop));
   // a title-bar edit settles on blur, so its recent row is updated once, not per key
   const nameAtFocus = useRef(doc.name);
   const tabAtFocus = useRef(useStore.getState().activeTab);
@@ -84,7 +84,7 @@ export function TitleBar() {
         title="Design name — used as the default file name when saving and exporting"
       />
       {tabCount < 2 && (
-        <button className="icon-btn" title="New design (Ctrl+T)" aria-label="New design" onClick={() => useStore.getState().newTab(newDesign())}>
+        <button className="icon-btn" title="New design (Ctrl+T)" aria-label="New design" onClick={() => newDocument()}>
           <Plus size={14} />
         </button>
       )}
@@ -118,24 +118,31 @@ export function TitleBar() {
         <SelectBox
           aria-label="Hoop"
           title={`Hoop: ${doc.hoop.name} (${doc.hoop.width} × ${doc.hoop.height} mm) — your design must fit inside this sewing area`}
-          value={String(hoopIdx >= 0 ? hoopIdx : "custom")}
+          value={hoopIdx >= 0 ? String(hoopIdx) : "custom"}
           onChange={(e) => {
             if (e.target.value === "fit") return fitHoopToDesign();
-            if (e.target.value === "manage") return setDialog("hoops");
+            if (e.target.value === "needles") return setDialog("needles");
             const h = hoops[+e.target.value];
-            if (h) commit((d) => ({ ...d, hoop: hoopOf(h) }));
+            if (h) commit((d) => ({ ...d, hoop: hoopCopy(h) }));
           }}
         >
           {hoopIdx < 0 && <option value="custom">{`Custom ${doc.hoop.width} × ${doc.hoop.height} mm`}</option>}
-          <HoopOptions hoops={hoops} />
+          <optgroup label={`On ${setup.name}`}>
+            {hoops.map((h, i) => (
+              <option key={i} value={String(i)}>
+                {h.name}
+              </option>
+            ))}
+          </optgroup>
           <optgroup label="Custom">
             <option value="fit" disabled={!doc.objects.length}>
               Fit to the design
             </option>
-            <option value="manage">Manage hoops…</option>
+            <option value="needles">Machine, hoop & needles…</option>
           </optgroup>
         </SelectBox>
       </label>
+      <MachineChip />
       <div className="spacer" />
       <OptimizeButton />
       <FluentButton
@@ -583,9 +590,9 @@ export function ToolRail() {
       </button>
       <button
         className="icon-btn"
-        aria-label="Thread colours"
-        title="Thread colours — match spools, manage My threads and merge similar colours"
-        onClick={() => setDialog("threads")}
+        aria-label="Machine and needles"
+        title="Machine, hoop & needles — your machine, its hoop and the thread in each needle"
+        onClick={() => setDialog("needles")}
       >
         <Spool size={17} />
       </button>

@@ -1,0 +1,364 @@
+GIMP Palette
+Name: Embroidery Nerds: DMC
+Columns: 4
+# RGB Value	Color Name Number
+255 255 255	White 0
+148  91 128	Lavender VY DK 208
+206 148 186	Lavender DK 209
+236 207 225	Lavender MD 210
+243 218 228	Lavender LT 211
+156  41  74	Shell Pink VY DK 221
+219 128 115	Shell Pink LT 223
+255 199 176	Shell Pink VY LT 224
+255 240 228	Shell Pink ULT VY L 225
+143  57  38	Mahogany VY DK 300
+209 102  84	Mahogany MD 301
+188   0  97	Christmas Red MD 304
+255 231 109	Lemon 307
+214  43  91	Rose DP 309
+  0   0   0	Black 310
+  0  79  97	Navy Blue MD 311
+ 58  84 103	Navy Blue LT 312
+163  90  91	Antique Mauve VY DK 315
+220 141 141	Antique Mauve MD 316
+167 139 136	Pewter Grey 317
+197 198 190	Steel Grey LT 318
+ 85  95  82	Pistachio Grn VY DK 319
+138 153 120	Pistachio Green MD 320
+231  18  97	Christmas Red 321
+ 81 109 135	Navy Blue VY LT 322
+188  22  65	Rose VY DP 326
+ 61   0 103	Violet DK 327
+127  84 130	Blue Violet VY DK 333
+115 140 170	Baby Blue MD 334
+219  36  79	Rose 335
+ 36  73 103	Navy Blue 336
+162 121 164	Blue Violet MD 340
+145 180 197	Blue Violet LT 341
+194  36  67	Salmon VY DK 347
+220  61  91	Coral DK 349
+237  69  90	Coral MD 350
+255 128 135	Coral 351
+255 157 144	Coral LT 352
+255 196 184	Peach Flesh 353
+189  73  47	Terra Cotta DK 355
+226 114  91	Terra Cotta MD 356
+ 95 112  91	Pistachio Green DK 367
+181 206 162	Pistachio Green LT 368
+243 250 209	Pistachio Grn VY LT 369
+184 138  87	Mustard MD 370
+196 155 100	Mustard 371
+203 162 107	Mustard LT 372
+157  60  39	Mahogany DK 400
+255 190 164	Mahogany VY LT 402
+194 101  76	Sportsman Flsh VY D 407
+109  95  95	Pewter Grey DK 413
+167 139 136	Steel Grey DK 414
+221 221 218	Pearl Grey 415
+140  91  43	Hazel Nut Brown DK 420
+237 172 123	Hazel Nut Brown LT 422
+151  84  20	Brown MD 433
+178 103  70	Brown LT 434
+187 107  57	Brown VY LT 435
+231 152 115	Tan 436
+238 171 121	Tan LT 437
+255 176   0	Lemon DK 444
+255 255 190	Lemon LT 445
+179 151 143	Shell Grey DK 451
+210 185 175	Shell Grey MD 452
+235 207 185	Shell Grey LT 453
+116 114  92	Avocado Green 469
+133 143 108	Avocado Green LT 470
+176 187 140	Avocado Green VY LT 471
+238 255 182	Avocado Green ULT L 472
+187   0  97	Christmas Red LT 498
+ 43  57  41	Blue Green VY DK 500
+ 67  85  73	Blue Green DK 501
+134 158 134	Blue Green 502
+195 206 183	Blue Green MD 503
+206 221 193	Blue Green LT 504
+ 16 127 135	Wedgewood MD 517
+102 148 154	Wedgewood LT 518
+194 209 207	Sky Blue 519
+ 55  73  18	Fern Green DK 520
+159 169 142	Fern Green 522
+172 183 142	Fern Green LT 523
+205 182 158	Fern Green VY LT 524
+ 85  85  89	Ash Grey VY LT 535
+239 214 188	Beige Brown UL VY L 543
+109  18  97	Violet VY LT 550
+146  85 130	Violet MD 552
+160 100 146	Violet 553
+243 206 225	Violet LT 554
+ 59  96  76	Jade VY DK 561
+ 97 134  97	Jade MD 562
+182 212 180	Jade LT 563
+214 230 204	Jade VY LT 564
+  0 103   0	Moss Green DK 580
+151 152  49	Moss Green 581
+128 151 132	Turquoise 597
+208 223 205	Turquoise LT 598
+208  57 106	Cranberry VY DK 600
+222  57 105	Cranberry DK 601
+231  84 122	Cranberry MD 602
+255 115 140	Cranberry 603
+255 189 202	Cranberry LT 604
+255 207 214	Cranberry VY LT 605
+255   0   0	Bright Orange Red 606
+255  91   0	Bright Orange 608
+151 104  84	Drab Brown VY DK 610
+158 109  91	Drab Brown DK 611
+203 152 103	Drab Brown MD 612
+219 176 122	Drab Brown LT 613
+162  77  52	Negro Flesh MD 632
+163 163 157	Beige Grey VY DK 640
+174 176 170	Beige Grey DK 642
+224 224 215	Beige Grey MD 644
+113 113 113	Beaver Grey VY DK 645
+121 121 121	Beaver Grey DK 646
+190 190 185	Beaver Grey MD 647
+202 202 202	Beaver Grey LT 648
+213  39  86	Christmas Red LT 666
+255 206 158	Old Gold LT 676
+255 231 182	Old Gold VY LT 677
+209 140 103	Old Gold DK 680
+  0  91   6	Chirstmas Green 699
+  0  96  47	Christmas Green BRT 700
+ 79 108  69	Christmas Green LT 701
+ 79 121  66	Kelly Green 702
+121 144  76	Chartreuse 703
+165 164 103	Chartreuse BRT 704
+245 240 219	Cream 712
+219  55 121	Plum 718
+200  36  43	Orange Spice DK 720
+255 115  97	Orange Spice MD 721
+255 146 109	Orange Spice LT 722
+255 200 124	Topaz 725
+255 224 128	Topaz LT 726
+255 235 168	Topaz VY LT 727
+243 176 128	Old Gold MD 729
+132 102   0	Olive Green VY DK 730
+140 103   0	Olive Green DK 731
+145 104   0	Olive Green 732
+206 155  97	Olive Green MD 733
+221 166 107	Olive Green LT 734
+244 195 139	Tan VY LT 738
+244 233 202	Tan ULT VY LT 739
+255 131  19	Tangerine 740
+255 142   4	Tangerine MD 741
+255 183  85	Tangerine LT 742
+255 230 146	Yellow MD 743
+255 239 170	Yellow PALE 744
+255 240 197	Yellow LT PALE 745
+246 234 219	Off White 746
+240 247 239	Sky Blue VY LT 747
+251 227 209	Peach Flesh LT 754
+255 177 147	Terra Cotta VY LT 758
+249 160 146	Salmon 760
+255 201 188	Salmon LT 761
+232 232 229	Pearl Grey VY LT 762
+231 249 203	Pine Green LT 772
+247 246 248	Baby Blue VY LT 775
+255 177 174	Pink MD 776
+255 199 184	Antique Mauve VY LT 778
+181  98  46	Topaz ULT VY DK 780
+181 107  56	Topaz VY DK 781
+204 119  66	Topaz DK 782
+225 146  85	Topaz MD 783
+ 71  55  93	Cornflower Blue VYD 791
+ 97  97 128	Cornflower Blue DK 792
+147 139 164	Cornflower Blue MD 793
+187 208 218	Cornflower Blue LT 794
+ 30  58  95	Royal Blue DK 796
+ 30  66  99	Royal Blue 797
+103 115 141	Delft DK 798
+132 156 182	Delft MD 799
+233 238 233	Delft PALE 800
+123  71  20	Coffee Brown DK 801
+ 30 130 133	Peacock Blue DK 806
+128 167 160	Peacock Blue 807
+190 193 205	Delft 809
+175 195 205	Blue LT 813
+162   0  88	Garnet DK 814
+166   0  91	Garnet MD 815
+179   0  91	Garnet 816
+219  24  85	Coral Red VY DK 817
+255 234 235	Baby Pink 818
+248 247 221	Baby Pink LT 819
+ 30  54  85	Royal Blue VY DK 820
+242 234 219	Beige Grey LT 822
+  0   0  73	Navy Blue DK 823
+ 71  97 116	Blue VY DK 824
+ 85 108 128	Blue DK 825
+115 138 153	Blue MD 826
+213 231 232	Blue VY LT 827
+237 247 238	Blue ULT VY LT 828
+130  90   8	Golden Olive VY DK 829
+136  95  18	Golden Olive DK 830
+144 103  18	Golden Olive MD 831
+178 119  55	Golden Olive 832
+219 182 128	Golden Olive LT 833
+242 209 142	Golden Olive VY LT 834
+ 94  56  27	Beige Brown VY DK 838
+109  66  39	Beige Brown DK 839
+128  85  30	Beige Brown MD 840
+188 134 107	Beige Brown LT 841
+219 194 164	Beige Brown VY LT 842
+107 103 102	Beaver Brown ULT D 844
+153  92  48	Hazel Nut Brown VYD 868
+153  92  48	Hazel Nut Brn VY DK 869
+ 79  86  76	Pistachio Grn ULT D 890
+241  49  84	Carnation DK 891
+249  90  97	Carnation MD 892
+243 149 157	Carnation LT 893
+255 194 191	Carnation VY LT 894
+ 89  92  78	Hunter Green VY DK 895
+118  55  19	Coffee Brown VY DK 898
+233 109 115	Rose MD 899
+206  43   0	Burnt Orange DK 900
+138  24  77	Granet VY DK 902
+ 78  95  57	Parrot Green VY DK 904
+ 98 119  57	Parrot Green DK 905
+143 163  89	Parrot Green MD 906
+185 200 102	Parrot Green LT 907
+ 49 105  85	Emerald Green VY DK 909
+ 48 116  91	Emerald Green DK 910
+ 49 128  97	Emerald Green MD 911
+115 158 115	Emerald Green LT 912
+153 188 149	Nile Green MD 913
+170  24  91	Plum DK 915
+171  22  95	Plum MD 917
+168  68  76	Red Copper DK 918
+180  75  82	Red Copper 919
+197  94  88	Copper MD 920
+206 103  91	Copper 921
+237 134 115	Copper LT 922
+ 86  99 100	Grey Green  VY DK 924
+ 96 116 115	Grey Green LT 926
+200 198 194	Grey Green LT 927
+225 224 216	Grey Green VY LT 928
+102 122 140	Antique Blue DK 930
+124 135 145	Antique Blue MD 931
+182 186 194	Antique Blue LT 932
+ 62  59  40	Black Avocado Green 934
+ 67  63  47	Avocado Green DK 935
+ 69  69  49	Avocado Green VY D 936
+ 73  86  55	Avocado Green MD 937
+ 99  39  16	Coffee Brown ULT DK 938
+  0   0  49	Navy Blue Vy DK 939
+  0 162 117	Aquamarine MD 943
+255 206 164	Flesh MD 945
+244  73   0	Burnt Orange MD 946
+255  91   0	Burnt Orange 947
+255 243 231	Peach Flesh VY LT 948
+239 162 127	Sportsman Flesh 950
+255 229 188	Flesh 951
+170 213 164	Nile Green 954
+214 230 204	Nile Green LT 955
+255 109 115	Geranium 956
+255 204 208	Gernanium PALE 957
+  0 160 130	Sea Green DK 958
+171 206 177	Sea Green MD 959
+243 108 123	Dusty Rose DK 961
+253 134 141	Dusty Rose MD 962
+250 233 233	Dusty Rose ULT VY L 963
+208 224 210	Sea Green LT 964
+206 213 176	Baby Green MD 966
+255 117  24	Pumpkin LT 970
+255 106   0	Pumpkin 971
+255 146   0	Canary DP 972
+255 194  67	Canary BRT 973
+158  67  18	Golden Brown DK 975
+246 141  57	Golden Brown MD 976
+255 164  73	Golden Brown LT 977
+ 58  82  65	Forest Green VY DK 986
+ 83  97  73	Forest Green DK 987
+134 145 110	Forest Green MD 988
+134 153 110	Forest Green 989
+ 47  91  73	Aquamarine DK 991
+146 183 165	Aquamarine 992
+192 224 200	Aquamarine LT 993
+  0 123 134	Electric Blue DK 995
+170 222 225	Electric Blue MD 996
+123  91  64	Khaki Green DK 3011
+170 134 103	Khaki Green MD 3012
+208 195 164	Khaki Green LT 3013
+115  91  93	Brown Grey VY DK 3021
+172 172 170	Brown Grey MD 3022
+198 190 173	Brown Grey LT 3023
+210 208 205	Brown Grey VY LT 3024
+ 84  56  23	Mocha Brown VY DK 3031
+188 156 120	Mocha Brown MD 3032
+239 219 190	Mocha Brown VY LT 3033
+190 155 167	Antique Violet MD 3041
+225 205 200	Antique Violet LT 3042
+216 151 105	Yellow Beige DK 3045
+229 193 139	Yellow Beige MD 3046
+255 236 211	Yellow Beige LT 3047
+ 85  73   0	Green Grey DK 3051
+137 141 114	Green Grey MD 3052
+187 179 148	Green Grey 3053
+194 101  76	Sportsman Flsh VY D 3064
+233 233 223	Beaver Grey VY LT 3072
+255 255 220	Golden Yellow VY LT 3078
+202 226 229	Baby Blue LT 3325
+255 157 150	Rose LT 3326
+188  64  85	Salmon DK 3328
+255 123 103	Apricot MD 3340
+255 172 162	Apricot 3341
+ 97 100  82	Hunter Green DK 3345
+120 134 107	Hunter Green 3346
+128 152 115	Yellow Green MD 3347
+225 249 190	Yellow Green LT 3348
+201  79  91	Dusty Rose ULT DK 3350
+255 214 209	Dusty Rose LT 3354
+ 96  95  84	Pine Green DK 3362
+116 127  96	Pine Green MD 3363
+161 167 135	Pine Green 3364
+ 83  37  16	Black Brown 3371
+231  79 134	Plum LT 3607
+247 152 182	Plum VY LT 3608
+255 214 229	Plum ULT LT 3609
+161  53  79	Mauve DK 3685
+203  78  97	Mauve 3687
+250 151 144	Mauve MD 3688
+255 213 216	Mauve LT 3689
+255  85  91	Melon DK 3705
+255 128 109	Melon MD 3706
+254 212 219	Melon LT 3708
+230 101 107	Salmon MD 3712
+253 229 217	Salmon VY LT 3713
+255 211 212	Dusty Rose VY LT 3716
+184  75  77	Shell Pink DK 3721
+184  89  88	Shell Pink MD 3722
+195 118 123	Antique Mauve DK 3726
+255 199 196	Antique Mauve LT 3727
+209  93 103	Dusty Rose VY DK 3731
+255 154 148	Dusty Rose 3733
+156 125 133	Antique Violet DK 3740
+235 235 231	Antique Violet VY L 3743
+149 102 162	Blue Violet DK 3746
+230 236 232	Blue Violet VY LT 3747
+ 12  91 108	Antique Blue VY DK 3750
+194 209 206	Antique Blue VY LT 3752
+237 247 247	Ant. Blue ULT VY LT 3753
+158 176 206	Baby Blue 3755
+248 248 252	Baby Blue ULT VY LT 3756
+102 142 152	Wedgewood 3760
+227 234 230	Sky Blue LT 3761
+ 24 128 134	Peacock Blue VY DK 3765
+ 24 101 111	Peacock Blue LT 3766
+ 92 110 108	Grey Green DK 3768
+255 250 224	Flesh VY LT 3770
+173  83  62	Negro Flesh 3772
+231 134 103	Sportsman Flsh MD 3773
+255 220 193	Sportsman Flsh VY L 3774
+221 109  91	Mahogony LT 3776
+191  64  36	Terra Cotta VY DK 3777
+237 122 100	Terra Cotta LT 3778
+255 177 152	Ter. Cotta ULT VY L 3779
+113  71  42	Mocha Brown DK 3781
+206 175 144	Mocho Brown LT 3782
+139 109 115	Brown Grey DK 3787
+140 117 109	Beige Grey ULT DK 3790
+ 81  76  83	Pewter Grey VY DK 3799

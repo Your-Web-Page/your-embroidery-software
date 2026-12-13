@@ -297,7 +297,7 @@ export function buildMenus(): Record<string, MenuItem[]> {
     File: [
       { label: "Start screen", icon: House, run: () => useStore.getState().showStart(), hint: "Recent designs, and ways to start or open one" },
       "-",
-      { label: "New design", icon: FilePlus, kbd: `${mod}N`, run: newDocument, hint: "Start a blank design in the default hoop" },
+      { label: "New design", icon: FilePlus, kbd: `${mod}N`, run: newDocument, hint: "Start a blank design — choose the machine, hoop and needles first" },
       { label: "Open…", icon: FolderOpen, kbd: `${mod}O`, run: openDocument, hint: "Open a saved .yes project or embroidery file" },
       { label: "Load sample design", icon: Mountain, run: loadSample, hint: "Open the mountain badge example to explore stitch settings" },
       "-",
@@ -524,7 +524,7 @@ export function buildMenus(): Record<string, MenuItem[]> {
         icon: Settings,
         kbd: `${mod},`,
         run: () => s.openSettings(),
-        hint: "Theme, nudge distances, default machine, AI helpers and optional downloads",
+        hint: "Theme, nudge distances, AI helpers and optional downloads",
       },
     ],
     Object: [
@@ -1136,6 +1136,12 @@ export function buildMenus(): Record<string, MenuItem[]> {
       { label: "Troubleshoot…", run: () => showIssues(), hint: "Open the Issues tab to review and fix anything that could sew poorly" },
     ],
     Threads: [
+      {
+        label: "Machine, hoop & needles…",
+        icon: Spool,
+        run: () => s.setDialog("needles"),
+        hint: "Choose your machine, the hoop on it and the colour in each needle, then sew the selected parts with a needle",
+      },
       { label: "Thread colours…", icon: Spool, run: () => s.setDialog("threads"), hint: "Manage design threads, pick real brand spools and track My threads" },
       {
         label: "Select the active thread's objects",
@@ -1475,11 +1481,6 @@ export function buildMenus(): Record<string, MenuItem[]> {
         hint: "Open the external Ink/Stitch stitch-method reference in your browser",
       },
       "-",
-      {
-        label: "Optional downloads…",
-        run: () => s.openSettings("downloads"),
-        hint: "Download optional embroidery fonts and thread charts with separate licences",
-      },
       { label: "Licences…", run: () => s.setDialog("licenses"), hint: "Inspect open-source and font licences included in Your Embroidery Software" },
       { label: "About Your Embroidery Software", run: () => s.setDialog("about"), hint: "Version, credits and open-source details" },
     ],

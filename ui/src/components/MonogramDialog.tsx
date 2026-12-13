@@ -122,7 +122,7 @@ export function MonogramDialog({ onClose }: { onClose: () => void }) {
   useEffect(() => {
     let live = true;
     embroideryFonts()
-      .then((all) => live && setFonts(all.filter((f) => f.kind === "embroidery" && (!f.download || f.installed))))
+      .then((all) => live && setFonts(all.filter((f) => f.kind === "embroidery")))
       .catch(() => live && setFonts([]));
     return () => {
       live = false;

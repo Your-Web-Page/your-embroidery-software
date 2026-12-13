@@ -2,7 +2,7 @@
 // thread charts (search by name, code or #hex, nearest colour matches), a
 // custom colour and recently used threads.
 
-import { Check, ChevronDown, Download, Focus, Plus, Search, SlidersHorizontal, Trash2, X } from "lucide-react";
+import { Check, ChevronDown, Focus, Plus, Search, SlidersHorizontal, Trash2, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Grip, placeNear, useDismiss, useMovable, TextInput, Btn } from "./ui";
@@ -10,10 +10,8 @@ import {
   DEFAULT_CHART,
   SOURCE_LABEL,
   chartLabel,
-  chartsToDownload,
   deltaLabel,
   inkOn,
-  installPalette,
   loadChart,
   MY_CHART,
   ownedKey,
@@ -116,16 +114,6 @@ function ChartMenu({
   const input = useRef<HTMLInputElement>(null);
   const [q, setQ] = useState("");
   const [pos, setPos] = useState({ left: 0, top: 0, maxHeight: 360 });
-  const [busy, setBusy] = useState(false);
-  // charts offered in Preferences ▸ Downloads that aren't installed yet
-  const [more, setMore] = useState(0);
-  useEffect(() => {
-    let live = true;
-    chartsToDownload().then((n) => live && setMore(n));
-    return () => {
-      live = false;
-    };
-  }, [list]);
   useLayoutEffect(() => {
     const p = placeNear(anchor.getBoundingClientRect(), 300, { maxHeight: 420, minBelow: 320 });
     setPos({ left: p.left, top: p.top, maxHeight: p.maxHeight! });
@@ -153,17 +141,6 @@ function ChartMenu({
     return out;
   }, [list, q]);
   const total = list.length;
-  const install = async () => {
-    setBusy(true);
-    try {
-      const m = await installPalette();
-      if (m) onPick(m.id);
-    } catch (e) {
-      useStore.getState().toast(String((e as Error).message ?? e), "error");
-    } finally {
-      setBusy(false);
-    }
-  };
   return createPortal(
     <div className="popover chart-menu" ref={ref} style={{ left: pos.left, top: pos.top, maxHeight: pos.maxHeight }}>
       <label className="chart-search">
@@ -228,32 +205,7 @@ function ChartMenu({
           </p>
         )}
       </div>
-      {more > 0 && (
-        <button
-          type="button"
-          className="cm-more"
-          title="Optional download — fetch these charts in Preferences ▸ Downloads"
-          onClick={() => {
-            onClose();
-            useStore.getState().openSettings("downloads");
-          }}
-        >
-          <Download size={12} />
-          <span>
-            {more} more charts from Embroidery Nerds: <b>download in Preferences…</b>
-          </span>
-        </button>
-      )}
       <div className="cm-foot">
-        <Btn
-          type="button"
-          size="small"
-          onClick={install}
-          disabled={busy}
-          title="Install a Thread palette (.gpl) file as a chart — stays available across designs"
-        >
-          <Download size={12} /> Install palette (.gpl)…
-        </Btn>
         <span className="stat">MY My threads · IS Bundled · EN Embroidery Nerds · MD Madeira · ★ Installed</span>
       </div>
     </div>,

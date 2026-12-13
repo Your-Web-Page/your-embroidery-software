@@ -1,0 +1,504 @@
+GIMP Palette
+Name: Embroidery Nerds: Coats Alcazar Global Rayon
+Columns: 4
+# RGB Value	Color Name Number
+230 232 255	White 0001
+236 230  89	Lt. Yellow 0002
+239 218  23	Yellow 0003
+241 215   0	Yellow 0005
+189 185 132	Pale Yellow/Green 0006
+153 133  46	Med. Yellow/Green 0008
+242 175  30	Med. Orange 0011
+217 169  49	Lt. Orange 0012
+196 156  48	Lt. Orange 0013
+190 138  16	Brown/Gold 0014
+170 115  23	Orange/Brown 0015
+157 114  73	Brown/Olive 0016
+178 113   0	Brown 0017
+150 147  80	Orange/Brown 0018
+133 127  53	Med. Green/Yellow 0019
+233 233 232	Dark Green/Yellow 0020
+190 168  59	White 0022
+154 134  82	Med. Green/Yellow 0023
+170 141  84	Pale Brown 0024
+226 222 218	Med. Yellow 0025
+168 140 102	Lt. Orange/Red 0026
+142  91  36	Pale Brown 0027
+161 116  57	Med.Brown 0028
+160  88   7	Pale Brown 0029
+233 235 227	Orange/Brown 0031
+234 235 206	Lt. Yellow 0101
+241 218 151	Lt. Yellow 0103
+235 223 129	Lt. Orange 0104
+241 143   0	Pale Yellow/Gold 0105
+242 139   0	Med. Orange 0109
+241 124   0	Med. Orange 0120
+235  92   0	Orange 0122
+184 160  99	Orange/Red 0124
+168 144  52	Pale Green/Yellow 0125
+104  89  35	Med. Green/Yellow 0126
+205 147  66	Dark Green/Yellow 0129
+200 131  49	Pale Orange/Brown 0131
+241 204 103	Med. Orange/Brown 0132
+244 196  71	Yellow Gold 0133
+245 190  34	Yellow Gold 0134
+208 170  46	Med.Orange 0135
+224 208 190	Med. Yellow 0136
+156 115  44	Lt. Orange 0137
+235 232 208	Med.Brown 0138
+233 232 219	Pale Orange 0139
+175 100   0	Lt. Yellow 0140
+194 177 125	Orange/Brown 0141
+228 207 151	Lt.Yellow/Orange 0150
+210  63   0	Dark Orange 0202
+232 197 187	Pale Orange 0203
+243 173 154	Pale Orange 0205
+239 143 120	Med. Orange 0206
+174  55  44	Orange/Red 0207
+233  96   5	Orange 0208
+173  43  22	Lt.Orange/Red 0209
+166  48  37	Dark Orange/Red 0210
+192  53  44	Orange/Red 0211
+235 147 150	Lt. Orange 0212
+233 152 100	Pale Orange 0213
+218  66  53	Orange/Red 0215
+219  49   0	Pale/Orange 0218
+223 185 167	Brown 0219
+170  76  40	Orange 0220
+223  87   0	Med. Pink 0221
+225 176 178	Med. Orange 0222
+241 137  53	Med. Green/Yellow 0223
+157 125  45	Lt. Red/Orange 0225
+201 159 120	Med. Pink 0227
+214  86 110	Dark Pink 0229
+166  36  73	Brown 0230
+111  38  50	Dark Brown 0231
+ 91  29  40	Dark Orange/Red 0238
+151  47  51	Brown 0240
+127  47  52	Pale Orange 0242
+224 183 161	Pale Red/Orange 0245
+187 133  92	Brown 0246
+189 114  78	Orange/Brown 0247
+171  95  34	Brown 0248
+138  84  53	Brown 0250
+128  75  40	Dark Brown 0251
+128  76  67	Lt. Orange 0252
+239 186 144	Med. Orange 0253
+237 175 121	Med. Orange 0254
+238 156  85	Orange 0257
+211 106  50	Dark Orange/Brown 0258
+178 101  52	Orange 0260
+237  87   0	Brown 0262
+188  93  61	Dark Red/Orange 0265
+161  76  66	Dark Brown 0267
+118  53  47	Dark Brown 0271
+110  51  54	Med. Brown 0273
+159  83  65	Med. Red/Orange 0300
+189   0  26	Med. Purple 0301
+166 103 128	Med. Pink 0302
+227 120 138	Dark Red/Orange 0303
+161   0  43	Med. Pink 0306
+217 131 146	Red 0307
+169   0  73	Med. Pink 0308
+160  85 102	Dark Pink 0309
+207  54 122	Brown 0311
+128  39  61	Brown 0312
+119  46  66	Lt. Pink 0313
+231 191 209	Lt. Pink 0316
+231 194 222	Dark Pink 0317
+185  87 120	Lt. Green/Yellow 0318
+185 221 189	Brown 0319
+140  44  77	Med. Red/Orange 0321
+218  76  85	Brown 0322
+140  54  87	Dark Red 0323
+160   0  37	Dark Purple 0324
+119  38  74	Dark Brown 0326
+135  68  80	Red 0327
+213  62  98	Dark Purple 0329
+147  86 101	Dark Purple 0330
+115  62  86	Med Pink 0331
+112  30  81	Dark Pink 0332
+208  83 158	Lt. Pink 0335
+194  15 125	Med. Pink 0337
+227 155 198	Dark Purple 0338
+188  99 150	Med Pink 0339
+ 98  46  77	Med. Purple 0340
+190  92 144	Med. Purple 0341
+151  70 117	Med. Purple 0342
+162  66 108	Dark Red 0343
+134  52  99	Red 0344
+173   0  58	Dark Red 0345
+168   0  36	Dark Purple 0346
+143   0  49	Dark Purple 0347
+ 73  33  60	Dark Brown 0348
+123  16  53	Brown 0349
+ 53  34  44	Dark Purple 0350
+100  31  52	Lt. Pink 0355
+ 89  32  55	Lt. Pink 0356
+236 207 222	Dark Pink 0358
+231 190 211	Red 0360
+215  96 143	Red 0361
+210  38 103	Red 0363
+199  23  94	Lt. Pink 0364
+140   0  50	Med. Pink 0365
+227 162 190	Med. Pink 0366
+214 109 135	Dark Red/Orange 0367
+200  82 132	Dark Red/Orange 0368
+220 101  98	Med. Purple 0369
+217  35  63	Warm Red 0370
+176  39 130	Red 0372
+221  48  57	Dark Red 0373
+197   0  48	Dark Red 0376
+188   0  89	Dark Red 0377
+165   0 110	Dark Red/Orange 0378
+157   0  93	Dark Purple 0380
+189  39  61	Med. Pink 0381
+ 68  35  44	Pink 0382
+222 114 183	Dark Pink 0383
+226 126 170	Warm Gray 0400
+184   0  93	Lt. Purple 0401
+183 151 160	Dark Green/Yellow 0402
+ 95  77  50	Pale Brown 0404
+158 115 117	Lt. Purple 0406
+132  80  81	Med. Purple 0408
+166 125 138	Lt. Grey 0409
+110  81 100	Pale Green/Yellow 0410
+164 162 165	Med. Brown 0411
+161 154 125	Med. Brown 0412
+117 104  95	Med. Green/Yellow 0413
+115  99  93	Dark Brown 0414
+123 111  86	Med. Brown 0416
+ 83  69  66	Lt. Grey/Green 0417
+154 105 100	Dark Brown 0418
+132 100  73	Lt. Green/Yellow 0419
+196 192 175	Lt. Brown 0420
+ 95  61  44	Lt. Brown 0421
+148 127 100	Pale Orange 0422
+171 151 125	Lt. Green 0423
+157 145 132	Med. Green/Yellow 0424
+192 174 161	Lt. Green/Yellow 0425
+209 208 203	Lt. Brown 0426
+125 114  97	Dark Grey 0427
+169 163 153	Dark Grey 0428
+193 182 168	Lt. Grey/Green 0429
+134 129 119	Lt. Green/Yellow 0430
+103  95  80	Pale Green/Yellow 0431
+183 180 165	Pale Orange 0432
+211 205 166	Med. Green/Grey 0433
+159 158 139	Dark Green/Grey 0435
+191 165 137	Lt. Brown 0436
+155 148 114	Pale Green/Grey 0439
+131 119  84	Orange/Brown 0440
+ 89  75  51	Dark Brown 0441
+160 155 134	Lt. Purple 0442
+160 107  93	Black 0443
+ 91  64  60	Med. Brown 0445
+203 192 191	Med. Green/Yellow 0446
+ 69  50  48	Med. Brown 0447
+142 121 121	Lt. Brown 0449
+120 118 100	Lt. Brown 0450
+136 102  94	Dark Brown 0451
+187 172 154	Lt. Green/Yellow 0452
+161 138 129	Brown 0453
+122  76  62	Black 0455
+199 200 186	Dark Purple/Navy 0456
+ 91  64  52	Pale Orange 0457
+ 72  56  53	Med. Brown 0459
+ 48  34  48	Brown 0460
+194 171 149	Brown 0461
+143 108  77	Dark Brown 0462
+110  82  58	Black 0463
+102  65  40	Dark Brown 0466
+ 75  52  45	Dark Brown 0467
+ 62  48  51	Med. Pink 0471
+ 74  36  37	Pale Green/Yellow 0472
+ 58  33  40	Lt. Grey/Green 0473
+230 198 199	Lt. Brown 0474
+168 153 118	Lt. Green/Yellow 0475
+212 205 195	Pale Brown 0476
+200 180 163	Med. Orange/Brown 0477
+160 137  76	Pale Pink 0479
+153 118  76	Brown 0480
+143 102  52	Dark Brown 0481
+178 131 139	Lt. Pink 0482
+111  75  59	Lt. Brown 0483
+ 84  57  45	Pale Brown 0484
+200 186 181	Lt. Brown 0485
+186 168 156	Pale Brown 0486
+154 129 113	Med. Brown 0487
+142 114  96	Green 0488
+112  82  60	Lt. Yellow 0489
+ 59  64  33	Green 0501
+233 232 191	Lt. Green 0503
+103 187  57	Med. Green/Blue 0504
+190 206 189	Pale Green/Blue 0505
+ 27 183 158	Med. Green/Blue 0507
+119 162 142	Dark Green 0510
+ 67 147 134	Dark Green 0512
+  0  83  61	Dark Green 0513
+ 35  77  48	Med. Green 0514
+ 77 134  75	Green 0519
+136 169 128	Dark Green 0520
+ 59 105  63	Lt. Blue/Green 0521
+  0 134  66	Med.Blue/Green 0523
+ 34  63  47	Med Green/Blue 0524
+154 217 224	Lt. Blue/Green 0525
+ 30 178 167	Med. Green/Blue 0526
+  0 172 171	Dark Green 0527
+102 199 202	Dark Blue/Green 0528
+  0 162 151	Med. Green/Blue 0529
+  0  77  45	Green 0530
+  0 138 111	Dark Green/Blue 0531
+  0 140 125	Pale Green/Blue 0532
+  0  93  77	Pale Blue/Green 0533
+  0  96  93	Dark Green 0534
+157 189 174	Blue/Green 0535
+108 146 122	Med. Green/Blue 0536
+ 63 116 100	Lt. Green/Yellow 0537
+  0 134 104	Dark Green/Blue 0538
+ 96 162 153	Dark Blue/Green 0539
+166 219 144	Dark Green/Yellow 0540
+ 27  71  63	Dark Green/Blue 0541
+ 55 123 111	Lt. Green 0542
+181 192 159	Lt. Green/Blue 0543
+ 36  60  53	Green/Yellow 0547
+160 195 149	Med. Green 0551
+157 215 210	Med. Blue/Green 0552
+105 144  65	Green 0553
+ 94 195 159	Green 0555
+101 115  84	Green 0556
+  0 114  73	Green 0557
+  0 107  49	Green 0558
+ 73 157  98	Green 0559
+  0 137  77	Green/Yellow 0560
+  0 119  68	Green/Yellow 0562
+  0  93  46	Dark Green 0563
+120 180  57	Pale Grey 0564
+130 191  76	Med. Green 0565
+ 47  59  41	Green 0569
+138 140 122	Dark Green 0570
+ 83 124  59	Green/Yellow 0571
+ 75 170 130	Green 0573
+ 60 121  72	Med. Green 0574
+ 82 160  45	Dark Green/Yellow 0575
+ 19  84  44	Dark Green 0578
+ 32 143 107	Dark Green 0579
+ 90  91  28	Green 0580
+ 63 107  60	Dark Green 0581
+ 56  91  48	Green/Blue 0582
+  0 109  62	Med. Green/Yellow 0583
+ 72 118  97	Med. Green/Yellow 0584
+ 18 139 125	Med. Green/Yellow 0585
+139 164  79	Dark Green 0586
+122 131  45	Dark Green/Yellow 0589
+129 133  68	Dark Blue/Green 0590
+ 45  82  63	Dark Blue/Green 0592
+106 114  55	Med. Green/Yellow 0595
+ 28  50  47	Blue/Green 0596
+ 28  48  47	Dark Blue/Green 0597
+ 85  94  67	Dark Green 0598
+  0  91  98	Dark Blue 0601
+  0 152 170	Med. Blue 0602
+ 53 137  74	Med. Purple 0603
+ 34  59  76	Med. Purple 0604
+119 138 178	Dark Blue 0605
+ 83 105 164	Dark Blue/Green 0606
+ 56  66 124	Dark Blue 0608
+ 42  58 117	Lt. Blue/Green 0609
+ 52  71  91	Lt. Blue/Green 0610
+ 27  78 121	Pale Blue/Green 0611
+174 203 212	Med. Blue/Green 0612
+148 213 230	Blue/Green 0613
+136 183 202	Lt. Blue 0614
+  0 167 206	Med. Blue 0615
+  0 147 194	Med. Blue 0616
+ 78 166 216	Lt. Blue 0619
+  0 103 173	Med. Blue/Green 0620
+  0 121 185	Med. Blue 0621
+ 72 163 209	Med. Green/Blue 0622
+  0 124 184	Med. Green/Blue 0623
+ 70 115 175	Med. Green/Blue 0624
+110 163 176	Dark Green/Yellow 0625
+ 46 137 151	Blue 0626
+  0 101 112	Pale Green 0627
+  0  90  99	Royal Blue 0628
+  0  53 137	Royal Blue 0629
+105 162 158	Blue/Green 0630
+ 32  57 136	Dark Blue 0631
+  0 117 140	Pale Blue 0632
+ 45  62 149	Pale Blue 0634
+157 182 199	Lt. Blue 0635
+159 194 226	Pale Purple 0636
+150 178 207	Med. Blue 0637
+114 152 193	Pale Blue 0638
+ 78 114 161	Med. Blue 0639
+162 202 231	Lt. Blue 0641
+110 162 218	Blue 0642
+ 84 124 197	Dark Blue 0643
+  0  72 144	Royal Blue 0645
+ 37  56 117	Dark Purple 0646
+ 29  49 127	Lt. Blue 0647
+ 41  40  91	Pale Blue 0648
+179 196 220	Med. Blue 0649
+110 136 186	Lt. Blue 0650
+ 59 105 142	Med. Purple 0651
+159 188 222	Med. Purple 0652
+118 149 208	Med. Purple 0653
+ 66 108 180	Med. Purple 0654
+ 83 115 163	Blue 0655
+ 59  92 143	Navy 0656
+ 26  69 125	Dark Purple/Navy 0657
+ 25  51 105	Med.Blue 0658
+ 95 136 201	Blue 0659
+  9  97 181	Med. Purple 0661
+ 67 105 181	Med. Blue 0662
+ 35  93 138	Dark Grey/Blue 0665
+ 51  61  92	Med. Blue/Green 0667
+  0 159 205	Pale Blue 0668
+135 166 181	Med. Blue/Green 0669
+ 85 120 139	Dark Blue/Green 0670
+ 45  91 106	Dark Navy 0671
+ 19  81 116	Dark Blue 0672
+ 38  42  67	Dark Purple 0673
+ 32  52  47	Dark Green 0674
+ 39  36 109	Purple 0675
+159 172 213	Lt. Purple 0677
+ 12  47  92	Blue 0678
+113 133 173	Pale Purple 0679
+ 86  98 153	Med. Blue 0680
+ 30  77 138	Dark Blue 0682
+  0  64 126	Lt. Blue/Green 0683
+ 82 186 208	Med. Blue/Green 0684
+ 24  63  98	Dark Blue 0689
+ 43  38  54	Dark Grey 0700
+ 37  36  64	Dark Purple 0701
+ 45  39  57	Dark Purple 0702
+ 33  34  44	Black 0703
+ 38  35 109	Purple 0801
+207 165 204	Lt. Pink 0804
+185 126 186	Purple 0805
+141  89 159	Med. Purple 0806
+192 149 201	Purple 0807
+180  97 160	Med. Purple 0811
+118  17  87	Dark Purple 0813
+111  31 104	Dark Purple 0814
+118   0  73	Dark Pink 0815
+ 87  33  98	Purple 0817
+ 84  49  92	Dark Purple 0818
+115 107 139	Med. Purple 0819
+146 123 186	Pale Purple 0822
+112  68 146	Purple 0824
+101  55 132	Purple 0826
+ 81  41 113	Purple 0827
+133 118 144	Pale Purple 0830
+153 164 206	Lt. Purple 0842
+117 137 189	Med. Purple 0843
+165 161 211	Lt. Purple 0845
+121 116 180	Med. Purple 0847
+ 77  87 164	Purple 0848
+ 59  58 119	Pale Purple 0849
+178 158 204	Lt. Purple 0850
+140 128 189	Med. Purple 0851
+112 100 163	Purple 0852
+ 54  33  96	Med. Purple 0853
+161  83 149	Lt. Purple 0854
+121 100 166	Med. Purple 0855
+ 97 115 180	Lt. Blue 0856
+ 78  97 171	Lt. Grey 0857
+182 191 212	Dark Purple 0862
+ 79  51 128	Purple 0863
+ 78  56 133	Black 0900
+ 33  33  37	Pale Grey 0902
+146 152 161	Pale Grey/Blue 0903
+116 127 142	Dark Grey/Blue 0904
+ 80  90  98	Med. Grey/Green 0905
+112 117 110	Lt. Green 0906
+181 192 195	Pale Purple 0907
+181 191 200	Grey 0908
+125 132 140	Dark Grey/Blue 0909
+ 79  94 123	Med. Grey 0910
+160 165 174	Dark Grey/Blue 0911
+ 63  63  80	Med. Grey/Green 0913
+106 100  96	Med. Blue 0915
+115 140 160	Med. Grey 0916
+121 121 120	Pale Blue 0917
+145 175 200	Grey 0918
+106 111 128	Med. Grey 0919
+116 121 133	Black 0920
+ 55  54  62	Pale Green 0921
+141 158 129	Med. Green/Yellow 0922
+112 124  87	Med. Grey/Blue 0923
+121 134 154	Grey/Blue 0924
+ 76  89 126	Green/Yellow 0925
+ 81  84  48	Pale/Grey 0927
+145 146 129	Med. Grey 0928
+102 103  97	Pale Grey 0929
+163 165 157	Lt. Grey/Green 0930
+182 185 178	Med. Grey 0931
+137 137 136	Dark Grey 0933
+ 84  87  90	Black 0935
+ 64  59  58	Pale Green/Blue 0936
+ 95 126 135	Med. Green/Blue 0937
+ 63 106 123	Med. Grey 0939
+165 173 183	Dark Grey 0940
+ 87  85  99	Pale Green 0941
+130 147 130	Med. Grey 0942
+147 153 167	Black 0943
+ 58  57  64	Med. Grey 0944
+ 82  87  98	Dark Grey 0945
+193 197 211	Lt. Purple 0946
+173 173 189	Lt. Purple 0947
+164 164 184	Lt.Purple 0948
+144 140 157	Med. Purple 0950
+120 119 139	Med. Grey/Blue 0951
+ 99  91 112	Dark Grey/Blue 0952
+175 183 199	Med. Grey 0953
+103 112 125	Grey 0955
+ 91  99 111	Cool Grey 0965
+125 127 141	Grey 0966
+ 94 109 132	Grey 0967
+ 94  50  38	Dark Grey/Blue 0968
+142 193 117	Dark Brown 1008
+  0  84 161	Med. Green 1013
+180   3  57	Blue 1015
+ 66  56 136	Dark Red/Orange 1016
+145 145 146	Purple 1020
+ 44  48 127	Pale Grey 1021
+232 221 171	Purple 1022
+ 84  81  64	Lt.Yellow/Orange 1026
+204  88 102	Dark Grey/Green 1027
+128  83  44	Med. Orange/Red 1028
+ 37  57  92	Brown 1033
+237 126 108	Dark Blue 1036
+126  45 115	Med. Orange 1037
+ 18  56  70	Dark Purple 1038
+ 45  49  71	Dark Blue 1039
+  0  82  95	Dark Purple 1042
+156   0 111	Blue/Green 1046
+ 72  54  81	Med. Purple 1047
+200 173 112	Dark Purple 1060
+195   0  64	Lt. Orange 1062
+186   0  39	Dark Red 1063
+  0 135 177	Red 1066
+178  40 122	Blue/Green 1068
+141 137 137	Dark Pink 1069
+135 111  78	Med. Grey 1071
+130  95  86	Med. Brown 1072
+ 96  37  70	Med.Brown 1073
+  0 109  92	Med. Purple 1076
+  0 103  99	Dark Green 1078
+181 137  46	Dark Blue/Green 1079
+  0 124 121	Orange/Brown 1080
+107  24 109	Lt. Green/Blue 1081
+ 59  32  85	Dark Purple 1082
+199 134 141	Dark Purple 1084
+ 60 115 105	Lt. Pink 1087
+122  12  42	Dark Green/Blue 1088
+ 45  30  95	Red 1089
+  0 100  65	Dark Purple/Navy 1090
+ 46  33  88	Green 1092
+ 10  52 127	Dark Purple/Navy 1097
+  0  88 124	Royal Blue 1098
+ 46  76  69	Blue 1099
+198  15   0	Dark Green/Blue 1391
+ 56  24  92	Warm Red 2210

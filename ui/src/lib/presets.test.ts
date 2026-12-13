@@ -1,10 +1,10 @@
-// Presets: hoops, machine profiles and settings, frames, JEF hoop codes,
-// materials and stitch default sets (npm run test:match).
+// Presets: the machine profiles and settings, frames, materials and stitch
+// default sets (npm run test:match).
 
 import { defaultFill, defaultRunning, defaultSatin } from "./geometry";
-import { addGroup, addHoop, HOOPS, hoopGroupNames, hoopIndex, hoopList, hoopOf, removeGroup, removeHoop, resetHoops, updateHoop } from "./hoops";
 import { areaFits, currentPreset, cutterFor, exportChecks, INKSTITCH_DEFAULTS, MACHINES, machineById, pickFrame, presetById, profileValues } from "./machines";
 import { FABRICS, fieldShape, fieldShapeRadius, inHoop, threadWeightInfo } from "./materials";
+import { STARTER_HOOP } from "./needleSetup";
 import { holdsInkDefaults, inkChanges, inkDefaults } from "./stitchDefaults";
 import { fillMethodDefaults } from "./geometry";
 import type { PlanStats, StitchParams } from "../types";
@@ -16,16 +16,7 @@ const check = (ok: boolean, msg: string) => {
 };
 const unique = (xs: string[]) => new Set(xs).size === xs.length;
 
-// hoops
-check(unique(HOOPS.map((h) => h.name)), "hoop preset names are unique");
-check(
-  HOOPS[hoopIndex({ name: "Janome SQ20 200 × 200 mm", width: 200, height: 200 })].name === "Janome SQ20 200 × 200 mm",
-  "same-size hoops: the named one is kept",
-);
-check(HOOPS[hoopIndex({ name: "old name", width: 60, height: 20 })].name.startsWith("Brother S"), "renamed preset still found by size");
-check(hoopIndex({ name: "?", width: 145, height: 255 }) === -1, "a rectangle does not match the Bernina oval");
-const oval = HOOPS[hoopIndex({ name: "?", width: 145, height: 255, radius: 72.5 })];
-check(oval?.name === "Bernina Large oval 145 × 255 mm" && hoopOf(oval).radius === 72.5, "the round-ended preset keeps its corners");
+// hoop shapes (the hoop itself belongs to the machine)
 check(inHoop({ width: 100, height: 100, radius: 50 }, 50, 2) && !inHoop({ width: 100, height: 100, radius: 50 }, 5, 5), "points in a field with round ends");
 check(inHoop({ width: 100, height: 100 }, 0.5, 0.5) && !inHoop({ width: 100, height: 100 }, 101, 50), "a plain rectangle keeps its corners reachable");
 check(
@@ -36,54 +27,24 @@ check(
 );
 check(fieldShapeRadius("rounded", 100, 60) === 5 && fieldShapeRadius("oval", 100, 60) === 30, "a shape's corner radius for the hoop's size");
 
-// the picker's own hoops and groups (kept on the device, the bundled presets stay as they are)
-const bundled = HOOPS.length;
-addGroup("My frames");
-addHoop({ brand: "My frames", label: "180 × 120 mm", name: "My frames 180 × 120 mm", width: 180, height: 120 });
-check(hoopGroupNames().includes("My frames") && hoopList().length === bundled + 1, "a hoop and a group of your own join the picker");
-check(hoopList()[hoopIndex({ name: "My frames 180 × 120 mm", width: 180, height: 120 })].name === "My frames 180 × 120 mm", "your hoop is found by name");
-removeHoop("My frames 180 × 120 mm");
-check(hoopList().length === bundled, "removing it takes it out again");
-removeHoop(HOOPS[0].name);
-check(!hoopList().some((h) => h.name === HOOPS[0].name) && hoopList().length === bundled - 1, "a bundled hoop can be put away");
-removeGroup("Generic");
-check(!hoopList().some((h) => h.brand === "Generic"), "putting a group away takes its hoops with it");
-resetHoops();
-check(hoopList().length === bundled && hoopGroupNames().includes("Generic"), "reset to default brings the bundled hoops back");
-
-// editing a hoop: one of yours changes in place, a bundled one is replaced by your version
-addGroup("Edited");
-addHoop({ brand: "Edited", label: "100 × 100 mm", name: "Edited 100 × 100 mm", width: 100, height: 100 });
-updateHoop("Edited 100 × 100 mm", { brand: "Edited", label: "Round 100 mm", name: "Edited Round 100 mm", width: 100, height: 100, radius: 50 });
-check(
-  hoopList().some((h) => h.name === "Edited Round 100 mm") && !hoopList().some((h) => h.name === "Edited 100 × 100 mm"),
-  "a hoop of your own is edited in place",
-);
-updateHoop(HOOPS[1].name, { brand: HOOPS[1].brand, label: "Oval 130 × 180 mm", name: "Generic Oval 130 × 180 mm", width: 130, height: 180, radius: 65 });
-check(
-  !hoopList().some((h) => h.name === HOOPS[1].name) && hoopList().some((h) => h.name === "Generic Oval 130 × 180 mm"),
-  "a bundled hoop is changed to your version",
-);
-check(hoopList().length === bundled + 1, "changing a bundled hoop keeps the count");
-resetHoops();
-check(hoopList().length === bundled && hoopList().some((h) => h.name === HOOPS[1].name), "reset puts a changed bundled hoop back");
-
 // machine profiles and settings presets
 check(unique(MACHINES.map((m) => m.id)), "machine ids are unique");
 check(
   MACHINES.every((m) => m.id === "doc" || m.formats.length > 0),
   "every machine reads a format",
 );
+const jernac = machineById("jernac");
+check(jernac.name === "Jernac" && jernac.needles === 1, "the starter machine is Jernac, with one needle");
+check(jernac.frames.length === 0 && jernac.field.width === 0, "Jernac is checked against its hoops, not a fixed field");
+check(STARTER_HOOP.width === 100 && STARTER_HOOP.height === 100 && STARTER_HOOP.radius === 50, "the starter hoop is round, 100 × 100 mm");
 check(currentPreset({ ...INKSTITCH_DEFAULTS }).preset?.id === "inkstitch", "Ink/Stitch values are recognised");
-const pr10 = presetById("brother-pr10")!;
-check(pr10.values.spm === 1000 && pr10.values.colorChangeSeconds === 4, "multi-needle: rated speed, automatic colour change");
-check(currentPreset({ ...pr10.values, profile: pr10.id, spm: 600 }).modified, "an edited preset shows as edited");
-check(presetById("brother-m380d")!.values.spm === 400, "M380D: 400 spm embroidery");
+const starter = presetById("jernac")!;
+check(starter.values.spm === 800 && starter.values.colorChangeSeconds === 40, "Jernac: 800 spm and a rethread pause at each colour change");
+check(currentPreset({ ...starter.values, profile: starter.id, spm: 600 }).modified, "an edited preset shows as edited");
+check(presetById("brother-pr10") === undefined, "the old bundled machine presets are gone");
 
 // frames
-const prof = machineById("brother-pr10");
-check(pickFrame(prof, { width: 120, height: 50 })?.name === "Large 18 × 13 cm", "flat designs get a flat frame, not the cap frame");
-check(pickFrame(prof, { width: 350, height: 350 })?.name === "Jumbo frame 36 × 36 cm", "a special frame when only it fits");
+check(pickFrame(jernac, { width: 80, height: 80 }) === undefined, "a machine without frames has no frame to pick");
 const round = { name: "Ø100", width: 100, height: 100, shape: "oval" };
 check(areaFits(round, 80, 80, (w) => 40 / (w / 2)) && !areaFits(round, 80, 80), "round frames: by the stitches, else by the corners");
 
@@ -106,11 +67,8 @@ check(
   brother.some((c) => c.id === "hand-trims"),
   "a machine that cuts longer jumps only: the hand trims, once",
 );
-check(
-  cutterFor(machineById("brother-10x10")).kind === "jumps" && cutterFor(machineById("brother-pr10")).kind === "trims",
-  "Brother one-needle machines cut jumps over 5 mm, the PR cuts every trim",
-);
-check(profileValues(machineById("brother-10x10")).cutOver === 5, "the Brother preset sets the 5 mm trimming length");
+check(cutterFor(jernac).kind === "trims", "the starter machine cuts every trim");
+check(profileValues(jernac).spm === 800, "the starter preset uses the Jernac speed");
 
 // materials
 check(

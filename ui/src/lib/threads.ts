@@ -10,7 +10,6 @@ import { FLAG, type PlanData, type StitchDocument, type Thread, type ThreadSourc
 import { objectBounds, uid } from "./geometry";
 import { DEFAULT_MATCH, rankCandidates, solveMatch, type MatchCandidate, type MatchContext, type MatchOptions, type MatchThread } from "./threadMatch";
 import { openFile } from "./platform";
-import { installedItems, onDownloadsChange, storedChart } from "./downloadStore";
 
 const store = () => useStore.getState();
 
@@ -55,7 +54,7 @@ export interface ChartMeta {
   brand: string;
   source: ChartSource;
   count: number;
-  /** Not bundled: comes in this download pack (Edit ▸ Preferences ▸ Downloads). */
+  /** Not in the app: the index marks such a row, and it is left out. */
   download?: string;
 }
 export const SOURCE_LABEL: Record<ChartSource, string> = {
@@ -178,23 +177,11 @@ const setCharts = (list: ChartMeta[]) => {
 };
 let indexLoad: Promise<ChartMeta[]> | null = null;
 
-/** Every chart of the index, downloadable ones included (filtered by what is installed). */
+/** The charts of the index. A row the app does not contain (see /palettes/index.json) is left out. */
 let indexCharts: ChartMeta[] | null = null;
 async function listIndexCharts() {
   if (!indexCharts) return;
-  const have = indexCharts.some((c) => c.download) ? await installedItems() : new Set<string>();
-  setCharts([...localMeta(), ...indexCharts.filter((c) => !c.download || have.has(c.id))]);
-}
-onDownloadsChange(() => {
-  for (const c of indexCharts ?? []) if (c.download) chartCache.delete(c.id);
-  void listIndexCharts();
-});
-
-/** Charts that can be downloaded in Edit ▸ Preferences ▸ Downloads but aren't installed. */
-export async function chartsToDownload(): Promise<number> {
-  await loadChartIndex();
-  const have = await installedItems();
-  return (indexCharts ?? []).filter((c) => c.download && !have.has(c.id)).length;
+  setCharts([...localMeta(), ...indexCharts.filter((c) => !c.download)]);
 }
 
 /** All charts (installed first, then by brand). Loads the index once. */
@@ -249,12 +236,6 @@ export function loadChart(chart: string): Promise<ChartEntry[]> {
     } else {
       p = loadChartIndex()
         .then(async () => {
-          const meta = indexCharts?.find((c) => c.id === chart);
-          if (meta?.download) {
-            const text = await storedChart(chart);
-            if (!text) throw new Error(`${meta.name} is an optional download — install it in Edit ▸ Preferences ▸ Downloads`);
-            return text;
-          }
           const r = await fetch(`/palettes/${chart}.gpl`);
           if (!r.ok) throw new Error(`Could not load thread chart “${chartLabel(chart)}” — please try again`);
           return r.text();

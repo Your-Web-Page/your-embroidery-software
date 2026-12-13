@@ -1,0 +1,319 @@
+GIMP Palette
+Name: Embroidery Nerds: Mettler 40
+Columns: 4
+# RGB Value	Color Name Number
+255 255 255	white 0010
+255 255 255	white 0015
+255 255 255	fashion - white 0017
+  0   0   0	black 0020
+255 251 210	off white 0101
+109 117 123	dark grey 0108
+ 81  91  97	dark grey 0111
+ 93  93  93	medium grey 0112
+198 198 198	light grey brown 0124
+161 169 180	dark grey 0131
+ 25  32  36	Dark Gray 0132
+158 165 170	silver grey 0142
+207 209 213	fashion - palest blue 0145
+198 198 180	light grey 0150
+213 196 179	fashion - light grey 0151
+124 130 131	dark grey 0152
+254 245 240	fashion - blush pink 0180
+233 215 217	fashion - pale lavender 0182
+232 222 215	fashion - light grey 0184
+224 218  95	gold 0221
+191 186  40	light khaki green 0232
+253 235 174	pale yellow 0250
+254 252 180	yellow beige 0270
+255 255 102	lemon yellow 0310
+255 230   0	orange yellow 0311
+165 153  51	brownish green 0345
+230 240 130	light khaki green 0352
+204 204  51	khaki green 0442
+204 204 150	light khaki green 0453
+107 126 111	fashion - olive grey 0463
+115 115  51	brownish green 0465
+251 235  14	yellow - neon 0501
+255 240 102	gold 0506
+255 255 153	yellow gold 0520
+240 220 170	creamy beige 0532
+204 185   0	bronze 0542
+204 180  65	khaki green 0546
+204 180 135	khaki green 0552
+255 255   0	yellow 0600
+255 209  62	fashion - yellow 0605
+254 216   0	Yellow 0608
+255 250 153	gold 0630
+255 240 204	pale gold 0640
+247 209 164	fashion - gold 0651
+255 250 204	cream 0660
+255 255 159	light beige 0670
+225 204 180	pale grey gold 0672
+251 192  93	fashion - orange yellow 0700
+255 230  75	mid gold 0702
+245 240 102	darker gold 0704
+255 216  66	light orange - neon 0706
+255 240 130	gold 0713
+153 130 110	burnished brown 0722
+140 120  50	brownish green 0747
+245 235 204	light grey brown 0761
+135 120 102	burnished brown 0776
+230 115   0	orange gold 0800
+255 204   0	copper 0811
+240 204  51	brass 0821
+230 204 110	khaki green 0822
+223 158   0	fashion - gold 0824
+204 170 120	pale brown 0832
+240 190 130	pale brown 0842
+240 204 145	gold 0851
+170 140 102	brown 0853
+193 176 142	Ecru 0861
+139 122 103	Dark Tan 0862
+251 224 164	beige 0870
+195 185 160	medium grey brown 0873
+190 160 145	pale brown 0874
+247 175  89	fashion - light orange 0904
+199 127  43	fashion - light brown 0922
+187 112   0	fashion - dark gold 0931
+185 153  51	rust brown 0932
+153 102  51	brown 0933
+204 180 153	pale brown 0934
+204 153  51	dark gold 0940
+180 130  70	brown 0941
+140 110  70	brown 0945
+255 255 230	beige 0970
+153 102  51	brown 1055
+255 230 185	flesh 1060
+200 175 140	medium grey brown 1061
+255 170  51	orange 1102
+240 155  56	orange - neon 1106
+240 150  70	brown orange 1114
+155  79   0	fashion - rust brown 1115
+248 189   0	medium orange - neon 1120
+183 146 103	fashion - pale brown 1123
+150  86  15	fashion - brown 1134
+225 220 175	creamy beige 1140
+253 206 174	fashion - brownish cream 1141
+ 84  52  22	Medium Brown 1154
+240 225 204	pale grey gold 1172
+255 190 102	tangerine 1220
+255 153  51	orange 1300
+212  69  14	Dark Peach 1301
+255 125   0	orange 1304
+255 140   0	orange 1305
+208  46  21	tangerine - neon 1306
+240 140  75	rich brown 1311
+187  82  45	fashion - rich brown 1312
+208 126  92	fashion - brown orange 1332
+204 102  51	red brown 1334
+175  46  14	fashion - red brown 1335
+190 125  65	mid brown 1342
+135  90  45	darker brown 1346
+255 195 153	darker peach 1351
+255 180 130	orange peach 1352
+153 102  51	dark brown 1355
+255 215 165	sand 1362
+110  51   0	dark brown 1366
+ 69  66  55	fashion - very dark grey 1375
+255 165 125	peach 1430
+210  48  33	watermelon - neon 1501
+156  48  18	fashion - rich brown 1514
+228 111  99	fashion - blush 1521
+255 185 170	pink peach 1532
+255 204 180	peach 1551
+125 101  92	fashion - dark burnished brown 1565
+235 140 115	blush 1600
+255 102  51	reddish orange 1701
+255   0   0	red 1703
+163   0  40	Watermellon 1704
+220 102  51	deep blush 1725
+240 220 220	brownish pink 1755
+245 204 175	brownish cream 1760
+255 220 210	brownish pink 1761
+240   0   0	deep red 1800
+202  70  85	fashion - deep blush 1805
+255 175 175	peach pink 1840
+255 245 240	mid pink 1860
+ 95  91  80	fashion - burnished brown 1874
+125  90  50	brownish green 1876
+240   0 102	pink red 1900
+204   0   0	dark red 1902
+171   0  56	fashion - dark red 1903
+150   0  50	fashion - rich red 1904
+204  51 102	red pink 1906
+170   0  51	rich red 1911
+175   0  75	plum 1912
+204  51   0	red brown 1913
+163  48  80	dark pink 1921
+235 140 161	pink - neon 1940
+192  69 112	rose - neon 1950
+143 143 143	fashion - dark grey 1972
+149  51  63	fashion - deep blush 2011
+150  68  71	fashion - deep blush 2022
+220 180 180	mauve pink 2051
+138   0  53	fashion - dark red 2101
+103   0  50	fashion - rich red 2113
+ 36  22  25	Dark Maroon 2115
+135   0  51	dark plum 2123
+255 153 170	plum pink 2152
+220 153 160	mauve 2153
+255 230 230	Bisque 2155
+250 220 220	pink 2160
+250 240 240	pale pink 2166
+255 223 191	beige pink 2170
+238 201 203	pale pink 2171
+255 160 204	dark pink 2220
+153  75 102	plum 2222
+127  58  59	fashion - rose 2224
+204 140 150	plum pink 2241
+255 204 215	mauve pink 2250
+255  51 153	deep pink 2300
+220 102 130	deep pink 2320
+153  51 102	dark plum 2333
+ 47  22  27	fashion - dark plum 2336
+255 235 235	pale pink 2363
+185  80 130	plum 2500
+157  68 117	fashion - medium purple 2504
+175  60 120	deep plum 2506
+255  81 168	pink 2520
+226  60 115	deep pink 2521
+255 170 220	darker pink 2550
+255 185 204	pink 2560
+ 70  70  70	fashion - dark grey 2576
+204 102 153	mid purple 2600
+255 170 245	pinkish lilac 2640
+255 204 230	lavender 2650
+235 204 215	pale lavender 2655
+140 140 150	dark grey 2674
+153   0 125	dark purple 2711
+153   0 153	deep purple 2715
+ 81   0  63	Light Purple 2720
+190 141 158	fashion - darker lilac 2764
+204 102 204	purple 2810
+204 140 204	purple 2830
+ 54  12  92	fashion - jacaranda 2900
+ 88  62 129	fashion - jacaranda 2905
+119  87 147	fashion - purple 2910
+130 107 161	fashion - purple 2920
+235 204 245	lilac 3040
+230 190 220	darker lilac 3045
+107 107 107	fashion - dark grey 3062
+ 75   0 153	ultra marine 3102
+120  51 153	ultra marine 3110
+ 19   7  59	fashion - ultra marine 3114
+153 102 204	jacaranda 3210
+153 102 204	ultra marine 3211
+210 170 210	light violet 3241
+139 128 157	fashion - light lilac 3251
+ 80   0 120	aubergine 3323
+175 170 255	light blue 3331
+  0  57 107	fashion - ultra marine 3333
+ 46  75 155	Blue 3335
+  0  40  59	DARK BLUE 3344
+  0   0 125	bright navy 3353
+  0   0 102	navy 3355
+ 80  90 102	steel blue 3444
+  0  64 130	fashion - marine blue 3522
+102   0 102	purple 3536
+153   0 204	jacaranda 3541
+ 51   0 204	marine blue 3543
+  0  57 116	fashion - marine blue 3544
+  0   0   0	fashion - navy 3554
+102 102 204	marine blue 3600
+125 102 225	marine blue 3611
+ 43  78 147	fashion - marine blue 3612
+  0  71 128	fashion - marine blue 3622
+142 175 215	fashion - medium blue 3640
+170 180 215	wedgewood blue 3641
+197 216 235	silver blue 3650
+125 160 202	Light Blue 3652
+  0  74 115	fashion - dark teal blue 3732
+ 80 102 125	steel blue 3743
+179 206 225	fashion - sky blue 3750
+168 226 255	sky blue 3761
+204 207 206	fashion - silver grey 3770
+120 153 190	medium blue 3810
+  0 109 173	Medium Blue 3815
+105 163 220	medium blue 3820
+185 238 255	pastel blue 3840
+120 130 140	steel blue 3842
+  0 114 172	fashion - teal blue 3900
+ 51 153 204	teal blue 3901
+  0 100 153	fashion - medium teal blue 3902
+153 204 240	pale blue 3910
+180 200 225	pale blue 3951
+125 125 140	medium blue 3953
+204 225 245	pale blue 3962
+204 204 204	silver grey 3971
+  0 190 204	medium teal blue 4010
+102 153 175	medium teal blue 4032
+102 110 115	steel blue 4033
+194 194 224	palest blue 4071
+200 221 235	Medium Gray 4073
+  0 165 180	medium teal blue 4101
+  0 133 184	fashion - turquoise 4103
+  0 235 255	medium turquoise 4111
+120 190 204	medium teal blue 4113
+  0  65  86	Dark Teal 4116
+ 51 102 115	dark teal blue 4133
+ 85  85  85	vdark grey 4174
+  0 204 204	turquoise 4220
+175 255 255	light turquoise 4230
+204 255 255	very pale blue 4240
+220 255 250	very pale blue 4250
+  0 108 130	fashion - medium aqua 4410
+ 51 180 190	sea green 4421
+  0 108 130	fashion - aqua 4423
+  0 105 125	fashion - dark aqua 4425
+153 240 220	turquoise 4430
+ 51 102 110	dark sea green 4442
+  0 114 138	fashion - sea green 4452
+ 51 102 102	dark sea green 4515
+ 51 153 153	dark aqua 4531
+ 51 204 180	slate green 4610
+ 51 204 180	light teal green 4620
+ 42 118 126	fashion - teal 4625
+ 75 120 125	sea green 4643
+102 130 115	grey blue 4644
+ 16  83  92	fashion - teal 5005
+  0 146 162	fashion - blue green 5010
+220 255 230	pale turquoise 5050
+  0 165 120	emerald green 5100
+ 51 175 153	blue green 5101
+ 51 204 165	light teal green 5115
+ 51 204 153	light teal green 5210
+160 204 180	light teal green 5220
+153 240 204	light teal green 5230
+ 52 118 103	fashion - dark leaf green 5233
+ 23  98  50	fashion - medium forest green 5324
+  0 115  80	dark leaf green 5326
+  0  42  52	fashion - dark leaf green 5335
+  0  60  20	dark leaf green 5374
+  0 113  86	fashion - green 5411
+  0  89  68	fashion - green 5415
+ 60 175 120	teal green 5422
+106 179 125	green - neon 5500
+ 72 154  94	fashion - med leaf green 5510
+ 38 164  48	fashion - medium olive green 5513
+  0 113  86	fashion - green 5515
+153 204 102	light leaf green 5531
+148 169 157	fashion - pale turquoise 5552
+ 31  54  40	fashion - dark leaf green 5555
+180 240 130	light leaf green 5610
+ 78 167 103	fashion - medium leaf green 5613
+102 153  51	medium leaf green 5633
+ 55 108  49	fashion - olive green 5643
+225 255 204	pale green 5650
+ 24  81  70	fashion - teal green 5664
+175 204 130	light khaki green 5822
+153 190  51	medium olive green 5833
+ 90  60   0	dark olive green 5866
+148 193  75	fashion - light leaf green 5912
+140 160  90	medium leaf green 5933
+153 153  51	medium leaf green 5934
+201 215  61	yellow green - neon 5940
+ 80 110  51	dark leaf green 5944
+239 230   0	fashion - bright lime yellow 6010
+225 255 153	pale green 6051
+153 153  45	khaki green 6133
+115 102  40	dark olive green 6156

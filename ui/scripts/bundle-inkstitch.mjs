@@ -24,7 +24,7 @@
 // raw.githubusercontent.com at the commits recorded in index.json.
 
 import fs from "node:fs";
-import { corelEntries, corelTitle } from "../src/lib/corelPalette.mjs";
+import { corelEntries, corelTitle, gplText } from "../src/lib/corelPalette.mjs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -174,37 +174,18 @@ async function palettes(ink, en) {
     fs.writeFileSync(path.join(dir, `${id}.gpl`), text.replace(/\r\n/g, "\n"));
     index.push({ id, name, brand: brandOf(name), source: "inkstitch", count: countGpl(text) });
   });
-  // Embroidery Nerds: corel-swatches/*.xml, listed for download (converted in the app)
+  // Embroidery Nerds: corel-swatches/*.xml, converted here to the app's .gpl charts
   fs.rmSync(path.join(dir, "en"), { recursive: true, force: true });
+  fs.mkdirSync(path.join(dir, "en"), { recursive: true });
   const enFiles = en.files.filter((f) => /^corel-swatches\/.*\.xml$/.test(f));
-  const items = [];
   await pool(enFiles, 8, async (f) => {
     const stem = path.basename(f, ".xml");
     const xml = await get(raw(EN, en.sha, f));
     const { brand, name } = corelTitle(xml, stem);
-    const count = corelEntries(xml).length;
-    if (!count) return;
-    const id = `en/${stem}`;
-    const meta = { id, name, brand: brandOf(brand || name), source: "embroiderynerd", count, download: "embroiderynerd-charts" };
-    index.push(meta);
-    items.push({ id, name, brand: meta.brand, count, files: [[f, en.sizes.get(f) ?? 0]] });
-  });
-  items.sort((a, b) => a.brand.localeCompare(b.brand) || a.name.localeCompare(b.name));
-  writePack({
-    id: "embroiderynerd-charts",
-    kind: "charts",
-    title: "Embroidery Nerds thread charts",
-    summary: `${items.length} more thread charts from the Embroidery Nerds thread database, by Matthew Enderle — Amann, Angelking, ARC, Aurifil, Coats, Fil-Tec, Floriani, Hemingworth, Kingfisher, Sulky and many more.`,
-    license: {
-      name: "No licence stated",
-      url: `https://github.com/${EN}`,
-      terms:
-        "The author offers these charts as a free download for embroiderers but has not published a licence, so Yes can't include them. Yes downloads them from the author's repository to this device, for your own use. Brand and colour names belong to their owners.",
-    },
-    source: { label: `${EN} (corel-swatches)`, url: `https://github.com/${EN}/tree/${en.sha}/corel-swatches` },
-    base: `https://raw.githubusercontent.com/${EN}/${en.sha}/`,
-    version: en.sha,
-    items,
+    const entries = corelEntries(xml);
+    if (!entries.length) return;
+    fs.writeFileSync(path.join(dir, "en", `${stem}.gpl`), gplText(`Embroidery Nerds: ${name}`, entries));
+    index.push({ id: `en/${stem}`, name, brand: brandOf(brand || name), source: "embroiderynerd", count: entries.length });
   });
   // charts from other bundlers (e.g. bundle-cotona.mjs) stay
   const indexFile = path.join(dir, "index.json");
@@ -218,7 +199,7 @@ async function palettes(ink, en) {
       embroiderynerd: {
         label: "Embroidery Nerds",
         url: `https://github.com/${EN}/tree/${en.sha}/corel-swatches`,
-        license: 'none stated ("provided for free") — downloaded on request, not bundled',
+        license: 'none stated ("provided for free")',
       },
     },
     charts: index,
@@ -447,15 +428,6 @@ async function symbols(ink) {
   for (const f of ["symbols/inkstitch.svg", "symbols/marker.svg"])
     fs.writeFileSync(path.join(dir, path.basename(f)), (await get(raw(INK, ink.sha, f))).replace(/\r\n/g, "\n"));
   console.log(`symbols → ${path.relative(root, dir)}`);
-}
-
-/** A download pack (public/downloads/<id>.json): what Preferences ▸ Downloads offers. */
-function writePack(pack) {
-  const dir = path.join(pub, "downloads");
-  fs.mkdirSync(dir, { recursive: true });
-  const bytes = pack.items.reduce((n, it) => n + it.files.reduce((m, f) => m + f[1], 0), 0);
-  fs.writeFileSync(path.join(dir, `${pack.id}.json`), JSON.stringify({ ...pack, bytes }, null, 1) + "\n");
-  console.log(`download pack ${pack.id}: ${pack.items.length} items, ${(bytes / 1e6).toFixed(1)} MB`);
 }
 
 const [ink, en] = await Promise.all([tree(INK, process.env.INKSTITCH_SHA), tree(EN, process.env.EN_SHA)]);

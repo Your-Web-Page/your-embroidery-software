@@ -1,0 +1,163 @@
+GIMP Palette
+Name: Embroidery Nerds: ThreadArt
+Columns: 4
+# RGB Value	Color Name Number
+  0   0   0	Black 102
+255 255 255	White 101
+244 248 250	Antique White 103
+237 233 222	Natural 104
+242 230 233	Bisque 106
+241 208 206	Lt.Coral 107
+249 137  38	Peach 109
+231 133 115	Melon 110
+175  30  45	Red Brick 115
+209 191 145	Flax 117
+227 217 202	Ecru 118
+230 215 189	Lt.Beige 120
+247 216 103	Old Gold 121
+250 234 159	Maize 123
+250 210  71	Lt.Gold 124
+250 229 101	Spark Gold 125
+248 196 237	Rose Tint 127
+239  91 132	Dark Pink 130
+214 103 148	Sweet Pink 131
+221  62 122	Berry Pink 132
+224 139 180	Bright Pink 136
+245 106 187	Ruby Rose 137
+249  67 144	Med Rose 138
+239  61 101	Russet 139
+147   9  43	CherryStone 140
+244 160 177	Mauve 141
+165   5  68	Dark Mauve 144
+192   0  78	Dark Cherry 145
+243  62  99	Deep Coral 147
+233  33  50	Christmas Red 148
+231  33  64	Antique Red 149
+147   9  43	Cherr ycherry 150
+240 237 168	Pale Yellow 151
+234 225 123	Lemon 152
+238 226  91	Yellow 154
+247 217  70	Pollen Gold 156
+242 206 104	Soft Gold 159
+252 182  47	Nectoar 161
+241 135  66	Almond 162
+246 161  94	Honey 163
+237 149 117	Rust 165
+241 218 214	Flesh 166
+244 227 221	Illushions 167
+253 159 144	Carnation 168
+247 118 109	Honeysuckle 170
+210 102  89	Terracota 171
+226 228 117	Pale Yellow 172
+181 180 135	Lt.Yellow Green 174
+133 113  51	Autumn Green 175
+206 214  73	Lt.Lime 178
+151 148  95	Sage Green 180
+118 126  78	Palm Green 181
+  0   0   0	Dk.Sage Grn 182
+ 66 106 100	Evergreen 184
+204 206  83	Celery 201
+198 234 179	PeaPod 202
+124 184 117	Meadow 203
+ 63 211  88	Emerald 204
+180 212 201	Sea Foam 208
+ 70 128  80	Holly Green 213
+223 238 174	Pastel Green 214
+ 47 170  52	Dark Emerald 216
+ 37 199  78	Green 217
+  0 114  99	Shamrock 218
+ 68 192 151	Dark Grass 219
+164 196 100	Avocado 222
+153 175  73	DK Avacado 223
+ 69 130  97	Pine Green 225
+106 174 235	Dusty Navy 229
+ 48  95 171	Bright Navy 231
+ 65 113 181	Blue Ribbon 232
+ 72 100 188	DK Periwinkel 233
+ 65  69 108	Navy 234
+ 74  88 141	Med Navy 235
+192 209 232	Lt Sky Blue 239
+126 173 214	Oriental Blue 241
+ 63 107 152	Ocean Blue 244
+ 94 124 169	Paris Blue 245
+ 70 132 179	Country Blue 246
+ 86  12 112	Lt EggPlant 249
+ 79 147 226	Blue 250
+204 189 216	Violet 253
+181 140 178	Violet Whisper 254
+166 140 192	Med Purple 256
+  0  63 135	Brite Royal 259
+195 201 219	Pale Lavendar 260
+169 180 205	Lavendar 261
+161 162 198	Med Lavendar 262
+218 161 220	Lilac 263
+149  94 184	Purple 264
+112  20 122	Violet 265
+108  71 180	Dk Purple 267
+ 91   2 122	Pansy 268
+ 68  35  89	EggPlant 269
+ 86   0 140	Indigo Purple 270
+ 73  62 134	Purple Shadow 271
+ 56  53 141	Deep Purple 272
+ 68 174 198	Brite Turq 275
+164 184 219	Crity Blue 277
+132 153 213	Periwinkle 278
+234  86 188	Dark Rose 281
+168  60 125	Deep Orchid 283
+241 186 186	Dark Peach 285
+241 164 168	Bronze 286
+201  74  73	Dark Coral 289
+191  50  43	Dark Rust 290
+217  39  63	Bay Berry 292
+114  17  39	Med Burgundy 296
+110  23  45	Cabernet 298
+ 75  36  42	Mahongany 300
+246 242 233	Light Silver 302
+226 184 104	Lt Tan 306
+135  65  29	Carmel 308
+212 163  70	Warm Tan 309
+189 124  48	Light Brown 312
+253 219 194	Corel Reef 313
+217  66  82	Brick 318
+177 210 216	Cadet B;ie 319
+175 210 222	Dana Blue 320
+112 185 212	Ozone 322
+ 37 127 148	Dk Ocean Teal 324
+ 41  75  83	Blue Spruce 325
+149 147 140	Pewter 330
+196 187 177	Platium 332
+150 134 110	Earth Tan 335
+129 115  89	Hedge 337
+149 131  51	Olive 340
+ 86 214 201	Lt. Cyan 342
+205 157 161	Dark Salmon 344
+  0  75 190	Ocean 347
+198 200 203	Pearl Grey 349
+204 233 195	Lt Grass Grn 353
+135 219 192	Teal 355
+232 232 155	Celery Core 359
+201 232 221	Sea Spray 362
+143 223 226	Ocean Wind 364
+ 86 201 193	Blue Opal 365
+177 241 242	Sea Mist 366
+ 45 177 176	Perppermint 368
+ 28 101 100	Hunter 369
+183 227 206	Mint Green 370
+ 59 146 101	Dark Green 372
+ 41 130  79	Mallard Green 373
+ 27  95  72	Green Bay 375
+216 183 215	Orchid 376
+233 201 220	Pink 383
+245 174 195	Memphis Belle 384
+232 158 188	Dusty Pink 385
+190  45 108	Rose Jubilee 388
+142  63  99	Intense Maroon 390
+131  49  64	Dark Maroon 394
+152  27  57	Burgundy 396
+157  29  62	Warm Wine 397
+136 119 106	Grey Rod 398
+ 82  57  49	Expresso 399
+227 149 123	Med Dark Ecri 401
+195 120  50	Toast 403
+162 102  53	Fawn Brown 404
+119  76  60	Chocolate 405

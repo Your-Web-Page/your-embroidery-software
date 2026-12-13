@@ -1,5 +1,4 @@
 import { FontPickerDialog } from "./Lettering";
-import { HoopManagerDialog } from "./HoopManager";
 import { RouteDialog } from "./RouteDialog";
 import { KnockdownDialog } from "./KnockdownDialog";
 import { CrossStitchDialog } from "./CrossStitchAssistant";
@@ -21,6 +20,7 @@ import { PrintDialog } from "./PrintDialog";
 import { ExportDialog } from "./ExportDialog";
 import { SettingsDialog } from "./SettingsDialog";
 import { ThreadManager } from "./ThreadManager";
+import { NeedleDialog } from "./NeedleDialog";
 import { ShapeEffectsDialog } from "./ShapeEffects";
 import { FilesDialog } from "./FilesDialog";
 import { CloudDialog } from "./CloudDialog";
@@ -290,10 +290,10 @@ export function Dialogs() {
       return <AiOptimizeDialog onClose={close} />;
     case "fonts":
       return <FontPickerDialog onClose={close} />;
-    case "hoops":
-      return <HoopManagerDialog onClose={close} />;
     case "threads":
       return <ThreadManager onClose={close} />;
+    case "needles":
+      return <NeedleDialog onClose={close} />;
     case "settings":
       return <SettingsDialog onClose={close} />;
     case "production":

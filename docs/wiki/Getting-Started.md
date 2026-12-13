@@ -54,7 +54,7 @@ This guide is built into the app: **Help ▸ Docs** opens it with a search box t
 
 ## 3. Start your own design
 
-Choose **File ▸ New design** (<kbd>Ctrl</kbd>+<kbd>N</kbd>). An empty hoop offers four ways to begin:
+Choose **File ▸ New design** (<kbd>Ctrl</kbd>+<kbd>N</kbd>). The **Machine, hoop & needles** screen comes first: set the machine, its hoop and the colour in each needle, then choose **Start designing**. It opens on the machine and hoop of your last new design, so the next one starts where the last one did. The empty hoop offers four ways to begin:
 
 ![Start a design](images/start.webp)
 
@@ -63,13 +63,13 @@ Choose **File ▸ New design** (<kbd>Ctrl</kbd>+<kbd>N</kbd>). An empty hoop off
 - **Lettering**: click and type. See [Lettering](Lettering.md).
 - **Sample**: the mountain badge again.
 
-You can also just start drawing: on the desktop, use the tools on the left; on a phone, open **Canvas menu ▸ Tools** beside the zoom pill. <kbd>P</kbd> picks a running-stitch pen, <kbd>S</kbd> a satin column, and <kbd>R</kbd> and <kbd>E</kbd> rectangles and ellipses. Once you pick a drawing tool the four choices step aside and leave the hoop blank. [Drawing and stitch types](Drawing-and-Stitch-Types.md) explains each tool.
+You can also just start drawing: on the desktop, use the tools on the left; on a phone, tap the **Tools** button beside the zoom pill. <kbd>P</kbd> picks a running-stitch pen, <kbd>S</kbd> a satin column, and <kbd>R</kbd> and <kbd>E</kbd> rectangles and ellipses. Once you pick a drawing tool the four choices step aside and leave the hoop blank. [Drawing and stitch types](Drawing-and-Stitch-Types.md) explains each tool.
 
 ## 4. Set up the fabric and hoop
 
 The bar under the menus has a **Fabric** picker (Cotton, Denim, Knit / Jersey, Towel / Terry, Cap / Structured and more) and a **Hoop** picker. The fabric sets density, underlay and the starting pull compensation for the whole design; adjust **Pull comp.** under **Design ▸ Fabric & thread**, or calibrate the fabric to measure it for your setup. It also suggests a backing, a topping and a needle under **Design ▸ Fabric & thread**.
 
-The Hoop picker lists frames by brand, including large industrial frames (400 × 400 up to 1200 × 400 mm). For any other frame, type its width and height under **Design ▸ Hoop**, or choose **Fit to the design** to put a custom hoop round the whole design. **Manage hoops…** adds your own hoops and groups to the picker, changes any of them — click a hoop to set its size, its name or its shape (square, rounded square or oval) — and removes the ones you don't use; **Reset to default** brings the bundled frames back. A file larger than the hoop says so when it opens. **Fabric inside** (also **View ▸ Show ▸ Fabric in the hoop**) turns the fabric colour inside the hoop off, leaving only its outline in the vector and stitch views.
+The Hoop picker lists the hoops of the selected machine. Add or remove a machine's hoops with **Hoops…** in **Machine, hoop & needles** — a hoop belongs to its machine, and a machine can have as many as you use. For any other size, type its width and height under **Design ▸ Hoop**, or choose **Fit to the design** to put a custom hoop round the whole design. A file larger than the hoop says so when it opens. **Fabric inside** (also **View ▸ Show ▸ Fabric in the hoop**) turns the fabric colour inside the hoop off, leaving only its outline in the vector and stitch views.
 
 ## 5. Check and export
 

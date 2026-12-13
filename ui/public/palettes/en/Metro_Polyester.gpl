@@ -1,0 +1,151 @@
+GIMP Palette
+Name: Embroidery Nerds: Metro Polyester
+Columns: 4
+# RGB Value	Color Name Number
+  0   0   0	code name
+248 228 142	Pollen 7866-1
+255 235   0	Lemon 7924-2
+243 208  59	Sunflower 7980-3
+225 171   0	Gold Nugget 7724-4
+247 187  47	Banana 7971-5
+245 170   1	Mustard 7624-6
+248 178  13	Canary 7771-7
+244 154   0	Citrus Lima 7955-8
+207 137   0	Medallion 7725-9
+255 109   0	Tangerine 7765-10
+250  89   0	Orange Peel 7678-11
+254  70   0	Bright Orange 7987-12
+250 220 218	Baby Pink 7713-13
+245 174 186	Pink 7816-14
+247 184 203	Ballerina 7815-15
+255 172 166	Blush 7819-16
+246 155 190	Bubblegum 7921-17
+248  81 121	Barbie Pink 7994-18
+245  77 155	Pink Rose 7990-19
+253  38 108	Hot Pink 7910-20
+254 205 173	Skin 7853-21
+255 160 138	Salmon 7820-22
+255 124 145	Rogue 7620-23
+209  97   3	Cooper 7621-24
+227 125 147	Sweet Pea 7917-25
+217  24 131	Fuchsia 7984-26
+218  41  28	Tomato 7878-27
+206  32  41	Crimson Red 7637-28
+184   1  32	Scarlet 7747-29
+164   0  51	Ruby 7986-30
+157  47  33	Lava 7821-31
+163  11  58	Garnet 7781-32
+215 191 223	Evening Mist 7911-33
+160 159 199	Lavender 7630-34
+185 119 207	Orchid 7831-35
+114  16 131	Violet 7880-36
+107  32 125	Grape 7633-37
+ 57   9 131	Raven 7922-38
+199  10 143	Passion 7910-39
+170  23  93	Magenta 7787-40
+158   0 123	Mauve 7710-41
+204 147 141	Pale Redwood 7941-42
+139  42 119	Plum 7788-43
+131  31  67	Burgundy 7835-44
+ 99  22  39	Mulberry 7635-45
+160  14  33	Wine 7638-46
+167  27  62	Sangria 7981-47
+154  35  67	Maroon 7784-48
+124 154 200	Baby Blue 7532-49
+ 39  19  54	Blue Purple 7722-50
+ 51  78 166	Lapis 7642-51
+ 23  62 174	Royal Blue 7842-52
+ 29  13  58	Mystique 7766-53
+ 29  24  65	Blue Sapphire 7767-54
+ 18  53 119	Twilight Blue 7934-55
+  0  42  11	Oxford Blue 7843-56
+ 34  31  74	Indigo 7022-57
+ 22  22  46	Dark Navy Blue 7643-58
+ 49  88 134	Azure 7828-59
+ 76  83 116	Lupine 7671-60
+ 23  56  87	Navy Blue 7776-61
+ 40  40  60	Denim 7964-62
+217 240 230	Arctic 7692-63
+ 47 163 192	Cyan 7594-64
+103 182 251	Sky Blue 7827-65
+ 57 152 181	Cerulean 7895-66
+  1 131 193	Cobalt 7977-67
+  0 160 220	Cool Aqua 7695-68
+  0  52 120	Calypso 7797-69
+ 19  82 138	Electric Blue 75801-70
+179 219 204	Aquamarine 7845-71
+102 193 184	Turquoise 7847-72
+  0 141 151	Aqua Teal 7846-73
+  0 118 142	Dark Turquoise 7991-74
+  1 110 124	Teal 7890-75
+ 13  77  86	Bright Turquoise 79102-76
+214 227   0	Green Grape 7940-77
+150 233 189	Mint 7702-78
+ 85 107  52	Olive 7848-79
+ 69  87  42	Forrest 7769-80
+104 198  66	Lime Green 75620-81
+  0 119  53	Christmas Green 7988-82
+  1  90  41	Kelly Green 700555-83
+158 147   0	Antique 7956-84
+171 141   0	Moss 7759-85
+ 89  79  54	Light Military Green 7569-86
+ 95 104  23	Camo Green 7756-87
+ 50  61   9	Jungle 7795-88
+ 35  43   6	Military Green 7905-89
+  0  88  90	Jade 7879-90
+  0 102  71	Dark Green 7851-91
+  0 109  74	Emerald 7750-92
+  5  73  48	Pine 7902-93
+  0  62  55	Seaweed 7704-94
+  0  84  92	Ocean 7891-95
+  0  58  80	Aegean Blue 7677-96
+247 214 165	Bisque 7723-97
+206 181 140	Khaki 7884-98
+164 144 111	Beige 7885-99
+138 126 112	Latte 7736-100
+201 169 102	Goldilocks 7670-101
+189 155 107	Buckwheat 7673-102
+198 160  12	Honey Mustard 7792-103
+200 148  44	Gold 7791-104
+163  61   5	Penny 7898-105
+155  90  26	Golden Oak 7657-106
+155  90  26	Teddy Bear 7973-107
+238 227 197	Silk 7682-108
+229 219 186	Lace 7738-109
+138 126 112	Casper 7860-110
+151 121  87	Thunder 7728-111
+135  96  40	Hazelnut 7730-112
+105  45  47	Jam 7958-113
+ 62  32  23	Sienna 7945-114
+ 75  39  27	Chocolate 75551-115
+186 187 189	Silver 7811-116
+138 139 139	Grey 7718-117
+187 185 179	Cement 7812-118
+160 159 156	Rhino 7611-119
+114 114 113	Pewter 7572-120
+108  94  93	Cool Grey 7575-121
+ 85  79  79	Graphite 7840-122
+ 64  69  76	Stone 7662-123
+121 121 121	Wolf 7741-124
+ 71  71  71	Dark Grey 7841-125
+ 46  80 117	Steel Blue 7760-126
+ 34  36  48	Rustic 7540-127
+ 68  49  51	Milk Chocolate 7745-128
+ 54  28  29	Coffee Bean 7659-129
+ 42  19  29	Espresso 7836-130
+ 39  24  29	Dark Chocolate 7859-131
+ 32  27  34	Shadow 7739-132
+ 25  27  42	Charcoal 7506-133
+237 237 227	Smoke White 7803-134
+252 252 245	White 7801-135
+225 225 225	Bright White 7805-136
+  0   0   0	Black 7800-137
+235  62 118	Neon Magenta 7597-138
+241  60  75	Neon Pink 7908-139
+232  35  62	Neon Bright Pink 7954-140
+244  75  42	Neon Orange 7946-141
+230 202  54	Neon Yellow 7824-142
+219 177  59	Yolk 7825-143
+229 128   3	Mandarin 7937-144
+200 229   3	Electric Green 7883-145
+ 63 253  68	Neon Green 7950-146

@@ -6,7 +6,7 @@ Click **Export** in the title bar (<kbd>Ctrl</kbd>+<kbd>E</kbd>).
 
 Yes writes the machine format you choose. DST is the default and the one every machine reads; PES, PEC, JEF, EXP, VP3, XXX, U01, TBF and SEW are there for a machine or workflow that prefers its own file. Any supported embroidery file can still be **opened or imported**.
 
-1. **Machine**: choose your machine, and the dialog checks the design against its hoop and limits. The machine's hoop and limits are checked here; the format you choose below is what is written.
+1. **Machine**: the design's machine is shown, with its needles and hoops and a button to **Machine, hoop & needles**. The dialog checks the design against its hoop and limits; the format you choose below is what is written.
 2. **Format**: **DST** — Tajima, the default and the one every machine reads. The list also writes PES, PEC, JEF, EXP, VP3, XXX, U01, TBF and SEW; the note under it says what each does with thread colours.
 3. **Origin — where the needle starts**: whether the design is centred on the needle position (the machine default) or starts from a fixed point. The nine-square picker puts the start on a corner, the middle of a side or the centre of the design — clicking a square switches Origin to **Point** — and X and Y take any other point. The **End point — frame out on stops** section just after it does the same for the spot the needle — and so your machine's laser — sits on at every stop.
 4. **Repeats**: copies side by side or below each other in one file. Each colour sews all copies before the next colour; the dialog warns when copies overlap.
@@ -73,7 +73,7 @@ The **Send to machine** block is always in the Export dialog: the machines Yes f
 - **Android app**: the same, over the phone's Wi-Fi. The phone dials the machine itself, so no bridge and no computer are needed, as long as the phone is on the machine's network.
 - **In the browser**: a web page cannot open a network socket, and a page served from the internet never sees the computers on your network. Start the small bridge on a computer beside the machine with `yes-link serve`, and the page finds it on `http://127.0.0.1:47810`. The bridge does the sending; the page stays where it is. Allow the page's address once if Yes is hosted somewhere: `yes-link serve --allow https://your-yes-site.example`.
 
-Before sending, Yes reads the list the machine holds. If a file with the same name is on it, the dialog says so — *a design named `badge.dst` is already on the machine* — and the new one goes on under an appended name, `badge_2.dst`, then `badge_3.dst`, and so on, with the dialog reporting the name it used. Nothing on the machine is overwritten.
+Before sending, Yes reads the list the machine holds. If a file with the same name is on it, the dialog says so — _a design named `badge.dst` is already on the machine_ — and the new one goes on under an appended name, `badge_2.dst`, then `badge_3.dst`, and so on, with the dialog reporting the name it used. Nothing on the machine is overwritten.
 
 ### What the machine protocol can and cannot do
 

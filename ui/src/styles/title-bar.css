@@ -95,11 +95,43 @@
   background: var(--panel);
 }
 
+/* the machine the design is set to (opens Machine, hoop & needles) */
+.machine-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1-5);
+  max-width: 200px;
+  min-height: var(--control-lg);
+  padding: 0 var(--sp-1-5);
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+.machine-chip:hover {
+  border-color: var(--border);
+  color: var(--text);
+}
+.machine-chip:focus-visible {
+  outline: 2px solid var(--select);
+  outline-offset: -1px;
+}
+.machine-chip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* a narrow desktop window (wider than a tablet, smaller than a wide screen):
    a long design name shortens instead of pushing Export off the edge */
 @media (max-width: 1120px) {
   .titlebar .docname {
     max-width: 150px;
+  }
+  .machine-chip span {
+    display: none;
   }
 }
 

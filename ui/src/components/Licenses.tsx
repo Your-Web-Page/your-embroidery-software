@@ -40,12 +40,11 @@ const thirdParty = () => {
 };
 
 /** Embroidery fonts as licence items; texts load when a row is opened. */
-const fontItems = (ix: EmbroideryIndex): (Item & { fontId: string; download?: string })[] =>
+const fontItems = (ix: EmbroideryIndex): (Item & { fontId: string })[] =>
   ix.fonts.map((f) => ({
     fontId: f.id,
-    download: f.download,
     name: f.name,
-    version: f.download ? "optional download · not included" : "",
+    version: "",
     license: f.license,
     author: f.original ? `Based on ${f.original}` : "",
     url: f.url,
@@ -205,16 +204,7 @@ export function LicensesDialog({ onClose }: { onClose: () => void }) {
                 item={i}
                 texts={data?.texts ?? {}}
                 loadText={
-                  "fontId" in i
-                    ? () =>
-                        embroideryLicense((i as { fontId: string }).fontId).then(
-                          (t) =>
-                            t ||
-                            ((i as { download?: string }).download
-                              ? `Not included with Your Embroidery Software: its licence (${i.license}) doesn't allow redistribution. Download it in Edit ▸ Preferences ▸ Downloads to view the author's licence file here.`
-                              : ""),
-                        )
-                    : undefined
+                  "fontId" in i ? () => embroideryLicense((i as { fontId: string }).fontId).then((t) => t || "") : undefined
                 }
               />
             ))}

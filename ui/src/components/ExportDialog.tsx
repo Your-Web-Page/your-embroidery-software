@@ -10,13 +10,13 @@ import { SendToMachinePanel } from "./SendToMachinePanel";
 import { useEffect, useMemo, useState } from "react";
 import { engine } from "../engine/client";
 import { defaultDesignOptions, objectBounds, objectBoundsCached, unionBoxes } from "../lib/geometry";
-import { cleanFileName, exportChecks, MACHINES, machineById, pickFrame, presetById, type CheckLevel, type OvalReach } from "../lib/machines";
-import { fieldRadius, hoopRadius, inHoop, ovalNorm } from "../lib/materials";
+import { cleanFileName, exportChecks, pickFrame, type CheckLevel, type OvalReach } from "../lib/machines";
+import { fieldRadius, inHoop, ovalNorm } from "../lib/materials";
 import { useStore } from "../store";
 import { FLAG, type ExportOptions, type MachineColorInfo, type PlanData } from "../types";
 import { Btn, Dialog, fmtTime, Num, SelectBox, TextInput } from "./ui";
-import { FrameButtons, MachineOptions } from "./MachineOptions";
 import { cutterOf } from "../lib/cuts";
+import { profileOfSetup, setupOfDesign } from "../lib/needleSetup";
 import { AnchorGrid } from "./AnchorGrid";
 
 export function ExportDialog({ onClose }: { onClose: () => void }) {
@@ -48,10 +48,9 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
       return m;
     };
   }, [plan]);
-  // the design's machine and hoop (Design ▸ Machine): one value, changed here or there
-  const machine = machineById(MACHINES.some((m) => m.id === doc.machine.profile) ? doc.machine.profile! : "doc");
-  const sameHoop = (f: { width: number; height: number; radius?: number; shape?: "rect" | "oval" }) =>
-    doc.hoop.width === f.width && doc.hoop.height === f.height && Math.abs(hoopRadius(doc.hoop) - hoopRadius(f)) < 0.5;
+  // the design's machine and hoop: set in one place, Machine, hoop & needles
+  const setup = setupOfDesign(doc.machine.profile);
+  const machine = profileOfSetup(setup);
   const [name, setName] = useState(doc.name || "design");
   const [format, setFormat] = useState<ExportFormat>(DEFAULT_EXPORT_FORMAT);
   const [formatProblem, setFormatProblem] = useState<string | null>(null);
@@ -166,7 +165,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
         }
       : stats);
   // the chosen frame, else the smallest that fits the design (with its repeats)
-  const frame = machine.frames.find(sameHoop) ?? pickFrame(machine, fileStats, copies === 1 ? reach : undefined) ?? null;
+  const frame = pickFrame(machine, fileStats, copies === 1 ? reach : undefined) ?? null;
   const checks = exportChecks({
     machine,
     frame,
@@ -194,28 +193,6 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
         : errors
           ? "The machine will probably reject this file — review the problems on the right"
           : undefined;
-  /** The design's machine: its preset sets the stitch-out and time values too (as in Design ▸ Machine). */
-  const pickMachine = (id: string) => {
-    const p = presetById(id);
-    // the preset's values over the design's own (lock stitches and the rest
-    // stay); a preset without a cutter clears the old one
-    useStore.getState().commit((d) => ({
-      ...d,
-      machine: p ? { ...d.machine, cutter: undefined, cutOver: undefined, ...p.values, profile: p.id } : { ...d.machine, profile: undefined },
-    }));
-  };
-  /** A frame of the machine as the design's hoop. */
-  const pickHoop = (f: { name: string; width: number; height: number; radius?: number; shape?: "rect" | "oval" }) =>
-    useStore.getState().commit((d) => ({
-      ...d,
-      hoop: {
-        name: `${machine.brand} ${f.name}`.trim(),
-        width: f.width,
-        height: f.height,
-        ...(f.radius != null ? { radius: f.radius } : {}),
-        ...(f.shape ? { shape: f.shape } : {}),
-      },
-    }));
   const doExport = () => {
     onClose();
     void exportStitchFile(opts, fileName, format);
@@ -271,13 +248,25 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
         <div className="xp-side">
           <section className="xp-sec">
             <h4>Machine</h4>
-            <SelectBox value={machine.id} onChange={(e) => pickMachine(e.target.value)} title={`${machine.models} — the design's machine (Design ▸ Machine)`}>
-              <MachineOptions />
-            </SelectBox>
-            <p className="hint xp-models" title={machine.models}>
-              {machine.models}
+            <p>
+              <b>{setup.name}</b> — {setup.needles} needle{setup.needles === 1 ? "" : "s"}
             </p>
-            {machine.frames.length > 0 && <FrameButtons frames={machine.frames} isOn={(f) => sameHoop(f)} onPick={pickHoop} />}
+            <p className="hint xp-models">
+              {setup.hoops.length
+                ? `${setup.hoops.length} hoop${setup.hoops.length === 1 ? "" : "s"}: ${setup.hoops.map((h) => h.name).join(", ")}`
+                : "No hoops yet"}
+              . Set the machine, its hoops and its needles in one place.
+            </p>
+            <Btn
+              size="small"
+              onClick={() => {
+                onClose();
+                useStore.getState().setDialog("needles");
+              }}
+              title="Choose the machine, its hoops and the colour in each needle"
+            >
+              Machine, hoop & needles…
+            </Btn>
           </section>
 
           {hasStitches && (

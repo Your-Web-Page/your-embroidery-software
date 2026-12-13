@@ -1,27 +1,22 @@
-import { ALargeSmall, AlignCenter, AlignJustify, AlignLeft, AlignRight, Check, Download, Search, Type, Unlink } from "lucide-react";
+import { ALargeSmall, AlignCenter, AlignJustify, AlignLeft, AlignRight, Check, Search, Type, Unlink } from "lucide-react";
 import { LetterSpacing, TextArc } from "../icons/stitch";
 import { useEffect, useMemo, useRef, useState } from "react";
 import opentype from "opentype.js";
 import {
-  BUNDLED_OUTLINE,
-  bundledOutline,
   embroideryFonts,
   embroideryIndex,
   fontKind,
   fontLabel,
-  importedFonts,
-  importInkFont,
-  lettersToFont,
+  fontSetList,
   loadFont,
+  setOutlineFonts,
   type EmbroideryFont,
   type FontEntry,
+  type FontSet,
 } from "../lib/fonts";
 import { objectBoundsCached, unionBoxes } from "../lib/geometry";
-import { openFolder } from "../lib/platform";
-import { MACHINE_EXT } from "../lib/actions";
 import { members, sizeForFont, startSize, type TextSpec, type TextStyle } from "../lib/text";
 import { lockedToast, selectedTextGroup, textLocked, updateText } from "../lib/textOps";
-import { onDownloadsChange } from "../lib/downloadStore";
 import { googleFontList } from "../lib/googleFonts";
 import { useStore } from "../store";
 import type { FillParams } from "../types";
@@ -439,6 +434,7 @@ export function TextProperties({ group }: { group: string }) {
             </p>
           </>
         )}
+        {!outline && <FontSection spec={spec} font={emb} />}
         {!outline && emb?.sortable && (
           <Row
             label="Colour order"
@@ -473,7 +469,6 @@ export function TextProperties({ group }: { group: string }) {
         )}
         {spec.style === "fillBorder" && outline && <Row label="Edge colour">{threadPick("borderThread")}</Row>}
       </Section>
-      {!outline && <FontSection group={group} spec={spec} font={emb} />}
       <BatchSection group={group} spec={spec} />
       <Section title="Transform" defaultOpen={false}>
         <TransformPanel objects={groupObjects} />
@@ -617,37 +612,48 @@ function OutlinePreview({ entry, text }: { entry: FontEntry; text: string }) {
   return <canvas ref={ref} style={{ width: 220, height: 46 }} />;
 }
 
-type Tab = "embroidery" | "outline" | "google";
-
 export function FontPickerDialog({ onClose }: { onClose: () => void }) {
   const group = selectedTextGroup();
   const spec = useTextSpec(group);
   const current = spec?.font;
   const sample = (spec?.content.split("\n")[0] || "Yes").slice(0, 16);
-  const [tab, setTab] = useState<Tab>(current && fontKind(current) === "embroidery" ? "embroidery" : "outline");
+  const [tab, setTab] = useState("");
   const [query, setQuery] = useState("");
-  const [library, setLibrary] = useState<FontEntry[]>([]);
-  // the app's own font folder: bundled, and the fonts copied from this computer
-  const [bundled, setBundled] = useState<FontEntry[]>(BUNDLED_OUTLINE);
-  const [imported, setImported] = useState<FontEntry[]>([]);
-  const [google, setGoogle] = useState<FontEntry[] | null>(null);
   const [tag, setTag] = useState<string | null>(null);
+  // one tab per font folder in the app (public/fonts/sets.json): Windows,
+  // Google, Ink/Stitch, Custom, and any folder added there later
+  const [sets, setSets] = useState<{ set: FontSet; fonts: FontEntry[] }[] | null>(null);
   useEffect(() => {
-    importedFonts().then(setImported);
-    bundledOutline().then(setBundled);
-    // the Google catalogue is loaded with the dialog, so its list is ready
-    googleFontList()
-      .then(setGoogle)
-      .catch(() => setGoogle([]));
-    const load = () =>
-      embroideryFonts()
-        .then(setLibrary)
-        .catch(() => {});
-    load();
-    return onDownloadsChange(load);
+    let live = true;
+    void (async () => {
+      const out: { set: FontSet; fonts: FontEntry[] }[] = [];
+      for (const set of await fontSetList()) {
+        const fonts =
+          set.kind === "google"
+            ? await googleFontList().catch(() => [])
+            : set.kind === "embroidery"
+              ? await embroideryFonts().catch(() => [])
+              : await setOutlineFonts(set);
+        out.push({ set, fonts });
+      }
+      if (live) setSets(out);
+    })();
+    return () => {
+      live = false;
+    };
   }, []);
+  // open on the folder of the font the lettering uses now, else the first
+  useEffect(() => {
+    if (!sets?.length || tab) return;
+    const hit = current ? sets.find((s) => s.fonts.some((f) => f.key === current)) : undefined;
+    setTab((hit ?? sets[0]).set.id);
+  }, [sets, current, tab]);
+  const active = sets?.find((s) => s.set.id === tab) ?? sets?.[0] ?? null;
+  const library = useMemo(() => active?.fonts ?? [], [active]);
+  const embroidery = active?.set.kind === "embroidery";
   // the most common keywords as quick filters
   const tags = useMemo(() => {
+    if (!embroidery) return [];
     const n = new Map<string, number>();
     for (const f of library) for (const k of f.keywords ?? []) n.set(k, (n.get(k) ?? 0) + 1);
     return [...n.entries()]
@@ -655,12 +661,10 @@ export function FontPickerDialog({ onClose }: { onClose: () => void }) {
       .sort((x, y) => y[1] - x[1])
       .slice(0, 18)
       .map(([k]) => k);
-  }, [library]);
+  }, [library, embroidery]);
   const list = useMemo(() => {
-    // installed embroidery fonts (imported, copies, made from letters) first among the embroidery fonts
-    const installed = imported.filter((f) => f.kind === "embroidery");
-    let all = tab === "embroidery" ? [...installed, ...library] : tab === "outline" ? bundled : (google ?? []);
-    if (tab === "embroidery" && tag) all = all.filter((f) => f.keywords?.includes(tag));
+    let all = library;
+    if (embroidery && tag) all = all.filter((f) => f.keywords?.includes(tag));
     const q = query.trim().toLowerCase();
     return q
       ? all.filter(
@@ -671,16 +675,9 @@ export function FontPickerDialog({ onClose }: { onClose: () => void }) {
             f.original?.toLowerCase().includes(q),
         )
       : all;
-  }, [tab, bundled, library, imported, google, query, tag]);
+  }, [library, embroidery, query, tag]);
 
   const choose = async (key: string) => {
-    const entry = library.find((f) => f.key === key);
-    if (entry?.download && !entry.installed) {
-      // not included: its licence is accepted and the font downloaded in Preferences
-      onClose();
-      useStore.getState().openSettings("downloads");
-      return;
-    }
     if (group) {
       useStore.getState().toast(`Loading ${fontLabel(key)}…`);
       // Ink/Stitch keeps the scale, within the new font's range
@@ -701,33 +698,6 @@ export function FontPickerDialog({ onClose }: { onClose: () => void }) {
     }
     onClose();
   };
-  const importInk = async () => {
-    const files = await openFolder();
-    if (!files) return;
-    try {
-      const key = await importInkFont(files);
-      setImported(await importedFonts());
-      setTab("embroidery");
-      await choose(key);
-    } catch (e) {
-      useStore.getState().toast(`Not an Ink/Stitch font: ${(e as Error).message}`, "error");
-    }
-  };
-  const fromLetters = async () => {
-    const files = await openFolder([...MACHINE_EXT, "svg"]);
-    if (!files) return;
-    const s = useStore.getState();
-    s.toast("Building a font from the letter files…");
-    try {
-      const { key, letters } = await lettersToFont(files);
-      setImported(await importedFonts());
-      setTab("embroidery");
-      await choose(key);
-      useStore.getState().toast(`${fontLabel(key)}: ${letters} letters — fine-tune spacing and kerning in Lettering ▸ Font ▸ Edit font info`, "success");
-    } catch (e) {
-      s.toast(`Letters to font: ${(e as Error).message}`, "error");
-    }
-  };
   return (
     <Dialog
       live
@@ -736,15 +706,7 @@ export function FontPickerDialog({ onClose }: { onClose: () => void }) {
       onClose={onClose}
       footer={
         <>
-          <Btn onClick={importInk} title="Import an Ink/Stitch embroidery font folder containing its font metadata and letter stitch files">
-            Import Ink/Stitch font…
-          </Btn>
-          <Btn
-            onClick={fromLetters}
-            title="Build an embroidery font from a folder of single-letter stitch files (PES, DST, JEF… or SVG) named with the letter at the end, such as Font_A.pes, Font_B.pes"
-          >
-            Letters to font…
-          </Btn>
+          <span className="hint">Every font is in the app's own fonts folder.</span>
           <div className="spacer" />
           <Btn onClick={onClose}>Close</Btn>
         </>
@@ -752,19 +714,18 @@ export function FontPickerDialog({ onClose }: { onClose: () => void }) {
     >
       <div className="font-tabs">
         <div className="seg">
-          <button className={tab === "embroidery" ? "on" : ""} onClick={() => setTab("embroidery")}>
-            Embroidery fonts ({library.length})
-          </button>
-          <button className={tab === "outline" ? "on" : ""} onClick={() => setTab("outline")}>
-            Outline fonts ({bundled.length})
-          </button>
-          <button
-            className={tab === "google" ? "on" : ""}
-            onClick={() => setTab("google")}
-            title="The Google Fonts collection — every family is in the app's fonts folder and stitches as an outline font"
-          >
-            Google fonts{google ? ` (${google.length})` : ""}
-          </button>
+          {sets === null && <button className="on">Loading fonts…</button>}
+          {sets?.map(({ set, fonts }) => (
+            <button
+              key={set.id}
+              className={active?.set.id === set.id ? "on" : ""}
+              onClick={() => setTab(set.id)}
+              title={`The fonts in ${set.base}`}
+            >
+              {set.name}
+              {fonts.length ? ` (${fonts.length})` : ""}
+            </button>
+          ))}
         </div>
         <label className="ctx-field" style={{ flex: 1 }}>
           <Search size={13} />
@@ -772,14 +733,13 @@ export function FontPickerDialog({ onClose }: { onClose: () => void }) {
         </label>
       </div>
       <p className="hint" style={{ padding: "6px 2px" }}>
-        {tab === "embroidery" &&
-          "Hand-digitized embroidery fonts with built-in satin columns and underlay — cleanest stitch quality within their designed size range. Each font carries its own licence (Help ▸ Licences); click an optional download to fetch it in Preferences ▸ Downloads."}
-        {tab === "outline" &&
-          "Vector fonts stitched automatically as fill, satin edge, fill + edge or outline — scales freely to any size, though embroidery fonts usually sew cleaner at small sizes. These come from the app's own fonts folder, so they are always here."}
-        {tab === "google" &&
-          "The Google Fonts collection, each family shown in its own lettering, stitched as an outline font. Every family is in the app's fonts folder, so it needs no download. Each comes with a free licence (SIL Open Font License or Apache 2.0)."}
+        {embroidery
+          ? "Hand-digitized embroidery fonts with built-in satin columns and underlay — cleanest stitch quality within their designed size range. Each font carries its own licence (Help ▸ Licences)."
+          : active?.set.kind === "google"
+            ? "The Google Fonts collection, each family shown in its own lettering, stitched as an outline font. Every family is in the app's fonts folder. Each comes with a free licence (SIL Open Font License or Apache 2.0)."
+            : "Vector fonts stitched automatically as fill, satin edge, fill + edge or outline — they scale freely to any size, though embroidery fonts usually sew cleaner at small sizes. These come from the app's own fonts folder, so they are always here."}
       </p>
-      {tab === "embroidery" && tags.length > 0 && (
+      {embroidery && tags.length > 0 && (
         <div className="font-tags">
           {tags.map((t) => (
             <button key={t} className={`chip sm ${tag === t ? "on" : ""}`} onClick={() => setTag(tag === t ? null : t)}>
@@ -792,24 +752,15 @@ export function FontPickerDialog({ onClose }: { onClose: () => void }) {
         {list.map((f) => (
           <button
             key={f.key}
-            className={`font-card ${f.key === current ? "on" : ""} ${f.download && !f.installed ? "to-download" : ""}`}
+            className={`font-card ${f.key === current ? "on" : ""}`}
             onClick={() => choose(f.key)}
-            title={
-              f.download && !f.installed
-                ? `Optional download (${f.license}) — download in Preferences ▸ Downloads`
-                : [f.description, f.original && `Based on ${f.original}`, f.license].filter(Boolean).join("\n") || f.name
-            }
+            title={[f.description, f.original && `Based on ${f.original}`, f.license].filter(Boolean).join("\n") || f.name}
           >
             <div className="font-preview">
-              {f.download && !f.installed ? (
-                <span className="font-dl">
-                  <Download size={16} />
-                  Optional download
-                </span>
-              ) : f.kind === "embroidery" && f.preview ? (
+              {f.kind === "embroidery" && f.preview ? (
                 <img src={f.preview} alt="" loading="lazy" />
               ) : f.kind === "embroidery" ? (
-                <span style={{ fontSize: "var(--fs-md)", color: "var(--muted)" }}>Installed font</span>
+                <span style={{ fontSize: "var(--fs-md)", color: "var(--muted)" }}>Embroidery font</span>
               ) : (
                 <OutlinePreview entry={f} text={sample} />
               )}
@@ -835,13 +786,11 @@ export function FontPickerDialog({ onClose }: { onClose: () => void }) {
         ))}
         {!list.length && (
           <p className="hint">
-            {tab === "google" && google === null
-              ? "Loading the Google Fonts catalogue…"
-              : tab === "google"
-                ? "No Google font matches your search — try another name."
-                : query || tag
-                  ? "No fonts match your filter — try another search term or clear the selected tag."
-                  : "No fonts here yet — put a .ttf or .otf file in ui/public/fonts/custom and add it to that folder's index.json."}
+            {sets === null
+              ? "Loading the app's fonts…"
+              : query || tag
+                ? "No fonts match your filter — try another search term or clear the selected tag."
+                : `No fonts in this folder yet — put a .ttf or .otf file in ui/public${active?.set.base ?? "/fonts"} and add it to that folder's index.json.`}
           </p>
         )}
       </div>

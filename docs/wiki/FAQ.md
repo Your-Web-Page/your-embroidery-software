@@ -67,7 +67,7 @@ On the desktop, press <kbd>Ctrl</kbd>+<kbd>K</kbd> and type. On a phone, open **
 They do the same things. A few features depend on the browser: **Video** needs one that can record (MediaRecorder). The desktop app uses your system's file dialogs, saves straight back to your file, and opens designs and pictures you double-click or open with Yes.
 
 **Is there a phone or tablet version?**
-Yes. At 860 px wide or narrower, the editor uses its touch shell: the canvas fills the screen, the tools and view modes are in the **Canvas menu** beside the zoom pill, and the panels open from the task bar. Tauri can also build Android and iOS apps, which are still experimental.
+Yes. At 860 px wide or narrower, the editor uses its touch shell: the canvas fills the screen, the tools are on the **Tools** button beside the zoom pill, the view modes are in the **Canvas menu** beside it, and the panels open from the task bar. Tauri can also build Android and iOS apps, which are still experimental.
 
 **I found a bug or have an idea.**
 Please open an issue on GitHub, with the design file if you can.

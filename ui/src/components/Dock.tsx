@@ -17,10 +17,8 @@ import { setObjectsThread } from "../lib/textSettle";
 import { defaultDesignOptions, nodeCount } from "../lib/geometry";
 import { useStore } from "../store";
 import type { DesignObject, DesignOptions } from "../types";
-import { HoopOptions } from "./Bars";
 import { HoopShapeRow, MaterialSection } from "./MaterialPanel";
-import { hoopIndex, hoopOf } from "../lib/hoops";
-import { useHoopList } from "../lib/useHoops";
+import { hoopCopy, sameHoop, setupOfDesign, useMachineSetups } from "../lib/needleSetup";
 import { fitHoopToDesign } from "../lib/actions";
 import { Num, PatternInput, Row, Section, Toggle, SelectBox, Btn } from "./ui";
 import { formatPattern, parsePattern } from "../lib/patterns";
@@ -44,21 +42,28 @@ export function ScenePanel() {
   const doc = useStore((s) => s.doc);
   const commit = useStore((s) => s.commit);
   const fabricAll = useStore((s) => s.fabricAll);
-  const hoops = useHoopList();
+  useMachineSetups();
+  const setup = setupOfDesign(doc.machine.profile);
+  const hoops = setup.hoops;
+  const hoopIdx = hoops.findIndex((h) => sameHoop(h, doc.hoop));
   return (
     <div className="props">
       <Section title="Hoop">
         <Row label="Preset" title="Choose a standard embroidery hoop size, or enter custom dimensions below">
           <SelectBox
             style={{ width: "100%" }}
-            value={hoopIndex(doc.hoop)}
+            value={hoopIdx}
             onChange={(e) => {
               const h = hoops[+e.target.value];
-              if (h) commit((d) => ({ ...d, hoop: hoopOf(h) }));
+              if (h) commit((d) => ({ ...d, hoop: hoopCopy(h) }));
             }}
           >
             <option value={-1}>Custom</option>
-            <HoopOptions hoops={hoops} />
+            {hoops.map((h, i) => (
+              <option key={i} value={i}>
+                {h.name}
+              </option>
+            ))}
           </SelectBox>
         </Row>
         <div className="grid2">
@@ -100,10 +105,10 @@ export function ScenePanel() {
             <Btn
               variant="subtle"
               size="small"
-              title="Add your own hoops and groups to the picker, remove the ones you don't use, or reset to the bundled ones"
-              onClick={() => useStore.getState().setDialog("hoops")}
+              title="Change the machine, add or remove its hoops, and set the thread in each needle"
+              onClick={() => useStore.getState().setDialog("needles")}
             >
-              Manage hoops…
+              Machine, hoop & needles…
             </Btn>
           </div>
         </Row>

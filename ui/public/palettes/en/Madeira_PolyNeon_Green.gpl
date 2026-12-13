@@ -1,0 +1,524 @@
+GIMP Palette
+Name: Embroidery Nerds: Madeira PolyNeon Green
+Columns: 4
+# RGB Value	Color Name Number
+255 241  58	Daffodil 6623
+255 222   0	Lemon Tart 6924
+255 253 212	Moonbeam 6661
+255 207   0	Sunflower 6980
+255 192   0	Saffron 6971
+245 170  12	Egg Yolk 6624
+210 148   6	Military Gold 6772
+248 156   4	Pumpkin Chiffon 6951
+251 148   0	Citrus Burst 6955
+241 104   0	Orange Peel 6965
+228 108   0	Tiger 6765
+255 206 173	Peach Bloosom 6882
+231  82  18	Pumpkin 6678
+215  55   6	Paprika 6987
+185  44  23	Tomato Red 6878
+172  33  28	Cinnamon Candy 6637
+153  27  31	Christmas Red 6839
+253 176 152	Pleasant Peach 6817
+253 119  78	Melon Burst 6952
+114  33  42	Carmine 6981
+ 94  30  40	Merlot 6784
+255 185 203	Rustic Pink 6816
+255 203 225	Baby Pink 6815
+168  40  83	Orchid 6984
+248 156 197	Bubble Gum Pink 6921
+211  87 145	Pink Rose 6990
+ 95  40  57	Burgundy 6635
+195  60 149	Shocking Pink 6709
+138  41 107	Magenta 6710
+ 76  30  89	Purple Passion 6633
+107  53 128	Deep Lilac 6880
+161 144 186	Lavender 6711
+ 94  76 150	Majestic Purple 6832
+ 67  43 118	Regal Purple 6922
+ 54  45 119	Royal Purple 6722
+ 28  49 110	Ultramarine 6767
+ 28  43  76	Pea Coat 6966
+ 42  68 135	Hanukkah Blue 6676
+ 44  84 150	Lapis 6642
+ 18  80 157	True Blue 6842
+ 23  63 116	Persian Blue 6843
+ 24  44  72	Dark Denim 6967
+ 31  38  49	Indigo 6844
+ 28  40  51	Navy 6643
+ 33  42  51	Dark Slate Blue 6574
+ 24  53  86	Blue Ink 6742
+  1  86 152	Royal Blue 6934
+ 36 100 167	Blue Bird 6829
+ 60 120 183	Blue Jay 6733
+130 183 233	Nordic Blue 6675
+171 209 241	Powder Blue 6953
+ 17 152 202	Blue Macaw 6593
+  0 128 180	Peacock Blue 6977
+  0 101 156	Calypso Blue 6797
+ 75 183 217	Sky Blue 6893
+  2 141 173	Teal Blue 6895
+  0 140 141	Dark Teal 6846
+121 206 194	Light Mint 6645
+  0 112  96	Oregon Green 6879
+178 235 111	Margarita Lime 6748
+108 153  72	Lime Green 6848
+ 72 157  32	Spring Green 6701
+ 22 137  58	Kelly Green 6988
+  0 111  68	Cadmium Green 6851
+  0 126  59	Celtic Green 6651
+ 31  59  40	Hunter Green 6902
+ 42  79  50	Emerald Ink 6970
+206 211  63	Key Lime 6940
+112 150  22	Granny Smith 6649
+193 169 111	Wheat 6684
+ 54  48  46	Dark Chocolate 6859
+ 96  67  54	Sienna 6945
+120  83  54	Golden Oak 6657
+ 66  46  37	Coffee Bean 6659
+187 176 157	Doe Skin 6938
+150 131 105	Bark 6728
+201 178 140	Burly Wood 6884
+255 249 226	Ivory 6949
+ 57  58  57	Charcoal 6739
+114 117 114	Gun Metal 6741
+171 175 169	Cement 6812
+181 187 185	Gray Haze 6810
+206 192 156	Champagne 6738
+212 201 178	Tusk 6682
+238 235 210	Coconut Cream 6822
+214 173  92	Vegas Gold 6670
+169 142  83	Khaki 6673
+155 115  41	Toasted Almond 6672
+169 122  51	Brass 6791
+185 196 196	Sterling Silver 6687
+ 85  92  93	Lead 6640
+103 112 111	Battleship 6615
+133 141 143	Polished Pewter 6918
+153 165 173	Overcast Gray 6718
+165 178 190	Smoke 6611
+ 62  75  80	Pewter 6841
+ 34  43  45	Obsidian 6641
+ 96 110 113	Iron Grey 6575
+171 182 184	Chrome 6811
+ 42  49  52	Ebony 6589
+ 32  36  36	Emerald Black 6800
+214 223 255	Fluorescent White 6805
+227 233 255	Super White 6801
+239 244 255	Snow White 6802
+253 254 240	Cream White 6803
+244 255   0	Fluorescent Yellow Green 6823
+126 224  32	Fluorescent Green 6950
+255  93   0	Fluorescent Orange 6946
+ 32  36  36	Navy Black 1500
+115 123 130	Zipper 1502
+167 173 178	Polished Silver 1505
+ 52  66  78	Deep Steel Blue 1506
+ 36  47  56	Pea Coat Lining 1507
+229 148 170	Cherry Pie 1508
+182  37  62	Rhubarb 1509
+207 112  58	Autumn Orange 1521
+119 118 192	Lavender Blue 1522
+248 223 153	French Vanilla 1526
+196 156 110	Teddy Bear 1527
+ 70 151 210	Serene Sky 1528
+195 192 210	Orchid Mist 1529
+ 84 129 181	Delphinium 1531
+120 170 229	Little Boy Blue 1532
+157 145 123	Tarnished Taupe 1535
+169 141  95	Tiramisu 1538
+ 92  91  86	Stone 1539
+ 61  66  66	Cobblestone 1540
+229 232 113	Chartreuse 1541
+105 146 189	Blue Heather 1542
+ 81  96 110	Chimney Smoke 1544
+214 240 233	Winter Mint 1545
+255 159 196	Pink Plush 1548
+252 191 220	Pink Sorbet 1549
+188 212 240	Light Periwinkle 1550
+178 171  99	Golden Green 1552
+ 62  62  95	Galaxy Blue 1553
+236 215 206	Dogwood 1554
+ 30  37  56	Carbon Paper 1555
+204 161 120	Taste of Honey 1556
+ 57  50  39	Mud Facial 1557
+ 53  41  36	French Roast 1558
+ 54  48  42	Mud Pie 1559
+ 42  39  34	Espresso 1560
+249 231 159	Cornmeal 1561
+151 188 217	Blue Hydrangea 1562
+198 227 243	Icy Blue 1563
+ 65  74  79	Dark Pewter 1564
+ 97  60  28	Irish Coffee 1565
+ 23  56 127	Brilliant Blue 1566
+ 87  33  39	Pickled Beet 1567
+143 141 105	Granite Green 1568
+ 99 103  74	Hemlock 1569
+145 148 152	Winter Gray 1572
+167 152 133	Vintage Lace 1573
+ 33  42  51	Dark Slate Blue 1574
+ 96 110 113	Iron Gray 1575
+  0 149 180	Dark Blue Turquoise 1577
+120 162 146	Faded Jade 1578
+  9 111  80	Jungle Green 1580
+228 224 203	White Linen 1582
+206  78 126	Deep Pink 1584
+213  57  44	Salsa 1588
+ 42  49  52	Ebony 1589
+209 237 237	Misty Mint 1592
+ 17 152 202	Blue Macaw 1593
+ 84 195 215	Cool Aqua 1594
+255  60 120	Fluorescent Pink 1595
+228  45 115	Fluorescent Pink 1596
+255  94 150	Fluorescent Pink 1597
+255  85   0	Fluorescent Orange 1598
+146 255  49	Fluorescent Green 1599
+196 208 210	Silver 1610
+165 178 190	Smoke 1611
+147 169 188	Steel 1612
+143 159 160	Gull Gray 1613
+ 85  93  92	Twister 1614
+103 112 111	Battleship 1615
+217 109 104	Conch Shell 1616
+ 74  72  85	Slate Purple 1617
+103 111 123	Gun Powder 1618
+ 87  92 101	Granite 1619
+254 145 154	Light Salmon 1620
+184  82  28	Rust 1621
+252 242 197	Parchment 1622
+255 241  58	Daffodil 1623
+245 170  12	Egg Yolk 1624
+194 127  17	Butterscotch 1625
+255 213 120	Peaches 'n' Cream 1626
+109 107 131	Dusty Lilac 1627
+120 166 198	Worn Denim 1628
+203 211 240	Ice 1629
+151 151 201	Lavendula 1630
+132  96 162	Velvet Violet 1631
+ 43  38  60	Blackberry Purple 1632
+ 76  30  89	Purple Passion 1633
+ 47  41  82	Grape Jelly 1634
+ 95  40  57	Burgundy 1635
+172  33  28	Cinnamon Candy 1637
+120  36  35	Barn Red 1638
+157  53  48	Cinnabar 1639
+ 85  92  93	Lead 1640
+ 34  43  45	Obsidian 1641
+ 44  84 150	Lapis 1642
+ 28  40  51	Navy 1643
+121 206 194	Light Mint 1645
+144 194 161	Mantis 1647
+135 157  90	Celery 1648
+112 150  22	Granny Smith 1649
+ 48 110  37	Fresh Pine 1650
+  0 126  59	Celtic Green 1651
+ 56 112 111	Mermaid 1652
+249 199 173	Light Coral 1653
+ 86  70  63	Cocoa 1654
+191 158 134	Fawn 1656
+120  83  54	Golden Oak 1657
+111  62  42	Mocha 1658
+ 66  46  37	Coffee Bean 1659
+178 170 166	Sand Castle 1660
+255 253 212	Moonbeam 1661
+130 126 110	Slate 1662
+ 95  90  74	Clove 1663
+ 75  78  71	Graphite 1664
+ 54  59  51	Coal 1665
+255 245 184	Cornsilk 1666
+ 90 109  94	Silver Sage 1668
+ 49  63  51	Rosemary 1669
+214 173  92	Vegas Gold 1670
+ 81 126 165	Country Kitchen Blue 1671
+155 115  41	Toasted Almond 1672
+169 142  83	Khaki 1673
+150 197 239	Light Denim 1674
+130 183 233	Nordic Blue 1675
+ 42  68 135	Hanukkuh Blue 1676
+  9  60  63	Mallard Teal 1677
+231  82  18	Pumpkin 1678
+ 75  50  80	Purple Heart 1680
+172  45  68	Azalea 1681
+212 201 178	Tusk 1682
+255 201  56	Lemon Drop 1683
+193 169 111	Wheat 1684
+  0 142 138	Tree Frog 1685
+220 225 225	Mist 1686
+185 196 196	Sterling Silver 1687
+ 96 100  96	Shark 1689
+ 20  64  62	Deep Sea 1690
+162 207 206	Limestone 1692
+ 26 159 178	Caribbean Blue 1694
+  0 129 161	Cyan 1695
+ 72 157  32	Spring Green 1701
+121 203 137	Spearmint 1702
+ 15  78  50	Fir 1703
+ 21  56  45	Evergreen 1704
+ 41  51  38	Fresh Oregono 1705
+137 129  56	Guacamole 1706
+185  65  72	Honeysuckle 1707
+195  60 149	Shocking Pink 1709
+138  41 107	Magenta 1710
+161 144 186	Lavender 1711
+162 118 169	Lilac 1712
+254 221 222	Peach Blush 1713
+153 165 173	Overcast Gray 1718
+ 88  50  85	Chokecherry 1719
+ 81  42  75	Plum 1720
+231  95 142	Flamingo Pink 1721
+ 54  45 119	Royal Purple 1722
+255 221 165	Flan 1723
+220 173  30	Gold Nugget 1724
+204 143  46	Liquid Gold 1725
+171 123  75	Light Brown Sugar 1726
+247 224 104	Baby Chick 1727
+150 131 105	Bark 1728
+144 118  99	Buckskin 1729
+109  84  42	Cumin 1730
+151 124 147	Purple Pearl 1731
+ 60 120 183	Blue Jay 1733
+211  46  47	Electric Red 1734
+253 222  80	Lemonade 1735
+136 130 116	Dark Taupe 1736
+206 192 156	Champagne 1738
+ 57  58  57	Charcoal 1739
+108 111 115	Weimaraner 1740
+114 117 114	Gun Metal 1741
+ 24  53  86	Blue Ink 1742
+ 32  41  77	Oxford Blue 1743
+ 82  71  57	Siamese Cat 1744
+110  89  76	Toasted Marshmallow 1745
+ 45 161 156	Teal Green 1746
+147  28  35	Candy Apple Red 1747
+178 235 111	Margarita Lime 1748
+ 59 157  55	Green Thumb 1749
+  0 108  69	Christmas Green 1750
+  0 119  66	Emerald Isle 1751
+254 177 128	Cantalope 1752
+185 109  58	Penny 1753
+214  60  62	Raspberry Punch 1754
+252 153  53	Marmalade 1755
+ 76  78  29	Pea Green 1756
+ 87  74  35	Dark Olive 1757
+ 85  59  34	Grizzly Bear 1758
+132 112  37	Medium Camo Green 1759
+ 66 104 121	Antique Blue 1760
+137 170 188	Dolphin 1761
+ 24  75  98	Deep Ocean 1762
+213 118  12	Copper 1763
+ 32  59  82	Denim 1764
+228 108   0	Tiger 1765
+ 41  50 125	Sailor Blue 1766
+ 28  49 110	Ultramarine 1767
+170 190 123	Bamboo Green 1768
+ 82 109  30	Clover 1769
+ 65 107  49	Light Emerald Green 1770
+222 164  41	Whipped Butterscotch 1771
+210 148   6	Military Gold 1772
+154  88  25	Autumn Gold 1773
+ 62 116 154	Dark Federal Blue 1775
+ 29  68  97	Independence Blue 1776
+240 134 117	Bright Peach 1777
+220  84  34	Carrot 1778
+183  76  60	Sweet Potato 1779
+  0 102  80	Rain Forest 1780
+131  27  42	Radish 1781
+107  39  51	Mulberry 1782
+115  35  75	Dark Raspberry 1783
+ 94  30  40	Merlot 1784
+ 86  34  53	Bordeaux 1785
+162  39  68	Hibiscus 1786
+162  43  95	Fuchsia 1787
+103  40  96	Dark Magenta 1788
+ 82  50  74	Plum Drop 1789
+115 103  33	Dill Pickle 1790
+169 122  51	Brass 1791
+165 125  28	Old Gold 1792
+106  89  33	Bullfrog 1793
+ 71  69  35	Field Gear 1794
+ 59  62  41	Dark Camo Green 1795
+ 83  81  34	Aged Moss 1796
+  0 101 156	Calypso Blue 1797
+ 42  48  36	Bass Green 1798
+  0 183 168	Green Turquoise 1799
+ 32  36  36	Emerald Black 1800
+227 233 255	Super White 1801
+239 244 255	Snow White 1802
+253 254 240	Cream White 1803
+252 255 253	Natural White 1804
+214 223 255	Fluorescent White 1805
+180 162  69	Brushed Bronze 1809
+181 187 185	Gray Haze 1810
+171 182 184	Chrome 1811
+171 175 169	Cement 1812
+255 203 225	Baby Pink 1815
+255 185 203	Rustic Pink 1816
+253 176 152	Pleasant Peach 1817
+236 203 198	Powder Pink 1818
+255 168 161	Blush Pink 1819
+249 150 124	Peach Tea 1820
+155  51  32	Terra Cotta 1821
+238 235 210	Coconut Cream 1822
+244 255   0	Fluorescent Yellow Green 1823
+255 212   0	Fluorescent Yellow Orange 1824
+255 194   0	Summer Sun 1825
+255 185  93	Peach Pie 1826
+ 97 193 232	Swimming Pool 1827
+ 61 132 175	Work Shirt 1828
+ 36 100 167	Blue Bird 1829
+108 142 205	China Blue 1830
+151 100 163	Purple Pansy 1831
+ 94  76 150	Majestic Purple 1832
+105  37 110	Heliotrope 1833
+145 120 166	Amethyst 1834
+114  36  56	Cranberry 1835
+ 58  42  39	Cappuccino 1836
+255  59   0	Fluorescent Red Orange 1837
+158  30  31	Brick Red 1838
+153  27  31	Christmas Red 1839
+105 118 130	Cadet Gray 1840
+ 62  75  80	Pewter 1841
+ 18  80 157	True Blue 1842
+ 23  63 116	Persian Blue 1843
+ 31  38  49	Indigo 1844
+115 203 160	Mint 1845
+  0 140 141	Dark Teal 1846
+ 68 170 143	Sea Foam Green 1847
+108 153  72	Lime Green 1848
+ 31 110  90	Tropical Teal 1849
+ 97 204  57	Fluorescent Green 1850
+  0 111  68	Cadmium Green 1851
+ 45 115 142	Cobalt 1852
+249 202 158	Light Apricot 1853
+151 127 121	Rain Barrel 1854
+175 147 104	Coffee with Cream 1855
+144  75  38	Burnt Orange 1856
+118  70  34	Chocolate Lab 1857
+ 89  47  34	Chestnut 1858
+ 54  48  46	Dark Chocolate 1859
+166 164 148	Pussy Willow 1860
+251 221 118	Palomino 1861
+142 142 127	Rhino 1862
+226 222 182	Chamois 1863
+255 241 140	Buff 1866
+211 255  61	Fluorescent Green 1867
+  0 147 106	Bottle Green 1868
+214 130  30	Pumkin Spice 1869
+237 167  93	Orange Sorbet 1870
+126 179 215	Porcelain Blue 1871
+ 80  69  50	Brunette 1872
+150 187 235	Baby Blue 1874
+185  44  23	Tomato Red 1878
+  0 112  96	Oregon Green 1879
+107  53 128	Deep Lilac 1880
+255 206 173	Peach Blossom 1882
+255 230   0	Fluorescent Yellow 1883
+201 178 140	Burly Wood 1884
+155 126  90	Camel 1885
+198 195 196	Light Steel 1886
+ 55  36  44	Mince Pie 1887
+ 23 156 161	Deep Sky Blue 1888
+  0 115 119	Midnight Green 1890
+  2  77  86	Teal Velvet 1891
+126 210 217	Robin's Egg 1892
+ 75 183 217	Sky Blue 1893
+  2 141 173	Teal Blue 1895
+  0 105 129	Liberty 1896
+138  67  38	Auburn 1898
+127  50  31	Henna 1899
+158 191 154	Celadon 1900
+ 92 171  21	Fluorescent Green 1901
+ 31  59  40	Hunter Green 1902
+ 48  76  63	Spruce Green 1903
+ 56  78  58	Dark Sage 1904
+ 47  63  39	Moss Green 1905
+ 83  72  46	Antique Bronze 1906
+255  49  71	Fluorescent Pink 1907
+255  47  67	Fluorescent Pink 1908
+255  93 131	Electric Pink 1909
+198  32  72	Electric Magenta 1910
+205 183 220	Evening Mist 1911
+255 187 192	Bermuda Sand 1915
+199 115 133	Dusty Rose 1917
+133 141 143	Polished Pewter 1918
+149  76  92	English Rose 1919
+209 204 136	Light Khaki 1920
+248 156 197	Bubble Gum Pink 1921
+ 67  43 118	Regal Purple 1922
+255 158  34	Apricot 1923
+255 222   0	Lemon Tart 1924
+255 180   0	Fluorescent Yellow Orange 1925
+170 134 101	Dark Champagne 1926
+217 178 138	Shiny Penny 1927
+127 114  93	Natural Suede 1928
+ 93  85  73	Brown Hare 1929
+ 65  74 149	Bahamas Blue 1930
+ 45  44  44	Bittersweet Chocolate 1931
+137 207 240	Summer Sky 1932
+119 130 185	Lavender Lilac 1933
+  1  86 152	Royal Blue 1934
+222 255   0	Fluorescent Yellow Green 1935
+107 100  85	Mink 1936
+255 144   0	Fluorescent Orange 1937
+187 176 157	Doe Skin 1938
+146 129  81	Peanut Brittle 1939
+206 211  63	Key Lime 1940
+183 140 140	Mauve 1941
+125  76  68	Rose Gold 1942
+ 89 112 183	Dark Periwinkle 1943
+ 31  45  58	Blueberry Smash 1944
+ 96  67  54	Sienna 1945
+255  93   0	Fluorescent Orange 1946
+255  47  35	Fluorescent Orange Pink 1947
+255 145 170	Pink Carnation 1948
+255 249 226	Ivory 1949
+126 224  32	Fluorescent Green 1950
+248 156   4	Pumpkin Chiffon 1951
+253 119  78	Melon Burst 1952
+171 209 241	Powder Blue 1953
+255  31  32	Fluorescent Orange Pink 1954
+251 148   0	Citrus Burst 1955
+130 121  68	Olive Green 1956
+ 57  53  34	Burnt Taupe 1957
+ 89  59  56	Cedar Bark 1958
+158 135   0	Burnished Gold 1959
+108 141 165	Dusty Blue 1960
+ 68  99 122	Blue Spruce 1961
+ 24  55  68	Admiral Blue 1962
+ 57  72  95	Dusty Plum 1963
+ 63  84 108	Storm Sky Blue 1964
+241 104   0	Orange Peel 1965
+ 28  43  76	Pea Coat 1966
+ 24  44  72	Dark Denim 1967
+102 147  77	Green Tea 1968
+ 90  91  70	Army Green 1969
+ 42  79  50	Emerald Ink 1970
+255 192   0	Saffron 1971
+255 184   0	Fluorescent Yellow Orange 1972
+135  87  34	Bronze 1973
+122  55  48	Cinnamon Stick 1974
+ 34  74 111	Colonial Blue 1975
+ 30  42  57	Night Sky 1976
+  0 128 180	Peacock Blue 1977
+255  92   0	Fluorescent Orange 1978
+  0  85  58	Dark Amazon 1979
+255 207   0	Sunflower 1980
+114  33  42	Carmine 1981
+114  30  34	Sangria 1982
+ 60  40  53	Egg Plant 1983
+168  40  83	Orchid 1984
+  0  76  63	Deep Rain Forest 1985
+161  31  57	Ripe Raspberry 1986
+215  55   6	Paprika 1987
+ 22 137  58	Kelly Green 1988
+ 25 152  91	Leaf 1989
+211  87 145	Pink Rose 1990
+  0 106 117	Malachite 1991
+  0  85 105	Rough Caribbean Sea 1992
+209  51  83	Watermelon 1993
+227  68  96	Lipstick Rose 1994
+255 250   0	Fluorescent Yellow 1995
+ 31  53  49	Deep Emerald 1996
+ 39  35  45	Plum Pudding 1997
+113  87  91	Dark Mauve 1998
+ 85  39  35	Raisin 1999

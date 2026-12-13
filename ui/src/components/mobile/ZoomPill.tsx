@@ -1,17 +1,30 @@
 // The zoom pill at the canvas's bottom corner and the size readout near it:
-// the whole hoop one tap away, what the design will sew, and the canvas menu
-// holding the tools and view modes. Undo and redo in the top bar step through
+// the whole hoop one tap away, what the design will sew, the tool selector and
+// the canvas menu for the view modes. Undo and redo in the top bar step through
 // while held, as the zoom buttons did before.
 import type { RefObject } from "react";
+import { TOOL_ICONS } from "../../icons/toolIcons";
 import { KEY_ZOOM, actualZoom, fit, zoomBy, zoomPercent } from "../../lib/zoom";
 import { useStore } from "../../store";
 import { fmtTime } from "../ui";
 import { CanvasMenu } from "./CanvasMenu";
+import { TOOL_INFO } from "./tools";
 
-export function ZoomPill({ onTools, menuButtonRef }: { onTools: () => void; menuButtonRef?: RefObject<HTMLButtonElement | null> }) {
+export function ZoomPill({
+  onTools,
+  toolsOpen,
+  toolButtonRef,
+}: {
+  onTools: () => void;
+  /** The tools drawer is open (the tool button reads as pressed). */
+  toolsOpen: boolean;
+  toolButtonRef?: RefObject<HTMLButtonElement | null>;
+}) {
   const pct = useStore((s) => zoomPercent(actualZoom(s.view.scale, s.prefs.screenPxPerMm)));
+  const tool = useStore((s) => s.tool);
+  const ToolIcon = TOOL_ICONS[tool];
   return (
-    <div className="mzoom" role="toolbar" aria-label="Canvas tools and zoom">
+    <div className="mzoom" role="toolbar" aria-label="Zoom, tools and canvas view">
       <button className="mzoom-btn" onClick={() => zoomBy(1 / KEY_ZOOM)} aria-label="Zoom out" title="Zoom out">
         −
       </button>
@@ -26,7 +39,18 @@ export function ZoomPill({ onTools, menuButtonRef }: { onTools: () => void; menu
         Fit
       </button>
       <span className="mzoom-sep" aria-hidden />
-      <CanvasMenu onTools={onTools} buttonRef={menuButtonRef} />
+      <button
+        ref={toolButtonRef}
+        className="mzoom-btn mzoom-tool"
+        aria-haspopup="dialog"
+        aria-expanded={toolsOpen}
+        aria-label={`Tools — ${TOOL_INFO[tool].label}`}
+        title={`Tools — ${TOOL_INFO[tool].label}. Tap to choose another.`}
+        onClick={onTools}
+      >
+        <ToolIcon size={17} />
+      </button>
+      <CanvasMenu />
     </div>
   );
 }

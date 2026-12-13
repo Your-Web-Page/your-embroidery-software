@@ -1,37 +1,63 @@
 # Machine and hoop reference
 
-Two settings decide whether a design sews: **the machine** (how it sews, what it can read and how fast) and **the hoop** (where the design sits and how big an area the frame gives). Both belong to the design and are saved in its `.yes` file.
+The machine, its hoops and the thread in each needle are one setup, and they live together. **Machine, hoop & needles** is the place to set all three.
 
-On a phone, open **Properties** on the task bar and choose **Design**: the **Hoop**, **Fabric & thread**, **Machine** and **Stitch-out** sections are all there. The title bar's Hoop and Fabric pickers are desktop-only; **Manage hoops…** opens as a full-screen sheet. The menu routes below are shared, and on a phone they start at **☰ Menu**. See [Desktop and phone reference](Reference-Desktop-and-Phone.md).
-
-A third, device-wide setting — the machine new designs start with — lives in **Preferences ▸ Export**.
+A new design opens that screen first. It starts on the machine you used last, in one of that machine's hoops. Choose the machine, its hoop and the thread in each needle, then choose **Start designing**.
 
 ## The machine
 
-Choose it under **Design ▸ Machine ▸ Preset**, or in the **Machine** list of the Export dialog. The machine profile carries:
+Yes starts with one bundled machine: **Jernac**. It has one needle and one round 100 × 100 mm hoop. **Generic (design hoop)** is below it in the list: it has no needle count of its own and checks the design against the hoop you set.
 
-- the **number of needles** (one-needle machines pause to rethread at every colour change),
-- the rated **top speed**, used for time estimates,
-- the **sewing field**,
-- the **formats** the machine reads, used to check compatibility when a file is opened or exported,
-- optional **stitch and colour-change limits**,
-- the **frames** sold for it, each a button that makes that frame the design hoop,
-- notes on the model and the file names it expects.
+Add as many machines as you use. Each one keeps:
 
-**Edited** and **Reset** appear when you change a value a preset set. Reset puts that preset's values back. The preset stores stitch-out settings, not the hoop: the hoop stays the design's, and picking a machine in Export changes the machine's settings, not the frame or the format you choose in Export. Use the machine's frame buttons, or **Design ▸ Hoop**, to change that.
+- its **needles** (1 to 16), each with its own thread colour,
+- its **hoops**, which belong to the machine, not to a global hoop list,
+- its own settings for the stitch-out and time estimates.
 
-### The presets
+A machine of your own starts with one round 100 × 100 mm hoop. Add more hoops in the same screen.
 
-The list covers home and commercial machines:
+To add a machine, choose **Add machine**, give it a name and its needle count, and choose **Add**. It opens on its first hoop. Changing the needles or a thread colour on a listed machine makes your own copy of it, so Jernac itself stays as it comes.
 
-- **Generic (design hoop)** checks the design against the hoop you set, with no machine limits. Use it for a machine not listed.
-- **Brother** and **Baby Lock** home and multi-needle machines, including the Innov-is and PR ranges, with their frames and their jump-trimming behaviour.
-- **Janome / Elna**, **Bernina**, **Pfaff / Husqvarna Viking** and **Singer**, each with its frames.
-- **Commercial** multi-needle machines (Tajima, Ricoma and similar) for DST and EXP.
+The facts line under the machine lists its needles, its hoops and its field. **Forget this machine** removes one of your own machines from this device; the designs that used it keep their colours.
 
-Every profile lists the models it covers. Where a limit is user-reported rather than documented, the tooltip on **Stitches** or **Colour changes** says so. A preset with no such limit leaves the row out.
+## The hoop
 
-### Stitch-out settings
+The **Hoop** list holds the hoops of the selected machine. Choose one, or choose **Fit to the design** to make a custom hoop round the whole design with a 10 mm margin.
+
+Choose **Hoops…** to add or remove hoops on the machine:
+
+- **Add hoop** takes a name, a width, a height and a shape: **Square**, **Rounded** or **Oval** (a round hoop when the sides are equal). The name defaults to the size.
+- **Remove** takes a hoop off the machine. A machine keeps at least one hoop.
+- A hoop that the design already uses but the machine no longer lists shows as **Current** in the list.
+
+The hoop's width, height and shape are also in **Design ▸ Hoop**. The shape is **Square**, **Rounded square** or **Oval**; the same size in different shapes gives different usable corners. The title bar's Hoop picker lists the same machine hoops on the desktop. The canvas draws the hoop to scale, with the sewing field shaded.
+
+## Needles
+
+Each machine has its own board: one card for each needle, with the thread in it. The board stays threaded from one design to the next, because it belongs to the machine, not to the design.
+
+- Choose a needle's colour with its swatch. Parts that sewed with the old colour change too.
+- Select parts on the canvas, then choose the needle that should sew them. **Sew selection** moves the selected parts to that needle.
+- **Parts** lists every part and the needle it uses, so you can change one without selecting it on the canvas.
+- A colour in the design that is not on any needle is listed below the board, with a button to select its parts.
+
+A new design has no parts yet, so the board only shows the needle colours.
+
+## Where to change it
+
+| Where                             | What it opens                                                      |
+| --------------------------------- | ------------------------------------------------------------------ |
+| New design                        | Machine, hoop & needles, before the canvas                         |
+| The machine chip in the title bar | Machine, hoop & needles                                            |
+| The title bar Hoop picker         | The machine's hoops, custom sizes and **Machine, hoop & needles…** |
+| The spool button on the rail      | Machine, hoop & needles                                            |
+| **Design ▸ Machine**              | A summary, plus a button to Machine, hoop & needles                |
+| **Colour** on a phone's task bar  | Machine, hoop & needles                                            |
+| **Design ▸ Hoop**                 | The design's hoop size, shape and **Machine, hoop & needles…**     |
+
+Your machines and their hoops are saved on this device. A design keeps its own machine and hoop in its `.yes` file, so it opens the same way on another computer.
+
+## Stitch-out settings
 
 Under **Design ▸ Stitch-out**:
 
@@ -45,40 +71,12 @@ Under **Design ▸ Stitch-out**:
 | **Min. stitch**             | Stitches shorter than this are dropped, preventing thread nests and needle breaks                 |
 | **Max. stitch**             | Stitches longer than this are split, preventing snags                                             |
 
+The **Settings preset** row in **Design ▸ Machine** loads the stitch-out values of **Ink/Stitch** or **Jernac**. It does not change the machine or its hoops.
+
 **Time estimates** uses the speed, trim time and colour-change time in its own section. A one-needle machine waits for you to rethread, so its colour-change time is longer.
-
-The machine file is written by the Export dialog in the format you choose (DST by default), and the dialog also checks the design against the machine's field, stitch count and colour-change limits. See [Export and print](Export-and-Print.md).
-
-## The hoop
-
-Choose the frame under **Design ▸ Hoop ▸ Preset**, or in the title bar. The list is grouped by maker: **Generic**, **Industrial (large frames)**, **Brother / Baby Lock**, **Brother PR (multi-needle)**, **Janome / Elna**, **Bernina**, **Pfaff / Husqvarna Viking** and **Singer**, plus any groups you add.
-
-Each hoop has a width and height in millimetres and a **shape**:
-
-- **Square**: stitches may reach the full width × height.
-- **Rounded square**: the corners curve in.
-- **Oval**: stitches stay inside an ellipse, a circle when the sides are equal.
-
-The same size in different shapes gives different usable corners. The title bar and Design tab show the frame you chose; the canvas draws it to scale, with the sewing field shaded.
-
-### Custom sizes and fitting
-
-Type a width and height for any frame; the preset switches to **Custom**. **Fit to design** makes a custom hoop around the whole design with a 10 mm margin and centres the design in it — useful for a one-off frame, a patch or a cap.
-
-**Object ▸ Scale to fit hoop** is the opposite: it shrinks the design to the frame without changing the frame. **Object ▸ Centre in hoop** centres it.
-
-### Manage hoops
-
-**Design ▸ Hoop ▸ Manage hoops…** edits your own hoop list, on this computer, for every design:
-
-- Click a hoop to change its size, shape or name.
-- **Add a hoop** with its group, name, width, height and shape; the name defaults to the size (_100 × 100 mm_).
-- Remove a hoop with its **×**, or a whole group with the bin beside its heading.
-- **New group** files your frames under their own heading, such as _My frames_.
-- **Reset to default** brings back every bundled hoop that was hidden or changed, and drops the ones you added.
-
-The bundled hoops are never edited in place: removing one hides it on this device, and changing one keeps your version in its place. Nothing here changes a saved design; a design keeps the hoop it was saved with, even if that hoop is later hidden.
 
 ## Which hoop does Yes check against?
 
-The Export dialog's pre-flight check measures the design against the frame you picked for that machine, or against the machine's embroidery field when no frame is picked. **Generic (design hoop)** uses the design's own hoop. It reports a design that is too big, too many colour changes for the machine, or a stitch count over the machine's limit. The Issues panel also warns about objects outside the hoop while you design. Neither check changes the design.
+The Export dialog's pre-flight check measures the design against its hoop and the machine's field. **Generic (design hoop)** uses only the hoop. The check reports a design that is too big, too many colour changes for the machine, or a stitch count over the machine's limit. The Issues panel also warns about objects outside the hoop while you design. Neither check changes the design.
+
+See [Export and print](Export-and-Print.md) for the file formats and the checks.

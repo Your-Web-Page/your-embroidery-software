@@ -37,13 +37,13 @@ A machine file has no objects, only stitches, so Yes rebuilds editable shapes fr
 
 ## File formats
 
-|                     | Formats                                                                                                                                             |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+|                     | Formats                                                                                                                                                                                                                       |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Import or open**  | `.yes`, DST, PES, PEC, JEF, EXP, VP3, XXX, U01, TBF, SEW, Ink/Stitch SVG, HUS, SHV, PCS, PCD, PCQ, PCM, KSM, MAX, SPX, PHB, PHC, JPX, DSB, DSZ, ZXY, TAP, DAT, STX, EMD, EXY, FXY, ZHS, 10O, 100, BRO, GT, INB, MIT, NEW, STC |
-| **Design export**   | **DST** (default), PES, PEC, JEF, EXP, VP3, XXX, U01, TBF, SEW                                                                                      |
-| **Project save**    | `.yes`                                                                                                                                              |
-| **Companion input** | Thread lists (TXT, COL, EDR, INF) and thread palettes (GPL) can be imported; neither is written               |
-| **Other output**    | Print/PDF job sheets and stitch-out video (WebM); neither is a stitch file                                                       |
+| **Design export**   | **DST** (default), PES, PEC, JEF, EXP, VP3, XXX, U01, TBF, SEW                                                                                                                                                                |
+| **Project save**    | `.yes`                                                                                                                                                                                                                        |
+| **Companion input** | Thread lists (TXT, COL, EDR, INF) and thread palettes (GPL) can be imported; neither is written                                                                                                                               |
+| **Other output**    | Print/PDF job sheets and stitch-out video (WebM); neither is a stitch file                                                                                                                                                    |
 
 Machine files store stitches and colours, not objects: a PES cannot hold a fill's angle, a satin's width or an object's name. That is why the `.yes` project is the one to archive, even when the machine file is the one you sew.
 
@@ -65,14 +65,14 @@ Undo history is not saved with the design: it begins when the design opens and e
 
 ## What is stored on the device
 
-| Data                                                          | Where it lives                                                                     | Shared between designs |
-| ------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ---------------------- |
-| Preferences, theme, highlight colour                          | Browser/app storage; mirrored to `settings/<account>.json` when the server is used | Yes                    |
-| Autosave recovery copy                                        | Browser/app storage; cleared as above                                              | Every open tab         |
-| My threads, thread charts, downloaded packs                   | Browser/app storage; downloaded files stay on the device                           | Yes                    |
-| The hoop list (added, changed and hidden hoops)               | Browser/app storage                                                                | Yes                    |
-| Drawing tool defaults, screen calibration                     | Browser/app storage                                                                | Yes                    |
-| Design, threads, notes, machine, processing, references       | Inside the `.yes` file                                                             | No, per design         |
+| Data                                                    | Where it lives                                                                     | Shared between designs |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------- | ---------------------- |
+| Preferences, theme, highlight colour                    | Browser/app storage; mirrored to `settings/<account>.json` when the server is used | Yes                    |
+| Autosave recovery copy                                  | Browser/app storage; cleared as above                                              | Every open tab         |
+| My threads, thread charts, downloaded packs             | Browser/app storage; downloaded files stay on the device                           | Yes                    |
+| Your machines and their hoops, with each needle board   | Browser/app storage                                                                | Yes                    |
+| Drawing tool defaults, screen calibration               | Browser/app storage                                                                | Yes                    |
+| Design, threads, notes, machine, processing, references | Inside the `.yes` file                                                             | No, per design         |
 
 The server's data folder holds `designs/<account>/` and `settings/<account>.json` for the browser editor, plus `db/yes.db`, the accounts and saved-design database, and `media/`, where the designs saved to Yes Cloud and the app's installers are kept. The server-folder designs are the only copy of those files unless you save to **Yes Cloud**: back up that folder like any other work, database and `media/` included.
 

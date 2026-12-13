@@ -8,11 +8,11 @@ Choose your fabric in the title bar or under **Design ▸ Fabric & thread**. The
 
 If you'd rather start from ready-made numbers, choose a **Preset** under **Design ▸ Fabric & thread**. It sets what new satins and fills start with on the chosen fabric:
 
-| Preset                   | What new objects get                                                                                                                                                                                                                                                                                                                        |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Fabric defaults** (default) | The fabric's starting pull compensation (above), and Ink/Stitch's other values                                                                                                                                                                                                                                                         |
-| **Yes**                  | Yes's earlier values: centre-walk and automatic underlay on satins, tatami rows 0.4 mm apart, with its own pull compensation (0.2 mm across satins plus more on stretchy and pile fabrics)                                                                                                                                                                                                             |
-| **NOVAstitch**           | The presets of the [NOVAstitch Designer](https://github.com/effepol/NOVAstitch-designer) fork: 1 mm pull compensation on knit and piqué and 0.5 mm on fleece, none on the others; fills reaching 0.4 mm under their neighbours on stretchy fabrics and caps, 0.2 mm on the others; contour underlay 0.5 mm in on satins 2 mm wide and wider |
+| Preset                        | What new objects get                                                                                                                                                                                                                                                                                                                        |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Fabric defaults** (default) | The fabric's starting pull compensation (above), and Ink/Stitch's other values                                                                                                                                                                                                                                                              |
+| **Yes**                       | Yes's earlier values: centre-walk and automatic underlay on satins, tatami rows 0.4 mm apart, with its own pull compensation (0.2 mm across satins plus more on stretchy and pile fabrics)                                                                                                                                                  |
+| **NOVAstitch**                | The presets of the [NOVAstitch Designer](https://github.com/effepol/NOVAstitch-designer) fork: 1 mm pull compensation on knit and piqué and 0.5 mm on fleece, none on the others; fills reaching 0.4 mm under their neighbours on stretchy fabrics and caps, 0.2 mm on the others; contour underlay 0.5 mm in on satins 2 mm wide and wider |
 
 The panel says in a line what the preset does on your fabric. Objects already in the design keep their settings, except their pull compensation: changing the fabric puts the new fabric's value on the satins, appliqué covers and fills that aren't set by hand; if you set the design's own **Pull comp.** it stays until you reset it. After you change the preset, or the fabric while a preset is on, the panel offers to **update** the satins, appliqués and fills already there, in one undo step. A fabric calibration sets the starting pull compensation unless the design's own **Pull comp.** value is set; its expand adds to the NOVAstitch overlap.
 
@@ -22,7 +22,7 @@ Pick the **thread** weight too (No. 75 down to No. 12). Yes then recommends a **
 
 ## Machine and stitch-out
 
-The **Design** tab's _Machine_ section has presets for Baby Lock, Bernina, Brother, Janome, Pfaff / Viking, Singer and commercial machines. **Stitch-out** sets:
+The **Design** tab's _Machine_ section shows the machine, its needles and its hoops, with a button to **Machine, hoop & needles**. Its **Settings preset** loads the stitch values of Ink/Stitch or Jernac. **Stitch-out** sets:
 
 - tie-in / tie-off and the start and end locks
 - _Trim jumps over_ (the length at which jumps are trimmed, see [Where it trims](#where-it-trims))
@@ -58,7 +58,7 @@ With **View ▸ Show ▸ Jump stitches** on, you can also click the line between
 A trim command asks the machine to cut; whether it does depends on its thread cutter. Set it under **Design ▸ Machine ▸ Stitch-out ▸ Thread cutter**:
 
 - **Cuts every trim**: most multi-needle and commercial machines.
-- **Cuts longer jumps only**: Brother and Baby Lock home machines cut a jump only when it is longer than their _jump stitch trimming_ length (5 mm by default, 5 to 50 mm). Their machine presets set this for you.
+- **Cuts longer jumps only**: some home machines cut a jump only when it is longer than their _jump stitch trimming_ length (5 mm by default, 5 to 50 mm). Set **Cuts jumps over** to match your machine.
 - **None: snip by hand**: machines without a cutter.
 
 The jumps your machine won't cut stay on the fabric, and so does a jump without a trim (**Jump** after an object, or one in an imported design) unless the machine cuts long jumps by itself. Yes draws these jump threads as thread: dashed in the thread's colour in the stitch view, and as real thread in the realistic view and the stitch-out. **Finished piece** (<kbd>4</kbd>) shows the piece with them snipped off. The export dialog counts them, and the job sheet lists them under _Snip by hand_.

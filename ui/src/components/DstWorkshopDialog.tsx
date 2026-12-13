@@ -27,7 +27,7 @@ import {
 } from "lucide-react";
 import { engine } from "../engine/client";
 import { useStore } from "../store";
-import { machineById } from "../lib/machines";
+import { setupOfDesign } from "../lib/needleSetup";
 import type { DstInspection, DstPattern, DstStitch } from "../types";
 import { openFile, saveFile } from "../lib/platform";
 import { zip } from "../lib/zip";
@@ -161,7 +161,7 @@ export function DstWorkshopDialog({ onClose }: { onClose: () => void }) {
     setSplitPart(null);
     setSplitBlock(0);
     const blocks = blocksOf(clean).length;
-    const head = Math.max(1, machineById(doc.machine.profile ?? "").needles ?? 1);
+    const head = Math.max(1, setupOfDesign(doc.machine.profile).needles);
     const nextNeedles = ns?.length ? ns.slice(0, blocks) : defaultNeedles(blocks, head);
     while (nextNeedles.length < blocks) nextNeedles.push(nextNeedles.length + 1);
     setNeedles(nextNeedles);

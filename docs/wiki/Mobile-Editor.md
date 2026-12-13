@@ -1,6 +1,6 @@
 # The mobile editor
 
-On a phone or a small tablet the editor becomes one canvas-first workspace: the design fills the middle, the tool's options sit above it, the tools and view modes live in the canvas menu beside the zoom pill, and the panels float over it from a bar at the bottom. It is the same design, the same stitch engine and the same commands as the desktop app — only the chrome is built for a thumb and a pen.
+On a phone or a small tablet the editor becomes one canvas-first workspace: the design fills the middle, the tool's options sit above it, the tools live on the Tools button beside the zoom pill, the view modes in the canvas menu beside it, and the panels float over the design from a bar at the bottom. It is the same design, the same stitch engine and the same commands as the desktop app — only the chrome is built for a thumb and a pen.
 
 The app switches to this workspace when the window is 860 px wide or less, and back to the desktop workspace when it widens. Every width in between keeps the same design open, so you can start on a tablet and finish on a computer.
 
@@ -15,7 +15,7 @@ The app switches to this workspace when the window is 860 px wide or less, and b
 │                                          │
 │                 canvas                   │
 │                                          │
-│         −  100%  +  Fit  ⋯               │
+│    − 100% + Fit  Tools  ⋯                │
 │  12,967 st · 85 × 52 mm · 1 min 25 s      │
 ├──────────────────────────────────────────┤
 │  Layers  Properties  Colour  History  AI │
@@ -26,7 +26,8 @@ The app switches to this workspace when the window is 860 px wide or less, and b
 | --------------- | ------------------------------------------------------------------------------------------------- |
 | **Top bar**     | Menu, the design's name (opens Designs), Docs, undo and redo, Save and Export                     |
 | **Options bar** | The desktop's context bar: the tool's or the selection's settings, scrolling sideways             |
-| **Canvas menu** | Beside the zoom pill: the tools drawer, the three view modes and Finished piece                   |
+| **Tools**       | The button beside the zoom pill, showing the tool in hand: opens the tools drawer                 |
+| **Canvas menu** | Beside it: the three view modes and Finished piece                                                |
 | **Canvas**      | The hoop and the design, with the zoom pill, the menu, the size readout and the stitch-out player |
 | **Task bar**    | The panels: Layers, Properties, Colour, History and AI                                            |
 | **Panel**       | The floating panel the task bar opened, over the canvas and above the task bar                    |
@@ -35,7 +36,7 @@ The app switches to this workspace when the window is 860 px wide or less, and b
 
 - **Menu** (☰) opens every menu the desktop's menu bar has — File, Edit, Object, Create, Path, Stitch, Threads, View, Tools and Help — with the same commands, check marks and disabled states. It also holds the actions the desktop keeps around its canvas: the stitch-out player and its video, Follow the needle, the player's start and end, playback speed, the Optimise steps, screen calibration and the panels. Type in **Search every command** to find one by name or by the menu it lives in.
 - **Docs** (the book) opens the guide without leaving the design: the same pages as **Help ▸ Docs**, with a search, the page list, Back and links that stay in the reader. It opens on the page, not with the keyboard up, so the guide is readable straight away.
-- **The design's name** opens **Designs**, and its caret shows it is a menu. There are the designs open in this session, and **New design**, **Rename**, **Save**, **Close this design**, **Files** and **Yes Cloud**. A dot beside the name means the design has changes that are not in a file yet.
+- **The design's name** opens **Designs**, and its caret shows it is a menu. There are the designs open in this session, and **New design**, **Rename**, **Save**, **Close this design**, **Files** and **Yes Cloud**. A dot beside the name means the design has changes that are not in a file yet. **New design** opens a blank design and its **Machine, hoop & needles** screen first.
 - **Undo** and **Redo** are one tap each; hold either one to step through several changes without lifting your finger.
 - **Save** writes the design to a file, and is dimmed when everything is saved.
 - **Export** opens the Export dialog with the pre-flight check; its **Send** panel sends the design to a machine on the network. On a phone 330 px wide or narrower, Export leaves the top bar to leave room for the design's name; it stays in **File ▸ Export embroidery…** and the command sheet.
@@ -65,11 +66,12 @@ With one or more objects selected, **Delete** stands at the right end of the opt
 
 Everything the strip cannot hold — the transform fields, the thread picker, the full stitch settings, the hoop and fabric — is in **Properties**.
 
-## The Canvas menu and the tools drawer
+## The Tools button, the Canvas menu and the drawer
 
-The **⋯** at the right end of the zoom pill opens the **Canvas menu** upwards, so the canvas keeps its full width. It holds the two things that used to float over the design:
+The **Tools** button sits beside the zoom pill and shows the tool in hand, so the tool is always one tap away. It opens the **Tools** drawer over the canvas, and the button's icon shows which tool is in hand.
 
-- **Tools — [the tool in hand]…** opens the **Tools** drawer.
+The **⋯** at the right end of the pill opens the **Canvas menu** upwards, so the canvas keeps its full width. It holds the view modes:
+
 - **Vector view**, **Stitch view** and **Realistic view** switch the canvas; the view in use is ticked.
 - **Finished piece** hides the jump threads you snip by hand and the basting you pull out. It is unavailable in Vector view, where there are no jumps to hide.
 
@@ -94,7 +96,7 @@ At the foot of the drawer:
 - **Import** opens SVG artwork, an embroidery file or a picture.
 - **Auto-digitize** turns a picture into stitches.
 
-The drawer scrolls when the window is short; its ends fade instead of showing a scrollbar. The foot stays put, so **Import** and **Auto-digitize** are always one tap away. Picking a tool closes the drawer and returns you to the canvas. **Colour** on the task bar opens **Thread colours**.
+The drawer scrolls when the window is short; its ends fade instead of showing a scrollbar. The foot stays put, so **Import** and **Auto-digitize** are always one tap away. Picking a tool closes the drawer and returns you to the canvas. **Colour** on the task bar opens **Machine, hoop & needles**; once the design has parts, **Thread colours…** is in that screen's footer.
 
 ## Panels and the task bar
 
@@ -104,7 +106,7 @@ The task bar at the bottom holds the panels, as a studio app keeps its panels wi
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Layers**     | Every object in stitch order, with **Layers** and **Issues** tabs; the badge counts the objects and the Issues tab counts what needs checking. The **•••** on a row (or a press-and-hold) opens its actions: group, select same, show only this, lock and delete |
 | **Properties** | The selection's settings, or the whole design, with **Object** and **Design** tabs                                                                                                                                                                               |
-| **Colour**     | Opens **Thread colours** over the canvas                                                                                                                                                                                                                         |
+| **Colour**     | Opens **Machine, hoop & needles**: the machine, its hoops and the colour in each needle; once the design has parts, **Thread colours…** is in its footer                                                                                                         |
 | **History**    | Every change since the design opened; tap a step to go back to it                                                                                                                                                                                                |
 | **AI**         | The AI assistant: ask about the design, or where any tool, setting or command lives on this phone and on the desktop                                                                                                                                             |
 
@@ -117,14 +119,14 @@ While the **Issues** tab is open, its markers appear on the canvas, exactly as o
 - **View modes** are in the **Canvas menu** beside the zoom pill: Vector, Stitch and Realistic, plus the scissors for the finished piece. The same modes are in **☰ Menu ▸ View**. The look of each is the same as on the desktop.
 - **Menu ▸ View** holds the rest of the canvas's settings: the **density map**, the stitch-colour diagnostics, **Only the active colour**, snapping, the zoom menu with **Calibrate the screen…**, and the panels.
 - **View ▸ Stitch-out player** opens the player above the task bar: a timeline of the design's colour blocks. The transport steps block by block or plays; the timeline zooms; **Follow the needle** keeps the design in view; **Record** saves the stitch-out as a video; the × closes it. On a narrow phone the header keeps the transport, timeline zoom, Follow, Record and Close; the start and end are **View ▸ Stitch-out: to the start** and **to the end**, and the playback speed is **View ▸ Playback speed**.
-- The **zoom pill** at the bottom holds −, the zoom readout, +, **Fit** and the **⋯** that opens the Canvas menu. Tap the readout to fit the hoop; **Fit** puts the whole design on screen.
+- The **zoom pill** at the bottom holds the **Tools** button, −, the zoom readout, +, **Fit** and the **⋯** that opens the Canvas menu. Tap the readout to fit the hoop; **Fit** puts the whole design on screen.
 - The **size readout** near it shows the total stitch count, the design's size in millimetres and the estimated sewing time; on a narrow phone it sits above the pill so both stay readable.
 - **Generating stitches…** appears while the engine is planning.
 
 ## Drawing with a finger or a pen
 
 - One finger or the pen uses the tool in hand. Two fingers pinch to zoom and drag to pan from any tool, so you seldom need the Pan tool.
-- Open the **Canvas menu** to switch tools or views; the menu closes when you pick one.
+- Tap the **Tools** button to switch tools, or the **Canvas menu** to switch views; either closes when you pick one.
 - Hold Undo or Redo to repeat it.
 - The options bar fades at the edge where more continues.
 - A dialog fills the screen, with its buttons clear of the home bar.
@@ -139,7 +141,7 @@ While the **Issues** tab is open, its markers appear on the canvas, exactly as o
 | Menu bar                                             | **Menu** in the top bar, searchable                                                                                                                                                                                           |
 | Design tabs                                          | **Designs**, opened by the name in the top bar                                                                                                                                                                                |
 | Context bar                                          | The options bar under the top bar                                                                                                                                                                                             |
-| Tool rail                                            | **Canvas menu ▸ Tools**, with the less-used tools in **More tools**                                                                                                                                                           |
+| Tool rail                                            | The **Tools** button beside the zoom pill, with the less-used tools in **More tools**                                                                                                                                         |
 | Canvas view modes                                    | The **Canvas menu** beside the zoom pill                                                                                                                                                                                      |
 | Docked Layers / Issues and Properties                | Floating panels from the task bar                                                                                                                                                                                             |
 | Bottom bar: swatches, zoom, stats, Animate and Video | **Colour** on the task bar and **Threads ▸ Select the active thread's objects**, the zoom pill and the size readout; **View** has the stitch-out player, its video, Follow, playback speed, and **to the start / to the end** |
@@ -157,10 +159,11 @@ While the **Issues** tab is open, its markers appear on the canvas, exactly as o
 | What sews on top of what                             | **Layers**                                                                                                                                   |
 | Group, lock, delete or show only a layer             | **Layers**, then **•••** on its row (or press and hold it)                                                                                   |
 | A sewing problem                                     | **Layers ▸ Issues**                                                                                                                          |
-| A thread colour or a spool                           | **Colour** on the task bar                                                                                                                   |
+| A thread colour or a spool                           | **Colour** on the task bar, then **Thread colours…** in its footer                                                                           |
+| The machine, hoop or needles                         | **Colour** on the task bar                                                                                                                   |
 | An earlier version of the design                     | **History**                                                                                                                                  |
 | Preferences, export, files or the guide              | **Menu**                                                                                                                                     |
-| A drawing tool                                       | **Canvas menu ▸ Tools**                                                                                                                      |
+| A drawing tool                                       | The **Tools** button beside the zoom pill                                                                                                    |
 | A view or the finished-piece preview                 | **Canvas menu**, or **View**                                                                                                                 |
 | What Optimise may change                             | **Stitch ▸ What Optimise may change**                                                                                                        |
 | The stitch-out player or a video                     | **View ▸ Stitch-out player** or **View ▸ Record stitch-out video**                                                                           |

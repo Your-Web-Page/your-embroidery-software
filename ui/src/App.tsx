@@ -20,7 +20,7 @@ import { laterVersion } from "./lib/updates";
 import { checkForUpdates } from "./lib/updateCheck";
 import { MobileShell } from "./components/mobile/Shell";
 import { MenuBar } from "./components/MenuBar";
-import { importFile, newDesign, newDocument, nudge, openDocument, saveDocument, selectAll, cloneSelection } from "./lib/actions";
+import { importFile, newDocument, nudge, openDocument, saveDocument, selectAll, cloneSelection } from "./lib/actions";
 import { DesignTabs } from "./components/DesignTabs";
 import { fit, KEY_ZOOM, zoomBy } from "./lib/zoom";
 import { loadSample } from "./sample";
@@ -142,7 +142,7 @@ function useShortcuts() {
           "3": () => (e.altKey ? showAll() : hideSelection()),
           "2": () => (e.altKey ? unlockAll() : lockSelection()),
           k: () => s.setDialog("palette"),
-          t: () => s.newTab(newDesign()),
+          t: () => newDocument(),
           w: () => s.closeTab(s.activeTab),
           z: () => (e.shiftKey ? s.redo() : s.undo()),
           y: s.redo,
@@ -288,7 +288,7 @@ export function EmptyHint() {
         {narrow && (
           <button className="card" onClick={() => useStore.getState().setTool("pen")}>
             <PenTool size={18} />
-            <b>Draw</b>Sketch a path with the pen — the other tools are then in the canvas menu beside the zoom.
+            <b>Draw</b>Sketch a path with the pen — the other tools are then in the Tools drawer at the bottom of the canvas.
           </button>
         )}
         <button className="card" onClick={() => setDialog("digitize")}>

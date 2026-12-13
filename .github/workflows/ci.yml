@@ -122,6 +122,11 @@ jobs:
     needs: [changelog]
     runs-on: windows-latest
     timeout-minutes: 90
+    # Two cargo jobs, not eight: each rustc asks for up to 2 GB, and the runner
+    # has 16 GB. More jobs at once ran the build out of memory.
+    env:
+      CARGO_BUILD_JOBS: "2"
+      CARGO_INCREMENTAL: "0"
     steps:
       - uses: actions/checkout@v4
 

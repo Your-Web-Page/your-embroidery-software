@@ -1,6 +1,6 @@
 # Preferences reference
 
-**Edit ▸ Preferences…** (<kbd>Ctrl</kbd>+<kbd>,</kbd>) holds the settings that follow you between designs: the look of the editor, how it edits, the machine and hoop new designs start with, and the thread charts it matches against. Everything here is stored for the signed-in account in this browser or app profile (and in that account's settings on a Yes server), not in the `.yes` file.
+**Edit ▸ Preferences…** (<kbd>Ctrl</kbd>+<kbd>,</kbd>) holds the settings that follow you between designs: the look of the editor, how it edits, and the thread charts it matches against. Everything here is stored for the signed-in account in this browser or app profile (and in that account's settings on a Yes server), not in the `.yes` file.
 
 On a phone open **☰ Menu ▸ Edit ▸ Preferences…**; the same eight tabs appear in a full-screen sheet. This page uses the desktop dialog's names. See [Desktop and phone reference](Reference-Desktop-and-Phone.md) for the rest of the shell map.
 
@@ -28,20 +28,18 @@ The dialog has eight tabs. It stays open while you change settings, so you can s
 
 ## Export
 
-| Setting             | What it does                                                                                                                                                                                           |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Format**          | **DST** is the default; Export also writes PES, PEC, JEF, EXP, VP3, XXX, U01, TBF and SEW. This row is a reminder, not a choice; choose the format in the Export dialog                                      |
-| **Default machine** | The machine new designs start with. Each design keeps its own in **Design ▸ Machine**; picking a machine in the Export dialog updates the current design                                               |
-| **Hoop**            | The frame new designs start in, from that machine's frames. **Default (100 × 100 mm)** if none is chosen                                                                                               |
+| Setting    | What it does                                                                                                                                                            |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Format** | **DST** is the default; Export also writes PES, PEC, JEF, EXP, VP3, XXX, U01, TBF and SEW. This row is a reminder, not a choice; choose the format in the Export dialog |
 
-The Export dialog uses the machine and hoop saved in the design; repeat settings start at one copy each time. This page sets the starting point for new designs. Imports are not restricted: **File ▸ Open** and **Import** still read every supported embroidery format.
+The Export dialog uses the machine and hoop saved in the design; repeat settings start at one copy each time. A new design opens on the machine you used last, so there is no default machine to choose here. Imports are not restricted: **File ▸ Open** and **Import** still read every supported embroidery format.
 
 ## Threads
 
 | Setting                    | What it does                                                                                                                                                                                                                                              |
 | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Matching ▸ Fit threads** | The default strategy when fitting design colours to a chart or to My threads. The presets trade colour accuracy against fewer colour changes; the hint under the heading explains the current one. **Custom** uses the matching options in Thread colours |
-| **My threads ▸ Spools**    | How many spools are in your inventory. **Thread colours…** opens the dialog where you add, edit and import them                                                                                                                                             |
+| **My threads ▸ Spools**    | How many spools are in your inventory. **Thread colours…** opens the dialog where you add, edit and import them                                                                                                                                           |
 
 Matching settings also appear at the bottom of the Thread colours dialog, so you can change the strategy for one fit without coming back here.
 
@@ -83,5 +81,5 @@ Below the packs, **Included with Yes** lists the bundled embroidery fonts, the t
 - **Preferences** live in this browser's local storage for the signed-in account, mirrored to that account's settings folder on the server. They follow the account on this device, not the design.
 - **Designs** are `.yes` project files. They carry their own hoop, fabric, machine, processing, threads, notes and references.
 - **Autosave** is a recovery copy of the open design tabs, in app storage for the signed-in account. It is replaced as you work and stops updating when autosave is turned off; **Clear the autosaved design** deletes it.
-- **My threads, downloaded packs, installed charts and the hoop list** are device data too, shared by every design you open there.
+- **My threads, downloaded packs, installed charts, your machines and their hoops** are device data too, shared by every design you open there.
 - **Network use:** signing in checks the server; with a server, preferences and the autosave copy sync to the signed-in account's folder. AI optimise and optional pack downloads use the network too. Nothing else leaves this device. See [Files and data](Reference-Files-and-Data.md) for the folders and formats.

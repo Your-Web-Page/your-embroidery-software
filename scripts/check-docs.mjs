@@ -222,8 +222,8 @@ for (const row of toolRows) {
     console.log(`PHONE TOOLS ${desktop}: button says “${button ?? ""}”, the app says “${toolLabels.get(key) ?? ""}”`);
     bad++;
   }
-  if (!where.includes("Canvas menu") || !where.includes("Tools")) {
-    console.log(`PHONE TOOLS ${desktop}: the route does not start from Canvas menu ▸ Tools`);
+  if (!where.includes("Tools button")) {
+    console.log(`PHONE TOOLS ${desktop}: the route does not start from the Tools button`);
     bad++;
   }
   const group = groupByTool.get(key);

@@ -1,8 +1,8 @@
 import { engine, type SvgText } from "../engine/client";
-import { machineById, presetById } from "./machines";
+import { profileValues } from "./machines";
 import { conjugate, makeClone } from "./clones";
 import { dropPlaceholderTab, emptyDoc, rememberSavedDesign, useStore } from "../store";
-import type { DesignObject, StitchDocument } from "../types";
+import type { DesignObject, Hoop, StitchDocument } from "../types";
 import { objectBounds, transformObject, translateMat, unionBoxes, uid } from "./geometry";
 import { fitObjects } from "./fitHoop";
 import { dec, isTauri, openFile, saveFile } from "./platform";
@@ -12,6 +12,7 @@ import { checkDoc } from "./docCheck";
 import { projectBytes } from "./projectFile";
 import { optimizeSteps, optimizesNothing } from "./prefs";
 import { fit } from "./zoom";
+import { lastHoop, lastSetup, profileOfSetup, sameHoop, setupById } from "./needleSetup";
 
 // every embroidery format the engine reads (crates/yes), extension aliases included
 export const MACHINE_EXT = [
@@ -56,19 +57,26 @@ export function newDocument() {
   const before = useStore.getState();
   before.newTab(newDesign());
   dropPlaceholderTab(before);
+  // a new design starts with its machine, hoop and needles: one screen sets them
+  useStore.getState().setDialog("needles");
 }
 
-/** An empty design on the machine and hoop chosen for new designs (Preferences ▸ Export). */
+/**
+ * An empty design on a machine and hoop: the machine the last new design was
+ * set up with, else the starter Jernac on its round hoop.
+ */
 export function newDesign() {
   const doc = emptyDoc();
-  const preset = presetById(localStorage.getItem("yes.machine") ?? "");
-  if (!preset) return doc;
-  const m = machineById(preset.id);
-  const f = m.frames.find((x) => x.id === localStorage.getItem("yes.frame"));
+  const last = lastSetup() ?? setupById("jernac");
+  if (!last) return doc;
+  const base = profileOfSetup(last);
+  const values = last.base === "doc" ? null : profileValues(base);
+  const remembered: Hoop | null = lastHoop();
+  const hoop: Hoop | null = (remembered && last.hoops.some((h) => sameHoop(h, remembered)) ? remembered : last.hoops[0]) ?? null;
   return {
     ...doc,
-    machine: { ...preset.values, profile: preset.id },
-    ...(f ? { hoop: { name: `${m.brand} ${f.name}`.trim(), width: f.width, height: f.height, ...(f.shape ? { shape: f.shape } : {}) } } : {}),
+    machine: values ? { ...doc.machine, cutter: undefined, cutOver: undefined, ...values, profile: last.id } : { ...doc.machine, profile: last.id },
+    ...(hoop ? { hoop } : {}),
   };
 }
 
@@ -207,6 +215,11 @@ export async function openLaunchFiles() {
 
 export async function openDroppedFile(file: File) {
   await handleBytes(file.name, null, new Uint8Array(await file.arrayBuffer()), "import");
+}
+
+/** A file the installed web app was opened with (the manifest's file_handlers): like the desktop's launch file. */
+export async function openLaunchedFile(file: File) {
+  await handleBytes(file.name, null, new Uint8Array(await file.arrayBuffer()), "launch");
 }
 
 export async function saveDocument(saveAs = false): Promise<boolean> {

@@ -24,7 +24,6 @@
 @import "./styles/toasts.css";
 @import "./styles/digitize-dialog.css";
 @import "./styles/lettering.css";
-@import "./styles/hoop-manager.css";
 @import "./styles/licences.css";
 @import "./styles/tool-options.css";
 @import "./styles/arrange.css";
@@ -40,6 +39,7 @@
 @import "./styles/digitizer-region-editor.css";
 @import "./styles/my-threads.css";
 @import "./styles/thread-manager-fitting.css";
+@import "./styles/needles.css";
 @import "./styles/thread-matching.css";
 @import "./styles/command-palette.css";
 @import "./styles/fabric-calibration.css";

@@ -13,7 +13,7 @@ Shortcuts are written for Windows and Linux. On macOS, use <kbd>⌘</kbd> instea
 | Command                       | Shortcut                                      | What it does                                                                                                                                                                           |
 | ----------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Start screen                  | —                                             | Shows recent designs, a blank design, a project or artwork to open; designs open in tabs stay open behind it                                                                           |
-| New design                    | <kbd>Ctrl</kbd>+<kbd>N</kbd>                  | Opens a blank design in the default hoop, in its own tab                                                                                                                               |
+| New design                    | <kbd>Ctrl</kbd>+<kbd>N</kbd>                  | Opens a blank design in its own tab, then **Machine, hoop & needles** to set the machine and hoop                                                                                      |
 | Open…                         | <kbd>Ctrl</kbd>+<kbd>O</kbd>                  | Opens a `.yes` project in a new tab, or a picture in the digitizer. An SVG or machine file merges into the current design when it already has objects, otherwise it opens in a new tab |
 | Load sample design            | —                                             | Opens the Mountain badge sample in a new tab                                                                                                                                           |
 | Import artwork or embroidery… | <kbd>Ctrl</kbd>+<kbd>I</kbd>                  | Brings in SVG, DST, PES, JEF and the other formats, or a picture to digitize                                                                                                           |
@@ -56,36 +56,36 @@ Shortcuts are written for Windows and Linux. On macOS, use <kbd>⌘</kbd> instea
 
 ## Object
 
-| Command                                                                            | Shortcut                                                                          | What it does                                                                                            |
-| ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Align ▸ Left in hoop / Centre horizontally / Right in hoop                         | —                                                                                 | Aligns selected objects, or moves a single object to that edge of the hoop                              |
-| Align ▸ Top in hoop / Centre vertically / Bottom in hoop                           | —                                                                                 | The same from top to bottom                                                                             |
-| Align ▸ Distribute horizontally / Distribute vertically                            | —                                                                                 | Spaces three or more objects evenly                                                                     |
-| Centre in hoop                                                                     | —                                                                                 | Centres the selection, or the whole design when nothing is selected                                     |
-| Scale to fit hoop                                                                  | —                                                                                 | Shrinks the selection (or the design) proportionally until it fits, and centres it. It never enlarges   |
-| Stitch order ▸ Sew first (to back) / Sew earlier / Sew later / Sew last (to front) | <kbd>Ctrl</kbd>+<kbd>[</kbd> / <kbd>]</kbd> (with <kbd>Shift</kbd>: first / last) | Moves the selection in the sewing order                                                                 |
-| Rotate ▸ 90° clockwise / 90° counter-clockwise / 180°                              | —                                                                                 | Turns the selection around its centre                                                                   |
-| Mirror horizontally / Mirror vertically                                            | —                                                                                 | Flips the selection. Editable lettering becomes shapes; Undo restores it                                |
-| Repeat pattern…                                                                    | —                                                                                 | Wreath, kaleidoscope, symmetrical mirror or grid copies                                                 |
-| Group                                                                              | <kbd>Ctrl</kbd>+<kbd>G</kbd>                                                      | Groups the selected objects; groups can be nested                                                       |
-| Ungroup                                                                            | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd>                                     | Opens one group level                                                                                   |
-| Hide                                                                               | <kbd>Ctrl</kbd>+<kbd>3</kbd>                                                      | Hides the selection; hidden objects are not stitched or exported                                        |
-| Show all                                                                           | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>3</kbd>                                       | Makes every hidden object visible again                                                                 |
-| Lock                                                                               | <kbd>Ctrl</kbd>+<kbd>2</kbd>                                                      | Locks the selection against moving and editing                                                          |
-| Unlock all                                                                         | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>2</kbd>                                       | Unlocks every locked object                                                                             |
-| Combine shapes ▸ Unite                                                             | —                                                                                 | Merges the selected shapes into one outline                                                             |
-| Combine shapes ▸ Minus front                                                       | —                                                                                 | Cuts the upper shapes out of the bottom one                                                             |
-| Combine shapes ▸ Intersect                                                         | —                                                                                 | Keeps only where all selected shapes overlap                                                            |
-| Combine shapes ▸ Exclude                                                           | —                                                                                 | Keeps the parts that don't overlap, punching holes where they cross                                     |
-| Combine shapes ▸ Divide into regions                                               | —                                                                                 | Explodes the overlaps into separate objects                                                             |
-| Combine shapes ▸ Shape builder                                                     | <kbd>B</kbd>                                                                      | Drag across overlaps to merge them; <kbd>Alt</kbd>+drag deletes pieces                                  |
+| Command                                                                            | Shortcut                                                                          | What it does                                                                                          |
+| ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Align ▸ Left in hoop / Centre horizontally / Right in hoop                         | —                                                                                 | Aligns selected objects, or moves a single object to that edge of the hoop                            |
+| Align ▸ Top in hoop / Centre vertically / Bottom in hoop                           | —                                                                                 | The same from top to bottom                                                                           |
+| Align ▸ Distribute horizontally / Distribute vertically                            | —                                                                                 | Spaces three or more objects evenly                                                                   |
+| Centre in hoop                                                                     | —                                                                                 | Centres the selection, or the whole design when nothing is selected                                   |
+| Scale to fit hoop                                                                  | —                                                                                 | Shrinks the selection (or the design) proportionally until it fits, and centres it. It never enlarges |
+| Stitch order ▸ Sew first (to back) / Sew earlier / Sew later / Sew last (to front) | <kbd>Ctrl</kbd>+<kbd>[</kbd> / <kbd>]</kbd> (with <kbd>Shift</kbd>: first / last) | Moves the selection in the sewing order                                                               |
+| Rotate ▸ 90° clockwise / 90° counter-clockwise / 180°                              | —                                                                                 | Turns the selection around its centre                                                                 |
+| Mirror horizontally / Mirror vertically                                            | —                                                                                 | Flips the selection. Editable lettering becomes shapes; Undo restores it                              |
+| Repeat pattern…                                                                    | —                                                                                 | Wreath, kaleidoscope, symmetrical mirror or grid copies                                               |
+| Group                                                                              | <kbd>Ctrl</kbd>+<kbd>G</kbd>                                                      | Groups the selected objects; groups can be nested                                                     |
+| Ungroup                                                                            | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd>                                     | Opens one group level                                                                                 |
+| Hide                                                                               | <kbd>Ctrl</kbd>+<kbd>3</kbd>                                                      | Hides the selection; hidden objects are not stitched or exported                                      |
+| Show all                                                                           | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>3</kbd>                                       | Makes every hidden object visible again                                                               |
+| Lock                                                                               | <kbd>Ctrl</kbd>+<kbd>2</kbd>                                                      | Locks the selection against moving and editing                                                        |
+| Unlock all                                                                         | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>2</kbd>                                       | Unlocks every locked object                                                                           |
+| Combine shapes ▸ Unite                                                             | —                                                                                 | Merges the selected shapes into one outline                                                           |
+| Combine shapes ▸ Minus front                                                       | —                                                                                 | Cuts the upper shapes out of the bottom one                                                           |
+| Combine shapes ▸ Intersect                                                         | —                                                                                 | Keeps only where all selected shapes overlap                                                          |
+| Combine shapes ▸ Exclude                                                           | —                                                                                 | Keeps the parts that don't overlap, punching holes where they cross                                   |
+| Combine shapes ▸ Divide into regions                                               | —                                                                                 | Explodes the overlaps into separate objects                                                           |
+| Combine shapes ▸ Shape builder                                                     | <kbd>B</kbd>                                                                      | Drag across overlaps to merge them; <kbd>Alt</kbd>+drag deletes pieces                                |
 
 ## Create
 
 | Command                        | What it does                                                                                                       |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
 | Monogram library…              | Builds one to three editable initials with a classic, oval, diamond or crest layout and an optional ornament frame |
-| Thickness (satin border)…      | Opens Outlines & offsets with a satin border on the selected shapes' edge, ready to set the thickness            |
+| Thickness (satin border)…      | Opens Outlines & offsets with a satin border on the selected shapes' edge, ready to set the thickness              |
 | Border & frame…                | Draws a satin, wreath, scrollwork, geometric or scalloped frame around the selection or the hoop                   |
 | Quilting designer…             | Adds echo quilting lines or a meander fill inside selected closed shapes                                           |
 | In-the-hoop project…           | Starts a bag tag, bookmark, key fob, coaster or luggage tag with placement, tack-down, hardware marks and a rim    |
@@ -151,18 +151,19 @@ Shortcuts are written for Windows and Linux. On macOS, use <kbd>⌘</kbd> instea
 
 ## Threads
 
-| Command                                                           | What it does                                                   |
-| ----------------------------------------------------------------- | -------------------------------------------------------------- |
-| Thread colours…                                                   | The design's threads, thread charts and **My threads**         |
-| Select the active thread's objects                                | Selects every object sewn in the focused thread colour         |
-| Fit design to My threads                                          | Maps every colour to the closest spool you own                 |
-| Revert fitted colours                                             | Restores the colours from before fitting                       |
-| Match all to _chart_ (for example **Match all to Madeira Rayon**) | Snaps every design colour to the last chart you used           |
-| Merge similar colours (ΔE < 6)                                    | Joins nearly identical colours to save colour changes          |
-| Remove unused threads                                             | Deletes palette entries no object uses                         |
-| Sort threads by sew order                                         | Orders the palette the way the machine sews it                 |
-| Palette ▸ Import thread palette (.gpl)…                           | Reads a GIMP/Inkscape thread palette                           |
-| Thread list ▸ Apply thread list (TXT, COL, EDR, INF)…             | Restores real colours to a stitch file from its companion list |
+| Command                                                           | What it does                                                                          |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Machine, hoop & needles…                                          | Your machine, its hoop, the colour in each needle and which needle sews the selection |
+| Thread colours…                                                   | The design's threads, thread charts and **My threads**                                |
+| Select the active thread's objects                                | Selects every object sewn in the focused thread colour                                |
+| Fit design to My threads                                          | Maps every colour to the closest spool you own                                        |
+| Revert fitted colours                                             | Restores the colours from before fitting                                              |
+| Match all to _chart_ (for example **Match all to Madeira Rayon**) | Snaps every design colour to the last chart you used                                  |
+| Merge similar colours (ΔE < 6)                                    | Joins nearly identical colours to save colour changes                                 |
+| Remove unused threads                                             | Deletes palette entries no object uses                                                |
+| Sort threads by sew order                                         | Orders the palette the way the machine sews it                                        |
+| Palette ▸ Import thread palette (.gpl)…                           | Reads a GIMP/Inkscape thread palette                                                  |
+| Thread list ▸ Apply thread list (TXT, COL, EDR, INF)…             | Restores real colours to a stitch file from its companion list                        |
 
 ## View
 

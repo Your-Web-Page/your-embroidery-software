@@ -1,8 +1,8 @@
 /* The phone's own shell (components/mobile/): the canvas as large as the
    window allows, with the controls a hand reaches for — the design and its
    commands along the top, the tool's options under them, the canvas with its
-   tools-and-view menu beside the zoom, and the panels on a task bar within
-   reach of the thumb.
+   tool button and view menu beside the zoom, and the panels on a task bar
+   within reach of the thumb.
    It is only mounted at or below 860 px (App picks the shell with the same
    breakpoint). */
 
@@ -366,8 +366,10 @@
   background: var(--bg-2);
 }
 
-/* the menu beside the zoom controls: tools, view modes and Finished piece */
-.mzoom-menu {
+/* the tool in hand and the menu beside the zoom controls: the tool button
+   opens the tools drawer, the menu holds the view modes and Finished piece */
+.mzoom-menu,
+.mzoom-tool {
   display: grid;
   place-items: center;
   padding: 0;

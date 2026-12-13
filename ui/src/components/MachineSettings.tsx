@@ -6,10 +6,11 @@
 import { RotateCcw } from "lucide-react";
 import type { ReactNode } from "react";
 import { cutterOf } from "../lib/cuts";
-import { currentPreset, MACHINES, presetById } from "../lib/machines";
+import { currentPreset, presetById } from "../lib/machines";
+import { presetIdOf, profileOfSetup, setupOfDesign } from "../lib/needleSetup";
 import { useStore } from "../store";
 import { LockPicker } from "./LockPicker";
-import { FrameButtons, SettingsPresetOptions } from "./MachineOptions";
+import { SettingsPresetOptions } from "./MachineOptions";
 import { Num, Row, Section as DockSection, Toggle, SelectBox, Btn } from "./ui";
 
 function Section({ title, hint, children }: { title: string; hint?: ReactNode; children: ReactNode }) {
@@ -23,23 +24,39 @@ function Section({ title, hint, children }: { title: string; hint?: ReactNode; c
 
 export function MachineSettings() {
   const m = useStore((s) => s.doc.machine);
-  const hoop = useStore((s) => s.doc.hoop);
   const commit = useStore((s) => s.commit);
   const up = (p: Partial<typeof m>) => commit((d) => ({ ...d, machine: { ...d.machine, ...p } }));
-  const { preset, modified } = currentPreset(m);
-  const profile = preset && MACHINES.find((x) => x.id === preset.id);
+  const { preset: found, modified } = currentPreset(m);
+  // the settings the design started from; the machine itself is set in Machine, hoop & needles
+  const preset = presetById(presetIdOf(m.profile)) ?? found;
+  const setup = setupOfDesign(m.profile);
+  const profile = profileOfSetup(setup);
   const apply = (id: string) => {
     const p = presetById(id);
     // the preset's values over the design's own: lock stitches (not part of a
-    // preset) stay; a preset without a cutter clears the old one
-    if (p) commit((d) => ({ ...d, machine: { ...d.machine, cutter: undefined, cutOver: undefined, ...p.values, profile: p.id } }));
+    // preset) stay; a preset without a cutter clears the old one. The machine
+    // and its hoops stay as they are.
+    if (p) commit((d) => ({ ...d, machine: { ...d.machine, cutter: undefined, cutOver: undefined, ...p.values } }));
   };
+  const needleWord = setup.needles === 1 ? "needle" : "needles";
+  const hoopWord = setup.hoops.length === 1 ? "hoop" : "hoops";
   const fmtField = (w: number, h: number) => `${w / 10} × ${h / 10} cm`;
   const cut = cutterOf(m);
   return (
     <>
-      <Section title="Machine" hint={preset?.hint ?? "Your own settings — pick a preset to start from a machine."}>
-        <Row label="Preset" title="Sets the stitch-out and time settings below; saved with the design">
+      <Section
+        title="Machine"
+        hint={`${setup.name}: ${setup.needles} ${needleWord} and ${setup.hoops.length} ${hoopWord}. Change the machine, its hoops and the needles in Machine, hoop & needles.`}
+      >
+        <Row label="Machine & hoop" title="The machine, its hoops and the needles are set in one place">
+          <span className="dz-inline">
+            <b>{setup.name}</b>
+            <Btn size="small" onClick={() => useStore.getState().setDialog("needles")} title="Choose the machine, its hoop and the needle colours">
+              Machine, hoop & needles…
+            </Btn>
+          </span>
+        </Row>
+        <Row label="Settings preset" title="Sets the stitch-out and time settings below; saved with the design">
           <span className="dz-inline">
             <SelectBox value={preset?.id ?? "custom"} onChange={(e) => apply(e.target.value)}>
               {!preset && <option value="custom">Custom</option>}
@@ -62,7 +79,7 @@ export function MachineSettings() {
             <dl className="mc-facts">
               <div title="Number of needles — single-needle machines pause so you can rethread at every colour change">
                 <dt>Needles</dt>
-                <dd>{profile.needles ?? 1}</dd>
+                <dd>{setup.needles}</dd>
               </div>
               <div title={profile.speed ? `${profile.speed.spm} stitches per minute — ${profile.speed.source}` : "Rated top embroidery speed"}>
                 <dt>Top speed</dt>
@@ -70,7 +87,7 @@ export function MachineSettings() {
               </div>
               <div title="Largest embroidery area the machine can sew">
                 <dt>Field</dt>
-                <dd>{fmtField(profile.field.width, profile.field.height)}</dd>
+                <dd>{profile.field.width > 0 ? fmtField(profile.field.width, profile.field.height) : "Any hoop"}</dd>
               </div>
               <div title="Stitch file formats this machine reads (preferred format first)">
                 <dt>Reads</dt>
@@ -89,23 +106,7 @@ export function MachineSettings() {
                 </div>
               )}
             </dl>
-            {profile.frames.length > 0 && (
-              <div className="mc-frames-wrap">
-                <span className="mc-label">Use a frame as the design hoop</span>
-                <FrameButtons
-                  className="mc-frames"
-                  frames={profile.frames}
-                  isOn={(f) => hoop.width === f.width && hoop.height === f.height && (hoop.shape ?? "rect") === (f.shape ?? "rect")}
-                  onPick={(f) =>
-                    commit((d) => ({
-                      ...d,
-                      hoop: { name: `${profile.brand} ${f.name}`, width: f.width, height: f.height, ...(f.shape ? { shape: f.shape } : {}) },
-                    }))
-                  }
-                />
-              </div>
-            )}
-            {profile.notes && <p className="hint">{profile.notes}</p>}
+            <p className="hint">Hoops: {setup.hoops.length ? setup.hoops.map((h) => h.name).join(", ") : "none yet — add one in Machine, hoop & needles"}.</p>
           </div>
         )}
       </Section>

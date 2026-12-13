@@ -1,53 +1,34 @@
-// The canvas's small-screen menu: the drawing tools and the view controls that
-// used to float over the canvas, kept beside the zoom pill so the canvas itself
-// stays clear.
+// The canvas's small-screen menu: the view controls that used to float over the
+// canvas, kept beside the zoom pill so the canvas itself stays clear. The tool
+// selector is the button beside it, not a row in here.
 import { MoreHorizontal, Scissors } from "lucide-react";
-import { useEffect, useRef, useState, type RefObject } from "react";
-import { TOOL_ICONS } from "../../icons/toolIcons";
+import { useEffect, useRef, useState } from "react";
 import { useAndroidBack } from "../../lib/androidBack";
 import { useStore } from "../../store";
 import { Menu } from "../MenuBar";
 import type { MenuItem } from "../menuModel";
 import { useDismiss } from "../ui";
 import { FINISHED_PIECE_HINT, VIEW_MODE_OPTIONS } from "../viewModeOptions";
-import { TOOL_INFO } from "./tools";
 
-/** A menu button for the zoom pill, opening the tools and the canvas views upwards. */
-export function CanvasMenu({ onTools, buttonRef }: { onTools: () => void; buttonRef?: RefObject<HTMLButtonElement | null> }) {
-  const tool = useStore((s) => s.tool);
+/** The view modes button for the zoom pill: it opens the canvas views upwards. */
+export function CanvasMenu() {
   const view = useStore((s) => s.viewMode);
   const finished = useStore((s) => s.finished);
   const set = useStore((s) => s.set);
   const setViewMode = useStore((s) => s.setViewMode);
-  const localRef = useRef<HTMLButtonElement>(null);
-  const trigger = buttonRef ?? localRef;
+  const trigger = useRef<HTMLButtonElement>(null);
   const [at, setAt] = useState<{ x: number; y: number } | null>(null);
-  // the menu's focus comes back to its trigger; opening the drawer is the one
-  // case where the sheet takes the focus instead
+  // the menu's focus comes back to its trigger when it closes
   const wasOpen = useRef(false);
-  const opensTools = useRef(false);
   useEffect(() => {
-    if (wasOpen.current && !at) {
-      if (!opensTools.current) trigger.current?.focus();
-      opensTools.current = false;
-    }
+    if (wasOpen.current && !at) trigger.current?.focus();
     wasOpen.current = !!at;
-  }, [at, trigger]);
+  }, [at]);
   useDismiss(!!at, () => setAt(null), [".menu", trigger]);
   // Android's Back closes the menu before it reaches the app or the tool
   useAndroidBack(() => setAt(null), !!at);
 
   const items: MenuItem[] = [
-    {
-      label: `Tools — ${TOOL_INFO[tool].label}…`,
-      icon: TOOL_ICONS[tool],
-      hint: `Opens every drawing and editing tool; ${TOOL_INFO[tool].label} is in hand`,
-      run: () => {
-        opensTools.current = true;
-        onTools();
-      },
-    },
-    "-",
     ...VIEW_MODE_OPTIONS.map(({ id, label, icon, hint }) => ({
       label,
       icon,
@@ -74,8 +55,8 @@ export function CanvasMenu({ onTools, buttonRef }: { onTools: () => void; button
         className="mzoom-btn mzoom-menu"
         aria-haspopup="menu"
         aria-expanded={!!at}
-        aria-label="Canvas menu — tools and view"
-        title="Canvas menu — tools and view modes"
+        aria-label="Canvas menu — view modes"
+        title="Canvas menu — view modes"
         onClick={(e) => {
           if (at) return setAt(null);
           const r = e.currentTarget.getBoundingClientRect();

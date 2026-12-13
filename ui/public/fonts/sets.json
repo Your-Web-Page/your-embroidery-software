@@ -1,8 +1,9 @@
 {
- "note": "The outline font folders the app reads. To add a font set, make a folder under ui/public/fonts with the .ttf or .otf files and an index.json in it (see fonts/custom/index.json), then add a row here with the folder's address. No code change is needed. Google fonts keep their own catalogue (fonts/google/index.json and files.json).",
+ "note": "The font folders the app reads, in the order the Fonts dialog shows them. To add a font set, make a folder under ui/public/fonts with the .ttf or .otf files and an index.json in it (see fonts/custom/index.json), then add a row here with the folder's address. No code change is needed. Google keeps its own catalogue (fonts/google/index.json and files.json); Ink/Stitch fonts are the embroidery fonts.",
  "sets": [
-  { "id": "bundled", "name": "Bundled", "base": "/fonts" },
   { "id": "windows", "name": "Windows", "base": "/fonts/windows" },
-  { "id": "custom", "name": "My fonts", "base": "/fonts/custom" }
+  { "id": "google", "name": "Google", "base": "/fonts/google", "kind": "google" },
+  { "id": "inkstitch", "name": "Ink/Stitch", "base": "/fonts/inkstitch", "kind": "embroidery" },
+  { "id": "custom", "name": "Custom", "base": "/fonts/custom" }
  ]
 }

@@ -2,16 +2,15 @@
 // from a list of texts), the font section (sample sheet, font info) and the
 // font editor (metadata, spacing, kerning) with a live preview.
 
-import { FileArchive, FileJson, LayoutGrid, PencilRuler, Trash2 } from "lucide-react";
+import { FileArchive, FileJson, LayoutGrid, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { createPortal } from "react-dom";
-import { copyBundledFont, fontLabel, inkFontInfo, loadFont, removeInkFont, saveInkFontInfo, type EmbroideryFont } from "../lib/fonts";
+import { fontLabel, inkFontInfo, loadFont, removeInkFont, saveInkFontInfo, type EmbroideryFont } from "../lib/fonts";
 import { batchTexts, FONT_INFO_DEFAULTS, fontJsonText, kerningRows, withFontInfo } from "../lib/letteringTools";
 import { EXPORT_FORMAT_LABEL } from "../lib/exportPolicy";
 import { enc, saveFile } from "../lib/platform";
 import type { TextSpec } from "../lib/text";
 import { layoutText } from "../lib/textLayout";
-import { batchLettering, insertFontSample, refreshLetterings, selectGroup, updateText } from "../lib/textOps";
+import { batchLettering, insertFontSample, refreshLetterings, selectGroup } from "../lib/textOps";
 import { makeZip } from "../lib/zip";
 import { emptyDoc, useStore } from "../store";
 import type { DesignObject, Thread } from "../types";
@@ -121,13 +120,11 @@ export function BatchSection({ group, spec }: { group: string; spec: TextSpec })
 }
 
 // ---------------------------------------------------------------------------
-// Font: sample sheet and font info
+// Font: sample sheet
 
 /** The Font section of an embroidery-font lettering. */
-export function FontSection({ group, spec, font }: { group: string; spec: TextSpec; font: EmbroideryFont | null }) {
+export function FontSection({ spec, font }: { spec: TextSpec; font: EmbroideryFont | null }) {
   const [width, setWidth] = useState(() => Number(localStorage.getItem("yes.sampleWidth")) || 180);
-  const [editing, setEditing] = useState<string | null>(null);
-  const installed = spec.font.startsWith("inkfont:");
   const sample = async () => {
     safeSetItem("yes.sampleWidth", String(width));
     const g = await insertFontSample(spec.font, { size: spec.size, maxWidth: width, variant: spec.variant });
@@ -135,18 +132,6 @@ export function FontSection({ group, spec, font }: { group: string; spec: TextSp
       selectGroup(g);
       useStore.getState().toast(`Sample sheet of ${fontLabel(spec.font)}`, "success");
     } else useStore.getState().toast("This font has no characters to sample", "error");
-  };
-  const edit = async () => {
-    if (installed) return setEditing(spec.font);
-    // bundled fonts are read-only: edit a copy and switch this lettering to it
-    useStore.getState().toast(`Copying ${fontLabel(spec.font)}…`);
-    try {
-      const key = await copyBundledFont(spec.font);
-      await updateText(group, { font: key });
-      setEditing(key);
-    } catch (e) {
-      useStore.getState().toast(`Could not copy the font: ${(e as Error).message}`, "error");
-    }
   };
   const variants = (font?.variants ?? []).map((v) => VARIANT_LABELS[v]?.arrow ?? v).join(" ");
   return (
@@ -165,23 +150,9 @@ export function FontSection({ group, spec, font }: { group: string; spec: TextSp
       <Row label="Sample width" title="Maximum line width of the generated sample sheet in millimetres">
         <Num value={width} unit="mm" step={10} min={20} max={1000} digits={0} onChange={setWidth} />
       </Row>
-      <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-        <Btn size="small" onClick={sample} title="Insert every character of this font as a new lettering at this size to check letters, spacing and kerning">
-          <LayoutGrid size={12} /> Insert sample sheet
-        </Btn>
-        <Btn
-          size="small"
-          onClick={edit}
-          title={
-            installed
-              ? "Edit this font's name, size range, spacing and kerning"
-              : "Bundled fonts are read-only — makes an installed copy to edit and switches this lettering to it"
-          }
-        >
-          <PencilRuler size={12} /> {installed ? "Edit font info…" : "Edit a copy…"}
-        </Btn>
-      </div>
-      {editing && createPortal(<FontInfoDialog fontKey={editing} onClose={() => setEditing(null)} />, document.body)}
+      <Btn size="small" onClick={sample} title="Insert every character of this font as a new lettering at this size to check letters, spacing and kerning">
+        <LayoutGrid size={12} /> Insert sample sheet
+      </Btn>
     </Section>
   );
 }

@@ -8,7 +8,7 @@ Auto-digitizing turns a picture into stitches. It works best on **logos, clip ar
 
 You can do any of these:
 
-- **File ▸ Auto-digitize picture…**, the Auto-digitize button at the bottom of the desktop tool rail, or **Canvas menu ▸ Tools ▸ Auto-digitize** on a phone
+- **File ▸ Auto-digitize picture…**, the Auto-digitize button at the bottom of the desktop tool rail, or the **Tools** button beside the phone's zoom pill ▸ **Auto-digitize**
 - the **Auto-digitize** card on an empty design
 - open, drop or paste a picture (PNG, JPG, WEBP, BMP or GIF). Yes asks whether to use it as a reference to trace, or to digitize it.
 - take a photo with the device camera: **Camera…** in the dialog's footer.

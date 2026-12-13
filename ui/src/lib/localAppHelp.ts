@@ -57,9 +57,14 @@ interface Topic {
 const TOPICS: Topic[] = [
   { match: /\b(ai|assistant|agent|chat)\b/i, desktop: "Properties ▸ AI tab", phone: "AI on the task bar" },
   {
+    match: /\b(machine|machines|needles?|multi-needle)\b/i,
+    desktop: "the machine chip in the title bar ▸ Machine, hoop & needles…",
+    phone: "Colour on the task bar ▸ Machine, hoop & needles…",
+  },
+  {
     match: /\b(hoop|hoops|frame|frames)\b/i,
-    desktop: "Properties ▸ Design ▸ Hoop; the Hoop picker in the title bar is the quick route",
-    phone: "Properties ▸ Design ▸ Hoop",
+    desktop: "the Hoop picker in the title bar (the machine's hoops), or the machine chip ▸ Machine, hoop & needles…",
+    phone: "Colour on the task bar ▸ Machine, hoop & needles; Properties ▸ Design has the size too",
   },
   {
     match: /\b(fabric|stabilis|stabiliz|backing|topping|needle)\b/i,
@@ -80,7 +85,7 @@ const TOPICS: Topic[] = [
   {
     match: /\b(zoom|fit)\b/i,
     desktop: "the zoom button in the bottom bar; the mouse wheel, + or −",
-    phone: "the zoom pill at the bottom: −, the zoom readout, +, Fit and the ⋯ Canvas menu",
+    phone: "the zoom pill at the bottom: the Tools button, −, the zoom readout, +, Fit and the ⋯ view menu",
   },
   {
     match: /\b(grid|snap|snapping)\b/i,
@@ -96,7 +101,7 @@ const TOPICS: Topic[] = [
   {
     match: /\b(thread colou?rs?|palette|threads)\b/i,
     desktop: "Threads ▸ Thread colours…, or the swatches in the bottom bar",
-    phone: "Colour on the task bar",
+    phone: "Colour on the task bar, then Thread colours… in its footer",
   },
   {
     match: /\b(keyboard|shortcut|shortcuts)\b/i,
@@ -121,52 +126,52 @@ const TOPICS: Topic[] = [
   {
     match: /\b(tools? drawer|drawing tools?|pick a tool|change tools?)\b/i,
     desktop: "the tool rail on the left, or the Tools menu",
-    phone: "the ⋯ Canvas menu beside the zoom pill ▸ Tools",
+    phone: "the Tools button beside the zoom pill (it shows the tool in hand)",
   },
   {
     match: /\b(shape builder|builder)\b/i,
     desktop: "Tools ▸ Shape builder (B)",
-    phone: "Canvas menu ▸ Tools ▸ More tools ▸ Builder",
+    phone: "the Tools button beside the zoom pill ▸ More tools ▸ Builder",
   },
   {
     match: /\b(stitch direction|direction guides?)\b/i,
     desktop: "Tools ▸ Stitch direction (D)",
-    phone: "Canvas menu ▸ Tools ▸ More tools ▸ Direction",
+    phone: "the Tools button beside the zoom pill ▸ More tools ▸ Direction",
   },
   {
     match: /\b(pen|curvature|curve|freehand)\b/i,
     desktop: "Tools ▸ Pen / Curvature / Freehand",
-    phone: "Canvas menu ▸ Tools ▸ Draw ▸ Pen, Curve or Freehand",
+    phone: "the Tools button beside the zoom pill ▸ Draw ▸ Pen, Curve or Freehand",
   },
   {
     match: /\b(shape|ellipse)\b/i,
     desktop: "Tools ▸ Shape / Ellipse",
-    phone: "Canvas menu ▸ Tools ▸ Shapes ▸ Shape or Ellipse",
+    phone: "the Tools button beside the zoom pill ▸ Shapes ▸ Shape or Ellipse",
   },
   {
     match: /\b(satin column|satin tool)\b/i,
     desktop: "Tools ▸ Satin column (S)",
-    phone: "Canvas menu ▸ Tools ▸ Satin",
+    phone: "the Tools button beside the zoom pill ▸ Satin",
   },
   {
     match: /\b(lettering|text tool)\b/i,
     desktop: "Tools ▸ Lettering (T)",
-    phone: "Canvas menu ▸ Tools ▸ Lettering",
+    phone: "the Tools button beside the zoom pill ▸ Lettering",
   },
   {
     match: /\b(gradient tool|gradient)\b/i,
     desktop: "Tools ▸ Gradient (G)",
-    phone: "Canvas menu ▸ Tools ▸ Gradient",
+    phone: "the Tools button beside the zoom pill ▸ Gradient",
   },
   {
     match: /\b(edit nodes|nodes tool)\b/i,
     desktop: "Tools ▸ Edit nodes (A)",
-    phone: "Canvas menu ▸ Tools ▸ Nodes",
+    phone: "the Tools button beside the zoom pill ▸ Nodes",
   },
   {
     match: /\b(ruler|measure tool)\b/i,
     desktop: "Tools ▸ Ruler (M)",
-    phone: "Canvas menu ▸ Tools ▸ More tools ▸ Measure",
+    phone: "the Tools button beside the zoom pill ▸ More tools ▸ Measure",
   },
 ];
 

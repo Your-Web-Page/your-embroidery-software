@@ -194,7 +194,7 @@ export function StartScreen() {
               </span>
               <span className="start-action-text">
                 <b>New design</b>
-                <small>A blank hoop, ready to draw</small>
+                <small>Set the machine, hoop and needles</small>
               </span>
             </button>
             <button className="start-action" onClick={() => void openDocument(true)}>

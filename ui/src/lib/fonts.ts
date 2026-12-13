@@ -11,7 +11,6 @@
 import opentype from "opentype.js";
 import { buildFont, fontMetrics, variantId, VARIANTS, type PackedFont } from "./inkFontPack.mjs";
 import { engine } from "../engine/client";
-import { installedItems, onDownloadsChange, storedFont } from "./downloadStore";
 import { flatten, unionBoxes } from "./geometry";
 import { mapGeometry, markerPaths } from "./textLayout";
 import { fontNameFromFiles, letterOfFile, withDefaultVariant, wrapGlyphLayer } from "./letteringTools";
@@ -23,10 +22,7 @@ export interface FontEntry {
   key: string; // stable id stored in documents
   name: string;
   kind: FontKind;
-  source: "bundled" | "imported" | "system" | "download";
-  /** Optional download (Preferences ▸ Downloads): the pack it comes in, and whether it is installed. */
-  download?: string;
-  installed?: boolean;
+  source: "bundled" | "imported" | "system";
   description?: string;
   preview?: string; // image url
   keywords?: string[];
@@ -62,7 +58,7 @@ export interface IndexRow {
   direction: string;
   preview: boolean;
   hasLicenseFile: boolean;
-  /** Not bundled: comes in this download pack (public/downloads/<pack>.json). */
+  /** Not in the app: this row is left out (see /palettes/index.json). */
   download?: string;
 }
 export interface EmbroideryIndex {
@@ -84,54 +80,31 @@ export function embroideryIndex(): Promise<EmbroideryIndex> {
   return indexP;
 }
 
-/** Object URLs of the previews of downloaded fonts. */
-const previewUrls = new Map<string, string>();
-onDownloadsChange(() => {
-  for (const u of previewUrls.values()) URL.revokeObjectURL(u);
-  previewUrls.clear();
-  for (const k of [...loaded.keys()]) if (k.startsWith("emb:")) loaded.delete(k);
-});
-
-/** The embroidery font collection: bundled fonts, and the optional downloads (installed or not). */
-export async function embroideryFonts(): Promise<FontEntry[]> {
-  const ix = await embroideryIndex();
-  const have = ix.fonts.some((f) => f.download) ? await installedItems() : new Set<string>();
-  return Promise.all(
-    ix.fonts.map(async (f) => {
-      const installed = f.download ? have.has(f.id) : undefined;
-      let preview = f.preview ? `${BASE}/${f.id}/preview.png` : undefined;
-      if (f.download && installed) {
-        let u = previewUrls.get(f.id);
-        const png = u ? null : (await storedFont(f.id))?.preview;
-        if (png) previewUrls.set(f.id, (u = URL.createObjectURL(png)));
-        preview = u;
-      }
-      return {
-        key: `emb:${f.id}`,
-        name: f.name,
-        kind: "embroidery" as const,
-        source: f.download ? ("download" as const) : ("bundled" as const),
-        ...(f.download ? { download: f.download, installed } : {}),
-        description: f.description,
-        preview,
-        keywords: f.keywords,
-        license: f.license,
-        size: f.size,
-        minScale: f.minScale,
-        maxScale: f.maxScale,
-        glyphs: f.glyphs,
-        direction: f.direction,
-        original: f.original,
-        url: f.url,
-      };
-    }),
+/** The embroidery font collection: the fonts in the app's own fonts folder. */
+export function embroideryFonts(): Promise<FontEntry[]> {
+  return embroideryIndex().then((ix) =>
+    ix.fonts.map((f) => ({
+      key: `emb:${f.id}`,
+      name: f.name,
+      kind: "embroidery" as const,
+      source: "bundled" as const,
+      description: f.description,
+      preview: f.preview ? `${BASE}/${f.id}/preview.png` : undefined,
+      keywords: f.keywords,
+      license: f.license,
+      size: f.size,
+      minScale: f.minScale,
+      maxScale: f.maxScale,
+      glyphs: f.glyphs,
+      direction: f.direction,
+      original: f.original,
+      url: f.url,
+    })),
   );
 }
 
 /** Licence text shipped with an embroidery font (downloaded fonts: once downloaded). */
 export async function embroideryLicense(id: string): Promise<string> {
-  const row = (await embroideryIndex()).fonts.find((f) => f.id === id);
-  if (row?.download) return (await storedFont(id))?.license ?? "";
   const r = await fetch(`${BASE}/${id}/LICENSE`);
   return r.ok ? r.text() : "";
 }
@@ -172,22 +145,48 @@ export interface BundledFontRow {
   license?: string;
 }
 
-/** One of the outline font folders listed in public/fonts/sets.json. */
+/** One of the font folders listed in public/fonts/sets.json. */
 export interface FontSet {
   id: string;
   name: string;
   /** The folder's address, e.g. "/fonts/custom"; its manifest is <base>/index.json. */
   base: string;
+  /** Google keeps a catalogue of its own; Ink/Stitch fonts are embroidery fonts. */
+  kind?: "google" | "embroidery";
 }
 
 let setsP: Promise<FontSet[]> | null = null;
-/** The outline font folders the app reads (public/fonts/sets.json). */
-function fontSets(): Promise<FontSet[]> {
+/** The font folders the app reads (public/fonts/sets.json), in the order to show them. */
+export function fontSetList(): Promise<FontSet[]> {
   setsP ??= fetch(`${FONTS}/sets.json`)
     .then((r) => (r.ok ? (r.json() as Promise<{ sets?: FontSet[] }>) : { sets: [] }))
     .then((j) => j.sets ?? [])
     .catch(() => []);
   return setsP;
+}
+
+/** The outline fonts of one folder: its index.json, one entry per row. */
+export async function setOutlineFonts(set: FontSet): Promise<FontEntry[]> {
+  const out: FontEntry[] = [];
+  const seen = new Set<string>();
+  for (const row of await setManifest(set.base)) {
+    if (!row.file || !row.name) continue;
+    const key = `ttf:${set.base}/${row.file}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const known = BUNDLED_OUTLINE.find((f) => f.key === key);
+    out.push({
+      key,
+      name: row.name,
+      kind: "outline",
+      source: "bundled",
+      ...(known ? { description: known.description, license: known.license, url: known.url } : {}),
+      ...(row.description ? { description: row.description } : {}),
+      ...(row.license ? { license: row.license } : {}),
+    });
+    fontNames.set(key, row.name);
+  }
+  return out;
 }
 
 const manifestP = new Map<string, Promise<BundledFontRow[]>>();
@@ -202,45 +201,6 @@ function setManifest(base: string): Promise<BundledFontRow[]> {
     manifestP.set(base, p);
   }
   return p;
-}
-
-let bundledP: Promise<FontEntry[]> | null = null;
-
-/**
- * Every outline font in the app's own folders: the sets listed in
- * public/fonts/sets.json (the bundled fonts, the Windows Fonts folder copied
- * in by scripts/bundle-system-fonts.mjs, and your own in fonts/custom). The
- * files ship with the app, so lettering shows the same fonts on every
- * computer and needs no permission.
- */
-export function bundledOutline(): Promise<FontEntry[]> {
-  if (!bundledP) {
-    bundledP = (async () => {
-      // each set's rows name a file inside that set's folder; a set that is
-      // not there is not an error
-      const keys = new Set(BUNDLED_OUTLINE.map((f) => f.key));
-      const extra: FontEntry[] = [];
-      for (const set of await fontSets())
-        for (const row of await setManifest(set.base)) {
-          const key = `ttf:${set.base}/${row.file}`;
-          if (!row.file || !row.name || keys.has(key)) continue;
-          keys.add(key);
-          extra.push({
-            key,
-            name: row.name,
-            kind: "outline",
-            source: "bundled",
-            ...(row.description ? { description: row.description } : {}),
-            ...(row.license ? { license: row.license } : {}),
-          });
-        }
-      // a lettering already set in one of these keeps its name
-      for (const f of extra) fontNames.set(f.key, f.name);
-      return [...BUNDLED_OUTLINE, ...extra];
-    })();
-    bundledP.catch(() => (bundledP = null));
-  }
-  return bundledP;
 }
 
 export const DEFAULT_FONT = "emb:amitaclo";
@@ -609,7 +569,7 @@ export function loadFont(key: string): Promise<LoadedFont> {
  */
 let googleFilesP: Promise<{ id: string; file: string }[]> | null = null;
 async function fontFileInFolders(name: string): Promise<string | null> {
-  for (const set of await fontSets()) {
+  for (const set of await fontSetList()) {
     const hit = (await setManifest(set.base)).find((f) => (f.file.split("/").pop() ?? f.file) === name);
     if (hit) return `${set.base}/${hit.file}`;
   }
@@ -669,16 +629,9 @@ function pathBounds(objs: DesignObject[], markers = false) {
 }
 
 async function loadEmbroidery(key: string): Promise<EmbroideryFont> {
-  // bundled (emb:), downloaded (emb: of a download pack) or imported (inkfont:), the last two stored packed in IndexedDB
-  let imported = key.startsWith("inkfont:") ? (await inkPacks()).find(([id]) => id === key.slice(8))?.[1] : null;
+  // bundled (emb:) or imported (inkfont:, stored packed in IndexedDB)
+  const imported = key.startsWith("inkfont:") ? (await inkPacks()).find(([id]) => id === key.slice(8))?.[1] : null;
   if (key.startsWith("inkfont:") && !imported) throw new Error(`Font ${key.slice(8)} is not installed`);
-  if (key.startsWith("emb:")) {
-    const row = (await embroideryIndex()).fonts.find((f) => f.id === key.slice(4));
-    if (row?.download) {
-      imported = ((await storedFont(row.id))?.pack as InkPack | undefined) ?? null;
-      if (!imported) throw new Error(`${row.name} is an optional download (${row.license}): get it in Preferences → Downloads`);
-    }
-  }
   const id = key.slice(4);
   const meta = imported ? (imported.font as FontFile) : await fetchJsonGz<FontFile>(`${BASE}/${id}/font.json.gz`);
   // every variant's chunks: the default variant's, then the others (if packed)

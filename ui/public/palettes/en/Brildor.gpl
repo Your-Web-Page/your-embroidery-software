@@ -1,0 +1,179 @@
+GIMP Palette
+Name: Embroidery Nerds: Brildor
+Columns: 4
+# RGB Value	Color Name Number
+255 255 255	White 1090
+255 255 250	Snow 1100
+170 170 170	Lunar 1971
+180 180 180	Tonight 2702
+140 140 140	Apollo 1140
+120 120 120	Silver Fox 2704
+ 80  80  80	Charcoal 2706
+ 65  65  65	Lead 1674
+  0   0   0	Black 9999
+175 170 165	Silver Salmon 1139
+100  95  90	Cement 1612
+255 205  65	Sunrise 1177
+255 215 105	Pastoral Sun 2122
+255 225  90	Sunlight 2120
+255 240 180	Canvas Sun 1163
+255 245 205	Parchment 1162
+255 250 240	Papyrus 1300
+255 255 240	Bleach 1101
+255 250 235	Sleet 1071
+250 225 155	Sand 2106
+230 185  90	Dusk Gold 2108
+225 185  70	El Paso 1165
+225 175  75	Orange Musk 2010
+235 185 120	Tangerine Sand 1167
+230 175 100	Coppertone 2111
+215 135  85	Hoplite 1168
+240 100  45	Orange Bronze 1804
+170 105  70	Copper 1021
+185 125  85	Dusky Bronze 2616
+175 110  85	Rosy Bronze 2210
+165  90  45	Dark Bronze 2618
+ 95  50  30	Burnt Copper 2216
+130  65  45	Scarlet Bronze 2214
+150  70  50	Crimson 1263
+145  55  45	Coldstream 2212
+165  55  45	Fire Red 2211
+175  60  50	Raw Red 1170
+210 110  55	Flushed 1169
+200 105 110	Rouge 2209
+165  55  60	Plum Red 1900
+215  85 100	Blush 2205
+225 130 140	Rose 2204
+230 140 155	Yoghurt 1151
+230 175 185	Flesh 2232
+250 235 235	Ribbon 2202
+175 140 115	Honey Brown 1255
+185 130 115	Honey Mauve 2615
+215 170 145	Beige Rose 2207
+215 160 135	Pale Flesh 1159
+235 210 200	Vague Rose 1145
+215 195 185	Pastel 2228
+190 160 110	Lino 2645
+180 130 145	Pale Berry 1199
+170 115 105	Orchid Mauve 1308
+170 105 110	Rhubard Mauve 1741
+120  40  65	Maroon 1188
+225  50 115	Hot Pink 1158
+235 115 160	Strong Pink 1157
+240 170 185	Light Pink 2203
+240 165 180	Pinkish Hue 1155
+245 180 190	Soft Pink 1152
+250 210 215	Snow Pink 2301
+245 225 230	Pale Orchid 2305
+180 135 155	Orchid 1153
+170 120 170	Cachet 2310
+100  60  95	Wine 1144
+105  30  95	Raspberry 2304
+ 45  15  40	Blackberry 1189
+115  40 140	Blueberry 1039
+140  65 170	Berry Dusk 2308
+145 115 155	Indian Rubber 1187
+165 145 170	Frosted Tulip 1142
+190 175 205	Chiraz Ice 1186
+ 45  15  40	Purple Night 2414
+ 85  35 105	Caboose 1182
+ 50  40 100	Paris Blue 1602
+165 200 215	Cumulus Blue 1113
+160 195 210	Firmament 1117
+ 70  75 190	Dolphin 1121
+ 60  70 155	Blue Whale 2410
+ 50  60 135	Ocean 2411
+ 45  55 120	Depths 1122
+ 40  50 110	Uniform Blue 1184
+ 30  35  80	Pinafore 2440
+ 20  25  55	Navy Blue 1241
+225 230 245	Dairy Jug 1138
+205 210 235	Dutch 1114
+170 175 225	Ice Blue 1115
+125 130 185	Naval 2438
+ 85  95 140	Swell 2434
+ 65  75 110	Diving Bell 1743
+ 50  60  85	Nautilus 1037
+120 135 205	Baby Blue 1119
+115 125 195	Antarctic 1120
+ 90  95 170	Polar Blue 2431
+ 50  65 130	Submariner 2405
+240 240 250	Polar Peaks 2428
+185 225 220	Tahiti 1112
+ 55 125 130	Trout 1181
+ 90 135 170	Harbour 2441
+ 65 115 180	Aquatic 2442
+ 60 105 165	Lagoon 2443
+ 80 100 145	Legion 2404
+165 175 200	Hazy Port 2430
+180 190 215	China 1116
+120 155 175	Storm Warning 2403
+ 30  60  65	Kiyak Green 1644
+ 45  85  85	Jungle 1185
+ 30  60  65	Platoon 1137
+ 60 100  85	Kakhi 2511
+ 75 105  95	Hercules 1201
+ 85 125 115	Camouflage 1212
+130 165 155	Pale Green 2510
+155 205 200	Pastel Green 1125
+175 220 215	Cloud Green 2501
+100 180 170	Mullet 1126
+ 90 175 165	Aegean 2502
+ 55 125  80	Fresco 2503
+ 20  45  30	Abyss 1326
+ 40  85  55	Grasshopper 2509
+ 75 155  95	Lawn 2507
+105 180 125	Spearmint 1179
+140 200 170	Morning Dew 1130
+150 190 165	Cabernet 1129
+130 190 100	Greenhouse 2527
+125 185  90	Hothouse 2514
+205 210 150	Sahara Bloom 2513
+160 195 110	Dairy Farm 1132
+ 75 140 185	Sailboat 1128
+ 50 100  40	Cypress 2531
+ 80 135  75	Hedge 1264
+120 175 115	Maze 1135
+135 200 155	Green Ice 1131
+170 205 180	Mint 2504
+210 230 220	Cream 1123
+ 20  40  25	Deep Forest 1207
+ 75  90  50	Marine 2518
+ 60  90  50	Jeep 1176
+ 75 105  55	Verdant 2538
+ 35  50  25	Moss 1072
+100 115  60	Mustard Green 1173
+145 150  95	Barley 1133
+130 155  95	Oats 1732
+190 185  65	Sun Island 1721
+240 230 215	Desert Beach 1124
+ 75  60  55	Mahogany 1846
+ 50  40  35	Rosewood 2623
+100  75  45	French Polish 2621
+ 90  65  35	Balsa 1110
+155 110  80	Redwood 2620
+175 130  85	Honey Rattan 1109
+170 140 100	Parquet 2651
+180 160 120	Honeycomb 2607
+185 170 115	Sandy 2091
+185 170 130	Sahara 1672
+240 235 225	Foreign Legion 1103
+215 190 150	Calf 2648
+225 220 210	Egyptian Cloud 1104
+230 210 185	Tanned 1161
+205 175 140	Dusty 1107
+180 155 105	Pale Bronze 2650
+175 140  80	Fawn 2612
+180 150  70	Klondike 1164
+160 130  65	Gazelle 1166
+195 130  85	Honey Maize 2608
+190 140  85	Mustard Copper 2613
+160  95  55	Badge 1932
+140  85  55	Halberd 2610
+110  70  45	Earthernware 1855
+180 175 170	Moonage 2701
+145 140 130	Bitumen 1873
+165 160 150	Tuna 1254
+175 160 155	Pale Salmon 1106
+115 100  90	Deserted 2604
+210 170  45	Golden Ruse 2901

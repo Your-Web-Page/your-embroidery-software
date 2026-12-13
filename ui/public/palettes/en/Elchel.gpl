@@ -1,0 +1,299 @@
+GIMP Palette
+Name: Embroidery Nerds: Elchel
+Columns: 4
+# RGB Value	Color Name Number
+  0   0   0	Black 998
+255 225 225	Blushing White 1
+255 220 220	Pink Blush 2
+255 210 210	Tender Pink 3
+255 200 200	Pinkish Cream 4
+255 180 215	Pink 5
+255 165 195	Warm Pink 6
+255 150 180	Pink Tangerine 7
+250 100 195	Pink Plum 8
+255 100 165	Red Plum 9
+240  80 165	Luminous Purple 10
+255 200 225	Breathless Pink 11
+255 210 230	Supple Pink 12
+250 195 220	Pink Dusk 13
+240 195 230	Purple Pink 14
+220 153 186	Swarthy Purple 15
+200 153 186	Purple Haze 16
+255 100 140	Pink Scarlet 17
+230 100 160	Scarlet Dusk 18
+225  95 150	Dusty Scarlet 19
+230  85 115	Scarlet Shimmer 20
+255 215 215	Mild Pink 21
+255 210 210	Tickle Pink 22
+255 175 190	Tepid Pink 23
+255 170 190	Swarthy Pink 24
+255 150 150	Cherry Pink 25
+220   0   0	Bright Red 26
+220  90  90	Smoky Red 27
+255 110 125	Red Fog 28
+255 130   0	Orange 29
+255 100   0	Saffron 30
+240  90   0	Auburn Orange 31
+145  60  90	Light Maroon 32
+120  60  90	Burgandy 33
+255 120 190	Hot Pink 34
+255 220 205	Salmon Beige 35
+255 180 160	Pink Beige 36
+110 130 115	Dark Olive 37
+135 130 115	Dusty Brown Olive 38
+140 135 120	Dark Khaki Olive 39
+ 90  95  80	Black Olive 40
+195 175 165	Satin Brown 41
+185 150 130	Red Mahogany 42
+155 130 115	Salmon Wood 43
+145 125 115	Dusky Brown 44
+145 130 115	Smoky Lumber 45
+ 90  60  51	Midnight Brown 46
+215 185 165	Pinewood 47
+220 185 160	Dusty Pine 48
+215 180 160	Pink Pine 49
+210 175 150	Brushwood 50
+180 165 150	Musty Oak 51
+220 190 170	Peachtree 52
+175 155 145	Dark Tan Brown 53
+200 140 115	Redwood 54
+200 140 110	Rich Mahogany 55
+140  90  80	Plumwood 56
+175 180 155	Frosted Glass 57
+135 140 120	Olive Stone 58
+170 170 170	Saturn Gray 59
+170 168 157	Sterling Gray 60
+255 245 240	Tropical White 61
+255 230 220	Dusk Cloud 62
+245 215 205	Dawning Peach 63
+240 210 185	Slight Peach 64
+240 200 175	Pacific Tan 65
+255 185 160	Tropical Sunset 66
+255 193 160	Musty Tangerine 67
+240 180 160	Pale Tangerine 68
+235 170 140	Tangerine 69
+250 150 100	Carrot 70
+235 100  50	Bright Crimson 71
+235 115  90	Sanguine 72
+230 175  95	Golden Flax 73
+255 175  90	Carrot Gold 74
+220 175  90	Klondike 75
+220 150 100	Golden Sun 76
+225 145 105	Orange Gold 77
+150  64  84	Crimson 78
+145  50  75	Froested Scarlet 79
+115  40  65	Burgandy Black 80
+255 255 250	Sahara Snow 81
+245 245 240	Tropical Cloud 82
+240 240 235	Coconut Flesh 83
+235 235 230	Tropical Whispers 84
+250 250 230	Lemon White 85
+255 255 215	Pale Lemon 86
+255 255 210	Lemonade 87
+255 255 175	Lemon 88
+255 255 160	Lemon Rind 89
+255 255 130	Bright Yellow 90
+255 190  80	Orange Tangerine 91
+255 200 110	Creamy Orange 92
+255 180  90	Strong Orange 93
+255 150  90	Tanned Orange 94
+255 150  50	Intense Orange 95
+225 225 225	Silver 96
+180 170 150	Copper 97
+180 170 155	Shining Pewter 98
+210 180 160	Salmon Bronze 99
+180 170 155	Tarnished Metal 100
+255 240 220	Linen 101
+255 235 185	Mocha Cream 102
+255 235 210	Cheese Cloth 103
+255 220 195	Tropical Cream 104
+255 235 100	Sunshine 105
+255 215  80	Radiant Yellow 106
+255 215  20	Citrus 107
+255 200  20	Pasty Orange 108
+255 255 166	Sun Shadow 109
+255 230 100	Dusty Afternoon 110
+255 210 100	Dusk Sun 111
+255 205 100	Western Set 112
+255 195  90	Golden Sunshine 113
+255 190  75	Sahara Dusk 114
+240 180  95	Yellow Chalk 115
+222 195 140	Golden Twilight 116
+230 215 130	Tarnished Gold 117
+135 130 100	Darkened Bronze 118
+180 170 150	Bronzed Tan 119
+130 135 105	Olive Forge 120
+205 220 190	Pale Mint 121
+195 215 170	Bleached Moss 122
+165 195 135	Truffle 123
+160 190 125	Kilkenny Green 124
+140 170 100	Moss 125
+ 90 110  65	Midnight Green 126
+170 170 130	Olive Brown 127
+160 165 140	Sooty Olive 128
+185 200 140	Blarney Green 129
+145 160 105	Irish Olive 130
+145 150  80	Classic Olive 131
+170 225 105	Pale Lichen 132
+145 200 180	Savoy Truffle 133
+ 80 120 105	Dark Spruce 134
+  0 235 240	Aqua Green 135
+  0 190 120	Irish Shimmer 136
+  0 210 160	Dusky Green 137
+  0 130 100	Verdant Soot 138
+135 145 125	Pewter Green 139
+100 125 110	Charcoal Paste 140
+160 255 220	Atoll 141
+150 220 195	Lagoon 142
+  0 185 150	Deep Lagoon 143
+  0 170 150	Dark Aqua 144
+210 215 180	Pale Olive 145
+160 175 120	Dusty Olive Green 146
+150 165 110	Khaki Olive Green 147
+ 70 110  95	Dark Green Valley 148
+225 255 205	Verdant Pale 149
+195 250 160	Summer Lawn 150
+175 235 135	Lawrence Green 151
+155 215 102	Ming Green 152
+140 200  80	Green Tea 153
+ 70 120  70	Patrick Green 154
+ 65 105  65	Deep Green 155
+  0  85  50	Verdant Vault 156
+120 150 150	Green-Gray Teal 157
+  5  75  80	Dark Green Teal 158
+ 45  50  35	Windsor 159
+ 65  70  60	Bronzed Green 160
+230 245 230	Hinting Green 161
+225 245 220	Verdant Snow 162
+215 240 210	Green Whisper 163
+230 250 225	Sapling White 164
+145 200 140	Pastel Green 165
+  0 155   0	Paraket 166
+ 15 110  80	Lush Green 167
+ 15  45  45	Verdant Black 168
+230 240 240	Ice 169
+160 230 235	Pale Aqua 170
+180 240 230	Aqua Ice 171
+135 235 225	Pacific Reef 172
+  0 145 140	Atlantic Aqua 173
+  0 140 140	Aqua Blue 174
+ 45  85  90	Atlatnic Depths 175
+210 235 215	Soft Windsor 176
+ 85 130 125	Teal Forge 177
+  0 130 130	Alpine Lake 178
+  0  80 110	Angler Deep 179
+130 155 145	Teal Shimmer 180
+215 220 225	Silver Gray 181
+210 215 220	Saturn Gray 182
+180 185 190	Silver Fox 183
+210 190   0	Bullion 184
+180 160  50	Old Gold 185
+190 190 200	Sterling 186
+150 145 160	Mettalic Gray 187
+170 170 185	Blue Grey Mist 188
+130 180 215	Slight Aqua Gray 189
+130 180 205	Aqua Gray 190
+120 130 230	Morose Cerulean 191
+  0  70 150	Pale Powder Blue 192
+ 80  95 200	Cerulean 193
+ 60  70 185	Empire Blue 194
+ 35  45 185	Royal Blue 195
+ 75  85 180	Atlantic Blue 196
+  0  40 155	Courtier Blue 197
+ 45  55 130	Nightfall 198
+ 45  65  90	Utopian Cliffs 199
+  0  95 160	Aqua Sapphire 200
+220 220 235	Artic 201
+215 215 230	Blue Snow 202
+205 205 230	Light Blue Steel 203
+195 200 230	Metallic Blue 204
+150 160 195	Dusky Blue Steel 205
+125 140 190	Dusty Sapphire 206
+100 115 170	Swarthy Azure 207
+150 160 220	Blue Dusk 208
+ 85 115 225	Dusky Blue 209
+  0 100 170	Pastel Blue 210
+  0  95 180	Powder Blue 211
+ 70  80 140	Dark Blue Steel 212
+145 170 175	Willow Teal 213
+110 140 150	Dark Willow Teal 214
+105 135 145	Midnight Teal 215
+ 90 100 110	Twilight 216
+180 200 220	Desert Sky 217
+155 180 230	Autumn Blue 218
+140 165 220	Wintery Sky 219
+ 60 130 145	Aqua Teal 220
+180 200 220	Pale Winter Cloud 221
+100 165 185	Neptune 222
+ 95  90 135	Lancer Blue 223
+ 90 110 145	Soldier Blue 224
+ 90  75 115	Purplish Blue 225
+ 80  90 115	Deep Purplish Blue 226
+ 80  90 100	Purplish Blue Night 227
+120 115 150	Lavender Blue 228
+105 110 150	Windsor Lilac 229
+ 45  60 130	Violet Blue 230
+200 200 200	Sleet 231
+165 165 165	Grey Windsor Blue 232
+155 170 190	Bluish Hint 233
+120 145 175	Pasty Blue 234
+160 150 150	Dusky Mauve 235
+160 200 215	Pacific Lagoon 236
+130 185 195	Pale Torquoise 237
+  0 185 195	Torquoise 238
+  0 180 195	Deep Torquoise 239
+  0 170 185	Bright Torquoise 240
+  0 155 165	Winter Torquoise 241
+  0 125 125	Deep Marine 242
+100 165 160	Aquamarine 243
+110 150 150	Dusky Marine 244
+210 195 205	Dusky Lilac 245
+135 130 110	Bronzed Purple 246
+ 95 110 120	Swarthy Blue 247
+100 115 125	Sooty Blue 248
+ 90 105 115	Blue Cinder 249
+ 85 100 110	Smoky Blue 250
+235 225 240	Windy Purple 251
+210 195 220	Dusky Purple Blue 252
+190 175 210	Medium Purple Blue 253
+175 155 205	Bluish Purple 254
+190 180 185	Lavender Gray 255
+200 180 190	Dusky Lavender 256
+220 170 185	Rosy Purple 257
+195 145 170	Swarthy Purple 258
+145 125 135	Purple Dusk 259
+180 120 158	Royal Purple 260
+210 180 200	Lavender 261
+250 225 230	Lilac Whispers 262
+235 190 210	Golden Lavender 263
+230 170 200	Tender Lilac 264
+200 155 165	Western Dusk 265
+200 125 160	Imperial Purple 266
+230 135 175	Purple Ruby 267
+185  80 130	Cherry Purple 268
+180 125 125	Purple Copper 269
+125  80 100	Maroon 270
+182 130 158	Purple Musk 271
+140 105 120	Mulberry 272
+120 105 120	Dark Berry 273
+220 210 210	Mauve Cream 274
+208 200 208	Mauvish Whisper 275
+215 190 195	Salmon Mauve 276
+205 190 195	Sandy Mauve 277
+175 150 165	Mauve Dusk 278
+120 110 110	Smoky Purple 279
+150 100 100	Crimson Brown 280
+240 230 245	Purple Whisper 281
+210 210 215	Slight Lilac Gray 282
+195 170 215	Whispy Purple 283
+185 160 205	Purple Windsor 284
+175 140 195	Purple Shadow 285
+165 135 190	Dense Purple 286
+145 120 180	Purple Accent 287
+150 100 155	Rich Purple 288
+135 100 140	Sovereign Purple 289
+150 120 140	Purple Swarthe 290
+240 140 140	Pink Dusk 291
+255 140 140	Bright Pink 292
+160 160 160	Gray Tweed 293
+255 255 255	White 999

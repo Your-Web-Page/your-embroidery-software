@@ -7,14 +7,15 @@
 //   top     menu, the designs drawer (from the name), undo, redo, save and export
 //   options the desktop's context bar: the settings of the tool in hand, and
 //           Delete while something is selected
-//   canvas  the hoop and the design, with the zoom pill, its tools-and-view
-//           menu and the size readout
+//   canvas  the hoop and the design, with the zoom pill, its tool button, its
+//           view menu and the size readout
 //   task    Layers, Properties, Colour, History and AI, as floating panels
 //
-// The tools are a drawer opened from the canvas menu beside the zoom pill: the
-// desktop's rail would take a tenth of a phone's width for good, and its tools
-// with alternatives needed a long press. The same menu holds the three view
-// modes and Finished piece. The desktop shell (menu bar, rails, docked panels,
+// The tools are a drawer opened from the tool button beside the zoom pill (its
+// icon is the tool in hand): the desktop's rail would take a tenth of a phone's
+// width for good, and its tools with alternatives needed a long press. The
+// smaller menu beside it holds the three view modes and Finished piece. The
+// desktop shell (menu bar, rails, docked panels,
 // bottom bar) is not mounted on a phone; dialogs are the desktop's own, full
 // screen.
 import { ChevronDown, History, Layers, Menu, Redo2, Save, Share2, SlidersHorizontal, Sparkles, Trash2, Undo2 } from "lucide-react";
@@ -57,7 +58,7 @@ export function MobileShell({ canvas }: { canvas: ReactNode }) {
   const [toolsGroup, setToolsGroup] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   // the drawer returns the focus to the button that opened it
-  const toolsMenu = useRef<HTMLButtonElement>(null);
+  const toolsButton = useRef<HTMLButtonElement>(null);
   const hadTools = useRef(false);
   // the desktop's menus as they are right now (what is checked, what is off)
   const entries = buildMenus();
@@ -116,7 +117,7 @@ export function MobileShell({ canvas }: { canvas: ReactNode }) {
     hadTools.current = sheet === "tools";
     if (!closed) return;
     const t = window.setTimeout(() => {
-      if (!useStore.getState().dialog) toolsMenu.current?.focus();
+      if (!useStore.getState().dialog) toolsButton.current?.focus();
     }, 50);
     return () => window.clearTimeout(t);
   }, [sheet]);
@@ -209,7 +210,7 @@ export function MobileShell({ canvas }: { canvas: ReactNode }) {
         <div className="mcanvas">
           {canvas}
           <SizeReadout />
-          <ZoomPill onTools={() => toggleSheet("tools")} menuButtonRef={toolsMenu} />
+          <ZoomPill onTools={() => toggleSheet("tools")} toolsOpen={sheet === "tools"} toolButtonRef={toolsButton} />
         </div>
       </div>
 
@@ -232,9 +233,9 @@ export function MobileShell({ canvas }: { canvas: ReactNode }) {
           className="mtask-btn"
           onClick={() => {
             setPanel(null);
-            useStore.getState().setDialog("threads");
+            useStore.getState().setDialog("needles");
           }}
-          title="Thread colours — match spools and manage My threads"
+          title="Machine, hoop & needles — your machine, its hoop and the colour in each needle"
         >
           <span className="mtask-icon">
             <Spool size={20} />

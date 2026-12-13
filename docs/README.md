@@ -28,26 +28,26 @@ Yes's documentation is a single set of Markdown pages in [`wiki/`](wiki/). They 
 
 ## Making it sew
 
-| Page                                                               | What it covers                                                                            |
-| ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
-| [Production tools](wiki/Production-Tools.md)                       | Fabric presets, appliqué, knockdown, basting, hidden stitching, optimising, test swatches |
-| [Export and print](wiki/Export-and-Print.md)                       | Machine-format export, the pre-flight check, job sheets and videos                        |
-| [DST workshop](wiki/DST-Workshop.md)                               | Record-level edits, needles, QC, comparison and writing a repaired DST                    |
-| [Machine and hoop reference](wiki/Reference-Machines-and-Hoops.md) | Machine presets, stitch-out settings, hoop shapes and custom hoops, dividing for hoops    |
+| Page                                                               | What it covers                                                                              |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| [Production tools](wiki/Production-Tools.md)                       | Fabric presets, appliqué, knockdown, basting, hidden stitching, optimising, test swatches   |
+| [Export and print](wiki/Export-and-Print.md)                       | Machine-format export, the pre-flight check, job sheets and videos                          |
+| [DST workshop](wiki/DST-Workshop.md)                               | Record-level edits, needles, QC, comparison and writing a repaired DST                      |
+| [Machine and hoop reference](wiki/Reference-Machines-and-Hoops.md) | The Jernac starter, adding machines and hoops, needles, stitch-out settings and hoop shapes |
 
 ## Reference
 
-| Page                                                               | What it lists                                                                |
-| ------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| Page                                                               | What it lists                                                                  |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
 | [Feature index](wiki/Feature-Index.md)                             | The features in Yes, grouped by task, with a link to the page that explains it |
-| [Desktop and phone reference](wiki/Reference-Desktop-and-Phone.md) | Every function and label, and where it lives in each shell                   |
-| [Menu and command reference](wiki/Reference-Menus.md)              | Every command in every menu, with shortcuts                                  |
-| [Panel reference](wiki/Reference-Panels.md)                        | Every panel, tab, bar and dialog, section by section                         |
-| [Stitch settings reference](wiki/Reference-Stitch-Settings.md)     | The settings for each stitch type, method by method                          |
-| [Preferences reference](wiki/Reference-Preferences.md)             | Every preference and where device data is stored                             |
-| [Files and data](wiki/Reference-Files-and-Data.md)                 | Project and machine files, machine-format export, imports, autosave, privacy |
-| [Yes Cloud](wiki/Yes-Cloud.md)                                     | Accounts, sign-in, saved designs, S3 and database deployment                 |
-| [Keyboard shortcuts](wiki/Keyboard-Shortcuts.md)                   | Every shortcut on one page                                                   |
+| [Desktop and phone reference](wiki/Reference-Desktop-and-Phone.md) | Every function and label, and where it lives in each shell                     |
+| [Menu and command reference](wiki/Reference-Menus.md)              | Every command in every menu, with shortcuts                                    |
+| [Panel reference](wiki/Reference-Panels.md)                        | Every panel, tab, bar and dialog, section by section                           |
+| [Stitch settings reference](wiki/Reference-Stitch-Settings.md)     | The settings for each stitch type, method by method                            |
+| [Preferences reference](wiki/Reference-Preferences.md)             | Every preference and where device data is stored                               |
+| [Files and data](wiki/Reference-Files-and-Data.md)                 | Project and machine files, machine-format export, imports, autosave, privacy   |
+| [Yes Cloud](wiki/Yes-Cloud.md)                                     | Accounts, sign-in, saved designs, S3 and database deployment                   |
+| [Keyboard shortcuts](wiki/Keyboard-Shortcuts.md)                   | Every shortcut on one page                                                     |
 
 ## For developers
 

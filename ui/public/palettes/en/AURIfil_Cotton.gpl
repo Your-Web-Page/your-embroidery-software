@@ -1,0 +1,274 @@
+GIMP Palette
+Name: Embroidery Nerds: AURIfil Cotton
+Columns: 4
+# RGB Value	Color Name Number
+156   0  87	RedPlum 1100
+145  44  69	Burgundy 1103
+237 122   0	NeonOrange 1104
+ 79 146   0	GrassGreen 1114
+  0 101 130	MediumTeal 1125
+ 98 130 151	BlueGrey 1126
+ 70 104 228	LightBlueViolet 1128
+ 63  50  51	VeryDarkBark 1130
+255 123   0	BrightOrange 1133
+255 224  79	PaleYellow 1135
+108  94  87	Bark 1140
+166 190   0	LightLeafGreen 1147
+ 35 214 223	LightJade 1148
+255  64   5	DustyOrange 1154
+ 69  78  83	MediumGrey 1158
+ 48  11 102	BlueViolet 1200
+163 194   0	SpringGreen 1231
+ 81  47  77	VeryDarkEggplant 1240
+131  66 207	DustyLavender 1243
+102 111 116	DarkGrey 1246
+ 61  74 126	DarkGreyBlue 1248
+ 59  50  46	MediumBark 1285
+ 64  99 122	MediumBlueGrey 1310
+111  96  37	DarkSandstone 1318
+  0 162 232	BrightTeal 1320
+241 219 194	LightStand 2000
+249 250 221	NaturalWhite 2021
+255 255 255	White 2024
+255 253 235	Chalk 2026
+255 236 149	Champagne 2105
+255 248 202	LightLemon 2110
+243 245 113	Lemon 2115
+255 225   0	Canary 2120
+255 239 164	Butter 2123
+249 241 143	Wheat 2125
+248 217  61	MediumButter 2130
+252 190   0	TarnishedGold 2132
+255 215  79	SpunGold 2134
+255 205   0	Yellow 2135
+255 164   0	OrangeMustard 2140
+235 145   0	YellowOrange 2145
+239 116  29	Pumpkin 2150
+164  86   6	Cinnamon 2155
+254 219 194	Apricot 2205
+255 132  72	Caramel 2210
+248 173  74	GoldenHoney 2214
+255 114  81	Peach 2215
+245 164 152	LightSalmon 2220
+255  83  90	Salmon 2225
+180  49  72	RedPeony 2230
+208  93   0	Orange 2235
+255  90   0	RustyOrange 2240
+133  60  58	RedOrange 2245
+245  30  48	Red 2250
+215  37  60	DarkRedOrange 2255
+170  43  74	RedWine 2260
+219  47  54	LobsterRed 2265
+229  49  56	Paprika 2270
+255  57  50	LightRedOrange 2277
+244 231 208	SilverWhite 2309
+233 226 195	LightBeige 2310
+244 231 208	Muslin 2311
+242 229 194	Ermine 2312
+216 192 177	Beige 2314
+231 202 170	Shell 2315
+220 161  53	Cachemire 2318
+199 155 112	LightToast 2320
+215 218 195	Stone 2324
+132 121 112	Linen 2325
+216 200 158	Sand 2326
+150  74   0	LightChestnut 2330
+179 136 104	LightCinnamon 2335
+204 167 141	Cafe'auLait 2340
+ 87  25  42	Raisin 2345
+177  68  30	Copper 2350
+134  47  47	Rust 2355
+ 71  34   0	Chocolate 2360
+110  99  88	Sandstone 2370
+ 96  78  41	DarkAntiqueGold 2372
+185 145 132	AntiqueBlush 2375
+157  74  14	Terracotta 2385
+180  84  14	CinnamonToast 2390
+163  41  30	PumpkinSpice 2395
+242 225 223	Oyster 2405
+252 198 210	PalePink 2410
+255 164 184	Blush 2415
+248 196 185	Blush 2420
+250 213 225	BabyPink 2423
+246 165 190	BrightPink 2425
+234 139 160	AntiqueRose 2430
+255 106 134	PeachyPink 2435
+255 140 166	LightPeony 2437
+255  86 129	Peony 2440
+228 137 161	VictorianRose 2445
+242  74 200	Rose 2450
+251 125 217	DustyRose 2452
+156  37  79	MediumCarmineRed 2455
+160  39  75	DarkCarmineRed 2460
+ 71  40  59	VeryDarkBrown 2465
+ 91  66  73	DarkWine 2468
+219 111 179	MediumOrchid 2479
+201 169 214	LightLilac 2510
+235 199 221	LightOrchid 2515
+173 120 216	Violet 2520
+146 135 174	GreyViolet 2524
+101  87 208	DustyBlueViolet 2525
+253  68 126	BlossomPink 2530
+170   0 141	Magenta 2535
+148  61 181	MediumLavender 2540
+ 94   2 105	MediumPurple 2545
+203 205 229	Iris 2560
+179 150 176	Lilac 2562
+213 187 205	PaleLilac 2564
+145 104 132	Wisteria 2566
+ 94  62  85	Mulberry 2568
+ 49  52  52	Aubergine 2570
+ 52  36  79	DarkDustyGrape 2581
+102   0  76	DarkViolet 2582
+223  18 191	LightMagenta 2588
+199 199 199	Dove 2600
+150 151 152	Grey 2605
+ 58  61  66	Mist 2606
+146 153 157	LightBlueGrey 2610
+177 200 214	ArticSky 2612
+223 223 219	Aluminium 2615
+149 152 154	StainlessSteel 2620
+123 124 126	ArticIce 2625
+ 62  61  64	DarkPewter 2630
+  0   0   0	Black 2692
+196 229 250	LightRobinsEgg 2710
+159 208 250	RobinsEgg 2715
+124 179 241	LightDelftBlue 2720
+ 33 117 217	LightWedgewood 2725
+  0  75 140	DelftBlue 2730
+ 33  59 167	MediumBlue 2735
+ 30  17 123	DarkCobalt 2740
+  0  34  76	Midnight 2745
+155 179 233	VeryLightDelft 2770
+  0  46 122	SteelBlue 2775
+ 17  21 101	DarkDelftBlue 2780
+  0  53 101	MediumDelftBlue 2783
+  0  48  71	DarkNavy 2784
+ 22  34  45	VeryDarkNavy 2785
+216 242 233	MintIce 2800
+142 212 228	LightGreyTurquoise 2805
+  0 169 193	Turquoise 2810
+ 94 158 183	Teal 2815
+ 76 233 191	Mint 2830
+ 56 226 208	MediumMint 2835
+140 228 184	LodenGreen 2840
+218 232 222	LightGreyGreen 2843
+154 180 168	LightJuniper 2845
+188 218 224	Iceberg 2846
+178 209 212	BrightGreyBlue 2847
+123 153 141	MediumJuniper 2850
+  0 187 150	LightEmerald 2860
+  0 159 123	Emerald 2865
+  0 138  89	Green 2870
+144 243 190	PaleGreen 2880
+150 231 138	LightFern 2882
+ 53 150  43	GreenYellow 2884
+  0  72  65	MediumSpruce 2885
+192 223 167	LightAvocado 2886
+ 97 100   0	VeryDarkOlive 2887
+112 161   0	FernGreen 2888
+ 35 103  61	VeryDarkGrassGreen 2890
+ 33  81  52	Pine 2892
+128 122 110	LightKakhyGreen 2900
+212 244 236	LightLaurelGreen 2902
+ 81  76  50	ArmyGreen 2905
+177 211 150	Spearmint 2908
+136 125  13	MediumOlive 2910
+208 230 208	Platinum 2912
+255 206  76	VeryLightBrass 2915
+167 135   1	LightBrass 2920
+200 133  68	GoldenToast 2930
+201 159   5	Brass 2975
+192 223 167	LightSpringGreen 3320
+219 111 179	Bubblegum 3660
+124 179 241	StoneWashedDenim 3770
+  0 159 123	Marrakesh 3817
+201 169 214	FrenchLilac 3840
+ 30  17 123	Liberty 3852
+255 225   0	LemonIce 3910
+255 164   0	GoldenGlow 3920
+124  65  47	CopperBrown 4012
+230   0 180	Fuchsia 4020
+  0  69  57	ForestGreen 4026
+141  43  93	Plum 4030
+199 199 199	SilverMoon 4060
+  0 118 136	Jade 4093
+ 35 110  99	TurfGreen 4129
+ 57 118 158	Wedgewood 4140
+235 145   0	CremeBrule 4150
+ 98  93  52	DarkOlive 4173
+  0 103 122	DarkTurquoise 4182
+ 83  39  95	Eggplant 4225
+ 50  52  52	VeryDarkGrey 4241
+255 140 166	Flamingo 4250
+  0  77  95	SmokeBlue 4644
+230   0 180	Berrylicious 4647
+ 94   2 105	DesertDawn 4648
+154 193 220	LemonBlueberry 4649
+  0 159 123	Leaves 4650
+252 198 210	Bari 4651
+  0   0   0	LicoriceTwist 4652
+135 145   0	SpringPrairie 4653
+ 35 214 223	TurquoiseFoam 4654
+ 92 129 170	StormatSea 4655
+157  74  14	CinnamonSugar 4656
+255 123   0	TramontoaZoagli 4657
+255 224  79	LimonidiMonterosso 4658
+248 196 185	MangoMist 4659
+219 111 179	PinkTaffy 4660
+  0 187 150	MintJulep 4661
+ 61  74 126	CremedeMenthe 4662
+119 214 240	BabyBlueEyes 4663
+ 69  78  83	Stonefields 4664
+146 153 157	Graphite 4665
+204 167 141	Biscotti 4666
+242 229 194	NuttyNougat 4667
+234 139 160	StrawberryParfait 4668
+159 208 250	StonewashBlues 4669
+149 152 154	SilverFox 4670
+108  94  87	MochaMousse 4671
+255 207  96	OcherYellow 5001
+250  35  65	MediumRed 5002
+238 129 226	Wine 5003
+132 134 133	GreySmoke 5004
+  0 190 228	BrightTurquoise 5005
+119 214 240	LightTurquoise 5006
+191 237 245	LightGreyBlue 5007
+137 162 179	SugarPaper 5008
+255  95   0	MediumOrange 5009
+197 175 125	BlondBeige 5010
+194 191 182	RopeBeige 5011
+ 59  73  31	DarkGreen 5012
+ 63  60  56	Asphalt 5013
+167 207 192	MarineWater 5014
+222 214 114	GoldYellow 5015
+135 145   0	OliveGreen 5016
+130 230   0	ShiningGreen 5017
+ 56 126  41	DarkGrassGreen 5018
+161 178 166	MilitaryGreen 5019
+220 225 194	LightMilitaryGreen 5020
+ 59  73  31	LightGrey 5021
+167 137   0	Mustard 5022
+ 60  72  14	MediumGreen 5023
+ 50  39  27	DarkBrown 5024
+254 213 121	LightCaramel 6001
+216 180 123	Toast 6010
+ 86  84  59	Pewter 6711
+154 193 220	Slate 6720
+155 153 130	SeaBiscuit 6722
+179 163 150	FairyFloss 6723
+134 138 113	Moonshine 6724
+152 152 144	Moondust 6725
+153 164 158	Airstream 6726
+ 90  86  83	Xanadu 6727
+169  70  39	Cinnabar 6728
+205  79  54	TangerineDream 6729
+126 124 112	Steampunk 6730
+126  89  73	Tiramisu 6731
+ 91  94  75	EarlGray 6732
+ 95  95 121	Twilight 6733
+ 96 108 134	Swallow 6734
+112  82 118	Plumtastic 6735
+ 46  53  61	Jedi 6736
+ 72 158  23	ShamrockGreen 6737
+ 17  57 153	PeacockBlue 6738

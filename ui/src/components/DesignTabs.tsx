@@ -4,7 +4,7 @@
 import { Plus, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { tabDirty, tabName, useStore } from "../store";
-import { newDesign } from "../lib/actions";
+import { newDocument } from "../lib/actions";
 
 export function DesignTabs() {
   const state = useStore();
@@ -118,7 +118,7 @@ export function DesignTabs() {
           </div>
         ))}
       </div>
-      <button className="dt-new" onClick={() => state.newTab(newDesign())} title="New design (Ctrl+T)" aria-label="New design">
+      <button className="dt-new" onClick={() => newDocument()} title="New design (Ctrl+T)" aria-label="New design">
         <Plus size={13} />
       </button>
     </div>

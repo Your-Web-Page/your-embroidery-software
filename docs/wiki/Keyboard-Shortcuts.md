@@ -2,7 +2,7 @@
 
 Press <kbd>?</kbd> in Yes to see this list in the app, with a filter box. On a Mac, <kbd>Ctrl</kbd> is <kbd>⌘</kbd>. Can't find a command? Press <kbd>Ctrl</kbd>+<kbd>K</kbd> and type its name.
 
-On a phone the same keys work with a hardware keyboard attached. Without one, the touch equivalents are the canvas menu beside the zoom pill, the options bar, the task bar, **☰ Menu** and the canvas gestures; see [Desktop and phone reference](Reference-Desktop-and-Phone.md).
+On a phone the same keys work with a hardware keyboard attached. Without one, the touch equivalents are the **Tools** button and the canvas menu beside the zoom pill, the options bar, the task bar, **☰ Menu** and the canvas gestures; see [Desktop and phone reference](Reference-Desktop-and-Phone.md).
 
 ![The Keyboard shortcuts dialog](images/shortcuts.webp)
 
@@ -21,16 +21,16 @@ On a phone the same keys work with a hardware keyboard attached. Without one, th
 
 ## Tools
 
-| Keys                | What it does                                                                                                                                   |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| V / A / H / M       | Select · Edit nodes · Pan · Ruler                                                                                                              |
-| P / F / S           | Pen (running stitch) · Freehand · Satin column                                                                                                 |
-| R / E / T           | Shape · Ellipse · Lettering (click to place, type, Esc to finish)                                                                              |
-| G                   | Gradient: drag across a shape · click the line to add a stop · Alt-click a stop to remove it                                                   |
-| G · Density / Blend | Drag across a fill: dense where you start, open where you end (Blend: a second colour fades in)                                                |
-| D                   | Stitch direction: draw guide lines the rows follow                                                                                             |
-| B                   | Shape builder: drag across overlaps to merge them · Alt-drag deletes · Shift-click adds shapes                                                 |
-| Esc                 | Back to Select (or clear the selection)                                                                                                        |
+| Keys                | What it does                                                                                    |
+| ------------------- | ----------------------------------------------------------------------------------------------- |
+| V / A / H / M       | Select · Edit nodes · Pan · Ruler                                                               |
+| P / F / S           | Pen (running stitch) · Freehand · Satin column                                                  |
+| R / E / T           | Shape · Ellipse · Lettering (click to place, type, Esc to finish)                               |
+| G                   | Gradient: drag across a shape · click the line to add a stop · Alt-click a stop to remove it    |
+| G · Density / Blend | Drag across a fill: dense where you start, open where you end (Blend: a second colour fades in) |
+| D                   | Stitch direction: draw guide lines the rows follow                                              |
+| B                   | Shape builder: drag across overlaps to merge them · Alt-drag deletes · Shift-click adds shapes  |
+| Esc                 | Back to Select (or clear the selection)                                                         |
 
 ## View
 

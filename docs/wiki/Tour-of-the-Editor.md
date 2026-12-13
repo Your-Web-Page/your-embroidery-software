@@ -7,9 +7,9 @@ On a phone or a small tablet the same editor gets a touch shell; see [the mobile
 From top to bottom, the window has:
 
 1. **Menu bar**: File, Edit, Object, Create, Path, Stitch, Threads, View, Tools and Help. On the right are save, undo and redo buttons and a magnifier that opens the command palette.
-2. **Title bar**: the design's name and whether it's saved, the **Fabric** and **Hoop** pickers, **Optimise** and **Export**.
+2. **Title bar**: the design's name and whether it's saved, the **Fabric** and **Hoop** pickers, the machine chip that opens **Machine, hoop & needles**, **Optimise** and **Export**.
 3. **Context bar**: options for the current tool or selection. Examples are the stitch type, the satin width or the font of a lettering object.
-4. **Tool rail** (left edge): the drawing and editing tools. At the bottom are Import, Auto-digitize and Thread colours.
+4. **Tool rail** (left edge): the drawing and editing tools. At the bottom are Import, Auto-digitize and Machine, hoop & needles (the machine, its hoop and the thread in each needle).
 5. **Layers / Issues** (left panel): every object in the design, in sew order.
 6. **Canvas**: the hoop and your design, with rulers. The buttons in its top-right corner switch the view.
 7. **Selection / Design** (right panel): the settings for what you've selected, or for the whole design.

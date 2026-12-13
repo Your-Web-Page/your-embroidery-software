@@ -1,7 +1,7 @@
-// The tools drawer: the rail collapsed into the canvas menu's one row. Every
-// kind of work has a named row here; a kind with alternatives opens its own
-// level, so Pen, Curve and Freehand are a tap each instead of a long press on
-// a button. The rows read the same tool table the command palette and the
+// The tools drawer: the rail collapsed into the tool button beside the zoom
+// pill. Every kind of work has a named row here; a kind with alternatives
+// opens its own level, so Pen, Curve and Freehand are a tap each instead of a
+// long press on a button. The rows read the same tool table the command palette and the
 // options bar use.
 import { ChevronLeft, ChevronRight, Import, X } from "lucide-react";
 import { useEffect, useRef, type ReactNode, type Ref } from "react";

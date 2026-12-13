@@ -2,34 +2,29 @@
 // canvas and editing, the machine of this design, export defaults, threads,
 // the digitizer, optional downloads and files.
 
-import { Brush, Cpu, Download, FileDown, FolderCog, Keyboard, MousePointer2, Sparkles } from "lucide-react";
+import { Brush, Cpu, FileDown, FolderCog, Keyboard, MousePointer2, Sparkles } from "lucide-react";
 import { Digitize, Spool } from "../icons/stitch";
 import { useEffect, useState, type ReactNode } from "react";
 import { aiLabel, aiSetup, type AiSetup } from "../lib/ai";
-import { machineById } from "../lib/machines";
 import { EXPORT_FORMATS, EXPORT_FORMAT_NOTE } from "../lib/exportPolicy";
-import { MachineOptions } from "./MachineOptions";
-import { DownloadsPanel } from "./DownloadsPanel";
 import { ACCENTS, APP_COLOR, DEFAULT_PREFS } from "../lib/prefs";
 import { loadMatchOptions, saveMatchOptions, useMyThreads } from "../lib/threads";
 import { MATCH_PRESETS } from "../lib/threadMatch";
 import { DEFAULT_TOOL_OPTIONS, useStore } from "../store";
 import { Btn, Dialog, Num, Row, Seg, SelectBox, Toggle } from "./ui";
-import { safeSetItem } from "../lib/storage";
 import { dpiOf, pxPerMm, validCalibration } from "../lib/screen";
 
 const IS_MAC = typeof navigator !== "undefined" && navigator.platform.toLowerCase().includes("mac");
 const MOD_LABEL = IS_MAC ? "⌘" : "Ctrl+";
 const CTRL_WORD = IS_MAC ? "⌘" : "Ctrl";
 
-type Tab = "appearance" | "canvas" | "export" | "threads" | "digitizer" | "downloads" | "files" | "keys";
+type Tab = "appearance" | "canvas" | "export" | "threads" | "digitizer" | "files" | "keys";
 const TABS: { id: Tab; label: string; icon: ReactNode }[] = [
   { id: "appearance", label: "Appearance", icon: <Brush size={15} /> },
   { id: "canvas", label: "Editing", icon: <MousePointer2 size={15} /> },
   { id: "export", label: "Export", icon: <FileDown size={15} /> },
   { id: "threads", label: "Threads", icon: <Spool size={15} /> },
   { id: "digitizer", label: "Digitizer", icon: <Digitize size={15} /> },
-  { id: "downloads", label: "Downloads", icon: <Download size={15} /> },
   { id: "files", label: "Files & data", icon: <FolderCog size={15} /> },
   { id: "keys", label: "Keyboard", icon: <Keyboard size={15} /> },
 ];
@@ -42,18 +37,6 @@ function Section({ title, hint, children }: { title: string; hint?: ReactNode; c
       {hint && <p className="hint">{hint}</p>}
     </section>
   );
-}
-
-/** A remembered choice in local storage (export dialog defaults and the like). */
-function useStored(key: string, fallback: string): [string, (v: string) => void] {
-  const [v, setV] = useState(() => localStorage.getItem(key) ?? fallback);
-  return [
-    v,
-    (x) => {
-      safeSetItem(key, x);
-      setV(x);
-    },
-  ];
 }
 
 export function SettingsDialog({ onClose }: { onClose: () => void }) {
@@ -77,7 +60,6 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           {tab === "export" && <ExportPrefs />}
           {tab === "threads" && <ThreadPrefs />}
           {tab === "digitizer" && <DigitizerPrefs />}
-          {tab === "downloads" && <DownloadsPanel />}
           {tab === "files" && <FilePrefs />}
           {tab === "keys" && <KeyPrefs />}
         </div>
@@ -210,9 +192,6 @@ function CanvasPrefs() {
 }
 
 function ExportPrefs() {
-  const [mid, setMid] = useStored("yes.machine", "doc");
-  const [frame, setFrame] = useStored("yes.frame", "");
-  const machine = machineById(mid);
   return (
     <>
       <Section title="Export" hint="DST is the default; pick another machine format in Export. All supported embroidery formats still import.">
@@ -222,33 +201,12 @@ function ExportPrefs() {
         <p className="hint">{EXPORT_FORMAT_NOTE}</p>
       </Section>
       <Section
-        title="Machine for new designs"
-        hint="Each design keeps its own machine and hoop (Design ▸ Machine); changing the machine in Export updates the current design."
+        title="Machines and hoops"
+        hint="Each design keeps its own machine, hoops and needles. A new design opens on the machine you used last, in one of its hoops."
       >
-        <Row label="Default machine" title="The machine new designs start with (each design keeps its own in Design ▸ Machine)">
-          <SelectBox
-            value={mid}
-            onChange={(e) => {
-              setMid(e.target.value);
-              setFrame("");
-            }}
-          >
-            <MachineOptions />
-          </SelectBox>
-        </Row>
-        {machine.frames.length > 0 && (
-          <Row label="Hoop" title="The frame new designs start in">
-            <SelectBox value={frame} onChange={(e) => setFrame(e.target.value)}>
-              <option value="">Default (100 × 100 mm)</option>
-              {machine.frames.map((f) => (
-                <option key={f.id} value={f.id}>
-                  {f.name}
-                </option>
-              ))}
-            </SelectBox>
-          </Row>
-        )}
-        <p className="hint">{machine.models}</p>
+        <p className="hint">
+          Add as many machines as you use, and as many hoops on each. The machine, its hoops and the needles are all set in <b>Machine, hoop & needles</b>.
+        </p>
       </Section>
     </>
   );

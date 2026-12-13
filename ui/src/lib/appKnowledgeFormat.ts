@@ -99,7 +99,7 @@ export function buildAppKnowledge(
     `APP KNOWLEDGE — the current app, its two shells, every command and the complete in-app guide.`,
     `CURRENT ENVIRONMENT: ${phone ? "phone / small tablet (mobile touch shell)" : "desktop (wide window)"}.`,
     `The app is called "Your Embroidery Software". The same design, commands and settings run in both shells: a desktop workspace above ${breakpoint} px and a touch shell at ${breakpoint} px or narrower.`,
-    `HOW TO READ A LOCATION: the path after each command is shared. On the desktop it is Menu bar ▸ path ▸ label. On a phone it is ☰ Menu ▸ path ▸ label, and the same label can be typed into "Search every command". Direct controls (the canvas menu beside the zoom pill, task bar, view switches, player and layer-row buttons) are described in the guide below and often get there faster.`,
+    `HOW TO READ A LOCATION: the path after each command is shared. On the desktop it is Menu bar ▸ path ▸ label. On a phone it is ☰ Menu ▸ path ▸ label, and the same label can be typed into "Search every command". Direct controls (the Tools button and the canvas menu beside the zoom pill, task bar, view switches, player and layer-row buttons) are described in the guide below and often get there faster.`,
     `ANSWERING THE USER:
 - When asked where something is, give the current environment's route first, with the exact label. If the other shell differs, add one short sentence with its route. If the user names a shell, answer for that shell instead.
 - Use the guide's direct controls before a menu path when they are the natural route on the current shell.

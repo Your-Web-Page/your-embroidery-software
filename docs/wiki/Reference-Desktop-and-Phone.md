@@ -14,7 +14,7 @@ The AI assistant is given this page, every other page of this guide in reading o
 | Command search    | **Command palette** (magnifier or <kbd>Ctrl</kbd>+<kbd>K</kbd>)   | **Search every command** in **☰ Menu**                                     |
 | Open designs      | Design tabs under the title bar; **Ctrl+T** / **Ctrl+W**          | Tap the design's name (it opens **Designs**)                                |
 | Tool options      | Context bar under the design tabs                                 | The same context bar under the top bar                                      |
-| Tools             | Tool rail at the left edge                                        | **Canvas menu ▸ Tools**, beside the zoom pill                               |
+| Tools             | Tool rail at the left edge                                        | The **Tools** button beside the zoom pill                                   |
 | Main panels       | Layers / Issues on the left, Selection / Design / AI on the right | **Layers**, **Properties**, **Colour**, **History**, **AI** on the task bar |
 | Canvas view modes | Buttons in the canvas's top-right corner                          | **Canvas menu**, beside the zoom pill                                       |
 | Zoom              | Mouse wheel, keys, and the zoom button in the bottom bar          | The zoom pill: −, readout, +, **Fit**                                       |
@@ -30,7 +30,7 @@ The AI assistant is given this page, every other page of this guide in reading o
 From top to bottom:
 
 1. **Menu bar**: **File**, **Edit**, **Object**, **Create**, **Path**, **Stitch**, **Threads**, **View**, **Tools** and **Help**. On the right are **Save**, **Undo**, **Redo** and the magnifier that opens the **Command palette**.
-2. **Title bar**: the design's name and whether it is saved, the **Fabric** and **Hoop** pickers, **Optimise** and **Export**.
+2. **Title bar**: the design's name and whether it is saved, the **Fabric** and **Hoop** pickers, the machine chip that opens **Machine, hoop & needles**, **Optimise** and **Export**.
 3. **Design tabs**: every open design; double-click a name to rename it, × closes it, and **+** starts another.
 4. **Context bar**: the options for the tool or selection in hand — the stitch type, satin width, font, shape, fill angle and so on.
 5. **Tool rail** (left edge): the drawing and editing tools, with **Import**, **Auto-digitize** and **Thread colours** at its foot.
@@ -46,8 +46,8 @@ From top to bottom:
 
 1. **Top bar**: **☰ Menu**, the design's name (it opens **Designs**), the **Docs** book, **Undo**, **Redo**, **Save** and **Export**. At 330 px or narrower, **Export** leaves the top bar for **File** and the command sheet so the name keeps its room.
 2. **Options bar**: the same context bar the desktop shows under the design tabs. With a selection, **Delete** is pinned at its right end.
-3. **Canvas menu** (the **⋯** at the right of the zoom pill): **Tools — [the tool in hand]…** opens the tools drawer, and **Vector view**, **Stitch view**, **Realistic view** and **Finished piece** switch the canvas. The drawer holds one row per kind of work; **Draw** and **Shapes** open their own lists, and **More tools** holds **Measure**, **Direction** and **Builder**. **Import** and **Auto-digitize** sit at the foot of the drawer. **Colour** on the task bar opens **Thread colours**.
-4. **Canvas**: the hoop, rulers and design, with the **zoom pill** and its **⋯** menu at the bottom, and the **size readout** beside them.
+3. **Zoom pill** (the bottom right of the canvas): the **Tools** button shows the tool in hand and opens the tools drawer; **−**, the zoom readout, **+** and **Fit** change the zoom; and **⋯** opens the **Canvas menu** with **Vector view**, **Stitch view**, **Realistic view** and **Finished piece**. The drawer holds one row per kind of work; **Draw** and **Shapes** open their own lists, and **More tools** holds **Measure**, **Direction** and **Builder**. **Import** and **Auto-digitize** sit at the foot of the drawer. **Colour** on the task bar opens **Machine, hoop & needles**; once the design has parts, its footer opens **Thread colours**. **New design** opens this screen first, to set the machine and hoop.
+4. **Canvas**: the hoop, rulers and design, with the zoom pill and its tool button at the bottom, and the **size readout** beside them.
 5. **Task bar**: **Layers**, **Properties**, **Colour**, **History** and **AI**. One panel opens at a time, floats over the canvas, has a chevron to grow it and a × to close it; an open panel is replaced by the next task-bar button.
 6. **☰ Menu**: the command sheet. It opens on the ten menus; a menu or submenu opens in place; **Search every command** finds a command by its name, its menu or its hint.
 7. **Dialog**: every dialog fills the screen. The **Designs** drawer is the file and design hub.
@@ -62,7 +62,7 @@ The menu labels, checkmarks, disabled states and hints are the same in both shel
 | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- | -------------------- |
 | **File**    | New, open, import, the digitizer, references, save, Yes Cloud, export, DST workshop, group and batch export, customer mockup, print                                                                   | Menu bar ▸ **File**    | **☰** ▸ **File**    |
 | **Edit**    | Undo, redo, history, clipboard, duplicate, clones, select all, stitch-property clipboard, Preferences                                                                                                 | Menu bar ▸ **Edit**    | **☰** ▸ **Edit**    |
-| **Object**  | Align, centre, fit the hoop, stitch order, rotate, mirror, repeat, groups, visibility, locks, combine shapes                                                                        | Menu bar ▸ **Object**  | **☰** ▸ **Object**  |
+| **Object**  | Align, centre, fit the hoop, stitch order, rotate, mirror, repeat, groups, visibility, locks, combine shapes                                                                                          | Menu bar ▸ **Object**  | **☰** ▸ **Object**  |
 | **Create**  | Monogram, border and frame, quilting, in-the-hoop projects, photo stitch, logo styles, fabric presets                                                                                                 | Menu bar ▸ **Create**  | **☰** ▸ **Create**  |
 | **Path**    | Cutwork, offset, simplify, reverse, break and join, routing, conversion to satin or running, stitch effects                                                                                           | Menu bar ▸ **Path**    | **☰** ▸ **Path**    |
 | **Stitch**  | Stitch settings, appliqué and its cutting file, specialty stitching, Optimise stitch order, **What Optimise may change**, production tools, test swatches, hidden stitching, Smart edit, cross stitch | Menu bar ▸ **Stitch**  | **☰** ▸ **Stitch**  |
@@ -77,26 +77,26 @@ The full command list — including every submenu, shortcut and what it does —
 
 ## Tools and their words
 
-The desktop's Tools menu names the command; on a phone, open the **Canvas menu** (the **⋯** beside the zoom pill), choose **Tools — [the tool in hand]…**, then a row in the drawer. A row with alternatives opens its own list, so **Draw** leads to **Pen**, **Curve** and **Freehand**, and **Shapes** leads to **Shape** and **Ellipse**. **More tools** leads to the three less-used tools.
+The desktop's Tools menu names the command; on a phone, tap the **Tools** button beside the zoom pill (it shows the tool in hand), then a row in the drawer. A row with alternatives opens its own list, so **Draw** leads to **Pen**, **Curve** and **Freehand**, and **Shapes** leads to **Shape** and **Ellipse**. **More tools** leads to the three less-used tools.
 
-| Desktop menu label (key)             | Phone tool label | Where the phone keeps it                             |
-| ------------------------------------ | ---------------- | ---------------------------------------------------- |
-| **Select** (<kbd>V</kbd>)            | **Select**       | Canvas menu ▸ Tools ▸ **Select**                     |
-| **Pan** (<kbd>H</kbd>)               | **Pan**          | Canvas menu ▸ Tools ▸ **Pan**                        |
-| **Ruler** (<kbd>M</kbd>)             | **Measure**      | Canvas menu ▸ Tools ▸ **More tools** ▸ **Measure**   |
-| **Edit nodes** (<kbd>A</kbd>)        | **Nodes**        | Canvas menu ▸ Tools ▸ **Nodes**                      |
-| **Pen** (<kbd>P</kbd>)               | **Pen**          | Canvas menu ▸ Tools ▸ **Draw** ▸ **Pen**             |
-| **Curvature** (<kbd>U</kbd>)         | **Curve**        | Canvas menu ▸ Tools ▸ **Draw** ▸ **Curve**           |
-| **Freehand** (<kbd>F</kbd>)          | **Freehand**     | Canvas menu ▸ Tools ▸ **Draw** ▸ **Freehand**        |
-| **Satin column** (<kbd>S</kbd>)      | **Satin**        | Canvas menu ▸ Tools ▸ **Satin**                      |
-| **Shape** (<kbd>R</kbd>)             | **Shape**        | Canvas menu ▸ Tools ▸ **Shapes** ▸ **Shape**         |
-| **Ellipse** (<kbd>E</kbd>)           | **Ellipse**      | Canvas menu ▸ Tools ▸ **Shapes** ▸ **Ellipse**       |
-| **Lettering** (<kbd>T</kbd>)         | **Lettering**    | Canvas menu ▸ Tools ▸ **Lettering**                  |
-| **Gradient** (<kbd>G</kbd>)          | **Gradient**     | Canvas menu ▸ Tools ▸ **Gradient**                   |
-| **Stitch direction** (<kbd>D</kbd>)  | **Direction**    | Canvas menu ▸ Tools ▸ **More tools** ▸ **Direction** |
-| **Shape builder** (<kbd>B</kbd>)     | **Builder**      | Canvas menu ▸ Tools ▸ **More tools** ▸ **Builder**   |
+| Desktop menu label (key)            | Phone tool label | Where the phone keeps it                      |
+| ----------------------------------- | ---------------- | --------------------------------------------- |
+| **Select** (<kbd>V</kbd>)           | **Select**       | Tools button ▸ **Select**                     |
+| **Pan** (<kbd>H</kbd>)              | **Pan**          | Tools button ▸ **Pan**                        |
+| **Ruler** (<kbd>M</kbd>)            | **Measure**      | Tools button ▸ **More tools** ▸ **Measure**   |
+| **Edit nodes** (<kbd>A</kbd>)       | **Nodes**        | Tools button ▸ **Nodes**                      |
+| **Pen** (<kbd>P</kbd>)              | **Pen**          | Tools button ▸ **Draw** ▸ **Pen**             |
+| **Curvature** (<kbd>U</kbd>)        | **Curve**        | Tools button ▸ **Draw** ▸ **Curve**           |
+| **Freehand** (<kbd>F</kbd>)         | **Freehand**     | Tools button ▸ **Draw** ▸ **Freehand**        |
+| **Satin column** (<kbd>S</kbd>)     | **Satin**        | Tools button ▸ **Satin**                      |
+| **Shape** (<kbd>R</kbd>)            | **Shape**        | Tools button ▸ **Shapes** ▸ **Shape**         |
+| **Ellipse** (<kbd>E</kbd>)          | **Ellipse**      | Tools button ▸ **Shapes** ▸ **Ellipse**       |
+| **Lettering** (<kbd>T</kbd>)        | **Lettering**    | Tools button ▸ **Lettering**                  |
+| **Gradient** (<kbd>G</kbd>)         | **Gradient**     | Tools button ▸ **Gradient**                   |
+| **Stitch direction** (<kbd>D</kbd>) | **Direction**    | Tools button ▸ **More tools** ▸ **Direction** |
+| **Shape builder** (<kbd>B</kbd>)    | **Builder**      | Tools button ▸ **More tools** ▸ **Builder**   |
 
-The tools use their phone labels in the drawer, the options bar and the tool's tooltip. **Import** and **Auto-digitize** are at the foot of the drawer; **Thread colours** is **Colour** on the task bar. On the desktop, **Import**, **Auto-digitize** and **Thread colours** are at the foot of the rail, also in **File** and **Threads**.
+The tools use their phone labels in the drawer, the options bar and the tool's tooltip. **Import** and **Auto-digitize** are at the foot of the drawer; **Thread colours** is in **Colour** on the task bar, then **Thread colours…** in its footer. On the desktop, **Import**, **Auto-digitize** and **Thread colours** are at the foot of the rail, also in **File** and **Threads**.
 
 The options bar keeps the desktop's labels on both: the tool's stitch type, **Fill angle**, **Row spacing**, satin width, the shape, the font, and the selection's transform and stitch settings.
 
@@ -104,7 +104,7 @@ The options bar keeps the desktop's labels on both: the tool's stitch type, **Fi
 
 - **View modes**: **Vector**, **Stitch**, **Realistic** and the scissors for the **finished piece**. Desktop has them in the canvas's top-right corner and in **View**; the phone has the same controls in its **Canvas menu** beside the zoom pill and in **View**.
 - **Desktop navigation**: the mouse wheel zooms at the cursor; <kbd>+</kbd> and <kbd>−</kbd> zoom around the middle; <kbd>Space</kbd>+drag or the middle button pans; <kbd>0</kbd> fits the hoop and <kbd>Shift</kbd>+<kbd>0</kbd> fits the design. The zoom button in the bottom bar opens the same zoom menu as **View**.
-- **Phone navigation**: one finger uses the tool in hand; two fingers pinch to zoom and drag to pan; the **zoom pill** has −, the zoom readout, +, **Fit** and the **⋯** Canvas menu; tapping the readout fits the hoop. The **size readout** shows the stitch count, the design's size and the estimated sewing time.
+- **Phone navigation**: one finger uses the tool in hand; two fingers pinch to zoom and drag to pan; the **zoom pill** has the **Tools** button, −, the zoom readout, +, **Fit** and the **⋯** Canvas menu; tapping the readout fits the hoop. The **size readout** shows the stitch count, the design's size and the estimated sewing time.
 - **Stitch-out player**: desktop **Animate** in the bottom bar, or **View ▸ Stitch-out player**; phone **View ▸ Stitch-out player** or the command sheet. It opens above the task bar or bottom bar with a timeline of the colour blocks. The transport steps block by block or plays; the timeline zooms; **Follow the needle** keeps the design in view; **Record** saves a video; **Close** puts it away.
 - **Start and end**: **View ▸ Stitch-out: to the start** opens the player at the first stitch; **Stitch-out: to the end** opens it with the whole design sewn. These are in the menu in both shells. On a narrow phone the player's header leaves out the separate start/end buttons and keeps the transport, timeline zoom, **Follow**, **Record** and **Close**.
 - **Playback speed**: **View ▸ Playback speed**, with **Auto** and the fixed speeds. The player records at the speed it plays.
@@ -160,7 +160,7 @@ The desktop's Properties panel also has an **AI** tab. On a phone the AI is its 
 - **Export**: **File ▸ Export embroidery…**, the title-bar **Export**, or the phone's **Export**. The dialog writes the chosen machine format (DST by default) and has the same pre-flight checks on both.
 - **Print**: **File ▸ Print / PDF…** on the desktop. On a phone the same command is in the command sheet and the sheet fills the screen.
 - **Preferences**: **Edit ▸ Preferences…** on the desktop; the same command in the phone's command sheet. The tabs are **Appearance**, **Editing**, **Export**, **Threads**, **Digitizer**, **Downloads**, **Files & data** and **Keyboard** in both.
-- **Dialogs**: Export, Print, Thread colours, History, Files, Yes Cloud, Digitizer, Hoop manager, Screen calibration, Licences and About open from the same commands in both. Dialogs are windows on the desktop; on a phone they fill the screen.
+- **Dialogs**: Export, Print, Thread colours, History, Files, Yes Cloud, Digitizer, Machine, hoop & needles, Screen calibration, Licences and About open from the same commands in both. Dialogs are windows on the desktop; on a phone they fill the screen.
 - **Docs**: **Help ▸ Docs** (<kbd>F1</kbd>) on the desktop; the **Docs** book in the phone's top bar, or **☰ Menu ▸ Help ▸ Docs**. The guide is the same, with a search, a page list, links that stay in the reader and Back; on a phone it opens without raising the keyboard.
 - **Command palette**: <kbd>Ctrl</kbd>+<kbd>K</kbd> or the menu bar's magnifier on the desktop. On a phone the command sheet's **Search every command** does the same job.
 - **Shortcuts**: **Help ▸ Keyboard shortcuts**; the phone sheet has the same page. A hardware keyboard uses the shortcuts in either shell.
@@ -170,7 +170,7 @@ The desktop's Properties panel also has an **AI** tab. On a phone the AI is its 
 Ask in this order:
 
 1. **Desktop**: the command palette (<kbd>Ctrl</kbd>+<kbd>K</kbd>) for a command, the menu bar for its menu, the side panels for a setting, the bottom bar for the player and the thread tools.
-2. **Phone**: **☰ Menu** and its **Search every command** for a command, the task bar for Layers, Properties, Colour, History and AI, the **Canvas menu** beside the zoom pill for a tool or a view, **Delete** in the options bar for a selection, the **Docs** book for the guide, the zoom pill for zoom, and the player for playback.
+2. **Phone**: **☰ Menu** and its **Search every command** for a command, the task bar for Layers, Properties, Colour, History and AI, the **Tools** button beside the zoom pill for a tool, the **Canvas menu** beside it for a view, **Delete** in the options bar for a selection, the **Docs** book for the guide, the zoom pill for zoom, and the player for playback.
 3. **Either**: **Help ▸ Docs** for the full page, or ask the AI assistant; it answers with the labels and routes above.
 
 The [panel reference](Reference-Panels.md) gives every section and button in the desktop panels; [the mobile editor](Mobile-Editor.md) gives the phone's screen at a glance; [menu and command reference](Reference-Menus.md) gives every command.

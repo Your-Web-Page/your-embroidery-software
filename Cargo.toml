@@ -24,7 +24,11 @@ yes-link = { path = "crates/yes-link" }
 [profile.release]
 opt-level = 3
 lto = "thin"
-codegen-units = 1
+# 16 codegen units, not 1: with one unit the last crate (the Tauri app) asks
+# LLVM for more memory than a GitHub Windows runner has, and the build stops
+# with "rustc-LLVM ERROR: out of memory". Thin LTO still optimises across
+# units, so the build is about as fast as before.
+codegen-units = 16
 
 [profile.dev.package."*"]
 opt-level = 2

@@ -1,0 +1,292 @@
+GIMP Palette
+Name: Embroidery Nerds: Isafil
+Columns: 4
+# RGB Value	Color Name Number
+255 250 215	Chinese Yellow 270
+255 250 210	Oriental 505
+255 250 130	Lemon 580
+240 225   5	Daffodil 590
+245 225   5	Sunflower 600
+250 215  15	Star Gold 605
+250 205  10	Celestial 610
+230 200  65	Angelic 713
+255 245 205	Wheat 260
+255 250 200	Chaff 510
+255 240 130	Maize 520
+255 225  70	Jonquil 620
+255 220  65	Geranium 615
+240 210  70	Manilla 625
+220 210  90	Canary 221
+155 125  70	Klondike 542
+135 115  70	Ginger 545
+ 95  80  50	Wicker 726
+255 235 185	Vivid 660
+230 190  15	Glow 640
+230 200  70	Zealous 630
+225 165  50	Bright 506
+240 155   0	Burnish 702
+200 130   0	Mustard 704
+245 175   0	Scholastic 805
+240 165   0	Academic 800
+220 145  20	Solar 811
+200 130  20	Lustrous Gold 821
+245 215 160	Maize 635
+240 170  90	Cornsilk 830
+250 125   0	Honeydew 900
+220  85   0	Melon 1100
+130  80  30	Copper 940
+255 130   0	Pumpkin 1101
+255 105  10	Ripe 1099
+255 100   0	Season 1300
+255 215 190	Flesh 1060
+255 175 120	Gleam 1362
+175  70   0	Orange 1113
+180 115  90	Rust 1211
+250 110  80	Golden Poppy 1320
+220  65   5	Texas Orange 1304
+235  65   5	El Paso 1305
+205  75   5	Desert 1302
+255 215 195	Tissue 2180
+250 180 145	Flesh Pink 1351
+220 130  95	Shard 1430
+175  90  70	Corrode 1421
+130  45  20	Dark Rust 1905
+240 155 120	Flamingo 1352
+170  90  65	Old Rust 1313
+155  80  55	Russet 1311
+130  65  45	Terra Cotta 1324
+ 95  50  35	Ocre 1348
+255 225 225	Bisque 2165
+220 155 150	Crab 1870
+210 125 115	Peach 1630
+210 110 100	Coral 1850
+220 100  90	Reef 1849
+200  80  70	Persimmon 1600
+230  50  45	Rosewood 1701
+225  35  30	Bitter Red 1705
+175  25  20	Foxy Red 1703
+180  25  20	Coldstream 1800
+175  25  20	Red 1902
+215  15  55	Jockey Red 1802
+210  15  55	Carnival 1805
+200  15  50	Fete 1900
+130  10  35	Carolina Red 1913
+150  10  40	Crimson 2100
+125  35  45	Scarlet 1914
+ 65  20  20	Dark Maroon 2123
+255 205 190	Lobster 2170
+255 215 200	Crab Meat 2168
+255 200 180	Floss 1860
+255 195 180	Opal Mist 1855
+255 155 150	Shrimp 1840
+215  90  85	Carnation 1750
+145  65  65	Azalea 1921
+120  30  30	Burgandy 1912
+190 175 160	Pinkish Beige 1761
+180 130 105	Salmon 2053
+145  90  70	Bronze 1842
+165 110 115	Trout 2051
+255 220 220	Pink Lady 2360
+225 120 120	Pink 1960
+220 100 115	Rose Cerise 2152
+175  90 105	Wine 2241
+105  50  60	Cabernet 2332
+ 80  35  50	Red Jubilee 2333
+255 180 200	Flushed 2250
+255 140 155	Rose 2230
+255  95 130	Rose Hue 2220
+185  30  75	Crimson 2300
+255 165 200	Dusty Rose 2555
+255 155 195	Bashful Pink 2520
+170   0  70	Cherry Punch 2310
+255 130 185	Wild Pink 2550
+220  25 110	Floral Pink 2524
+195  20 110	Hot Pink 2513
+165  20  90	Flaming 2505
+150  15  85	Port 2500
+115  15  65	Stout 2502
+230 165 190	Orchid 2650
+190 100 145	Violet 2640
+190  95 130	Posy 2620
+120  50  50	Plum Wine 2600
+ 90  35  55	Mulberry 2611
+235 180 240	Berry 2645
+190 130 190	Rasp 3045
+115  85 125	Cachet 2830
+105  30  95	Raspberry 2810
+ 80  25  70	Cranberry 2715
+205 170 215	Tulip 3040
+155  70 150	Caboose 2820
+125  55 120	Chiraz 2712
+145  95 180	Iris 3213
+ 90  45 110	Purple Shadow 3103
+130 105 120	Heather 3262
+120  95 130	Copenhagen 3241
+175 160 225	Paris Blue 3340
+150  85 205	Lyon 3230
+110  65 145	Strait 3200
+ 90  50 120	Purple Maze 3540
+ 70  40  90	Pimpernel 3110
+ 55  30  70	Shadow 2743
+240 250 255	Pastel Blue 3661
+180 205 225	Pastel 3845
+ 85  90 130	Copen 3430
+ 75  80 130	Blue Jay 3321
+110 120 170	Sun Blue 3420
+ 45  65 115	Blue 3301
+ 65  50  90	Sapphire 3330
+ 60  50  90	Fire Blue 3102
+ 95  60 115	Tropical 3211
+ 80  65 115	Midnight 3222
+  0   0  70	Fleet Blue 3133
+170 235 255	Sky Blue 3761
+ 85 100 155	Oriental Blue 3631
+ 65  70 135	Cerulean 3611
+ 50  50 100	Azure 3543
+ 55  50 110	Blue Flare 3322
+ 55  45 105	Inferno Blue 3353
+  0   0  75	Midnight Navy 3355
+195 225 255	Isle Of Skye 4071
+180 215 255	Tone Blue 3752
+160 205 255	Ice Blue 3840
+ 60  90 135	Lake Blue 3820
+ 55  85 130	Tropical 3810
+ 50  60 120	Morose 3600
+120 190 220	Sky 3961
+ 45 155 185	Ultra Blue 3910
+ 35 100 145	Pacific Blue 3901
+ 40 130 170	Misty 4030
+ 25 110 115	California Blue 4105
+ 30  80  90	Quioxte 4032
+ 35  70  70	Dark Teal 4133
+120 170 190	Artic 3851
+ 70  95 120	Hawaii Blue 3952
+ 55  80  95	Uniform 3743
+ 50  65  80	Midnight 3443
+  0   0  50	Navy 3344
+125 215 215	Blue Frost 4040
+ 50 190 190	Periwinkle 4121
+ 40 145 150	Aquamarine 4111
+ 30 105 110	Aquatic 4100
+ 20  80  85	Baltic 3822
+ 20  70  70	Balkans 4232
+ 15  60  60	Pitch Teal 4022
+135 220 210	Frosty 4440
+ 50 180 165	Peasacoda 4231
+ 20  80  70	Oceanic Green 4500
+ 15  60  55	Garden Green 4432
+  0 245 225	Grove 4430
+  0 200 185	Park 4420
+  0 115 110	Mystic Teal 4421
+  0 105  95	Teal Orb 4400
+ 70 110 105	Teal 4643
+ 60  90  85	Peacock 4644
+ 50  70  70	Pidgeon 4516
+190 255 230	Sprite 5040
+100 220 190	Nymph 4250
+ 80 215 185	Sea Mist 4840
+ 30 140 120	Turquoise 4620
+ 25 115 100	Bluish 4610
+ 20 100  85	Mid Green 4513
+ 45 195 170	Mint Julep 5050
+ 30 140 115	Isle Green 5020
+ 25 115  80	Channel Isle 5111
+ 20 100  70	Peppermint 5000
+ 40 180 120	Foghorn 5240
+ 35 165 110	Green Pearl 5230
+ 30 140  95	Forest 5210
+ 25 110  75	Scrub 5431
+115 225 200	Light Blue 5460
+ 60 110  80	Moss 5542
+ 40  75  55	Lichen 5255
+ 30  55  40	Blarney 5375
+  0 215 110	Green Oak 5470
+  0 165  85	Light Kelly 5620
+ 25 120  30	Dark Green 5515
+ 20  85  20	Kelly 5422
+ 15  75  20	Greenstone 5425
+ 10  55  15	Harbour Green 5326
+ 30 140  35	Nile 5611
+ 30 130  35	Bay 5600
+150 235 150	Sherwood 5650
+110 215  55	Delta 5840
+ 90 190  40	Amazon 5610
+ 85 170  35	Giza 5531
+ 45  90  20	Green 5633
+160 225 125	Eucalypt 6051
+ 90 160  65	Pastoral 5832
+ 75 135  55	Green Dust 5833
+ 60 105  45	Palmetto 5933
+ 75 105  45	Pimento 5934
+250 255 235	Celery 970
+220 215 155	Pistachio 251
+160 170  55	Macadamia 232
+135 140  45	Tamarack 442
+110 110  60	Sand Dune 345
+185 185 135	Wing 241
+145 150  75	Flite Green 352
+145 150  75	Tarpaulin 6133
+ 90  80  45	Olive Drab 465
+ 75  70  40	Bivouac 6156
+205 205 170	Wheat 6071
+145 145  80	Palm Leaf 453
+110 110  60	Willow 454
+ 80  85  45	Khaki 6065
+ 60  85  45	Green Petal 5765
+ 50  70  35	Holly 5944
+ 35  50  25	Field Green 5766
+  0  73  51	Pasture 5776
+230 220 195	Nut 761
+220 200 160	Topaz 532
+200 185 115	Mustard 822
+160 125  65	Dijon 551
+120 100  45	Light Cocoa 936
+ 80  65  30	Cocoa 747
+230 195 130	Maximillion 851
+180 125  70	Ashley Gold 842
+230 195 150	Ecru 961
+215 175 130	Gold 1140
+215 155 120	Dew 1361
+205 140  95	Almond 1041
+165  95  50	Toast 932
+110  65  35	Sienna 933
+130  75  40	Date 1342
+ 95  55  30	Saute 1355
+ 75  45  20	Brown 1346
+ 60  35  15	Brown Shoe 1376
+240 230 220	Seashell 670
+230 215 200	Conch 870
+190 160 120	Tan 1172
+110  85  50	Cocoa Mulch 853
+100  75  55	Espresso 945
+ 90  70  50	Late 866
+170 130 100	Mocha Cream 1061
+110  80  60	Cocoa Bean 1055
+ 75  55  40	Rosewood 1876
+ 65  45  35	Dogwood 1366
+ 55  35  30	Mahogany 1276
+195 180 135	Strand 672
+155 140 105	Rattan 873
+115 105  75	Metal 732
+ 90  70  55	Boardwalk 1573
+140 135 130	Skylight 109
+110 105 100	Twilight 112
+ 85  80  80	Darkness 2578
+255 255 245	Oyster 15
+255 255 245	Muscle 10
+130 120 110	Pearl Grey 150
+135 130 130	Dusky Grey 3971
+165 160 140	Neutral 124
+130 130 125	Cloud 142
+204 210 204	Drift 104
+153 153 154	Saturn Gray 145
+110 110 110	Cinder 156
+100 100 100	Tinder 1972
+ 90  90  90	Silvery Gray 141
+ 85  85  85	Moonshine 108
+ 80  80  80	Storm Gray 152
+ 75  75  75	Thunder 111
+ 70  70  70	Steel 107
+ 65  65  65	Midnight 2675
+ 60  60  60	Smokey 4175
+  0   0   0	Black Soot 20

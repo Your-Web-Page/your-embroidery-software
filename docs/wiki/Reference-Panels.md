@@ -10,7 +10,7 @@ The bar under the menus belongs to the current design:
 
 - **Design name**: click to rename. A dot beside **Edited** means there are changes not in a file yet.
 - **Fabric** preset: the fabric of this design. It tunes density, underlay and the starting pull compensation; the recommended backing, topping, needle and smallest text appear under **Design ▸ Fabric & thread**.
-- **Hoop** preset: the frame this design is hooped in. **Manage hoops…** at the end of the list opens your hoop list.
+- **Hoop** preset: one of the machine's hoops. Add or remove them in **Machine, hoop & needles**.
 - **Optimise**: reorders the objects for fewer colour changes and less travel. The arrow beside it opens the steps it may change.
 - **Export**: opens the Export dialog (<kbd>Ctrl</kbd>+<kbd>E</kbd>).
 
@@ -83,11 +83,11 @@ With **nothing selected**, the tab explains where settings live. Click the compa
 
 | Section               | What it holds                                                                                                                                                             |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Hoop**              | Preset, width and height, square / rounded / oval corners, **Fit to design**, **Manage hoops…**, **Fabric inside**                                                        |
+| **Hoop**              | Preset (the machine's hoops), width and height, square / rounded / oval corners, **Fit to design**, **Machine, hoop & needles…**, **Fabric inside**                       |
 | **Fabric & thread**   | Fabric, pull compensation, preset (Fabric defaults, Yes, NOVAstitch), thread weight, and the recommended backing, topping, needle and smallest text; **Calibrate fabric** |
 | **Hidden stitching**  | The switch, the stitch saving, **Show on canvas**, overlap under the top, what hides stitching, what is removed, and the per-object list                                  |
 | **Stitch processing** | Basting (none, box or contour), knockdown, **Avoid holes**, **Hide travel**                                                                                               |
-| **Machine**           | Machine preset and its facts, and buttons that use one of the machine's frames as the design hoop                                                                         |
+| **Machine**           | The machine, its needles and its hoops, a button to **Machine, hoop & needles**, its settings preset and stitch-out values                                                |
 | **Stitch-out**        | Tie-in and tie-off, lock shapes and sizes, trim distance, thread cutter, minimum and maximum stitch length                                                                |
 | **Time estimates**    | Sewing speed, trim time and colour-change time for the estimate; the result is shown with the totals                                                                      |
 | **Fabric look**       | Fabric colour, texture, **Visible weave**, and whether the fabric shows in every view                                                                                     |
@@ -117,19 +117,19 @@ The line under everything shows the mouse and keyboard actions for the current t
 
 Dialogs are windows over the canvas; <kbd>Esc</kbd> closes them. The most-used ones:
 
-| Dialog             | Opens from                                                                 |
-| ------------------ | -------------------------------------------------------------------------- |
-| Export             | **Export**, File ▸ Export embroidery…, <kbd>Ctrl</kbd>+<kbd>E</kbd>        |
-| DST workshop       | File ▸ DST workshop…                                                       |
-| Thread colours     | The spool button, Threads ▸ Thread colours…, or double-clicking a swatch   |
-| Fonts              | The font name in the lettering context bar                                 |
-| Preferences        | Edit ▸ Preferences…, <kbd>Ctrl</kbd>+<kbd>,</kbd>                          |
-| Hoops              | Design ▸ Hoop ▸ Manage hoops…                                              |
-| Print / PDF        | File ▸ Print / PDF…, <kbd>Ctrl</kbd>+<kbd>P</kbd>                          |
-| Docs               | Help ▸ Docs, <kbd>F1</kbd>                                                 |
-| Keyboard shortcuts | <kbd>?</kbd> or Help ▸ Keyboard shortcuts                                  |
-| History            | Edit ▸ History…                                                            |
-| Files              | Opens automatically from Save and Open when Yes's server folder is running |
+| Dialog                  | Opens from                                                                                         |
+| ----------------------- | -------------------------------------------------------------------------------------------------- |
+| Export                  | **Export**, File ▸ Export embroidery…, <kbd>Ctrl</kbd>+<kbd>E</kbd>                                |
+| DST workshop            | File ▸ DST workshop…                                                                               |
+| Thread colours          | Threads ▸ Thread colours…, Thread colours… in Machine, hoop & needles, or double-clicking a swatch |
+| Fonts                   | The font name in the lettering context bar                                                         |
+| Preferences             | Edit ▸ Preferences…, <kbd>Ctrl</kbd>+<kbd>,</kbd>                                                  |
+| Machine, hoop & needles | Threads ▸ Machine, hoop & needles…, the machine chip, or the spool button                          |
+| Print / PDF             | File ▸ Print / PDF…, <kbd>Ctrl</kbd>+<kbd>P</kbd>                                                  |
+| Docs                    | Help ▸ Docs, <kbd>F1</kbd>                                                                         |
+| Keyboard shortcuts      | <kbd>?</kbd> or Help ▸ Keyboard shortcuts                                                          |
+| History                 | Edit ▸ History…                                                                                    |
+| Files                   | Opens automatically from Save and Open when Yes's server folder is running                         |
 
 The **Create menu** dialogs — **Monogram library**, **Border & frame**, **Quilting designer**, **Photo stitch**, **In-the-hoop project**, **Lettering & logo styles** and **Fabric presets & compensation** — and the **Batch export**, **Customer mockup**, **Appliqué cutting file**, **Specialty stitching** and **Smart edit** dialogs are walked through in [Create menu and finishing tools](Create.md).
 

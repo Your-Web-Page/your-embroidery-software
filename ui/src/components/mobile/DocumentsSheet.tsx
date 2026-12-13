@@ -2,7 +2,7 @@
 // name in the top bar.
 import { FolderOpen, House, Pencil, Plus, Save, X } from "lucide-react";
 import { useState } from "react";
-import { newDesign, saveDocument } from "../../lib/actions";
+import { newDocument, saveDocument } from "../../lib/actions";
 import { useScrollHint } from "../../lib/useScrollHint";
 import { tabName, useStore } from "../../store";
 
@@ -66,10 +66,10 @@ export function DocumentsSheet({ onClose }: { onClose: () => void }) {
           <button
             className="mchip"
             onClick={() => {
-              st.newTab(newDesign());
+              newDocument();
               onClose();
             }}
-            title="Start a blank design on your preferred machine and hoop"
+            title="Start a blank design — choose the machine and hoop first"
           >
             <Plus size={15} /> New design
           </button>
