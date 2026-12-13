@@ -6,16 +6,15 @@ Press <kbd>T</kbd> (or pick the **Lettering** card on an empty design), click wh
 
 ## Fonts
 
-Click the font name in the context bar (**Choose font**) to open the **Fonts** dialog. It has four tabs:
+Click the font name in the context bar (**Choose font**) to open the **Fonts** dialog. It has three tabs. Every font comes from the app's own folder, `ui/public/fonts`.
 
 - **Embroidery fonts**: **134** pre-digitized fonts from the Ink/Stitch community collection are bundled, and 8 more are an optional download (see below). Every letter was digitized by hand with its own satin columns and underlay, so these give the best results. Each font is designed for a range of sizes (for example 18–37 mm), and Yes warns you if you go outside it. The collection includes right-to-left and multi-colour fonts, and everything works offline.
 - **Outline fonts**: TTF/OTF fonts, stitched by Yes as a fill, a satin edge, a fill with an edge, or a triple-run outline. Nunito, Bebas Neue and Pacifico come bundled.
-- **Google fonts**: the Google Fonts collection. Pick a family and it downloads to this device once (from Google's repository, under its own licence) and stitches as an outline font from then on.
-- **System fonts**: the fonts installed on your computer, in browsers that can list them.
+- **Google fonts**: the Google Fonts collection, every family saved in `ui/public/fonts/google`, under its own licence.
 
 ![The Fonts dialog](images/fonts.webp)
 
-**Import TTF / OTF…** adds your own font file. **Import Ink/Stitch font…** adds a font folder in Ink/Stitch's format (a `font.json` plus its SVG files). **Letters to font…** builds a font from a folder of embroidery files with one letter each, named like `Font_A.pes`, `Font_B.pes` and so on.
+To add your own outline font, put the `.ttf` or `.otf` file in `ui/public/fonts/custom` and add a row to that folder's `index.json`; it then appears in **Outline fonts**. A whole new set of fonts is a new folder under `ui/public/fonts` with its own `index.json`, added to `ui/public/fonts/sets.json`. **Import Ink/Stitch font…** adds a font folder in Ink/Stitch's format (a `font.json` plus its SVG files). **Letters to font…** builds a font from a folder of embroidery files with one letter each, named like `Font_A.pes`, `Font_B.pes` and so on.
 
 > **Licences:** most embroidery fonts use the SIL Open Font License, and some use Creative Commons licences. **Help ▸ Licences** lists every font with its licence.
 

@@ -164,56 +164,77 @@ export const BUNDLED_OUTLINE: FontEntry[] = [
   { key: "ttf:/fonts/Pacifico-Regular.ttf", name: "Pacifico", kind: "outline", source: "bundled", description: "Script", license: "SIL Open Font License 1.1" },
 ];
 
-/** A row of public/fonts/index.json or public/fonts/windows/index.json. */
+/** A row of a set's index.json, e.g. public/fonts/windows/index.json. */
 export interface BundledFontRow {
   name: string;
-  /** Path from the manifest's own folder, e.g. "Pacifico-Regular.ttf" or "arial.ttf". */
+  /** Path from the set's own folder, e.g. "Pacifico-Regular.ttf" or "arial.ttf". */
   file: string;
   description?: string;
   license?: string;
 }
 
+/** One of the outline font folders listed in public/fonts/sets.json. */
+export interface FontSet {
+  id: string;
+  name: string;
+  /** The folder's address, e.g. "/fonts/custom"; its manifest is <base>/index.json. */
+  base: string;
+}
+
+let setsP: Promise<FontSet[]> | null = null;
+/** The outline font folders the app reads (public/fonts/sets.json). */
+function fontSets(): Promise<FontSet[]> {
+  setsP ??= fetch(`${FONTS}/sets.json`)
+    .then((r) => (r.ok ? (r.json() as Promise<{ sets?: FontSet[] }>) : { sets: [] }))
+    .then((j) => j.sets ?? [])
+    .catch(() => []);
+  return setsP;
+}
+
+const manifestP = new Map<string, Promise<BundledFontRow[]>>();
+/** The fonts of one set: <base>/index.json, read once. */
+function setManifest(base: string): Promise<BundledFontRow[]> {
+  let p = manifestP.get(base);
+  if (!p) {
+    p = fetch(`${base}/index.json`)
+      .then((r) => (r.ok ? (r.json() as Promise<{ fonts?: BundledFontRow[] }>) : { fonts: [] }))
+      .then((j) => j.fonts ?? [])
+      .catch(() => []);
+    manifestP.set(base, p);
+  }
+  return p;
+}
+
 let bundledP: Promise<FontEntry[]> | null = null;
 
 /**
- * Every font in the app's own folder: the ones bundled with it
- * (public/fonts) and the ones copied from this computer's Windows Fonts
- * folder (public/fonts/windows, scripts/bundle-system-fonts.mjs). The files ship
- * with the app, so lettering needs no system-font permission and shows the
- * same fonts on every computer.
+ * Every outline font in the app's own folders: the sets listed in
+ * public/fonts/sets.json (the bundled fonts, the Windows Fonts folder copied
+ * in by scripts/bundle-system-fonts.mjs, and your own in fonts/custom). The
+ * files ship with the app, so lettering shows the same fonts on every
+ * computer and needs no permission.
  */
 export function bundledOutline(): Promise<FontEntry[]> {
   if (!bundledP) {
     bundledP = (async () => {
-      // each folder's rows name a file inside that folder; a folder that is
-      // not there (a fresh machine without the Windows fonts) is not an error
-      const manifests = [
-        { base: FONTS, url: `${FONTS}/index.json` },
-        { base: WINDOWS_FONTS, url: `${WINDOWS_FONTS}/index.json` },
-      ];
+      // each set's rows name a file inside that set's folder; a set that is
+      // not there is not an error
       const keys = new Set(BUNDLED_OUTLINE.map((f) => f.key));
       const extra: FontEntry[] = [];
-      for (const { base, url } of manifests) {
-        try {
-          const r = await fetch(url);
-          if (!r.ok) continue;
-          for (const row of ((await r.json()) as { fonts?: BundledFontRow[] }).fonts ?? []) {
-            const key = `ttf:${base}/${row.file}`;
-            if (!row.file || !row.name || keys.has(key)) continue;
-            keys.add(key);
-            extra.push({
-              key,
-              name: row.name,
-              kind: "outline",
-              source: "bundled",
-              ...(row.description ? { description: row.description } : {}),
-              ...(row.license ? { license: row.license } : {}),
-            });
-          }
-        } catch {
-          /* no manifest there */
+      for (const set of await fontSets())
+        for (const row of await setManifest(set.base)) {
+          const key = `ttf:${set.base}/${row.file}`;
+          if (!row.file || !row.name || keys.has(key)) continue;
+          keys.add(key);
+          extra.push({
+            key,
+            name: row.name,
+            kind: "outline",
+            source: "bundled",
+            ...(row.description ? { description: row.description } : {}),
+            ...(row.license ? { license: row.license } : {}),
+          });
         }
-      }
       // a lettering already set in one of these keeps its name
       for (const f of extra) fontNames.set(f.key, f.name);
       return [...BUNDLED_OUTLINE, ...extra];
@@ -272,32 +293,10 @@ function idb(): Promise<IDBDatabase> {
     r.onerror = () => rej(r.error);
   });
 }
-async function idbAll(): Promise<{ name: string; bytes: ArrayBuffer }[]> {
-  const db = await idb();
-  return new Promise((res) => {
-    const out: { name: string; bytes: ArrayBuffer }[] = [];
-    const cur = db.transaction("fonts").objectStore("fonts").openCursor();
-    cur.onsuccess = () => {
-      const c = cur.result;
-      if (!c) return res(out);
-      out.push({ name: String(c.key), bytes: c.value });
-      c.continue();
-    };
-    cur.onerror = () => res(out);
-  });
-}
-
 export async function importedFonts(): Promise<FontEntry[]> {
   try {
-    const outline: FontEntry[] = (await idbAll()).map((f) => ({
-      key: `file:${f.name}`,
-      name: f.name.replace(/\.(ttf|otf)$/i, ""),
-      kind: "outline",
-      source: "imported",
-    }));
     const packs = await inkPacks();
     return [
-      ...outline,
       ...packs.map(([id, p]) => ({
         key: `inkfont:${id}`,
         name: p.font.name,
@@ -462,22 +461,6 @@ export async function copyBundledFont(key: string): Promise<string> {
   return `inkfont:${nid}`;
 }
 
-/** Store an uploaded TTF/OTF; returns its font key. Throws if it isn't a usable font. */
-export async function importFontFile(name: string, bytes: Uint8Array): Promise<string> {
-  const buf = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
-  opentype.parse(buf); // validate
-  const db = await idb();
-  await new Promise<void>((res, rej) => {
-    const t = db.transaction("fonts", "readwrite");
-    t.objectStore("fonts").put(buf, name);
-    t.oncomplete = () => res();
-    t.onerror = () => rej(t.error);
-  });
-  // a font imported again under the same file name: not the old one from the cache
-  loaded.delete(`file:${name}`);
-  return `file:${name}`;
-}
-
 /**
  * Letters to font (Ink/Stitch's "Letters to font"): a folder of embroidery
  * files (or SVGs), one letter each, named so that the letter ends the name
@@ -541,29 +524,6 @@ export async function lettersToFont(
   const id = packId(name);
   await putPack(id, { ...pack, info: { ...info, glyphs: pack.font.chunks.flatMap((c) => c.glyphs) } });
   return { key: `inkfont:${id}`, letters: pack.font.chunks.length };
-}
-
-// ---------------------------------------------------------------------------
-// System fonts (Local Font Access API, Chromium / WebView2)
-
-interface LocalFontData {
-  family: string;
-  fullName: string;
-  postscriptName: string;
-  style: string;
-  blob(): Promise<Blob>;
-}
-let localFonts: LocalFontData[] | null = null;
-
-export const systemFontsSupported = () => typeof (window as unknown as { queryLocalFonts?: unknown }).queryLocalFonts === "function";
-
-export async function systemFonts(): Promise<FontEntry[]> {
-  const q = (window as unknown as { queryLocalFonts?: () => Promise<LocalFontData[]> }).queryLocalFonts;
-  if (!q) return [];
-  localFonts = await q();
-  return localFonts
-    .filter((f) => /regular|bold|book|normal|medium/i.test(f.style) || f.style === "")
-    .map((f) => ({ key: `local:${f.postscriptName}`, name: f.fullName, kind: "outline" as const, source: "system" as const, description: f.family }));
 }
 
 // ---------------------------------------------------------------------------
@@ -644,17 +604,22 @@ export function loadFont(key: string): Promise<LoadedFont> {
 }
 
 /**
- * The app's own copy of a Google font, by its file name ("MarckScript-Regular.ttf"):
- * a lettering saved with an imported Google font finds it again in the folder.
+ * A font file by its name ("MarckScript-Regular.ttf") in any font folder the
+ * app reads: a lettering saved when a font was imported finds the same file
+ * in ui/public/fonts.
  */
 let googleFilesP: Promise<{ id: string; file: string }[]> | null = null;
-async function bundledGoogleFile(name: string): Promise<string | null> {
+async function fontFileInFolders(name: string): Promise<string | null> {
+  for (const set of await fontSets()) {
+    const hit = (await setManifest(set.base)).find((f) => (f.file.split("/").pop() ?? f.file) === name);
+    if (hit) return `${set.base}/${hit.file}`;
+  }
   googleFilesP ??= fetch(`${GOOGLE_FONTS}/files.json`)
     .then((r) => (r.ok ? (r.json() as Promise<{ fonts?: { id: string; file: string }[] }>) : { fonts: [] }))
     .then((j) => j.fonts ?? [])
     .catch(() => []);
-  const hit = (await googleFilesP).find((f) => (f.file.split("/").pop() ?? f.file) === name);
-  return hit ? `${GOOGLE_FONTS}/${hit.file}` : null;
+  const g = (await googleFilesP).find((f) => (f.file.split("/").pop() ?? f.file) === name);
+  return g ? `${GOOGLE_FONTS}/${g.file}` : null;
 }
 
 async function loadOutline(key: string): Promise<OutlineFont> {
@@ -665,24 +630,17 @@ async function loadOutline(key: string): Promise<OutlineFont> {
     ["ttf:/google-fonts/", `ttf:${GOOGLE_FONTS}/`],
   ] as const)
     if (key.startsWith(from)) key = to + key.slice(from.length);
-  let buf: ArrayBuffer;
-  if (key.startsWith("ttf:")) buf = await (await fetch(key.slice(4))).arrayBuffer();
-  else if (key.startsWith("file:")) {
-    const hit = (await idbAll()).find((f) => f.name === key.slice(5));
-    if (hit) buf = hit.bytes;
-    else {
-      // imported before this computer had the family in the app's folder
-      const url = await bundledGoogleFile(key.slice(5));
-      if (!url) throw new Error(`Font ${key.slice(5)} is not installed`);
-      buf = await (await fetch(url)).arrayBuffer();
-    }
-  } else if (key.startsWith("local:")) {
-    if (!localFonts) await systemFonts();
-    const f = localFonts?.find((x) => x.postscriptName === key.slice(6));
-    if (!f) throw new Error(`System font ${key.slice(6)} is not available`);
-    buf = await (await f.blob()).arrayBuffer();
-  } else throw new Error(`Unknown font ${key}`);
-  return { kind: "outline", key, font: opentype.parse(buf) };
+  // every outline font comes from the app's own folders (public/fonts): nothing
+  // is imported, downloaded or read from this computer's installed fonts
+  let url: string | null = null;
+  if (key.startsWith("ttf:")) url = key.slice(4);
+  else if (key.startsWith("file:")) url = await fontFileInFolders(key.slice(5));
+  else if (key.startsWith("local:")) throw new Error(`Font ${key.slice(6)} is not in the app's fonts folder — pick another font`);
+  else throw new Error(`Unknown font ${key}`);
+  if (!url) throw new Error(`Font ${key.slice(key.indexOf(":") + 1)} is not in the app's fonts folder`);
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`Font ${url.split("/").pop()} is not in the app's fonts folder`);
+  return { kind: "outline", key, font: opentype.parse(await r.arrayBuffer()) };
 }
 
 /** font.json.gz as written by scripts/bundle-fonts.mjs (px units). */

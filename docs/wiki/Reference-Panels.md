@@ -175,7 +175,7 @@ The left list is the design's palette: each thread's colour, its stitch and obje
 
 ### Fonts
 
-The tabs are **Embroidery fonts** (the pre-digitized collection, with size ranges and styles), **Outline fonts** (TTF/OTF, stitched as a fill, satin edge, fill and edge, or triple run), **Google fonts** (downloaded to the device on first use) and **System fonts** (the fonts installed on this computer, where the browser lists them). Search and filter the list, then pick a font to apply it. **Import TTF / OTF…**, **Import Ink/Stitch font…** and **Letters to font…** add your own. [Lettering](Lettering.md) covers sizing, arcs and text on a path.
+The tabs are **Embroidery fonts** (the pre-digitized collection, with size ranges and styles), **Outline fonts** (TTF/OTF, stitched as a fill, satin edge, fill and edge, or triple run) and **Google fonts** (the Google Fonts collection). Every font comes from the app's own folder, `ui/public/fonts`; add your own outline fonts to `ui/public/fonts/custom` and list them in that folder's `index.json`. Search and filter the list, then pick a font to apply it. **Import Ink/Stitch font…** and **Letters to font…** add embroidery fonts. [Lettering](Lettering.md) covers sizing, arcs and text on a path.
 
 ### Hoops
 

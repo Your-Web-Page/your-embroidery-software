@@ -64,7 +64,7 @@ On the desktop, press <kbd>Ctrl</kbd>+<kbd>K</kbd> and type. On a phone, open **
 **Preferences ▸ Editing ▸ Reset every tool's settings**, **Preferences ▸ Digitizer ▸ Reset digitizer settings** and **Preferences ▸ Files & data ▸ Reset preferences** each reset one area. **View ▸ Panels ▸ Reset panel layout** puts the panels back where they started.
 
 **Is the browser version different from the desktop app?**
-They do the same things. A few features depend on the browser: the **System fonts** tab needs a browser that can list local fonts, and **Video** needs one that can record (MediaRecorder). The desktop app uses your system's file dialogs, saves straight back to your file, and opens designs and pictures you double-click or open with Yes.
+They do the same things. A few features depend on the browser: **Video** needs one that can record (MediaRecorder). The desktop app uses your system's file dialogs, saves straight back to your file, and opens designs and pictures you double-click or open with Yes.
 
 **Is there a phone or tablet version?**
 Yes. At 860 px wide or narrower, the editor uses its touch shell: the canvas fills the screen, the tools and view modes are in the **Canvas menu** beside the zoom pill, and the panels open from the task bar. Tauri can also build Android and iOS apps, which are still experimental.

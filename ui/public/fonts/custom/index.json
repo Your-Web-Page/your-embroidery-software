@@ -1,0 +1,4 @@
+{
+  "note": "Your own outline fonts. Put a .ttf or .otf file in this folder and add a row here with the name and the file name; the font then appears in Lettering ▸ Outline fonts and ships with the app. `description` and `license` are optional. Add a new folder (for example fonts/mine) the same way, and add it to fonts/sets.json to make a whole new set.",
+  "fonts": []
+}

@@ -145,7 +145,7 @@ The features in Yes, grouped by what you want to do. Each row links to the page 
 | [Embroidery fonts](Lettering.md)                                     | The bundled pre-digitized fonts, with size ranges and styles                                          |
 | [Outline fonts](Lettering.md)                                        | TTF and OTF fonts, stitched as a fill, satin edge, fill and edge, or triple run                       |
 | [Google and system fonts](Lettering.md)                              | Downloads Google fonts to the device, or uses the fonts installed on the computer                     |
-| [Import fonts](Lettering.md)                                         | Imports TTF/OTF, an Ink/Stitch font folder, or turns letters into a font                              |
+| [Fonts from the folder](Lettering.md)                                | Outline fonts come from `ui/public/fonts` (add your own in `fonts/custom`); imports an Ink/Stitch font folder, or turns letters into a font |
 | [Text shaping](Lettering.md)                                         | Cap height, alignment, arc, letter spacing and line height                                            |
 | [Text on a path](Lettering.md)                                       | Bends editable text along a path                                                                      |
 | [Batch lettering](Lettering.md)                                      | Makes a row of names or numbers from one text                                                         |
