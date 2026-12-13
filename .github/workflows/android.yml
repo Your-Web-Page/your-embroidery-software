@@ -37,10 +37,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
-      # a CPU type that fails must not stop the others
-      fail-fast: false
       matrix:
         include:
+          # the NDK target is for rustup only: tauri's --target wants the ABI name
           - abi: arm64-v8a
             target: aarch64-linux-android
     # even with one CPU type the runner stopped once, so keep the heavy
@@ -151,15 +150,15 @@ jobs:
           fi
           grep -n 'android.permission.INTERNET' "$manifest"
 
-      # a release build for this CPU type only (unsigned); Maven Central
+      # a release build for the CPU types in the matrix (unsigned). --target
+      # takes the ABI names ('aarch64-linux-android' is refused); Maven Central
       # sometimes answers 429, so two more attempts a minute apart
       - name: Build the release APK
         env:
-          ABI: ${{ matrix.abi }}
-          TARGET: ${{ matrix.target }}
+          ABIS: ${{ join(matrix.abi, ' ') }}
         run: |
           for attempt in 1 2 3; do
-            if npx tauri android build --apk --ci --target "$TARGET" --split-per-abi; then exit 0; fi
+            if npx tauri android build --apk --ci --target "$ABIS" --split-per-abi; then exit 0; fi
             if [ "$attempt" = 3 ]; then exit 1; fi
             echo "attempt $attempt failed; trying again in 60 seconds"
             sleep 60
