@@ -23,15 +23,22 @@ yes-link = { path = "crates/yes-link" }
 
 [profile.release]
 opt-level = 3
-lto = "thin"
-# 16 codegen units, not 1: with one unit the last crate (the Tauri app) asks
-# LLVM for more memory than a GitHub Windows runner has, and the build stops
-# with "rustc-LLVM ERROR: out of memory". Thin LTO still optimises across
-# units, so the build is about as fast as before.
+# lto = false, not "thin": thin LTO still loads every crate's bitcode into one
+# process to optimise across crates, and on a GitHub Windows runner that last
+# crate (the Tauri app) stops with "rustc-LLVM ERROR: out of memory". Without
+# LTO each crate is optimised on its own, so the peak is small enough. The
+# app is a little slower at run time; the other fixes (16 codegen units,
+# fewer parallel jobs) were not enough.
+lto = false
 codegen-units = 16
 
 [profile.dev.package."*"]
 opt-level = 2
+
+# A build that still runs short of memory can cap the optimiser instead:
+# CARGO_PROFILE_RELEASE_OPT_LEVEL=1 or 0 in the job's env. The CI Windows job
+# stays at 3.
+
 
 # every crate takes these (its [lints] workspace = true); `npm run lint` denies the rest
 [workspace.lints.clippy]
