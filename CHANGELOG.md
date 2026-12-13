@@ -1,9 +1,10 @@
 # Changelog
 
-What changed in each build of Your Embroidery Software. Move the entries under
-`[Unreleased]` to a new version heading when you bump `version` in
-`src-tauri/tauri.conf.json`: the CI reads them for the GitHub release and the
-in-app update notes.
+What changed in each build of Your Embroidery Software. Bump `version` in
+`src-tauri/tauri.conf.json` in the push that carries the work: the CI reads
+`[Unreleased]`, or this version's own heading once you move the entries under
+it, for the GitHub release and the in-app update notes. A push that keeps the
+same version makes a pre-release, and the app is not offered a pre-release.
 
 ## [Unreleased]
 
