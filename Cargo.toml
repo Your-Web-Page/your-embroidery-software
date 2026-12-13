@@ -35,9 +35,13 @@ codegen-units = 16
 [profile.dev.package."*"]
 opt-level = 2
 
-# A build that still runs short of memory can cap the optimiser instead:
-# CARGO_PROFILE_RELEASE_OPT_LEVEL=1 or 0 in the job's env. The CI Windows job
-# stays at 3.
+# The Tauri app's own library, optimised one step less. opt-level 3 on that one
+# crate (it is the biggest, and it holds the whole editor) is what stops a
+# GitHub Windows runner with "rustc-LLVM ERROR: out of memory". Level 2 still
+# optimises fully, and needs much less memory and time. Every other crate keeps
+# 3, so the UI and the stitch engine are as fast as before.
+[profile.release.package.yes-desktop]
+opt-level = 2
 
 
 # every crate takes these (its [lints] workspace = true); `npm run lint` denies the rest
