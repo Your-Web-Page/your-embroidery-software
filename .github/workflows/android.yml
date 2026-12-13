@@ -1,9 +1,14 @@
-# One Android job per CPU type, all at the same time. The build used to make the
-# Rust library for all four types on one runner, and the runner stopped itself
-# ("The runner has received a shutdown signal") when the compiles and Gradle
-# needed more memory than it has. Each type now has its own runner, and the
-# "join" job signs the four APKs and merges them into the one Yes-<version>-android.apk.
+# One Android job per CPU type, each on its own runner. The build used to make
+# the Rust library for all four types on one runner, and the runner stopped
+# itself ("The runner has received a shutdown signal") when the compiles and
+# Gradle needed more memory than it has. The "join" job signs the APK and gives
+# it the one name the release expects: Yes-<version>-android.apk.
 # This file is called by ci.yml, which passes the version it picked.
+#
+# Only arm64-v8a is built: every phone from 2016 on has an ARM 64-bit CPU
+# (Galaxy S22+, S23 Ultra, Pixel 6 and newer). armeabi-v7a (32-bit) and the x86
+# types (emulators and ChromeOS) are not built, which saves runners and time.
+# Add a row to the matrix to build one of them again.
 #
 # SPLIT_ANDROID=1 in ci.yml picks this workflow; delete that file and the input
 # to go back to the single Android job in ci.yml.
@@ -32,18 +37,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
-      # one CPU type that fails must not stop the other three
+      # a CPU type that fails must not stop the others
       fail-fast: false
       matrix:
         include:
           - abi: arm64-v8a
             target: aarch64-linux-android
-          - abi: armeabi-v7a
-            target: armv7-linux-androideabi
-          - abi: x86_64
-            target: x86_64-linux-android
-          - abi: x86
-            target: i686-linux-android
     # even with one CPU type the runner stopped once, so keep the heavy
     # compilers small: two jobs, no Gradle daemon, 3 GB for Gradle
     env:
@@ -193,8 +192,8 @@ jobs:
           path: apk/${{ matrix.abi }}.apk
           retention-days: 1
 
-  # The four APKs become the one signed APK the release and the app's update
-  # feed expect: Yes-<version>-android.apk.
+  # The APK becomes the one signed APK the release and the app's update feed
+  # expect: Yes-<version>-android.apk.
   join:
     name: Android app (signed APK)
     needs: [build]
@@ -223,8 +222,9 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      # The splits share everything but the native library of each CPU type, so
-      # apksigner can sign them together. Secrets are given to this one step only.
+      # The APK of the one CPU type is signed here, so the key is in one place
+      # and the file has the one name the release expects. Secrets are given to
+      # this one step only.
       - name: Sign and verify the APK
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -241,17 +241,11 @@ jobs:
           done
           export KEY_PASSWORD="${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
 
-          # one APK per CPU type, in a fixed order
-          set -- apk/android-arm64-v8a/arm64-v8a.apk \
-            apk/android-armeabi-v7a/armeabi-v7a.apk \
-            apk/android-x86_64/x86_64.apk \
-            apk/android-x86/x86.apk
-          for apk in "$@"; do
-            if [ ! -f "$apk" ]; then
-              echo "::error::A CPU type left no APK ($apk)."
-              exit 1
-            fi
-          done
+          apk=apk/android-arm64-v8a/arm64-v8a.apk
+          if [ ! -f "$apk" ]; then
+            echo "::error::The arm64-v8a build left no APK ($apk)."
+            exit 1
+          fi
 
           build_tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
           keystore="$RUNNER_TEMP/release.jks"
