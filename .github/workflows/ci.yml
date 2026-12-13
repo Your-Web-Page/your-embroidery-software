@@ -1,6 +1,8 @@
-# One CI for everything. A push to main:
+# One CI for everything. A push to main, and every run by hand:
 #
-#   changelog  reads CHANGELOG.md (Keep a Changelog), picks the release tag
+#   changelog  reads CHANGELOG.md and picks the version: the one in
+#              src-tauri/tauri.conf.json, or the next patch number when that
+#              tag is taken. Every run makes a full release, never a pre-release
 #   windows    builds Yes.exe (unsigned)                      ┐
 #   android    builds the APK and signs it                    ├ run at the same time
 #   docker     builds the image and pushes it to ghcr.io      ┘
@@ -13,10 +15,12 @@
 #   Yes-<version>-windows-x64.exe, Yes-<version>-android.apk. It is the same on
 #   the GitHub Release, in the app's download and in the admin panel.
 #
-# Release rule: if [Unreleased] in CHANGELOG.md has entries, the release is
-# v<version from src-tauri/tauri.conf.json> with those entries as its notes.
-# If it has none (or that tag already exists), an automatic pre-release
-# v<version>-build.<run number> is created instead.
+# Version rule: scripts/set-version.mjs writes the run's version into the app
+# before it is built, so the build, its file names and its About box agree. The
+# version is the one in src-tauri/tauri.conf.json, or the next patch number when
+# v<version> is already a tag: 0.3.10, then 0.3.11, and so on. Each run leaves
+# one full release with the notes of "## [Unreleased]" (or of the version's own
+# heading), so every device is offered the newest build.
 #
 # Repository secrets (Settings ▸ Secrets and variables ▸ Actions ▸ Secrets):
 #   ANDROID_KEYSTORE_BASE64      the release keystore (.jks) as base64
@@ -29,10 +33,8 @@
 #   DOKPLOY_WEBHOOK              webhook URL from the service's Deployments tab
 #   YES_SERVER_URL               the server's public address (SERVER_URL is also read)
 #
-# The publish job needs an official release, and the server refuses a
-# pre-release. A push that does not change the version in
-# src-tauri/tauri.conf.json therefore gets a v<version>-build.<n> pre-release on
-# GitHub and no update for the app: bump the version in the same push.
+# The publish job needs a full release, which every run now makes: one run, one
+# new version, one new release, and the newest release is what the app reads.
 name: CI
 
 on:
@@ -55,17 +57,35 @@ jobs:
     timeout-minutes: 10
     outputs:
       tag: ${{ steps.plan.outputs.tag }}
-      prerelease: ${{ steps.plan.outputs.prerelease }}
+      version: ${{ steps.plan.outputs.version }}
     steps:
       - uses: actions/checkout@v4
 
-      - name: Read the changelog and pick the tag
+      - name: Read the changelog and pick the version
         id: plan
         run: |
-          version=$(jq -r '.version' src-tauri/tauri.conf.json)
-          if [ -z "$version" ] || [ "$version" = "null" ]; then
+          base=$(jq -r '.version' src-tauri/tauri.conf.json)
+          if [ -z "$base" ] || [ "$base" = "null" ]; then
             echo "::error::src-tauri/tauri.conf.json has no version."; exit 1
           fi
+
+          # A tag belongs to one release, so a taken v<version> moves the patch
+          # number up until it is free: 0.3.10, 0.3.11, 0.3.12. Every run then
+          # makes a full release of its own, and the app is always offered the
+          # newest one.
+          major=${base%%.*}
+          rest=${base#*.}
+          minor=${rest%%.*}
+          patch=${rest#*.}
+          case "$patch" in
+            '' | *[!0-9]*) echo "::error::$base is not a version of three numbers."; exit 1 ;;
+          esac
+          version="$major.$minor.$patch"
+          while git ls-remote --exit-code --tags origin "refs/tags/v$version" >/dev/null 2>&1; do
+            patch=$((patch + 1))
+            version="$major.$minor.$patch"
+          done
+          tag="v$version"
 
           # The notes are the body of "## [Unreleased]", or of this version's
           # own heading ("## [0.3.10] - 2026-12-13") when that body has no
@@ -80,26 +100,14 @@ jobs:
           bullets() { printf '%s\n' "$1" | grep -Eq '^\s*[-*+] '; }
 
           notes=$(section '## [Unreleased]')
-          if ! bullets "$notes"; then notes=$(section "## [$version]"); fi
-          if bullets "$notes"; then has_changes=true; else has_changes=false; fi
-
-          tag="v$version"
-          prerelease=false
-          if [ "$has_changes" = true ] && git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null 2>&1; then
-            echo "::warning::Tag $tag already exists; bump the version in tauri.conf.json. Making an automatic build release instead."
-            has_changes=false
-          fi
-          if [ "$has_changes" = false ]; then
-            tag="v$version-build.${GITHUB_RUN_NUMBER}"
-            prerelease=true
-            notes="No changelog entries. Automatic build of commit ${GITHUB_SHA::7}."
-          fi
+          if ! bullets "$notes"; then notes=$(section "## [$base]"); fi
+          if ! bullets "$notes"; then notes="Build of commit ${GITHUB_SHA::7}."; fi
 
           mkdir -p release-notes
           printf '%s\n' "$notes" > release-notes/notes.md
+          echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          echo "prerelease=$prerelease" >> "$GITHUB_OUTPUT"
-          echo "Release: $tag (pre-release: $prerelease)"
+          echo "Release: $tag (full release)"
 
       - uses: actions/upload-artifact@v4
         with:
@@ -111,10 +119,18 @@ jobs:
   # ------------------------------------------------------------------ windows
   windows:
     name: Windows app (portable .exe)
+    needs: [changelog]
     runs-on: windows-latest
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+
+      # the version the changelog job picked: this build is the release it names
+      - name: Set the release version
+        shell: bash
+        env:
+          VERSION: ${{ needs.changelog.outputs.version }}
+        run: node scripts/set-version.mjs "$VERSION"
 
       - uses: actions/setup-node@v4
         with:
@@ -181,10 +197,16 @@ jobs:
   # ------------------------------------------------------------------ android
   android:
     name: Android app (signed APK)
+    needs: [changelog]
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+
+      - name: Set the release version
+        env:
+          VERSION: ${{ needs.changelog.outputs.version }}
+        run: node scripts/set-version.mjs "$VERSION"
 
       - uses: actions/setup-node@v4
         with:
@@ -328,6 +350,7 @@ jobs:
   # ------------------------------------------------------------------- docker
   docker:
     name: Container image
+    needs: [changelog]
     runs-on: ubuntu-latest
     timeout-minutes: 120
     permissions:
@@ -335,6 +358,12 @@ jobs:
       packages: write
     steps:
       - uses: actions/checkout@v4
+
+      # the web app in the image reports the version of the release it ships with
+      - name: Set the release version
+        env:
+          VERSION: ${{ needs.changelog.outputs.version }}
+        run: node scripts/set-version.mjs "$VERSION"
 
       # the registry wants lower case
       - name: Image name
@@ -411,7 +440,6 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       TAG: ${{ needs.changelog.outputs.tag }}
-      PRERELEASE: ${{ needs.changelog.outputs.prerelease }}
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -437,26 +465,23 @@ jobs:
           cp android/*.apk assets/
           (cd assets && sha256sum * > SHA256SUMS.txt)
 
-          flags=()
-          if [ "$PRERELEASE" = true ]; then flags+=(--prerelease); fi
-
+          # a full release every time, and the newest one is the one the app reads
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" assets/* --clobber
+            gh release edit "$TAG" --prerelease=false --latest
           else
             gh release create "$TAG" assets/* \
               --title "Yes $TAG" \
               --notes-file release-notes/notes.md \
               --target "$GITHUB_SHA" \
-              "${flags[@]}"
+              --latest
           fi
 
   # ------------------------------------------------------------------- publish
   # The app's own update check reads the builds on the server, not GitHub: this
   # step puts the release there, so every device is offered it on its next
-  # start. It runs after the deploy, on the version the image now runs. An
-  # automatic build (no changelog entries, or a version that already has its
-  # tag) is a pre-release, and the server refuses a pre-release: bump the
-  # version in src-tauri/tauri.conf.json to publish an update.
+  # start. It runs after the deploy, on the version the image now runs. Every
+  # run makes a full release, so this job always runs.
   # The server reads the newest official GitHub Release itself: a reverse proxy
   # in front of it (Cloudflare) refuses request bodies over 100 MB, and the
   # Windows app is about 155 MB and the Android APK about 600 MB. No API key
@@ -464,7 +489,6 @@ jobs:
   publish:
     name: Publish the update to the app
     needs: [changelog, release, deploy]
-    if: needs.changelog.outputs.prerelease == 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:

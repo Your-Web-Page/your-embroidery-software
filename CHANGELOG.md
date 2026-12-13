@@ -1,10 +1,10 @@
 # Changelog
 
-What changed in each build of Your Embroidery Software. Bump `version` in
-`src-tauri/tauri.conf.json` in the push that carries the work: the CI reads
-`[Unreleased]`, or this version's own heading once you move the entries under
-it, for the GitHub release and the in-app update notes. A push that keeps the
-same version makes a pre-release, and the app is not offered a pre-release.
+What changed in each build of Your Embroidery Software. Every run of the CI
+makes a full release: it takes the version from `src-tauri/tauri.conf.json`, or
+the next patch number when that tag is taken, and sets it in the build. Its
+notes are the body of `[Unreleased]`, or of the version's own heading once you
+move the entries under it.
 
 ## [Unreleased]
 
