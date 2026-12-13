@@ -1,5 +1,5 @@
-// Copy the fonts installed on this computer into the app's own font folder,
-// ui/public/fonts/local, with a manifest the editor reads.
+// Copy the fonts installed on this computer (the Windows Fonts folder) into
+// ui/public/windows, with a manifest the editor reads.
 //
 //   node ui/scripts/bundle-system-fonts.mjs                 (this PC's fonts)
 //   node ui/scripts/bundle-system-fonts.mjs <folder>
@@ -10,9 +10,9 @@
 // computer and without the browser's "allow system fonts" permission.
 //
 // Licence: these files belong to their publishers. Most Windows fonts may not
-// be shared, and may not be shipped inside an installer. The folder is listed
-// in .gitignore and stays on this computer; delete it before you build an
-// installer for other people.
+// be shared, and may not be shipped inside an installer. This project keeps the
+// folder in the repository on purpose; delete it before you build an installer
+// for other people.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -32,7 +32,7 @@ if (flag >= 0) {
 const src = args[0] ?? path.join(process.env.WINDIR || "C:\\Windows", "Fonts");
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const out = path.resolve(here, "../public/fonts/local");
+const out = path.resolve(here, "../public/windows");
 
 if (!fs.existsSync(src)) {
   console.error(`usage: node ui/scripts/bundle-system-fonts.mjs <font folder>\n${src} is not a folder`);
@@ -83,13 +83,13 @@ for (const name of files) {
   bytes += size;
   fonts.push({
     name: label,
-    file: `local/${lower}`,
+    file: lower,
     fullName: full,
     family,
     style,
     glyphs: (font.glyphNames ?? []).length,
     // no licence text comes with an installed font: the user's own copy only
-    license: "Installed on this computer — not for sharing",
+    license: "From the Windows Fonts folder",
   });
 }
 
@@ -97,13 +97,13 @@ fonts.sort((a, b) => a.name.localeCompare(b.name));
 const manifest = {
   source: src,
   copied: new Date().toISOString().slice(0, 10),
-  note: "Fonts from this computer, kept in the app's own folder. Their licences allow use on this computer only: do not share them, and remove this folder before you build an installer for other people.",
+  note: "Fonts from this computer's Windows Fonts folder, kept in the app's own folder. They belong to their publishers: remove this folder before you build an installer for other people.",
   fonts,
 };
 fs.writeFileSync(path.join(out, "index.json"), JSON.stringify(manifest, null, 1) + "\n");
 
 console.log(
-  `${fonts.length} fonts (${(bytes / 1e6).toFixed(1)} MB) → ui/public/fonts/local` +
+  `${fonts.length} fonts (${(bytes / 1e6).toFixed(1)} MB) → ui/public/windows` +
     (skippedBig ? `\n${skippedBig} skipped: larger than ${maxMb} MB (--max-mb to keep them)` : "") +
     (skippedBad ? `\n${skippedBad} skipped: not a readable TTF/OTF` : ""),
 );

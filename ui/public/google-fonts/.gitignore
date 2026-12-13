@@ -1,2 +1,4 @@
-files.json
-*/
+# The families saved in this folder (scripts/download-google-fonts.mjs) and
+# files.json, the list of them, are kept in the repository on purpose, so the
+# browser build and other computers have the same fonts. All of these fonts
+# are under a free licence (see the licence field in index.json).

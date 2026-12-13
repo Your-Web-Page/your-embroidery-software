@@ -1,0 +1,2543 @@
+{
+ "source": "C:\\WINDOWS\\Fonts",
+ "copied": "2026-12-13",
+ "note": "Fonts from this computer's Windows Fonts folder, kept in the app's own folder. They belong to their publishers and go with the repository; remove this folder before you build an installer for other people.",
+ "fonts": [
+  {
+   "name": "Agency FB",
+   "file": "agencyr.ttf",
+   "fullName": "Agency FB",
+   "family": "Agency FB",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Agency FB Bold",
+   "file": "agencyb.ttf",
+   "fullName": "Agency FB Bold",
+   "family": "Agency FB",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Algerian",
+   "file": "alger.ttf",
+   "fullName": "Algerian",
+   "family": "Algerian",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Arial",
+   "file": "arial.ttf",
+   "fullName": "Arial",
+   "family": "Arial",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Arial Black",
+   "file": "ariblk.ttf",
+   "fullName": "Arial Black",
+   "family": "Arial Black",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Arial Bold",
+   "file": "arialbd.ttf",
+   "fullName": "Arial Bold",
+   "family": "Arial",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Arial Bold Italic",
+   "file": "arialbi.ttf",
+   "fullName": "Arial Bold Italic",
+   "family": "Arial",
+   "style": "Bold Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Arial Italic",
+   "file": "ariali.ttf",
+   "fullName": "Arial Italic",
+   "family": "Arial",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Arial Narrow",
+   "file": "arialn.ttf",
+   "fullName": "Arial Narrow",
+   "family": "Arial Narrow",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Arial Narrow Bold",
+   "file": "arialnb.ttf",
+   "fullName": "Arial Narrow Bold",
+   "family": "Arial Narrow",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Arial Narrow Bold Italic",
+   "file": "arialnbi.ttf",
+   "fullName": "Arial Narrow Bold Italic",
+   "family": "Arial Narrow",
+   "style": "Bold Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Arial Narrow Italic",
+   "file": "arialni.ttf",
+   "fullName": "Arial Narrow Italic",
+   "family": "Arial Narrow",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Arial Rounded MT Bold",
+   "file": "arlrdbd.ttf",
+   "fullName": "Arial Rounded MT Bold",
+   "family": "Arial Rounded MT Bold",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Bahnschrift",
+   "file": "bahnschrift.ttf",
+   "fullName": "Bahnschrift",
+   "family": "Bahnschrift",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Baskerville Old Face",
+   "file": "baskvill.ttf",
+   "fullName": "Baskerville Old Face",
+   "family": "Baskerville Old Face",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Bauhaus 93",
+   "file": "bauhs93.ttf",
+   "fullName": "Bauhaus 93",
+   "family": "Bauhaus 93",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Bell MT",
+   "file": "bell.ttf",
+   "fullName": "Bell MT",
+   "family": "Bell MT",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Bell MT Bold",
+   "file": "bellb.ttf",
+   "fullName": "Bell MT Bold",
+   "family": "Bell MT",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Bell MT Italic",
+   "file": "belli.ttf",
+   "fullName": "Bell MT Italic",
+   "family": "Bell MT",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Berlin Sans FB",
+   "file": "brlnsr.ttf",
+   "fullName": "Berlin Sans FB",
+   "family": "Berlin Sans FB",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Berlin Sans FB Bold",
+   "file": "brlnsb.ttf",
+   "fullName": "Berlin Sans FB Bold",
+   "family": "Berlin Sans FB",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Berlin Sans FB Demi Bold",
+   "file": "brlnsdb.ttf",
+   "fullName": "Berlin Sans FB Demi Bold",
+   "family": "Berlin Sans FB Demi",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Bernard MT Condensed",
+   "file": "bernhc.ttf",
+   "fullName": "Bernard MT Condensed",
+   "family": "Bernard MT Condensed",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Blackadder ITC",
+   "file": "itcblkad.ttf",
+   "fullName": "Blackadder ITC",
+   "family": "Blackadder ITC",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Bodoni MT",
+   "file": "bod_r.ttf",
+   "fullName": "Bodoni MT",
+   "family": "Bodoni MT",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Bodoni MT Black",
+   "file": "bod_blar.ttf",
+   "fullName": "Bodoni MT Black",
+   "family": "Bodoni MT Black",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Bodoni MT Black Italic",
+   "file": "bod_blai.ttf",
+   "fullName": "Bodoni MT Black Italic",
+   "family": "Bodoni MT Black",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Bodoni MT Bold",
+   "file": "bod_b.ttf",
+   "fullName": "Bodoni MT Bold",
+   "family": "Bodoni MT",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Bodoni MT Bold Italic",
+   "file": "bod_bi.ttf",
+   "fullName": "Bodoni MT Bold Italic",
+   "family": "Bodoni MT",
+   "style": "Bold Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Bodoni MT Condensed",
+   "file": "bod_cr.ttf",
+   "fullName": "Bodoni MT Condensed",
+   "family": "Bodoni MT Condensed",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Bodoni MT Condensed Bold",
+   "file": "bod_cb.ttf",
+   "fullName": "Bodoni MT Condensed Bold",
+   "family": "Bodoni MT Condensed",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Bodoni MT Condensed Bold Italic",
+   "file": "bod_cbi.ttf",
+   "fullName": "Bodoni MT Condensed Bold Italic",
+   "family": "Bodoni MT Condensed",
+   "style": "Bold Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Bodoni MT Condensed Italic",
+   "file": "bod_ci.ttf",
+   "fullName": "Bodoni MT Condensed Italic",
+   "family": "Bodoni MT Condensed",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Bodoni MT Italic",
+   "file": "bod_i.ttf",
+   "fullName": "Bodoni MT Italic",
+   "family": "Bodoni MT",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Bodoni MT Poster Compressed",
+   "file": "bod_pstc.ttf",
+   "fullName": "Bodoni MT Poster Compressed",
+   "family": "Bodoni MT Poster Compressed",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Book Antiqua",
+   "file": "bkant.ttf",
+   "fullName": "Book Antiqua",
+   "family": "Book Antiqua",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Book Antiqua Bold",
+   "file": "antquab.ttf",
+   "fullName": "Book Antiqua Bold",
+   "family": "Book Antiqua",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Book Antiqua Bold Italic",
+   "file": "antquabi.ttf",
+   "fullName": "Book Antiqua Bold Italic",
+   "family": "Book Antiqua",
+   "style": "Bold Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Book Antiqua Italic",
+   "file": "antquai.ttf",
+   "fullName": "Book Antiqua Italic",
+   "family": "Book Antiqua",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Bookman Old Style",
+   "file": "bookos.ttf",
+   "fullName": "Bookman Old Style",
+   "family": "Bookman Old Style",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Bookman Old Style Bold",
+   "file": "bookosb.ttf",
+   "fullName": "Bookman Old Style Bold",
+   "family": "Bookman Old Style",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Bookman Old Style Bold Italic",
+   "file": "bookosbi.ttf",
+   "fullName": "Bookman Old Style Bold Italic",
+   "family": "Bookman Old Style",
+   "style": "Bold Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Bookman Old Style Italic",
+   "file": "bookosi.ttf",
+   "fullName": "Bookman Old Style Italic",
+   "family": "Bookman Old Style",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Bookshelf Symbol 7",
+   "file": "bssym7.ttf",
+   "fullName": "Bookshelf Symbol 7",
+   "family": "Bookshelf Symbol 7",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Bradley Hand ITC",
+   "file": "bradhitc.ttf",
+   "fullName": "Bradley Hand ITC",
+   "family": "Bradley Hand ITC",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Britannic Bold",
+   "file": "britanic.ttf",
+   "fullName": "Britannic Bold",
+   "family": "Britannic Bold",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Broadway",
+   "file": "broadw.ttf",
+   "fullName": "Broadway",
+   "family": "Broadway",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Brush Script MT Italic",
+   "file": "brushsci.ttf",
+   "fullName": "Brush Script MT Italic",
+   "family": "Brush Script MT",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Calibri",
+   "file": "calibri.ttf",
+   "fullName": "Calibri",
+   "family": "Calibri",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Calibri Bold",
+   "file": "calibrib.ttf",
+   "fullName": "Calibri Bold",
+   "family": "Calibri",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Calibri Bold Italic",
+   "file": "calibriz.ttf",
+   "fullName": "Calibri Bold Italic",
+   "family": "Calibri",
+   "style": "Bold Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Calibri Italic",
+   "file": "calibrii.ttf",
+   "fullName": "Calibri Italic",
+   "family": "Calibri",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Calibri Light",
+   "file": "calibril.ttf",
+   "fullName": "Calibri Light",
+   "family": "Calibri Light",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Calibri Light Italic",
+   "file": "calibrili.ttf",
+   "fullName": "Calibri Light Italic",
+   "family": "Calibri Light",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Californian FB",
+   "file": "califr.ttf",
+   "fullName": "Californian FB",
+   "family": "Californian FB",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Californian FB Bold",
+   "file": "califb.ttf",
+   "fullName": "Californian FB Bold",
+   "family": "Californian FB",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Californian FB Italic",
+   "file": "califi.ttf",
+   "fullName": "Californian FB Italic",
+   "family": "Californian FB",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Calisto MT",
+   "file": "calist.ttf",
+   "fullName": "Calisto MT",
+   "family": "Calisto MT",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Calisto MT Bold",
+   "file": "calistb.ttf",
+   "fullName": "Calisto MT Bold",
+   "family": "Calisto MT",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Calisto MT Bold Italic",
+   "file": "calistbi.ttf",
+   "fullName": "Calisto MT Bold Italic",
+   "family": "Calisto MT",
+   "style": "Bold Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Calisto MT Italic",
+   "file": "calisti.ttf",
+   "fullName": "Calisto MT Italic",
+   "family": "Calisto MT",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Cambria Bold",
+   "file": "cambriab.ttf",
+   "fullName": "Cambria Bold",
+   "family": "Cambria",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Cambria Bold Italic",
+   "file": "cambriaz.ttf",
+   "fullName": "Cambria Bold Italic",
+   "family": "Cambria",
+   "style": "Bold Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Cambria Italic",
+   "file": "cambriai.ttf",
+   "fullName": "Cambria Italic",
+   "family": "Cambria",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Candara",
+   "file": "candara.ttf",
+   "fullName": "Candara",
+   "family": "Candara",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Candara Bold",
+   "file": "candarab.ttf",
+   "fullName": "Candara Bold",
+   "family": "Candara",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Candara Bold Italic",
+   "file": "candaraz.ttf",
+   "fullName": "Candara Bold Italic",
+   "family": "Candara",
+   "style": "Bold Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Candara Italic",
+   "file": "candarai.ttf",
+   "fullName": "Candara Italic",
+   "family": "Candara",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Candara Light",
+   "file": "candaral.ttf",
+   "fullName": "Candara Light",
+   "family": "Candara Light",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Candara Light Italic",
+   "file": "candarali.ttf",
+   "fullName": "Candara Light Italic",
+   "family": "Candara Light",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Cascadia Code",
+   "file": "cascadiacode.ttf",
+   "fullName": "Cascadia Code Regular",
+   "family": "Cascadia Code",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Cascadia Mono",
+   "file": "cascadiamono.ttf",
+   "fullName": "Cascadia Mono Regular",
+   "family": "Cascadia Mono",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Castellar",
+   "file": "castelar.ttf",
+   "fullName": "Castellar",
+   "family": "Castellar",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Centaur",
+   "file": "centaur.ttf",
+   "fullName": "Centaur",
+   "family": "Centaur",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Century",
+   "file": "century.ttf",
+   "fullName": "Century",
+   "family": "Century",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Century Gothic",
+   "file": "gothic.ttf",
+   "fullName": "Century Gothic",
+   "family": "Century Gothic",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Century Gothic Bold",
+   "file": "gothicb.ttf",
+   "fullName": "Century Gothic Bold",
+   "family": "Century Gothic",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Century Gothic Bold Italic",
+   "file": "gothicbi.ttf",
+   "fullName": "Century Gothic Bold Italic",
+   "family": "Century Gothic",
+   "style": "Bold Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Century Gothic Italic",
+   "file": "gothici.ttf",
+   "fullName": "Century Gothic Italic",
+   "family": "Century Gothic",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Century Schoolbook",
+   "file": "censcbk.ttf",
+   "fullName": "Century Schoolbook",
+   "family": "Century Schoolbook",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Century Schoolbook Bold",
+   "file": "schlbkb.ttf",
+   "fullName": "Century Schoolbook Bold",
+   "family": "Century Schoolbook",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Century Schoolbook Bold Italic",
+   "file": "schlbkbi.ttf",
+   "fullName": "Century Schoolbook Bold Italic",
+   "family": "Century Schoolbook",
+   "style": "Bold Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Century Schoolbook Italic",
+   "file": "schlbki.ttf",
+   "fullName": "Century Schoolbook Italic",
+   "family": "Century Schoolbook",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Chiller",
+   "file": "chiller.ttf",
+   "fullName": "Chiller",
+   "family": "Chiller",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Colonna MT",
+   "file": "colonna.ttf",
+   "fullName": "Colonna MT",
+   "family": "Colonna MT",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Comic Sans MS",
+   "file": "comic.ttf",
+   "fullName": "Comic Sans MS",
+   "family": "Comic Sans MS",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Comic Sans MS Bold",
+   "file": "comicbd.ttf",
+   "fullName": "Comic Sans MS Bold",
+   "family": "Comic Sans MS",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Comic Sans MS Bold Italic",
+   "file": "comicz.ttf",
+   "fullName": "Comic Sans MS Bold Italic",
+   "family": "Comic Sans MS",
+   "style": "Bold Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Comic Sans MS Italic",
+   "file": "comici.ttf",
+   "fullName": "Comic Sans MS Italic",
+   "family": "Comic Sans MS",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Consolas",
+   "file": "consola.ttf",
+   "fullName": "Consolas",
+   "family": "Consolas",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Consolas Bold",
+   "file": "consolab.ttf",
+   "fullName": "Consolas Bold",
+   "family": "Consolas",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Consolas Bold Italic",
+   "file": "consolaz.ttf",
+   "fullName": "Consolas Bold Italic",
+   "family": "Consolas",
+   "style": "Bold Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Consolas Italic",
+   "file": "consolai.ttf",
+   "fullName": "Consolas Italic",
+   "family": "Consolas",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Constantia",
+   "file": "constan.ttf",
+   "fullName": "Constantia",
+   "family": "Constantia",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Constantia Bold",
+   "file": "constanb.ttf",
+   "fullName": "Constantia Bold",
+   "family": "Constantia",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Constantia Bold Italic",
+   "file": "constanz.ttf",
+   "fullName": "Constantia Bold Italic",
+   "family": "Constantia",
+   "style": "Bold Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Constantia Italic",
+   "file": "constani.ttf",
+   "fullName": "Constantia Italic",
+   "family": "Constantia",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Cooper Black",
+   "file": "coopbl.ttf",
+   "fullName": "Cooper Black",
+   "family": "Cooper Black",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Copperplate Gothic Bold",
+   "file": "coprgtb.ttf",
+   "fullName": "Copperplate Gothic Bold",
+   "family": "Copperplate Gothic Bold",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Copperplate Gothic Light",
+   "file": "coprgtl.ttf",
+   "fullName": "Copperplate Gothic Light",
+   "family": "Copperplate Gothic Light",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Corbel",
+   "file": "corbel.ttf",
+   "fullName": "Corbel",
+   "family": "Corbel",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Corbel Bold",
+   "file": "corbelb.ttf",
+   "fullName": "Corbel Bold",
+   "family": "Corbel",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Corbel Bold Italic",
+   "file": "corbelz.ttf",
+   "fullName": "Corbel Bold Italic",
+   "family": "Corbel",
+   "style": "Bold Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Corbel Italic",
+   "file": "corbeli.ttf",
+   "fullName": "Corbel Italic",
+   "family": "Corbel",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Corbel Light",
+   "file": "corbell.ttf",
+   "fullName": "Corbel Light",
+   "family": "Corbel Light",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Corbel Light Italic",
+   "file": "corbelli.ttf",
+   "fullName": "Corbel Light Italic",
+   "family": "Corbel Light",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Courier New",
+   "file": "cour.ttf",
+   "fullName": "Courier New",
+   "family": "Courier New",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Courier New Bold",
+   "file": "courbd.ttf",
+   "fullName": "Courier New Bold",
+   "family": "Courier New",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Courier New Bold Italic",
+   "file": "courbi.ttf",
+   "fullName": "Courier New Bold Italic",
+   "family": "Courier New",
+   "style": "Bold Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Courier New Italic",
+   "file": "couri.ttf",
+   "fullName": "Courier New Italic",
+   "family": "Courier New",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Curlz MT",
+   "file": "curlz___.ttf",
+   "fullName": "Curlz MT",
+   "family": "Curlz MT",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Dubai",
+   "file": "dubai-regular.ttf",
+   "fullName": "Dubai Regular",
+   "family": "Dubai",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Dubai Bold",
+   "file": "dubai-bold.ttf",
+   "fullName": "Dubai Bold",
+   "family": "Dubai",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Dubai Light",
+   "file": "dubai-light.ttf",
+   "fullName": "Dubai Light",
+   "family": "Dubai Light",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Dubai Medium",
+   "file": "dubai-medium.ttf",
+   "fullName": "Dubai Medium",
+   "family": "Dubai Medium",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Ebrima",
+   "file": "ebrima.ttf",
+   "fullName": "Ebrima",
+   "family": "Ebrima",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Ebrima Bold",
+   "file": "ebrimabd.ttf",
+   "fullName": "Ebrima Bold",
+   "family": "Ebrima",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Edwardian Script ITC",
+   "file": "itcedscr.ttf",
+   "fullName": "Edwardian Script ITC",
+   "family": "Edwardian Script ITC",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Elephant",
+   "file": "elephnt.ttf",
+   "fullName": "Elephant",
+   "family": "Elephant",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Elephant Italic",
+   "file": "elephnti.ttf",
+   "fullName": "Elephant Italic",
+   "family": "Elephant",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Engravers MT",
+   "file": "engr.ttf",
+   "fullName": "Engravers MT",
+   "family": "Engravers MT",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Eras Bold ITC",
+   "file": "erasbd.ttf",
+   "fullName": "Eras Bold ITC",
+   "family": "Eras Bold ITC",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Eras Demi ITC",
+   "file": "erasdemi.ttf",
+   "fullName": "Eras Demi ITC",
+   "family": "Eras Demi ITC",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Eras Light ITC",
+   "file": "eraslght.ttf",
+   "fullName": "Eras Light ITC",
+   "family": "Eras Light ITC",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Eras Medium ITC",
+   "file": "erasmd.ttf",
+   "fullName": "Eras Medium ITC",
+   "family": "Eras Medium ITC",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Felix Titling",
+   "file": "felixti.ttf",
+   "fullName": "Felix Titling",
+   "family": "Felix Titling",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Footlight MT Light",
+   "file": "ftltlt.ttf",
+   "fullName": "Footlight MT Light",
+   "family": "Footlight MT Light",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Forte",
+   "file": "forte.ttf",
+   "fullName": "Forte",
+   "family": "Forte",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Franklin Gothic Book",
+   "file": "frabk.ttf",
+   "fullName": "Franklin Gothic Book",
+   "family": "Franklin Gothic Book",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Franklin Gothic Book Italic",
+   "file": "frabkit.ttf",
+   "fullName": "Franklin Gothic Book Italic",
+   "family": "Franklin Gothic Book",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Franklin Gothic Demi",
+   "file": "fradm.ttf",
+   "fullName": "Franklin Gothic Demi",
+   "family": "Franklin Gothic Demi",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Franklin Gothic Demi Cond",
+   "file": "fradmcn.ttf",
+   "fullName": "Franklin Gothic Demi Cond",
+   "family": "Franklin Gothic Demi Cond",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Franklin Gothic Demi Italic",
+   "file": "fradmit.ttf",
+   "fullName": "Franklin Gothic Demi Italic",
+   "family": "Franklin Gothic Demi",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Franklin Gothic Heavy",
+   "file": "frahv.ttf",
+   "fullName": "Franklin Gothic Heavy",
+   "family": "Franklin Gothic Heavy",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Franklin Gothic Heavy Italic",
+   "file": "frahvit.ttf",
+   "fullName": "Franklin Gothic Heavy Italic",
+   "family": "Franklin Gothic Heavy",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Franklin Gothic Medium",
+   "file": "framd.ttf",
+   "fullName": "Franklin Gothic Medium",
+   "family": "Franklin Gothic Medium",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Franklin Gothic Medium Cond",
+   "file": "framdcn.ttf",
+   "fullName": "Franklin Gothic Medium Cond",
+   "family": "Franklin Gothic Medium Cond",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Franklin Gothic Medium Italic",
+   "file": "framdit.ttf",
+   "fullName": "Franklin Gothic Medium Italic",
+   "family": "Franklin Gothic Medium",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Freestyle Script",
+   "file": "freescpt.ttf",
+   "fullName": "Freestyle Script",
+   "family": "Freestyle Script",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "French Script MT",
+   "file": "frscript.ttf",
+   "fullName": "French Script MT",
+   "family": "French Script MT",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Gabriola",
+   "file": "gabriola.ttf",
+   "fullName": "Gabriola",
+   "family": "Gabriola",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Gadugi",
+   "file": "gadugi.ttf",
+   "fullName": "Gadugi",
+   "family": "Gadugi",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Gadugi Bold",
+   "file": "gadugib.ttf",
+   "fullName": "Gadugi Bold",
+   "family": "Gadugi",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Garamond",
+   "file": "gara.ttf",
+   "fullName": "Garamond",
+   "family": "Garamond",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Garamond Bold",
+   "file": "garabd.ttf",
+   "fullName": "Garamond Bold",
+   "family": "Garamond",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Garamond Italic",
+   "file": "garait.ttf",
+   "fullName": "Garamond Italic",
+   "family": "Garamond",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Georgia",
+   "file": "georgia.ttf",
+   "fullName": "Georgia",
+   "family": "Georgia",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Georgia Bold",
+   "file": "georgiab.ttf",
+   "fullName": "Georgia Bold",
+   "family": "Georgia",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Georgia Bold Italic",
+   "file": "georgiaz.ttf",
+   "fullName": "Georgia Bold Italic",
+   "family": "Georgia",
+   "style": "Bold Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Georgia Italic",
+   "file": "georgiai.ttf",
+   "fullName": "Georgia Italic",
+   "family": "Georgia",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Gigi",
+   "file": "gigi.ttf",
+   "fullName": "Gigi",
+   "family": "Gigi",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Gill Sans MT",
+   "file": "gil_____.ttf",
+   "fullName": "Gill Sans MT",
+   "family": "Gill Sans MT",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Gill Sans MT Bold",
+   "file": "gilb____.ttf",
+   "fullName": "Gill Sans MT Bold",
+   "family": "Gill Sans MT",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Gill Sans MT Bold Italic",
+   "file": "gilbi___.ttf",
+   "fullName": "Gill Sans MT Bold Italic",
+   "family": "Gill Sans MT",
+   "style": "Bold Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Gill Sans MT Condensed",
+   "file": "gilc____.ttf",
+   "fullName": "Gill Sans MT Condensed",
+   "family": "Gill Sans MT Condensed",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Gill Sans MT Ext Condensed Bold",
+   "file": "glsnecb.ttf",
+   "fullName": "Gill Sans MT Ext Condensed Bold",
+   "family": "Gill Sans MT Ext Condensed Bold",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Gill Sans MT Italic",
+   "file": "gili____.ttf",
+   "fullName": "Gill Sans MT Italic",
+   "family": "Gill Sans MT",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Gill Sans Ultra Bold",
+   "file": "gilsanub.ttf",
+   "fullName": "Gill Sans Ultra Bold",
+   "family": "Gill Sans Ultra Bold",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Gill Sans Ultra Bold Condensed",
+   "file": "gillubcd.ttf",
+   "fullName": "Gill Sans Ultra Bold Condensed",
+   "family": "Gill Sans Ultra Bold Condensed",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Gloucester MT Extra Condensed",
+   "file": "glecb.ttf",
+   "fullName": "Gloucester MT Extra Condensed",
+   "family": "Gloucester MT Extra Condensed",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Goudy Old Style",
+   "file": "goudos.ttf",
+   "fullName": "Goudy Old Style",
+   "family": "Goudy Old Style",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Goudy Old Style Bold",
+   "file": "goudosb.ttf",
+   "fullName": "Goudy Old Style Bold",
+   "family": "Goudy Old Style",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Goudy Old Style Italic",
+   "file": "goudosi.ttf",
+   "fullName": "Goudy Old Style Italic",
+   "family": "Goudy Old Style",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Goudy Stout",
+   "file": "goudysto.ttf",
+   "fullName": "Goudy Stout",
+   "family": "Goudy Stout",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Haettenschweiler",
+   "file": "hatten.ttf",
+   "fullName": "Haettenschweiler",
+   "family": "Haettenschweiler",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Harlow Solid Italic Italic",
+   "file": "harlowsi.ttf",
+   "fullName": "Harlow Solid Italic",
+   "family": "Harlow Solid Italic",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Harrington",
+   "file": "harngton.ttf",
+   "fullName": "Harrington",
+   "family": "Harrington",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "High Tower Text",
+   "file": "htowert.ttf",
+   "fullName": "High Tower Text",
+   "family": "High Tower Text",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "High Tower Text Italic",
+   "file": "htowerti.ttf",
+   "fullName": "High Tower Text Italic",
+   "family": "High Tower Text",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Impact",
+   "file": "impact.ttf",
+   "fullName": "Impact",
+   "family": "Impact",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Imprint MT Shadow",
+   "file": "imprisha.ttf",
+   "fullName": "Imprint MT Shadow",
+   "family": "Imprint MT Shadow",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Informal Roman",
+   "file": "infroman.ttf",
+   "fullName": "Informal Roman",
+   "family": "Informal Roman",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Ink Free",
+   "file": "inkfree.ttf",
+   "fullName": "Ink Free",
+   "family": "Ink Free",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Javanese Text",
+   "file": "javatext.ttf",
+   "fullName": "Javanese Text",
+   "family": "Javanese Text",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Jokerman",
+   "file": "jokerman.ttf",
+   "fullName": "Jokerman",
+   "family": "Jokerman",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Juice ITC",
+   "file": "juice___.ttf",
+   "fullName": "Juice ITC",
+   "family": "Juice ITC",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Kristen ITC",
+   "file": "itckrist.ttf",
+   "fullName": "Kristen ITC",
+   "family": "Kristen ITC",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Kunstler Script",
+   "file": "kunstler.ttf",
+   "fullName": "Kunstler Script",
+   "family": "Kunstler Script",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Leelawadee UI",
+   "file": "leelawui.ttf",
+   "fullName": "Leelawadee UI",
+   "family": "Leelawadee UI",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Leelawadee UI Bold",
+   "file": "leelauib.ttf",
+   "fullName": "Leelawadee UI Bold",
+   "family": "Leelawadee UI",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Leelawadee UI Semilight",
+   "file": "leeluisl.ttf",
+   "fullName": "Leelawadee UI Semilight",
+   "family": "Leelawadee UI Semilight",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Lucida Bright",
+   "file": "lbrite.ttf",
+   "fullName": "Lucida Bright",
+   "family": "Lucida Bright",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Lucida Bright Demibold",
+   "file": "lbrited.ttf",
+   "fullName": "Lucida Bright Demibold",
+   "family": "Lucida Bright",
+   "style": "Demibold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Lucida Bright Demibold Italic",
+   "file": "lbritedi.ttf",
+   "fullName": "Lucida Bright Demibold Italic",
+   "family": "Lucida Bright",
+   "style": "Demibold Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Lucida Bright Italic",
+   "file": "lbritei.ttf",
+   "fullName": "Lucida Bright Italic",
+   "family": "Lucida Bright",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Lucida Calligraphy Italic",
+   "file": "lcallig.ttf",
+   "fullName": "Lucida Calligraphy Italic",
+   "family": "Lucida Calligraphy",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Lucida Console",
+   "file": "lucon.ttf",
+   "fullName": "Lucida Console",
+   "family": "Lucida Console",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Lucida Fax",
+   "file": "lfax.ttf",
+   "fullName": "Lucida Fax Regular",
+   "family": "Lucida Fax",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Lucida Fax Demibold",
+   "file": "lfaxd.ttf",
+   "fullName": "Lucida Fax Demibold",
+   "family": "Lucida Fax",
+   "style": "Demibold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Lucida Fax Demibold Italic",
+   "file": "lfaxdi.ttf",
+   "fullName": "Lucida Fax Demibold Italic",
+   "family": "Lucida Fax",
+   "style": "Demibold Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Lucida Fax Italic",
+   "file": "lfaxi.ttf",
+   "fullName": "Lucida Fax Italic",
+   "family": "Lucida Fax",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Lucida Handwriting Italic",
+   "file": "lhandw.ttf",
+   "fullName": "Lucida Handwriting Italic",
+   "family": "Lucida Handwriting",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Lucida Sans",
+   "file": "lsans.ttf",
+   "fullName": "Lucida Sans Regular",
+   "family": "Lucida Sans",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Lucida Sans Demibold Italic",
+   "file": "lsansdi.ttf",
+   "fullName": "Lucida Sans Demibold Italic",
+   "family": "Lucida Sans",
+   "style": "Demibold Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Lucida Sans Demibold Roman",
+   "file": "lsansd.ttf",
+   "fullName": "Lucida Sans Demibold Roman",
+   "family": "Lucida Sans",
+   "style": "Demibold Roman",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Lucida Sans Italic",
+   "file": "lsansi.ttf",
+   "fullName": "Lucida Sans Italic",
+   "family": "Lucida Sans",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Lucida Sans Typewriter",
+   "file": "ltype.ttf",
+   "fullName": "Lucida Sans Typewriter Regular",
+   "family": "Lucida Sans Typewriter",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Lucida Sans Typewriter Bold",
+   "file": "ltypeb.ttf",
+   "fullName": "Lucida Sans Typewriter Bold",
+   "family": "Lucida Sans Typewriter",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Lucida Sans Typewriter Bold Oblique",
+   "file": "ltypebo.ttf",
+   "fullName": "Lucida Sans Typewriter Bold Oblique",
+   "family": "Lucida Sans Typewriter",
+   "style": "Bold Oblique",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Lucida Sans Typewriter Oblique",
+   "file": "ltypeo.ttf",
+   "fullName": "Lucida Sans Typewriter Oblique",
+   "family": "Lucida Sans Typewriter",
+   "style": "Oblique",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Lucida Sans Unicode",
+   "file": "l_10646.ttf",
+   "fullName": "Lucida Sans Unicode",
+   "family": "Lucida Sans Unicode",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Magneto Bold",
+   "file": "magnetob.ttf",
+   "fullName": "Magneto Bold",
+   "family": "Magneto",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Maiandra GD",
+   "file": "maian.ttf",
+   "fullName": "Maiandra GD",
+   "family": "Maiandra GD",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Malgun Gothic Semilight",
+   "file": "malgunsl.ttf",
+   "fullName": "Malgun Gothic Semilight",
+   "family": "Malgun Gothic Semilight",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Marlett",
+   "file": "marlett.ttf",
+   "fullName": "Marlett",
+   "family": "Marlett",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Matura MT Script Capitals",
+   "file": "maturasc.ttf",
+   "fullName": "Matura MT Script Capitals",
+   "family": "Matura MT Script Capitals",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Microsoft Himalaya",
+   "file": "himalaya.ttf",
+   "fullName": "Microsoft Himalaya",
+   "family": "Microsoft Himalaya",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Microsoft New Tai Lue",
+   "file": "ntailu.ttf",
+   "fullName": "Microsoft New Tai Lue",
+   "family": "Microsoft New Tai Lue",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Microsoft New Tai Lue Bold",
+   "file": "ntailub.ttf",
+   "fullName": "Microsoft New Tai Lue Bold",
+   "family": "Microsoft New Tai Lue",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Microsoft PhagsPa",
+   "file": "phagspa.ttf",
+   "fullName": "Microsoft PhagsPa",
+   "family": "Microsoft PhagsPa",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Microsoft PhagsPa Bold",
+   "file": "phagspab.ttf",
+   "fullName": "Microsoft PhagsPa Bold",
+   "family": "Microsoft PhagsPa",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Microsoft Sans Serif",
+   "file": "micross.ttf",
+   "fullName": "Microsoft Sans Serif",
+   "family": "Microsoft Sans Serif",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Microsoft Tai Le",
+   "file": "taile.ttf",
+   "fullName": "Microsoft Tai Le",
+   "family": "Microsoft Tai Le",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Microsoft Tai Le Bold",
+   "file": "taileb.ttf",
+   "fullName": "Microsoft Tai Le Bold",
+   "family": "Microsoft Tai Le",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Microsoft Yi Baiti",
+   "file": "msyi.ttf",
+   "fullName": "Microsoft Yi Baiti",
+   "family": "Microsoft Yi Baiti",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Mistral",
+   "file": "mistral.ttf",
+   "fullName": "Mistral",
+   "family": "Mistral",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Modern No. 20",
+   "file": "mod20.ttf",
+   "fullName": "Modern No. 20",
+   "family": "Modern No. 20",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Mongolian Baiti",
+   "file": "monbaiti.ttf",
+   "fullName": "Mongolian Baiti",
+   "family": "Mongolian Baiti",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Monotype Corsiva",
+   "file": "mtcorsva.ttf",
+   "fullName": "Monotype Corsiva",
+   "family": "Monotype Corsiva",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "MS Outlook",
+   "file": "outlook.ttf",
+   "fullName": "MS Outlook",
+   "family": "MS Outlook",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "MS Reference Sans Serif",
+   "file": "refsan.ttf",
+   "fullName": "MS Reference Sans Serif",
+   "family": "MS Reference Sans Serif",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "MS Reference Specialty",
+   "file": "refspcl.ttf",
+   "fullName": "MS Reference Specialty",
+   "family": "MS Reference Specialty",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "MT Extra",
+   "file": "mtextra.ttf",
+   "fullName": "MT Extra",
+   "family": "MT Extra",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "MV Boli",
+   "file": "mvboli.ttf",
+   "fullName": "MV Boli",
+   "family": "MV Boli",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Myanmar Text",
+   "file": "mmrtext.ttf",
+   "fullName": "Myanmar Text",
+   "family": "Myanmar Text",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Myanmar Text Bold",
+   "file": "mmrtextb.ttf",
+   "fullName": "Myanmar Text Bold",
+   "family": "Myanmar Text",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Niagara Engraved",
+   "file": "niageng.ttf",
+   "fullName": "Niagara Engraved",
+   "family": "Niagara Engraved",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Niagara Solid",
+   "file": "niagsol.ttf",
+   "fullName": "Niagara Solid",
+   "family": "Niagara Solid",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "OCR A Extended",
+   "file": "ocraext.ttf",
+   "fullName": "OCR A Extended",
+   "family": "OCR A Extended",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Old English Text MT",
+   "file": "oldengl.ttf",
+   "fullName": "Old English Text MT",
+   "family": "Old English Text MT",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Onyx",
+   "file": "onyx.ttf",
+   "fullName": "Onyx",
+   "family": "Onyx",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Palace Script MT",
+   "file": "palscri.ttf",
+   "fullName": "Palace Script MT",
+   "family": "Palace Script MT",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Palatino Linotype",
+   "file": "pala.ttf",
+   "fullName": "Palatino Linotype",
+   "family": "Palatino Linotype",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Palatino Linotype Bold",
+   "file": "palab.ttf",
+   "fullName": "Palatino Linotype Bold",
+   "family": "Palatino Linotype",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Palatino Linotype Bold Italic",
+   "file": "palabi.ttf",
+   "fullName": "Palatino Linotype Bold Italic",
+   "family": "Palatino Linotype",
+   "style": "Bold Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Palatino Linotype Italic",
+   "file": "palai.ttf",
+   "fullName": "Palatino Linotype Italic",
+   "family": "Palatino Linotype",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Papyrus",
+   "file": "papyrus.ttf",
+   "fullName": "Papyrus",
+   "family": "Papyrus",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Parchment",
+   "file": "parchm.ttf",
+   "fullName": "Parchment",
+   "family": "Parchment",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Perpetua",
+   "file": "per_____.ttf",
+   "fullName": "Perpetua",
+   "family": "Perpetua",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Perpetua Bold",
+   "file": "perb____.ttf",
+   "fullName": "Perpetua Bold",
+   "family": "Perpetua",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Perpetua Bold Italic",
+   "file": "perbi___.ttf",
+   "fullName": "Perpetua Bold Italic",
+   "family": "Perpetua",
+   "style": "Bold Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Perpetua Italic",
+   "file": "peri____.ttf",
+   "fullName": "Perpetua Italic",
+   "family": "Perpetua",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Perpetua Titling MT Bold",
+   "file": "pertibd.ttf",
+   "fullName": "Perpetua Titling MT Bold",
+   "family": "Perpetua Titling MT",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Perpetua Titling MT Light",
+   "file": "pertili.ttf",
+   "fullName": "Perpetua Titling MT Light",
+   "family": "Perpetua Titling MT",
+   "style": "Light",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Playbill",
+   "file": "playbill.ttf",
+   "fullName": "Playbill",
+   "family": "Playbill",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Poor Richard",
+   "file": "poorich.ttf",
+   "fullName": "Poor Richard",
+   "family": "Poor Richard",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Pristina",
+   "file": "pristina.ttf",
+   "fullName": "Pristina",
+   "family": "Pristina",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Rage Italic",
+   "file": "rage.ttf",
+   "fullName": "Rage Italic",
+   "family": "Rage Italic",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Ravie",
+   "file": "ravie.ttf",
+   "fullName": "Ravie",
+   "family": "Ravie",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Rockwell",
+   "file": "rock.ttf",
+   "fullName": "Rockwell",
+   "family": "Rockwell",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Rockwell Bold",
+   "file": "rockb.ttf",
+   "fullName": "Rockwell Bold",
+   "family": "Rockwell",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Rockwell Bold Italic",
+   "file": "rockbi.ttf",
+   "fullName": "Rockwell Bold Italic",
+   "family": "Rockwell",
+   "style": "Bold Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Rockwell Condensed",
+   "file": "rocc____.ttf",
+   "fullName": "Rockwell Condensed",
+   "family": "Rockwell Condensed",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Rockwell Condensed Bold",
+   "file": "roccb___.ttf",
+   "fullName": "Rockwell Condensed Bold",
+   "family": "Rockwell Condensed",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Rockwell Extra Bold",
+   "file": "rockeb.ttf",
+   "fullName": "Rockwell Extra Bold",
+   "family": "Rockwell Extra Bold",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Rockwell Italic",
+   "file": "rocki.ttf",
+   "fullName": "Rockwell Italic",
+   "family": "Rockwell",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Sans Serif Collection",
+   "file": "sansserifcollection.ttf",
+   "fullName": "Sans Serif Collection",
+   "family": "Sans Serif Collection",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Script MT Bold",
+   "file": "scriptbl.ttf",
+   "fullName": "Script MT Bold",
+   "family": "Script MT Bold",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Segoe Fluent Icons",
+   "file": "segoeicons.ttf",
+   "fullName": "Segoe Fluent Icons",
+   "family": "Segoe Fluent Icons",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Segoe MDL2 Assets",
+   "file": "segmdl2.ttf",
+   "fullName": "Segoe MDL2 Assets",
+   "family": "Segoe MDL2 Assets",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Segoe Print",
+   "file": "segoepr.ttf",
+   "fullName": "Segoe Print",
+   "family": "Segoe Print",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Segoe Print Bold",
+   "file": "segoeprb.ttf",
+   "fullName": "Segoe Print Bold",
+   "family": "Segoe Print",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Segoe Script",
+   "file": "segoesc.ttf",
+   "fullName": "Segoe Script",
+   "family": "Segoe Script",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Segoe Script Bold",
+   "file": "segoescb.ttf",
+   "fullName": "Segoe Script Bold",
+   "family": "Segoe Script",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Segoe UI",
+   "file": "segoeui.ttf",
+   "fullName": "Segoe UI",
+   "family": "Segoe UI",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Segoe UI Black",
+   "file": "seguibl.ttf",
+   "fullName": "Segoe UI Black",
+   "family": "Segoe UI Black",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Segoe UI Black Italic",
+   "file": "seguibli.ttf",
+   "fullName": "Segoe UI Black Italic",
+   "family": "Segoe UI Black",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Segoe UI Bold",
+   "file": "segoeuib.ttf",
+   "fullName": "Segoe UI Bold",
+   "family": "Segoe UI",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Segoe UI Bold Italic",
+   "file": "segoeuiz.ttf",
+   "fullName": "Segoe UI Bold Italic",
+   "family": "Segoe UI",
+   "style": "Bold Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Segoe UI Historic",
+   "file": "seguihis.ttf",
+   "fullName": "Segoe UI Historic",
+   "family": "Segoe UI Historic",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Segoe UI Italic",
+   "file": "segoeuii.ttf",
+   "fullName": "Segoe UI Italic",
+   "family": "Segoe UI",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Segoe UI Light",
+   "file": "segoeuil.ttf",
+   "fullName": "Segoe UI Light",
+   "family": "Segoe UI Light",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Segoe UI Light Italic",
+   "file": "seguili.ttf",
+   "fullName": "Segoe UI Light Italic",
+   "family": "Segoe UI Light",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Segoe UI Semibold",
+   "file": "seguisb.ttf",
+   "fullName": "Segoe UI Semibold",
+   "family": "Segoe UI Semibold",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Segoe UI Semibold Italic",
+   "file": "seguisbi.ttf",
+   "fullName": "Segoe UI Semibold Italic",
+   "family": "Segoe UI Semibold",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Segoe UI Semilight",
+   "file": "segoeuisl.ttf",
+   "fullName": "Segoe UI Semilight",
+   "family": "Segoe UI Semilight",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Segoe UI Semilight Italic",
+   "file": "seguisli.ttf",
+   "fullName": "Segoe UI Semilight Italic",
+   "family": "Segoe UI Semilight",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Segoe UI Symbol",
+   "file": "seguisym.ttf",
+   "fullName": "Segoe UI Symbol",
+   "family": "Segoe UI Symbol",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Segoe UI Variable",
+   "file": "seguivar.ttf",
+   "fullName": "Segoe UI Variable",
+   "family": "Segoe UI Variable",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Showcard Gothic",
+   "file": "showg.ttf",
+   "fullName": "Showcard Gothic",
+   "family": "Showcard Gothic",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "SimSun-ExtG",
+   "file": "simsunextg.ttf",
+   "fullName": "SimSun-ExtG",
+   "family": "SimSun-ExtG",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Sitka Text",
+   "file": "sitkavf.ttf",
+   "fullName": "Sitka Text",
+   "family": "Sitka Text",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Sitka Text Italic",
+   "file": "sitkavf-italic.ttf",
+   "fullName": "Sitka Text Italic",
+   "family": "Sitka Text",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Snap ITC",
+   "file": "snap____.ttf",
+   "fullName": "Snap ITC",
+   "family": "Snap ITC",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Stencil",
+   "file": "stencil.ttf",
+   "fullName": "Stencil",
+   "family": "Stencil",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Sylfaen",
+   "file": "sylfaen.ttf",
+   "fullName": "Sylfaen",
+   "family": "Sylfaen",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Symbol",
+   "file": "symbol.ttf",
+   "fullName": "Symbol",
+   "family": "Symbol",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Tahoma",
+   "file": "tahoma.ttf",
+   "fullName": "Tahoma",
+   "family": "Tahoma",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Tahoma Bold",
+   "file": "tahomabd.ttf",
+   "fullName": "Tahoma Bold",
+   "family": "Tahoma",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Tempus Sans ITC",
+   "file": "tempsitc.ttf",
+   "fullName": "Tempus Sans ITC",
+   "family": "Tempus Sans ITC",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Times New Roman",
+   "file": "times.ttf",
+   "fullName": "Times New Roman",
+   "family": "Times New Roman",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Times New Roman Bold",
+   "file": "timesbd.ttf",
+   "fullName": "Times New Roman Bold",
+   "family": "Times New Roman",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Times New Roman Bold Italic",
+   "file": "timesbi.ttf",
+   "fullName": "Times New Roman Bold Italic",
+   "family": "Times New Roman",
+   "style": "Bold Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Times New Roman Italic",
+   "file": "timesi.ttf",
+   "fullName": "Times New Roman Italic",
+   "family": "Times New Roman",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Trebuchet MS",
+   "file": "trebuc.ttf",
+   "fullName": "Trebuchet MS",
+   "family": "Trebuchet MS",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Trebuchet MS Bold",
+   "file": "trebucbd.ttf",
+   "fullName": "Trebuchet MS Bold",
+   "family": "Trebuchet MS",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Trebuchet MS Bold Italic",
+   "file": "trebucbi.ttf",
+   "fullName": "Trebuchet MS Bold Italic",
+   "family": "Trebuchet MS",
+   "style": "Bold Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Trebuchet MS Italic",
+   "file": "trebucit.ttf",
+   "fullName": "Trebuchet MS Italic",
+   "family": "Trebuchet MS",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Tw Cen MT",
+   "file": "tcm_____.ttf",
+   "fullName": "Tw Cen MT",
+   "family": "Tw Cen MT",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Tw Cen MT Bold",
+   "file": "tcb_____.ttf",
+   "fullName": "Tw Cen MT Bold",
+   "family": "Tw Cen MT",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Tw Cen MT Bold Italic",
+   "file": "tcbi____.ttf",
+   "fullName": "Tw Cen MT Bold Italic",
+   "family": "Tw Cen MT",
+   "style": "Bold Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Tw Cen MT Condensed",
+   "file": "tccm____.ttf",
+   "fullName": "Tw Cen MT Condensed",
+   "family": "Tw Cen MT Condensed",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Tw Cen MT Condensed Bold",
+   "file": "tccb____.ttf",
+   "fullName": "Tw Cen MT Condensed Bold",
+   "family": "Tw Cen MT Condensed",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Tw Cen MT Condensed Extra Bold",
+   "file": "tcceb.ttf",
+   "fullName": "Tw Cen MT Condensed Extra Bold",
+   "family": "Tw Cen MT Condensed Extra Bold",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Tw Cen MT Italic",
+   "file": "tcmi____.ttf",
+   "fullName": "Tw Cen MT Italic",
+   "family": "Tw Cen MT",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Verdana",
+   "file": "verdana.ttf",
+   "fullName": "Verdana",
+   "family": "Verdana",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Verdana Bold",
+   "file": "verdanab.ttf",
+   "fullName": "Verdana Bold",
+   "family": "Verdana",
+   "style": "Bold",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Verdana Bold Italic",
+   "file": "verdanaz.ttf",
+   "fullName": "Verdana Bold Italic",
+   "family": "Verdana",
+   "style": "Bold Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Verdana Italic",
+   "file": "verdanai.ttf",
+   "fullName": "Verdana Italic",
+   "family": "Verdana",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Viner Hand ITC",
+   "file": "vineritc.ttf",
+   "fullName": "Viner Hand ITC",
+   "family": "Viner Hand ITC",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Vivaldi Italic",
+   "file": "vivaldii.ttf",
+   "fullName": "Vivaldi Italic",
+   "family": "Vivaldi",
+   "style": "Italic",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Vladimir Script",
+   "file": "vladimir.ttf",
+   "fullName": "Vladimir Script",
+   "family": "Vladimir Script",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Webdings",
+   "file": "webdings.ttf",
+   "fullName": "Webdings",
+   "family": "Webdings",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Wide Latin",
+   "file": "latinwd.ttf",
+   "fullName": "Wide Latin",
+   "family": "Wide Latin",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Wingdings",
+   "file": "wingding.ttf",
+   "fullName": "Wingdings",
+   "family": "Wingdings",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Wingdings 2",
+   "file": "wingdng2.ttf",
+   "fullName": "Wingdings 2",
+   "family": "Wingdings 2",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  },
+  {
+   "name": "Wingdings 3",
+   "file": "wingdng3.ttf",
+   "fullName": "Wingdings 3",
+   "family": "Wingdings 3",
+   "style": "Regular",
+   "license": "From the Windows Fonts folder"
+  }
+ ]
+}

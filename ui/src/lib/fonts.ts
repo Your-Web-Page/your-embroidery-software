@@ -146,6 +146,8 @@ export async function embroideryLicense(id: string): Promise<string> {
 }
 
 const FONTS = "/fonts";
+/** The Windows Fonts folder copied into the app (scripts/bundle-system-fonts.mjs). */
+const WINDOWS_FONTS = "/windows";
 
 /** Outline fonts that are always there (the rest of the folder is read from its manifests). */
 export const BUNDLED_OUTLINE: FontEntry[] = [
@@ -168,10 +170,10 @@ export const BUNDLED_OUTLINE: FontEntry[] = [
   { key: "ttf:/fonts/Pacifico-Regular.ttf", name: "Pacifico", kind: "outline", source: "bundled", description: "Script", license: "SIL Open Font License 1.1" },
 ];
 
-/** A row of public/fonts/index.json or public/fonts/local/index.json. */
+/** A row of public/fonts/index.json or public/windows/index.json. */
 export interface BundledFontRow {
   name: string;
-  /** Path from public/fonts, e.g. "Pacifico-Regular.ttf" or "local/arial.ttf". */
+  /** Path from the manifest's own folder, e.g. "Pacifico-Regular.ttf" or "arial.ttf". */
   file: string;
   description?: string;
   license?: string;
@@ -181,38 +183,42 @@ let bundledP: Promise<FontEntry[]> | null = null;
 
 /**
  * Every font in the app's own folder: the ones bundled with it
- * (public/fonts) and the ones copied from this computer
- * (public/fonts/local, scripts/bundle-system-fonts.mjs). The files ship with
- * the app, so lettering needs no system-font permission and shows the same
- * fonts on every computer.
+ * (public/fonts) and the ones copied from this computer's Windows Fonts
+ * folder (public/windows, scripts/bundle-system-fonts.mjs). The files ship
+ * with the app, so lettering needs no system-font permission and shows the
+ * same fonts on every computer.
  */
 export function bundledOutline(): Promise<FontEntry[]> {
   if (!bundledP) {
     bundledP = (async () => {
-      const rows: BundledFontRow[] = [];
-      // a folder that is not there (the local copy on a fresh machine) is not an error
-      for (const url of [`${FONTS}/index.json`, `${FONTS}/local/index.json`]) {
+      // each folder's rows name a file inside that folder; a folder that is
+      // not there (a fresh machine without the Windows fonts) is not an error
+      const manifests = [
+        { base: FONTS, url: `${FONTS}/index.json` },
+        { base: WINDOWS_FONTS, url: `${WINDOWS_FONTS}/index.json` },
+      ];
+      const keys = new Set(BUNDLED_OUTLINE.map((f) => f.key));
+      const extra: FontEntry[] = [];
+      for (const { base, url } of manifests) {
         try {
           const r = await fetch(url);
-          if (r.ok) rows.push(...(((await r.json()) as { fonts?: BundledFontRow[] }).fonts ?? []));
+          if (!r.ok) continue;
+          for (const row of ((await r.json()) as { fonts?: BundledFontRow[] }).fonts ?? []) {
+            const key = `ttf:${base}/${row.file}`;
+            if (!row.file || !row.name || keys.has(key)) continue;
+            keys.add(key);
+            extra.push({
+              key,
+              name: row.name,
+              kind: "outline",
+              source: "bundled",
+              ...(row.description ? { description: row.description } : {}),
+              ...(row.license ? { license: row.license } : {}),
+            });
+          }
         } catch {
           /* no manifest there */
         }
-      }
-      const keys = new Set(BUNDLED_OUTLINE.map((f) => f.key));
-      const extra: FontEntry[] = [];
-      for (const row of rows) {
-        const key = `ttf:${FONTS}/${row.file}`;
-        if (!row.file || !row.name || keys.has(key)) continue;
-        keys.add(key);
-        extra.push({
-          key,
-          name: row.name,
-          kind: "outline",
-          source: "bundled",
-          ...(row.description ? { description: row.description } : {}),
-          ...(row.license ? { license: row.license } : {}),
-        });
       }
       // a lettering already set in one of these keeps its name
       for (const f of extra) fontNames.set(f.key, f.name);
@@ -644,6 +650,8 @@ export function loadFont(key: string): Promise<LoadedFont> {
 }
 
 async function loadOutline(key: string): Promise<OutlineFont> {
+  // letterings saved before the Windows fonts moved (fonts/local → windows)
+  if (key.startsWith("ttf:/fonts/local/")) key = `ttf:${WINDOWS_FONTS}/${key.slice("ttf:/fonts/local/".length)}`;
   let buf: ArrayBuffer;
   if (key.startsWith("ttf:")) buf = await (await fetch(key.slice(4))).arrayBuffer();
   else if (key.startsWith("file:")) {
