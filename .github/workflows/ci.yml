@@ -204,8 +204,12 @@ jobs:
           path: ${{ steps.stage.outputs.path }}
 
   # ------------------------------------------------------------------ android
+  # DELETE-ME: the old single Android job. It is skipped because the
+  # android-build job below builds the APK, one job per CPU type, in
+  # android.yml. Delete this job and the android-build job to go back.
   android:
-    name: Android app (signed APK)
+    name: Android app (signed APK, one runner)
+    if: vars.SPLIT_ANDROID != '1'
     needs: [changelog]
     runs-on: ubuntu-latest
     timeout-minutes: 90
@@ -375,6 +379,25 @@ jobs:
           if-no-files-found: error
           path: target/signed/*.apk
 
+  # ------------------------------------------------------------- android-build
+  # One job per CPU type (arm64-v8a, armeabi-v7a, x86_64, x86), each on its own
+  # GitHub-hosted runner. The single job above made all four Rust builds on one
+  # runner, and the runner stopped itself while they ran out of memory.
+  # A reusable workflow always runs unless its caller skips it, so this job is
+  # skipped when SPLIT_ANDROID is not "1": nothing changes until you set it.
+  android-build:
+    name: Android (a job per CPU type)
+    if: vars.SPLIT_ANDROID == '1'
+    needs: [changelog]
+    uses: ./.github/workflows/android.yml
+    with:
+      version: ${{ needs.changelog.outputs.version }}
+    secrets:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+
   # ------------------------------------------------------------------- docker
   docker:
     name: Container image
@@ -457,9 +480,34 @@ jobs:
           esac
 
   # ------------------------------------------------------------------ release
+  # A job that a skipped job needs is always skipped, so a small job says
+  # whether the Android APK was built, and the release needs that answer.
+  android-ready:
+    name: Android build finished
+    needs: [android, android-build]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: The Android APK was built
+        env:
+          ONE_RUNNER: ${{ needs.android.result }}
+          PER_CPU: ${{ needs.android-build.result }}
+        run: |
+          echo "one runner: $ONE_RUNNER, a job per CPU type: $PER_CPU"
+          for result in "$ONE_RUNNER" "$PER_CPU"; do
+            case "$result" in
+              success) exit 0 ;;
+              skipped) continue ;;
+              *) echo "::error::The Android build did not finish ($result)."; exit 1 ;;
+            esac
+          done
+          echo "::error::No Android build ran. Set the repository variable SPLIT_ANDROID to 1 (a job per CPU type) or delete it (one runner)."
+          exit 1
+
   release:
     name: GitHub Release
-    needs: [changelog, windows, android]
+    needs: [changelog, windows, android-ready]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
