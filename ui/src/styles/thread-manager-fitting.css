@@ -231,7 +231,7 @@
     align-items: baseline;
     justify-content: space-between;
     gap: var(--sp-1);
-    padding: var(--sp-1-5) var(--sp-2);
+    padding: var(--sp-1) var(--sp-2);
     border-radius: var(--r-md);
     white-space: normal;
   }
@@ -261,7 +261,6 @@
     grid-column: 1 / -1;
     white-space: nowrap;
   }
-  .tm-fitbar > .select,
   .tm-fitbar > .tm-target {
     grid-column: 1 / -1;
     width: 100%;
@@ -269,7 +268,6 @@
     max-width: none;
     height: 44px;
   }
-  .tm-target > button,
   .tm-target select {
     height: 44px;
   }
@@ -301,8 +299,44 @@
   .tm-revert:disabled {
     display: none;
   }
+  /* the list and the chart come first: fitting is a step you scroll to, not
+     the wall of controls it used to be above the threads */
+  .dialog-body:has(.tm-top) {
+    display: flex;
+    flex-direction: column;
+  }
+  .dialog-body:has(.tm-top) > * {
+    flex: none;
+  }
+  .dialog-body:has(.tm-top) > .tm-top {
+    order: 0;
+  }
+  /* the body's two halves join the column so fitting can sit right under the
+     thread list, with the colour chart last */
+  .dialog-body:has(.tm-top) > .tm-body {
+    display: contents;
+  }
+  /* the body's halves are flex items now; without this they shrink to nothing */
+  .dialog-body:has(.tm-top) .tm-list,
+  .dialog-body:has(.tm-top) .tm-chart {
+    flex: none;
+  }
+  .dialog-body:has(.tm-top) > .tm-body > .tm-list {
+    order: 1;
+    margin-bottom: var(--sp-3);
+  }
+  .dialog-body:has(.tm-top) > .tm-fitbar {
+    order: 3;
+  }
+  .dialog-body:has(.tm-top) > .tm-report {
+    order: 4;
+  }
+  .dialog-body:has(.tm-top) > .tm-body > .tm-chart {
+    order: 2;
+    margin-top: var(--sp-3);
+  }
   .tm-list {
-    max-height: 50dvh;
+    max-height: 40dvh;
     overflow-x: hidden;
   }
   .tm-row {
@@ -310,36 +344,37 @@
     gap: var(--sp-1-5);
     padding: var(--sp-1-5);
   }
-  /* one line of thumb targets; a narrow phone swipes the strip a little */
+  /* every action stays visible: a narrow phone wraps Merge and Delete onto
+     a second line rather than hiding them behind a swipe */
   .tm-actions {
     grid-column: 1 / -1;
-    flex-wrap: nowrap;
-    justify-content: flex-start;
-    gap: 2px;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .tm-actions::-webkit-scrollbar {
-    display: none;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--sp-1);
   }
   .tm-actions .icon-btn {
     flex: none;
-    width: 40px;
-    height: 40px;
+    width: 34px;
+    height: 34px;
   }
   .tm-actions .tm-merge {
     flex: none;
-    width: 96px;
-    min-width: 96px;
-    height: 40px;
+    width: 84px;
+    min-width: 84px;
+    height: 34px;
   }
   .tm-head {
     gap: var(--sp-0-5);
   }
-  .tm-head .input.tm-weight,
-  .tm-head .input.tm-min,
-  .tm-meta .input {
+  /* Fluent's Input sets its own 24 px height, and the wrapper carries the
+     field's class rather than .input */
+  .tm-hex,
+  .tm-brand,
+  .tm-code,
+  .tm-weight,
+  .tm-min {
     height: 34px;
+    min-height: 34px;
   }
   .tm-hex {
     width: 84px;
@@ -354,9 +389,18 @@
     flex-wrap: wrap;
     min-height: 0;
   }
+  .tm-chart .chart-head {
+    flex-wrap: wrap;
+    gap: var(--sp-1-5);
+  }
+  .tm-chart .chart-select,
+  .tm-chart .chart-search {
+    flex: 1 1 100%;
+    height: 40px;
+  }
   .tm-chart .chart-grid {
     grid-template-columns: repeat(auto-fill, minmax(32px, 1fr));
-    gap: 3px;
+    gap: 2px;
   }
   .tm-chart .chart-near-item {
     min-width: 40px;
@@ -370,7 +414,9 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    gap: var(--sp-2);
+    gap: var(--sp-1-5);
+    padding-top: var(--sp-2);
+    padding-bottom: calc(var(--sp-2) + env(safe-area-inset-bottom));
   }
   .tm-foot .spacer {
     display: none;
@@ -380,8 +426,8 @@
     flex-wrap: wrap;
     gap: var(--sp-1-5);
   }
-  .tm-foot .btn,
-  .tm-foot .num,
+  .tm-foot .fui-Button,
+  .tm-foot .fui-Input,
   .tm-foot > .tm-tidy {
     min-height: 40px;
   }
