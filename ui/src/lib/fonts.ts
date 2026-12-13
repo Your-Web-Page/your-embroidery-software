@@ -75,12 +75,19 @@ export interface EmbroideryIndex {
 let indexP: Promise<EmbroideryIndex> | null = null;
 export function embroideryIndex(): Promise<EmbroideryIndex> {
   if (!indexP) {
-    indexP = fetch(`${BASE}/index.json`)
-      .then((r) => r.json() as Promise<EmbroideryIndex>)
-      .then((ix) => {
-        for (const f of ix.fonts) fontNames.set(`emb:${f.id}`, f.name);
-        return ix;
-      });
+    indexP = (async () => {
+      const ix = (await (await fetch(`${BASE}/index.json`)).json()) as EmbroideryIndex;
+      // the fonts saved in the app's own folder (scripts/download-ink-fonts.mjs):
+      // listed like the bundled ones, so they need no download
+      try {
+        const r = await fetch(`${BASE}/local.json`);
+        if (r.ok) ix.fonts.push(...(((await r.json()) as { fonts?: IndexRow[] }).fonts ?? []));
+      } catch {
+        /* the folder has no such list */
+      }
+      for (const f of ix.fonts) fontNames.set(`emb:${f.id}`, f.name);
+      return ix;
+    })();
     indexP.catch(() => (indexP = null));
   }
   return indexP;
@@ -138,6 +145,9 @@ export async function embroideryLicense(id: string): Promise<string> {
   return r.ok ? r.text() : "";
 }
 
+const FONTS = "/fonts";
+
+/** Outline fonts that are always there (the rest of the folder is read from its manifests). */
 export const BUNDLED_OUTLINE: FontEntry[] = [
   {
     key: "ttf:/fonts/Nunito-Variable.ttf",
@@ -158,10 +168,70 @@ export const BUNDLED_OUTLINE: FontEntry[] = [
   { key: "ttf:/fonts/Pacifico-Regular.ttf", name: "Pacifico", kind: "outline", source: "bundled", description: "Script", license: "SIL Open Font License 1.1" },
 ];
 
+/** A row of public/fonts/index.json or public/fonts/local/index.json. */
+export interface BundledFontRow {
+  name: string;
+  /** Path from public/fonts, e.g. "Pacifico-Regular.ttf" or "local/arial.ttf". */
+  file: string;
+  description?: string;
+  license?: string;
+}
+
+let bundledP: Promise<FontEntry[]> | null = null;
+
+/**
+ * Every font in the app's own folder: the ones bundled with it
+ * (public/fonts) and the ones copied from this computer
+ * (public/fonts/local, scripts/bundle-system-fonts.mjs). The files ship with
+ * the app, so lettering needs no system-font permission and shows the same
+ * fonts on every computer.
+ */
+export function bundledOutline(): Promise<FontEntry[]> {
+  if (!bundledP) {
+    bundledP = (async () => {
+      const rows: BundledFontRow[] = [];
+      // a folder that is not there (the local copy on a fresh machine) is not an error
+      for (const url of [`${FONTS}/index.json`, `${FONTS}/local/index.json`]) {
+        try {
+          const r = await fetch(url);
+          if (r.ok) rows.push(...(((await r.json()) as { fonts?: BundledFontRow[] }).fonts ?? []));
+        } catch {
+          /* no manifest there */
+        }
+      }
+      const keys = new Set(BUNDLED_OUTLINE.map((f) => f.key));
+      const extra: FontEntry[] = [];
+      for (const row of rows) {
+        const key = `ttf:${FONTS}/${row.file}`;
+        if (!row.file || !row.name || keys.has(key)) continue;
+        keys.add(key);
+        extra.push({
+          key,
+          name: row.name,
+          kind: "outline",
+          source: "bundled",
+          ...(row.description ? { description: row.description } : {}),
+          ...(row.license ? { license: row.license } : {}),
+        });
+      }
+      // a lettering already set in one of these keeps its name
+      for (const f of extra) fontNames.set(f.key, f.name);
+      return [...BUNDLED_OUTLINE, ...extra];
+    })();
+    bundledP.catch(() => (bundledP = null));
+  }
+  return bundledP;
+}
+
 export const DEFAULT_FONT = "emb:amitaclo";
 
 /** Display names of known fonts (filled in as the index and fonts load). */
 const fontNames = new Map<string, string>(BUNDLED_OUTLINE.map((f) => [f.key, f.name]));
+/** Give a font key its display name (for fonts loaded from the app's folder). */
+export function registerFontName(key: string, name: string) {
+  fontNames.set(key, name);
+}
+
 export const fontLabel = (key: string) =>
   fontNames.get(key) ??
   (key.startsWith("emb:")

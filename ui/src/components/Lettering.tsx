@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import opentype from "opentype.js";
 import {
   BUNDLED_OUTLINE,
+  bundledOutline,
   embroideryFonts,
   embroideryIndex,
   fontKind,
@@ -575,7 +576,25 @@ export function TextEditorOverlay() {
 
 function OutlinePreview({ entry, text }: { entry: FontEntry; text: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  // the folder holds hundreds of fonts: a preview is read when its card comes
+  // into view, not all of them when the list opens
+  const [seen, setSeen] = useState(false);
   useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (es) => {
+        if (!es.some((e) => e.isIntersecting)) return;
+        io.disconnect();
+        setSeen(true);
+      },
+      { rootMargin: "300px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!seen) return;
     let cancel = false;
     loadFont(entry.key)
       .then((f) => {
@@ -597,7 +616,7 @@ function OutlinePreview({ entry, text }: { entry: FontEntry; text: string }) {
     return () => {
       cancel = true;
     };
-  }, [entry.key, text]);
+  }, [seen, entry.key, text]);
   return <canvas ref={ref} style={{ width: 220, height: 46 }} />;
 }
 
@@ -662,12 +681,15 @@ export function FontPickerDialog({ onClose }: { onClose: () => void }) {
   const [tab, setTab] = useState<Tab>(current && fontKind(current) === "embroidery" ? "embroidery" : "outline");
   const [query, setQuery] = useState("");
   const [library, setLibrary] = useState<FontEntry[]>([]);
+  // the app's own font folder: bundled, and the fonts copied from this computer
+  const [bundled, setBundled] = useState<FontEntry[]>(BUNDLED_OUTLINE);
   const [imported, setImported] = useState<FontEntry[]>([]);
   const [system, setSystem] = useState<FontEntry[] | null>(null);
   const [google, setGoogle] = useState<FontEntry[] | null>(null);
   const [tag, setTag] = useState<string | null>(null);
   useEffect(() => {
     importedFonts().then(setImported);
+    bundledOutline().then(setBundled);
     // the Google catalogue is loaded with the dialog, so its list and previews are ready
     importedFileNames()
       .then((files) => googleFontList(files))
@@ -697,7 +719,7 @@ export function FontPickerDialog({ onClose }: { onClose: () => void }) {
       tab === "embroidery"
         ? [...installed, ...library]
         : tab === "outline"
-          ? [...BUNDLED_OUTLINE, ...imported.filter((f) => f.kind === "outline")]
+          ? [...bundled, ...imported.filter((f) => f.kind === "outline")]
           : tab === "google"
             ? (google ?? [])
             : (system ?? []);
@@ -712,7 +734,7 @@ export function FontPickerDialog({ onClose }: { onClose: () => void }) {
             f.original?.toLowerCase().includes(q),
         )
       : all;
-  }, [tab, library, imported, system, google, query, tag]);
+  }, [tab, bundled, library, imported, system, google, query, tag]);
 
   const choose = async (key: string) => {
     // a Google family: download it the first time, then pick the stored file like any imported font
@@ -830,7 +852,7 @@ export function FontPickerDialog({ onClose }: { onClose: () => void }) {
             Embroidery fonts ({library.length})
           </button>
           <button className={tab === "outline" ? "on" : ""} onClick={() => setTab("outline")}>
-            Outline fonts
+            Outline fonts ({bundled.length + imported.filter((f) => f.kind === "outline").length})
           </button>
           <button
             className={tab === "google" ? "on" : ""}
@@ -874,9 +896,9 @@ export function FontPickerDialog({ onClose }: { onClose: () => void }) {
         {tab === "embroidery" &&
           "Hand-digitized embroidery fonts with built-in satin columns and underlay — cleanest stitch quality within their designed size range. Each font carries its own licence (Help ▸ Licences); click an optional download to fetch it in Preferences ▸ Downloads."}
         {tab === "outline" &&
-          "Standard vector fonts stitched automatically as fill, satin edge, fill + edge or outline — scales freely to any size, though embroidery fonts usually sew cleaner at small sizes."}
+          "Vector fonts stitched automatically as fill, satin edge, fill + edge or outline — scales freely to any size, though embroidery fonts usually sew cleaner at small sizes. These come from the app's own fonts folder, so they are always here."}
         {tab === "google" &&
-          "The Google Fonts collection, each family shown in its own lettering, stitched as an outline font. Pick one and it downloads from Google's repository to this device; the bundled catalogue lists every family with its licence (SIL Open Font License or Apache 2.0)."}
+          "The Google Fonts collection, each family shown in its own lettering, stitched as an outline font. The families saved in the app's fonts folder are picked straight from it; any other family downloads to this device when you pick it. Every family comes with a free licence (SIL Open Font License or Apache 2.0)."}
         {tab === "system" &&
           (systemFontsSupported()
             ? "Fonts installed on this computer — stitched as outline fonts (the browser asks for permission once)."

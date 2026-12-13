@@ -23,6 +23,10 @@ node_modules/
 /screens
 /data
 
+# fonts copied from this computer into the app's folder (scripts/bundle-system-fonts.mjs):
+# they belong to their publishers and must not be committed or shipped
+/ui/public/fonts/local
+
 # AI models and runtimes are downloaded at build time (npm run models)
 /ui/public/models
 /ui/public/ort

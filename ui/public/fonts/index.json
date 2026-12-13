@@ -1,0 +1,23 @@
+{
+ "note": "Outline fonts bundled in the app: the files in this folder. lib/fonts.ts reads this list (bundledOutline) and shows every font in Lettering > Outline fonts. Add a font by copying its file here and adding a row.",
+ "fonts": [
+  {
+   "name": "Nunito",
+   "file": "Nunito-Variable.ttf",
+   "description": "Rounded sans",
+   "license": "SIL Open Font License 1.1"
+  },
+  {
+   "name": "Bebas Neue",
+   "file": "BebasNeue-Regular.ttf",
+   "description": "Block capitals",
+   "license": "SIL Open Font License 1.1"
+  },
+  {
+   "name": "Pacifico",
+   "file": "Pacifico-Regular.ttf",
+   "description": "Script",
+   "license": "SIL Open Font License 1.1"
+  }
+ ]
+}

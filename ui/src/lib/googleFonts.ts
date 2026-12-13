@@ -7,7 +7,7 @@
 // allows the browser to read it — and stores it like an imported TTF, so it is
 // in Outline fonts from then on and is kept on this device.
 
-import { importFontFile } from "./fonts";
+import { importFontFile, registerFontName } from "./fonts";
 import type { FontEntry } from "./fonts";
 
 /** Row of public/google-fonts/index.json. */
@@ -47,6 +47,16 @@ export function googleFontIndex(): Promise<GoogleFontIndex> {
   return indexP;
 }
 
+/** The families saved in the app's folder, by id (public/google-fonts/files.json). */
+let savedP: Promise<Map<string, string>> | null = null;
+function savedFiles(): Promise<Map<string, string>> {
+  savedP ??= fetch(`${BASE}/files.json`)
+    .then((r) => (r.ok ? (r.json() as Promise<{ fonts?: { id: string; file: string }[] }>) : { fonts: [] }))
+    .then((j) => new Map((j.fonts ?? []).map((f) => [f.id, f.file])))
+    .catch(() => new Map<string, string>());
+  return savedP;
+}
+
 /** The catalogue rows by their font key, for the picker's downloads. */
 const rows = new Map<string, GoogleFontRow & { commit: string }>();
 
@@ -57,20 +67,38 @@ const rows = new Map<string, GoogleFontRow & { commit: string }>();
  */
 export async function googleFontList(installed: Set<string>): Promise<FontEntry[]> {
   const ix = await googleFontIndex();
+  const saved = await savedFiles();
   rows.clear();
   for (const f of ix.fonts) rows.set(`gfont:${f.id}`, { ...f, commit: ix.commit });
-  return ix.fonts.map((f) => ({
-    key: `gfont:${f.id}`,
-    name: f.name,
-    kind: "outline" as const,
-    source: "download" as const,
-    download: "google",
-    installed: installed.has(f.file),
-    file: f.file,
-    description: f.category,
-    license: f.license,
-    url: `https://github.com/google/fonts/tree/${ix.commit}/${f.dir}`,
-  }));
+  return ix.fonts.map((f) => {
+    // in the app's own folder: picked from the folder, with no download
+    const file = saved.get(f.id);
+    if (file) {
+      const key = `ttf:${BASE}/${file}`;
+      registerFontName(key, f.name);
+      return {
+        key,
+        name: f.name,
+        kind: "outline" as const,
+        source: "bundled" as const,
+        description: f.category,
+        license: f.license,
+        url: `https://github.com/google/fonts/tree/${ix.commit}/${f.dir}`,
+      };
+    }
+    return {
+      key: `gfont:${f.id}`,
+      name: f.name,
+      kind: "outline" as const,
+      source: "download" as const,
+      download: "google",
+      installed: installed.has(f.file),
+      file: f.file,
+      description: f.category,
+      license: f.license,
+      url: `https://github.com/google/fonts/tree/${ix.commit}/${f.dir}`,
+    };
+  });
 }
 
 /** The previews already loaded: family + sample text → its webfont. */
