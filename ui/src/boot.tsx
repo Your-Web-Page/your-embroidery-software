@@ -2,9 +2,7 @@ import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
 import "./styles.css";
-import { flushAutosave, loadAutosave, tabsWithChanges, useStore } from "./store";
-import { sampleDocument } from "./sample";
-import { SAMPLE_TAB_RECENT_ID } from "./lib/recent";
+import { emptyDoc, flushAutosave, loadAutosave, tabsWithChanges, useStore } from "./store";
 import { engine } from "./engine/client";
 import { openDroppedFile, openLaunchFiles } from "./lib/actions";
 import { setFabricDefaults } from "./lib/geometry";
@@ -30,7 +28,8 @@ setFabricDefaults(() => {
 // its table shows these designs and can open them again.
 const restored = useStore.getState().prefs.autosave ? loadAutosave() : null;
 if (restored) useStore.getState().restoreTabs(restored.tabs, restored.active);
-else useStore.setState({ doc: sampleDocument(), saved: true, recentId: SAMPLE_TAB_RECENT_ID, past: [], future: [] });
+// nothing to restore: the editor opens on a blank hoop, with no design of its own
+else useStore.setState({ doc: emptyDoc(), saved: true, recentId: null, past: [], future: [] });
 useStore.setState({ home: true });
 // leaving: the last edits go into the autosave (it waits 600 ms after an edit)
 window.addEventListener("pagehide", () => void flushAutosave());
