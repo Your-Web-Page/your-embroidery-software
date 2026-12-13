@@ -136,7 +136,7 @@ export function DstWorkshopDialog({ onClose }: { onClose: () => void }) {
   const [maxJump, setMaxJump] = useState(12.1);
   const [tieLength, setTieLength] = useState(0.6);
   const [scale, setScale] = useState(1);
-  const [withSidecar, setWithSidecar] = useState(true);
+  const [withSidecar, setWithSidecar] = useState(false);
   const [autoTrim, setAutoTrim] = useState(false);
   const [autoJump, setAutoJump] = useState(doc.machine.trimDistance || 12.1);
   const loaded = useRef(false);
@@ -456,14 +456,19 @@ export function DstWorkshopDialog({ onClose }: { onClose: () => void }) {
       const entries = [
         { name: `${baseName(name)}_a.dst`, bytes: a },
         { name: `${baseName(name)}_b.dst`, bytes: b },
-        {
-          name: `${baseName(name)}_a.threads.json`,
-          bytes: new TextEncoder().encode(`${JSON.stringify(sidecarOf(preparedA, needles, `${name}_a`), null, 2)}\n`),
-        },
-        {
-          name: `${baseName(name)}_b.threads.json`,
-          bytes: new TextEncoder().encode(`${JSON.stringify(sidecarOf(preparedB, needles.slice(splitBlock), `${name}_b`), null, 2)}\n`),
-        },
+        // the thread manifests only when they were asked for: the ZIP is two DSTs by default
+        ...(withSidecar
+          ? [
+              {
+                name: `${baseName(name)}_a.threads.json`,
+                bytes: new TextEncoder().encode(`${JSON.stringify(sidecarOf(preparedA, needles, `${name}_a`), null, 2)}\n`),
+              },
+              {
+                name: `${baseName(name)}_b.threads.json`,
+                bytes: new TextEncoder().encode(`${JSON.stringify(sidecarOf(preparedB, needles.slice(splitBlock), `${name}_b`), null, 2)}\n`),
+              },
+            ]
+          : []),
       ];
       const path = await saveFile(`${baseName(name)}_split.zip`, zip(entries), [{ name: "ZIP archive", extensions: ["zip"] }]);
       if (path) toast("Exported both parts", "success");
@@ -705,7 +710,10 @@ export function DstWorkshopDialog({ onClose }: { onClose: () => void }) {
             </div>
           </div>
 
-          <Row label="Save thread manifest" title="A JSON file next to the DST with each colour block's thread and needle, because DST stores no colours.">
+          <Row
+            label="Save thread manifest"
+            title="Off by default, so an export asks for one file only. When it is on, a JSON file with each colour block's thread and needle is saved beside the DST, because DST stores no colours."
+          >
             <Toggle on={withSidecar} onChange={setWithSidecar} />
           </Row>
           <Row

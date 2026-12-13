@@ -248,7 +248,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
               onClose();
               useStore.getState().setDialog("groupexport");
             }}
-            title="Write one file per group instead — one per hoop, each with its crosses, and each starting the needle on its start crosshair"
+            title="Write one file per group instead: one file for each group in the design"
           >
             Each group…
           </Btn>

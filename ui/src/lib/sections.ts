@@ -3,12 +3,8 @@
 // Pure functions on documents.
 
 import type { StitchDocument } from "../types";
-import { boxCentre, objectBounds } from "./geometry";
 import { topGroupOf } from "./groups";
 import { cleanFileName } from "./machines";
-
-/** The name of the crosshair a section starts sewing on, if it has one. */
-export const SECTION_CROSSHAIR = "Start crosshair";
 
 export interface DesignSection {
   /** The group's name, or "Ungrouped". */
@@ -55,36 +51,14 @@ export function designSections(doc: Pick<StitchDocument, "objects"> & Partial<Pi
   return out;
 }
 
-/**
- * Where a section's file begins: the needle starts on the section's **start
- * crosshair**, the first thing it sews. The alignment crosshair in the gap is
- * only for the laser, so the file does not start there. Null when the section
- * has no start crosshair (crosshairs off, or a section too small to hold one):
- * then the file starts as the origin says.
- */
-export function startAt(doc: StitchDocument, section: DesignSection): [number, number] | null {
-  for (const id of section.ids) {
-    const o = doc.objects.find((x) => x.id === id);
-    if (o?.name !== SECTION_CROSSHAIR) continue;
-    const b = objectBounds(o);
-    if (b) return boxCentre(b);
-  }
-  return null;
-}
-
-/**
- * The design restricted to one section: its objects only, no groups. A section
- * with a start crosshair also begins the needle there (startAt).
- */
+/** The design restricted to one section: its objects only, no groups. */
 export function sectionDoc(doc: StitchDocument, section: DesignSection): StitchDocument {
   const wanted = new Set(section.ids);
-  const start = startAt(doc, section);
   return {
     ...doc,
     objects: doc.objects.filter((o) => wanted.has(o.id)),
     groupNames: undefined,
     groupParents: undefined,
-    ...(start ? { options: { ...(doc.options ?? {}), origin: start } } : {}),
   } as StitchDocument;
 }
 

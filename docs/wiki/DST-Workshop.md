@@ -8,15 +8,15 @@ The dialog shows the file name and source, with the logical record count and siz
 
 ## The seven tabs
 
-| Tab           | What it is for                                                                                         |
-| ------------- | ------------------------------------------------------------------------------------------------------ |
-| **File**      | Header, statistics, merge and split, playback, density, the thread manifest and export options         |
+| Tab           | What it is for                                                                                             |
+| ------------- | ---------------------------------------------------------------------------------------------------------- |
+| **File**      | Header, statistics, merge and split, playback, density, the thread manifest and export options             |
 | **Records**   | The stitch-by-stitch record list and the direct range edits: trims, jumps, ties, micro-stitches and splits |
-| **Studio**    | The larger record toolbox: find, filter, bookmarks, colour blocks, transform ranges and finish commands |
-| **Transform** | Move, rotate, mirror, recentre or scale the whole file                                                 |
-| **Threads**   | Assign each colour block a needle and save the thread manifest                                         |
-| **QC**        | Machine-time estimate, preflight, playback and the density heatmap                                     |
-| **Compare**   | Compare this file with another DST, record by record and header by header                              |
+| **Studio**    | The larger record toolbox: find, filter, bookmarks, colour blocks, transform ranges and finish commands    |
+| **Transform** | Move, rotate, mirror, recentre or scale the whole file                                                     |
+| **Threads**   | Assign each colour block a needle and save the thread manifest                                             |
+| **QC**        | Machine-time estimate, preflight, playback and the density heatmap                                         |
+| **Compare**   | Compare this file with another DST, record by record and header by header                                  |
 
 ## File
 
@@ -25,11 +25,11 @@ The **File** tab is the overview. Its statistics count stitches, jumps, trims, c
 **Merge and split**:
 
 - **Offset X** and **Offset Y** set where a merged file sits, then **Merge a DST…** brings its records into this file.
-- **Split at record** cuts the file at the first record of the selected range. The File tab then offers **Export second part** and **Both as ZIP**. The ZIP holds both DSTs and both thread manifests.
+- **Split at record** cuts the file at the first record of the selected range. The File tab then offers **Export second part** and **Both as ZIP**. The ZIP holds both DSTs, and both thread manifests when **Save thread manifest** is on.
 - **Playback** plays the records as the machine will sew them; the slider moves through them.
 - **Density** is the same stitch-density view used on the canvas, drawn from the records rather than the design.
 
-**Save thread manifest** writes a JSON file beside the DST with each colour block's thread and needle, because DST itself stores no colours. **Auto-trim before export** inserts a trim before any jump longer than the length beside it, so the machine cuts instead of carrying a loose thread across the fabric. The machine's DST trim profile comes from **Design ▸ Machine**.
+**Save thread manifest** is off by default, so an export asks for one file only. When it is on, a JSON file with each colour block's thread and needle is written beside the DST, because DST itself stores no colours. **Auto-trim before export** inserts a trim before any jump longer than the length beside it, so the machine cuts instead of carrying a loose thread across the fabric. The machine's DST trim profile comes from **Design ▸ Machine**.
 
 ## Records
 
@@ -49,13 +49,13 @@ Below those is **Stitch by stitch**, where one record can be edited at a time. C
 
 **Studio** is the record toolbox. The range-editing actions work on the **Selected range** or the current **Colour block**, whichever the scope switch says; the navigation and view tools apply to the whole record list.
 
-| Group            | Tools                                                                                       |
-| ---------------- | ------------------------------------------------------------------------------------------- |
-| **Navigate**     | **Find a record** by number, kind or X/Y position; **Kind filter**; **Bookmarks**; **Colour filmstrip** |
+| Group            | Tools                                                                                                                        |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| **Navigate**     | **Find a record** by number, kind or X/Y position; **Kind filter**; **Bookmarks**; **Colour filmstrip**                      |
 | **View**         | **Zoom and pan**; **Display modes** (TrueView, wireframe, points, jumps, commands and grid); **Measure**; **Stitch lengths** |
-| **Edit records** | **Transform range**; **Repeat and array**; **Reverse range**; **Re-space stitches**; **Align range**; **Snap to grid** |
-| **Sequence**     | **Reorder blocks**; **Merge blocks**; **Duplicate block**; **Delete block**                  |
-| **Finish**       | **Basting box**; **Jump cleanup**                                                           |
+| **Edit records** | **Transform range**; **Repeat and array**; **Reverse range**; **Re-space stitches**; **Align range**; **Snap to grid**       |
+| **Sequence**     | **Reorder blocks**; **Merge blocks**; **Duplicate block**; **Delete block**                                                  |
+| **Finish**       | **Basting box**; **Jump cleanup**                                                                                            |
 
 The **Colour filmstrip** selects a whole colour block. **Bookmarks** keep named records for this workshop session; they point at record numbers, so a block edit can move what they point to. **Stitch lengths** draws a histogram and finds long stitches or thread nests. The sequence tools change the sewing order without rebuilding the design, and the last remaining colour block cannot be deleted. **Jump cleanup** splits jumps over the machine's limit into legal steps and removes zero-length or very short redundant jumps. **Basting box** adds a basting rectangle at a chosen margin and stitch length before the end record.
 

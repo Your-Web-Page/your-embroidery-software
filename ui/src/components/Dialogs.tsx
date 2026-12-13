@@ -1,6 +1,5 @@
 import { FontPickerDialog } from "./Lettering";
 import { HoopManagerDialog } from "./HoopManager";
-import { HoopSplitDialog } from "./HoopSplitDialog";
 import { RouteDialog } from "./RouteDialog";
 import { KnockdownDialog } from "./KnockdownDialog";
 import { CrossStitchDialog } from "./CrossStitchAssistant";
@@ -293,8 +292,6 @@ export function Dialogs() {
       return <FontPickerDialog onClose={close} />;
     case "hoops":
       return <HoopManagerDialog onClose={close} />;
-    case "hoopsplit":
-      return <HoopSplitDialog onClose={close} />;
     case "threads":
       return <ThreadManager onClose={close} />;
     case "settings":
