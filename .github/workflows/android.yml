@@ -153,18 +153,16 @@ jobs:
           fi
           grep -n 'android.permission.INTERNET' "$manifest"
 
-      # A release build (unsigned). --release matters: without it tauri builds
-      # the Rust library in debug mode, and the workspace optimises dev builds
-      # with opt-level = 2, which is slower and needs much more memory than the
-      # release profile. --target takes aarch64 / armv7 / i686 / x86_64, not the
-      # ABI or the Rust target name. Maven Central sometimes answers 429, so
-      # two more attempts a minute apart.
+      # A release build (unsigned; `tauri android build` is release unless
+      # --debug is given, and it has no --release flag). --target takes
+      # aarch64 / armv7 / i686 / x86_64, not the ABI or the Rust target name.
+      # Maven Central sometimes answers 429, so two more attempts a minute apart.
       - name: Build the release APK
         env:
           ABIS: ${{ join(matrix.tauri, ' ') }}
         run: |
           for attempt in 1 2 3; do
-            if npx tauri android build --apk --release --ci --target "$ABIS" --split-per-abi; then exit 0; fi
+            if npx tauri android build --apk --ci --target "$ABIS" --split-per-abi; then exit 0; fi
             if [ "$attempt" = 3 ]; then exit 1; fi
             echo "attempt $attempt failed; trying again in 60 seconds"
             sleep 60
