@@ -38,7 +38,7 @@ const ALLOWED_IN = { "4ac931dbb3199380913dfe56": ["assets/logo/", "assets/icons/
 
 // upstream data (font and chart metadata, licence texts) is checked by its own tests
 const SKIP = [
-  /^ui\/public\/(embroidery-fonts|google-fonts|palettes|downloads|licenses)\//,
+  /^ui\/public\/(fonts|palettes|downloads|licenses)\//,
   /(^|\/)(Cargo|package-lock)\.(lock|json)$/,
   /\.(png|webp|jpe?g|gif|ico|icns|gz|blend|wasm|ttf|otf|onnx|pdf)$/i,
 ];

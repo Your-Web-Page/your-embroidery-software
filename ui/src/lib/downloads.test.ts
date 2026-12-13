@@ -1,6 +1,6 @@
-// Licensing-clean build and the optional downloads (npm run test:match):
-// nothing with a non-redistributable licence is bundled, every download is
-// described by a pinned pack, and the chart converter matches the build's.
+// The app's own font files and the optional downloads (npm run test:match):
+// every font is in the app folder, every download is described by a pinned
+// pack, and the chart converter matches the build's.
 
 import { corelEntries, corelTitle, gplText } from "./corelPalette.mjs";
 import { PACK_IDS, type DownloadPack } from "./downloadStore";
@@ -39,34 +39,14 @@ for (const p of packs) {
 }
 const byId = new Map(packs.map((p) => [p.id, p]));
 
-// --- fonts: non-commercial ones are listed, not bundled
+// --- fonts: every font of the collection ships in the app's folder
 type Row = { id: string; license: string; download?: string };
-const fonts = json<{ fonts: Row[] }>("embroidery-fonts/index.json").fonts;
-const nc = (l: string) => /\bNC\b|non.?commercial/i.test(l);
+const fonts = json<{ fonts: Row[] }>("fonts/inkstitch/index.json").fonts;
+check(new Set(fonts.map((f) => f.id)).size === fonts.length, "font ids are unique");
+check(fonts.every((f) => !f.download), "every font loads from the app folder (no optional font downloads)");
 check(
-  fonts.filter((f) => !f.download).every((f) => !nc(f.license)),
-  "no bundled embroidery font has a non-commercial licence",
-);
-check(
-  fonts.filter((f) => nc(f.license)).every((f) => f.download === "nc-fonts"),
-  "every non-commercial font is an optional download",
-);
-const fontPack = byId.get("nc-fonts")!;
-check(
-  fonts.filter((f) => f.download).every((f) => fontPack.items.some((i) => i.id === f.id)),
-  "every downloadable font is in the font pack",
-);
-check(
-  fonts.filter((f) => f.download).every((f) => !existsSync(path.join(pub, "embroidery-fonts", f.id))),
-  "downloadable fonts have no files in the app",
-);
-check(
-  fonts.filter((f) => !f.download).every((f) => existsSync(path.join(pub, "embroidery-fonts", f.id, "font.json.gz"))),
-  "every bundled font has its files",
-);
-check(
-  fontPack.items.every((i) => i.files.some(([f]) => f.endsWith("/font.json")) && i.files.some(([f]) => f.endsWith(".svg"))),
-  "font pack items have font.json and glyph files",
+  fonts.every((f) => existsSync(path.join(pub, "fonts/inkstitch", f.id, "font.json.gz"))),
+  "every font has its files",
 );
 
 // --- thread charts: Embroidery Nerds charts are listed, not bundled

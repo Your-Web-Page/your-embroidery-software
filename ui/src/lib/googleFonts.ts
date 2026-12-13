@@ -1,6 +1,6 @@
 // Google Fonts (Fonts ▸ Google fonts).
 //
-// The catalogue is bundled (public/google-fonts/index.json, written by
+// The catalogue is bundled (public/fonts/google/index.json, written by
 // scripts/bundle-google-fonts.mjs): every family with the file it is
 // downloaded from in the google/fonts repository, pinned to a commit. Picking
 // a family fetches that file from raw.githubusercontent.com — the repository
@@ -10,7 +10,7 @@
 import { importFontFile, registerFontName } from "./fonts";
 import type { FontEntry } from "./fonts";
 
-/** Row of public/google-fonts/index.json. */
+/** Row of public/fonts/google/index.json. */
 export interface GoogleFontRow {
   id: string;
   name: string;
@@ -29,7 +29,7 @@ export interface GoogleFontIndex {
   fonts: GoogleFontRow[];
 }
 
-const BASE = "/google-fonts";
+const BASE = "/fonts/google";
 
 let indexP: Promise<GoogleFontIndex> | null = null;
 export function googleFontIndex(): Promise<GoogleFontIndex> {
@@ -47,7 +47,7 @@ export function googleFontIndex(): Promise<GoogleFontIndex> {
   return indexP;
 }
 
-/** The families saved in the app's folder, by id (public/google-fonts/files.json). */
+/** The families saved in the app's folder, by id (public/fonts/google/files.json). */
 let savedP: Promise<Map<string, string>> | null = null;
 function savedFiles(): Promise<Map<string, string>> {
   savedP ??= fetch(`${BASE}/files.json`)

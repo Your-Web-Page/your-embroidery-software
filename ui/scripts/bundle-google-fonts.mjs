@@ -1,4 +1,4 @@
-// Bundle the Google Fonts catalogue into ui/public/google-fonts/index.json.
+// Bundle the Google Fonts catalogue into ui/public/fonts/google/index.json.
 //
 //   node ui/scripts/bundle-google-fonts.mjs
 //
@@ -20,7 +20,7 @@ import { fileURLToPath } from "node:url";
 const META = "https://fonts.google.com/metadata/fonts";
 const REPO = "google/fonts";
 const here = path.dirname(fileURLToPath(import.meta.url));
-const out = path.resolve(here, "../public/google-fonts");
+const out = path.resolve(here, "../public/fonts/google");
 
 async function getJson(url, headers = {}) {
   const r = await fetch(url, { headers: { Accept: "application/json", "User-Agent": "yes-font-bundler", ...headers } });
@@ -84,6 +84,6 @@ fs.mkdirSync(out, { recursive: true });
 fs.writeFileSync(path.join(out, "index.json"), JSON.stringify({ source: `https://github.com/${REPO}`, commit, fonts }, null, 0) + "\n");
 
 const bytes = fs.statSync(path.join(out, "index.json")).size;
-console.log(`${fonts.length} families · ${(bytes / 1000).toFixed(0)} kB → public/google-fonts/index.json`);
+console.log(`${fonts.length} families · ${(bytes / 1000).toFixed(0)} kB → public/fonts/google/index.json`);
 if (missing.length)
   console.log(`${missing.length} families have no folder in the repository: ${missing.slice(0, 8).join(", ")}${missing.length > 8 ? " …" : ""}`);

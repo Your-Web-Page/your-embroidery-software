@@ -171,8 +171,8 @@ Pull requests are welcome. A few house rules:
 ## Refreshing bundled data
 
 ```bash
-# the Ink/Stitch embroidery fonts: bundled when their licence allows it,
-# the rest listed in ui/public/downloads/nc-fonts.json (pinned to the checkout's commit)
+# the Ink/Stitch embroidery fonts: every one goes in ui/public/fonts/inkstitch
+# (pinned to the checkout's commit)
 git clone --depth 1 https://github.com/inkstitch/embroidery-fonts ../embroidery-fonts
 npm run fonts -- ../embroidery-fonts/src
 

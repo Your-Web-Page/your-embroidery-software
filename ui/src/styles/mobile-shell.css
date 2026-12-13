@@ -15,7 +15,7 @@
 .mshell {
   /* the bars' heights, used by the floating panels to stay between them */
   --mtop-h: 56px;
-  --mopts-h: 40px;
+  --mopts-h: 44px;
   --mtask-h: 60px;
   /* the room a panel may take: the column between the options bar and the task
      bar (the app already pads the safe-area insets, so they come off here) */
@@ -188,8 +188,16 @@
 }
 
 .moptions .contextbar {
-  min-height: 40px;
+  min-height: 44px;
   border-bottom: 0;
+}
+
+/* a finger, not a cursor: the tool's fields were 24 px high */
+.moptions .ctx-field {
+  height: 34px;
+}
+.moptions .ctx-field input {
+  height: 100%;
 }
 
 /* The fixed Delete leaves the strip less room: the quick stitch menu keeps its

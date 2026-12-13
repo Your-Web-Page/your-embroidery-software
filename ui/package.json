@@ -14,8 +14,7 @@
     "lint": "eslint . --max-warnings 0",
     "test:match": "node scripts/test-match.mjs",
     "fonts:system": "node scripts/bundle-system-fonts.mjs",
-    "fonts:google": "node scripts/download-google-fonts.mjs",
-    "fonts:ink": "node scripts/download-ink-fonts.mjs"
+    "fonts:google": "node scripts/download-google-fonts.mjs"
   },
   "dependencies": {
     "@fluentui/react-components": "^9.75.3",

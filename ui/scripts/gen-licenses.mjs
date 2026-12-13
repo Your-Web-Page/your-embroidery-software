@@ -9,7 +9,7 @@
 //    desktop app (normal dependencies, all target platforms), with its
 //    licence files from the cargo registry.
 //  • Fonts and ported code / data, with their licence texts.
-// Embroidery-font licences are read from public/embroidery-fonts at runtime.
+// Embroidery-font licences are read from public/fonts/inkstitch at runtime.
 // Identical licence texts are stored once.
 
 import fs from "node:fs";

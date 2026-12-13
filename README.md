@@ -106,7 +106,7 @@ The [Building from source](docs/wiki/Building-from-Source.md) page covers the de
 
 Yes is free software under the **GPL-3.0-or-later**, because it contains ports of Ink/Stitch's algorithms (© Ink/Stitch authors, GPL-3.0). The file encoders are ported from Ink/Stitch's [pystitch](https://github.com/inkstitch/pystitch) (MIT), and the thread charts come from Ink/Stitch.
 
-The embroidery fonts come from [inkstitch/embroidery-fonts](https://github.com/inkstitch/embroidery-fonts). Yes bundles only what it may share with everyone: the fonts under the SIL Open Font License, Creative Commons BY / BY-SA / BY-ND licences and in the public domain. Nunito, Bebas Neue and Pacifico use the SIL Open Font License too. Every bundled font, npm package and Rust crate is listed with its full licence text in the app under **Help → Licences**.
+The embroidery fonts come from [inkstitch/embroidery-fonts](https://github.com/inkstitch/embroidery-fonts). The app carries the whole collection, including the fonts with a non-commercial licence, and every font keeps its author's licence text. Nunito, Bebas Neue and Pacifico use the SIL Open Font License too. Every font, npm package and Rust crate is listed with its full licence text in the app under **Help → Licences**.
 
 **Optional downloads.** Eight embroidery fonts are licensed for non-commercial use only (CC BY-NC-SA 4.0), and the 164 [Embroidery Nerds](https://github.com/Matthewenderle/Embroidery-Thread-Palette-Converter) thread charts come without a licence. Neither is part of Yes. **Preferences → Downloads** shows their licences, and one click downloads them from their authors' repositories to your device.
 

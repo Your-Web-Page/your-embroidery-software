@@ -699,6 +699,7 @@ export function ThreadManager({ onClose }: { onClose: () => void }) {
       title="Thread colours"
       onClose={onClose}
       xwide
+      footerClass="tm-foot"
       footer={
         <>
           <span
@@ -710,6 +711,7 @@ export function ThreadManager({ onClose }: { onClose: () => void }) {
             <Num value={similar} min={1} max={30} step={1} digits={0} onChange={setSimilar} />
           </span>
           <Btn
+            className="tm-tidy"
             title="Remove threads that aren't used by any object in the design"
             onClick={() => {
               const n = removeUnused();
@@ -729,7 +731,7 @@ export function ThreadManager({ onClose }: { onClose: () => void }) {
           >
             <Upload size={15} />
           </button>
-          <Btn variant="primary" onClick={onClose}>
+          <Btn className="tm-done" variant="primary" onClick={onClose}>
             Done
           </Btn>
         </>
@@ -777,6 +779,7 @@ export function ThreadManager({ onClose }: { onClose: () => void }) {
       <div className="tm-fitbar">
         <span className="tm-fit-label">Fit threads to</span>
         <SelectBox
+          className="tm-target"
           value={target}
           onChange={(e) => setTarget(e.target.value)}
           title="Fit to all your spools, one brand or product line in My threads, or the chart open on the right"
@@ -801,8 +804,11 @@ export function ThreadManager({ onClose }: { onClose: () => void }) {
             <option value="chart:">{chartLabel(chart)} (chart on the right)</option>
           </optgroup>
         </SelectBox>
-        <MatchButton target={fitTarget} opts={match} set={setMatch} />
+        <div className="tm-match-btn">
+          <MatchButton target={fitTarget} opts={match} set={setMatch} />
+        </div>
         <Btn
+          className="tm-fit-all"
           variant="primary"
           size="small"
           disabled={!doc.threads.length}
@@ -816,6 +822,7 @@ export function ThreadManager({ onClose }: { onClose: () => void }) {
           <Replace size={13} /> Fit all
         </Btn>
         <Btn
+          className="tm-fit-selected"
           size="small"
           disabled={!selected}
           onClick={() => selected && runFit([selected.id])}

@@ -48,7 +48,7 @@ export interface StoredFont {
   preview?: Blob;
 }
 
-export const PACK_IDS = ["nc-fonts", "embroiderynerd-charts"] as const;
+export const PACK_IDS = ["embroiderynerd-charts"] as const;
 
 const DB = "yes-downloads";
 const STORES = ["packs", "fonts", "charts"] as const;

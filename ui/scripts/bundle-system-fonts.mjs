@@ -1,5 +1,5 @@
 // Copy the fonts installed on this computer (the Windows Fonts folder) into
-// ui/public/windows, with a manifest the editor reads.
+// ui/public/fonts/windows, with a manifest the editor reads.
 //
 //   node ui/scripts/bundle-system-fonts.mjs                 (this PC's fonts)
 //   node ui/scripts/bundle-system-fonts.mjs <folder>
@@ -32,7 +32,7 @@ if (flag >= 0) {
 const src = args[0] ?? path.join(process.env.WINDIR || "C:\\Windows", "Fonts");
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const out = path.resolve(here, "../public/windows");
+const out = path.resolve(here, "../public/fonts/windows");
 
 if (!fs.existsSync(src)) {
   console.error(`usage: node ui/scripts/bundle-system-fonts.mjs <font folder>\n${src} is not a folder`);
@@ -103,7 +103,7 @@ const manifest = {
 fs.writeFileSync(path.join(out, "index.json"), JSON.stringify(manifest, null, 1) + "\n");
 
 console.log(
-  `${fonts.length} fonts (${(bytes / 1e6).toFixed(1)} MB) → ui/public/windows` +
+  `${fonts.length} fonts (${(bytes / 1e6).toFixed(1)} MB) → ui/public/fonts/windows` +
     (skippedBig ? `\n${skippedBig} skipped: larger than ${maxMb} MB (--max-mb to keep them)` : "") +
     (skippedBad ? `\n${skippedBad} skipped: not a readable TTF/OTF` : ""),
 );

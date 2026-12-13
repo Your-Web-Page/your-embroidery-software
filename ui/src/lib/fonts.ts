@@ -44,10 +44,10 @@ export interface FontEntry {
   file?: string;
 }
 
-const BASE = "/embroidery-fonts";
+const BASE = "/fonts/inkstitch";
 const PX = 25.4 / 96;
 
-/** Row of embroidery-fonts/index.json (written by scripts/bundle-fonts.mjs). */
+/** Row of fonts/inkstitch/index.json (written by scripts/bundle-fonts.mjs). */
 export interface IndexRow {
   id: string;
   name: string;
@@ -77,14 +77,6 @@ export function embroideryIndex(): Promise<EmbroideryIndex> {
   if (!indexP) {
     indexP = (async () => {
       const ix = (await (await fetch(`${BASE}/index.json`)).json()) as EmbroideryIndex;
-      // the fonts saved in the app's own folder (scripts/download-ink-fonts.mjs):
-      // listed like the bundled ones, so they need no download
-      try {
-        const r = await fetch(`${BASE}/local.json`);
-        if (r.ok) ix.fonts.push(...(((await r.json()) as { fonts?: IndexRow[] }).fonts ?? []));
-      } catch {
-        /* the folder has no such list */
-      }
       for (const f of ix.fonts) fontNames.set(`emb:${f.id}`, f.name);
       return ix;
     })();
@@ -147,7 +139,9 @@ export async function embroideryLicense(id: string): Promise<string> {
 
 const FONTS = "/fonts";
 /** The Windows Fonts folder copied into the app (scripts/bundle-system-fonts.mjs). */
-const WINDOWS_FONTS = "/windows";
+const WINDOWS_FONTS = "/fonts/windows";
+/** The Google fonts saved in the app's folder (scripts/download-google-fonts.mjs). */
+const GOOGLE_FONTS = "/fonts/google";
 
 /** Outline fonts that are always there (the rest of the folder is read from its manifests). */
 export const BUNDLED_OUTLINE: FontEntry[] = [
@@ -170,7 +164,7 @@ export const BUNDLED_OUTLINE: FontEntry[] = [
   { key: "ttf:/fonts/Pacifico-Regular.ttf", name: "Pacifico", kind: "outline", source: "bundled", description: "Script", license: "SIL Open Font License 1.1" },
 ];
 
-/** A row of public/fonts/index.json or public/windows/index.json. */
+/** A row of public/fonts/index.json or public/fonts/windows/index.json. */
 export interface BundledFontRow {
   name: string;
   /** Path from the manifest's own folder, e.g. "Pacifico-Regular.ttf" or "arial.ttf". */
@@ -184,7 +178,7 @@ let bundledP: Promise<FontEntry[]> | null = null;
 /**
  * Every font in the app's own folder: the ones bundled with it
  * (public/fonts) and the ones copied from this computer's Windows Fonts
- * folder (public/windows, scripts/bundle-system-fonts.mjs). The files ship
+ * folder (public/fonts/windows, scripts/bundle-system-fonts.mjs). The files ship
  * with the app, so lettering needs no system-font permission and shows the
  * same fonts on every computer.
  */
@@ -650,8 +644,13 @@ export function loadFont(key: string): Promise<LoadedFont> {
 }
 
 async function loadOutline(key: string): Promise<OutlineFont> {
-  // letterings saved before the Windows fonts moved (fonts/local → windows)
-  if (key.startsWith("ttf:/fonts/local/")) key = `ttf:${WINDOWS_FONTS}/${key.slice("ttf:/fonts/local/".length)}`;
+  // letterings saved before the folders moved under /fonts
+  for (const [from, to] of [
+    ["ttf:/fonts/local/", `ttf:${WINDOWS_FONTS}/`],
+    ["ttf:/windows/", `ttf:${WINDOWS_FONTS}/`],
+    ["ttf:/google-fonts/", `ttf:${GOOGLE_FONTS}/`],
+  ] as const)
+    if (key.startsWith(from)) key = to + key.slice(from.length);
   let buf: ArrayBuffer;
   if (key.startsWith("ttf:")) buf = await (await fetch(key.slice(4))).arrayBuffer();
   else if (key.startsWith("file:")) {

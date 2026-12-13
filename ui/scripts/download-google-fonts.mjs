@@ -4,15 +4,16 @@
 //   node ui/scripts/download-google-fonts.mjs --limit 50     (a trial run)
 //   node ui/scripts/download-google-fonts.mjs --force        (again, over what is there)
 //
-// Reads public/google-fonts/index.json (the catalogue, pinned to a commit),
+// Reads public/fonts/google/index.json (the catalogue, pinned to a commit),
 // downloads each family's file from google/fonts into
-// public/google-fonts/<id>/<file>, and writes public/google-fonts/files.json.
+// public/fonts/google/<id>/<file>, and writes public/fonts/google/files.json.
 // lib/googleFonts.ts reads that list: a family in the folder is picked from
 // the folder, with no download and no network.
 //
 // These fonts are free to share (SIL Open Font License, Apache 2.0 or the
 // Ubuntu Font Licence). They are still large: the whole catalogue is about a
-// gigabyte, so the folder is in .gitignore.
+// gigabyte. The folder is kept in the repository on purpose, so a build made
+// from it has every family.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -28,10 +29,8 @@ const jobs = num("--jobs", 8);
 const force = args.includes("--force");
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const out = path.resolve(here, "../public/google-fonts");
+const out = path.resolve(here, "../public/fonts/google");
 const index = JSON.parse(fs.readFileSync(path.join(out, "index.json"), "utf8"));
-// the saved files stay on this computer: they are large, and easy to fetch again
-fs.writeFileSync(path.join(out, ".gitignore"), "files.json\n*/\n");
 const rows = index.fonts.slice(0, limit);
 const RAW = `https://raw.githubusercontent.com/google/fonts/${index.commit}/`;
 
@@ -93,7 +92,7 @@ await Promise.all(
 );
 writeList();
 const bytes = saved.reduce((n, r) => n + fs.statSync(path.join(out, r.id, r.file)).size, 0);
-console.log(`${saved.length} families (${(bytes / 1e6).toFixed(1)} MB) → ui/public/google-fonts`);
+console.log(`${saved.length} families (${(bytes / 1e6).toFixed(1)} MB) → ui/public/fonts/google`);
 if (failed.length) {
   console.log(`${failed.length} failed:`);
   for (const f of failed.slice(0, 10)) console.log(`  ${f.row.name}: ${f.error}`);

@@ -1,4 +1,4 @@
-// Bundle the Ink/Stitch embroidery-fonts collection into ui/public/embroidery-fonts.
+// Bundle the Ink/Stitch embroidery-fonts collection into ui/public/fonts/inkstitch.
 //
 //   git clone --depth 1 https://github.com/inkstitch/embroidery-fonts
 //   node ui/scripts/bundle-fonts.mjs <path-to>/embroidery-fonts/src
@@ -16,12 +16,10 @@
 // the "baseline" guide (measured from the bottom of the page) or is null when
 // the font has none (the app then derives it from a capital letter).
 //
-// Fonts whose licence does not allow redistribution in a product anyone may
-// sell (non-commercial licences) are not bundled: they are listed in
-// public/downloads/nc-fonts.json with their upstream files (pinned to the
-// commit of the checkout), and the app downloads and packs them on the user's
-// device when they accept the licence (Preferences ▸ Downloads). Their rows in
-// index.json carry `download: "nc-fonts"`.
+// Every font of the collection is bundled, the non-commercial ones included:
+// the owner of this project asked for the whole set in the app's folder. Their
+// rows in index.json keep their licence text, so the font list and Help ▸
+// Licences show what each author allows.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -36,7 +34,7 @@ if (!src || !fs.existsSync(src)) {
   process.exit(1);
 }
 const here = path.dirname(fileURLToPath(import.meta.url));
-const out = path.resolve(here, "../public/embroidery-fonts");
+const out = path.resolve(here, "../public/fonts/inkstitch");
 
 function variantFiles(dir, v) {
   for (const name of v) {
@@ -62,11 +60,6 @@ try {
   /* not a git checkout */
 }
 
-/** May the font be shipped inside Yes? Not under a non-commercial licence. */
-const redistributable = (license) => !/\bNC\b|non.?commercial/i.test(license ?? "");
-const LICENSE_URLS = { "CC BY-NC-SA 4.0": "https://creativecommons.org/licenses/by-nc-sa/4.0/" };
-const downloads = [];
-
 const index = [];
 let rawBytes = 0;
 let outBytes = 0;
@@ -90,49 +83,6 @@ for (const id of fs.readdirSync(src).sort()) {
     continue;
   }
   const license = meta.font_license ?? "SIL Open Font License v1.1";
-  if (!redistributable(license)) {
-    // listed for download: font.json, licence, preview and every variant's glyph files
-    const rel = (f) => path.relative(src, f).split(path.sep).join("/");
-    const list = [path.join(dir, "font.json")];
-    for (const l of ["LICENSE", "license", "LICENSE.txt", "license.txt"])
-      if (fs.existsSync(path.join(dir, l))) {
-        list.push(path.join(dir, l));
-        break;
-      }
-    if (fs.existsSync(path.join(dir, "preview.png"))) list.push(path.join(dir, "preview.png"));
-    for (const v of VARIANTS) list.push(...variantFiles(dir, v));
-    const name = String(meta.name ?? id);
-    // glyph and colour counts for the font picker, from the default variant
-    const ncColors = [];
-    let ncGlyphs = 0;
-    for (const f of files) {
-      const { glyphs } = extractGlyphs(fs.readFileSync(f, "utf8"));
-      ncGlyphs += Object.keys(glyphs).length;
-      collectColors(glyphs, ncColors);
-    }
-    const m = fontMetrics({ name: id, ...meta });
-    downloads.push({ id, name, license, files: [...new Set(list)].map((f) => [rel(f), fs.statSync(f).size]) });
-    index.push({
-      id,
-      name,
-      description: typeof meta.description === "string" ? meta.description : "",
-      keywords: Array.isArray(meta.keywords) ? meta.keywords : [],
-      license,
-      original: meta.original_font ?? "",
-      url: meta.original_font_url ?? "",
-      size: m.size,
-      minScale: m.min_scale,
-      maxScale: m.max_scale,
-      glyphs: ncGlyphs,
-      colors: ncColors.length,
-      direction: m.text_direction,
-      preview: false,
-      hasLicenseFile: false,
-      download: "nc-fonts",
-    });
-    process.stdout.write("↓");
-    continue;
-  }
   const fdir = path.join(out, id);
   fs.mkdirSync(fdir, { recursive: true });
   let glyphCount = 0;
@@ -206,34 +156,4 @@ for (const id of fs.readdirSync(src).sort()) {
   process.stdout.write(".");
 }
 fs.writeFileSync(path.join(out, "index.json"), JSON.stringify({ source: "https://github.com/inkstitch/embroidery-fonts", commit, fonts: index }, null, 0));
-// the download pack for the fonts that can't be bundled
-const dlDir = path.resolve(here, "../public/downloads");
-fs.mkdirSync(dlDir, { recursive: true });
-const licenses = [...new Set(downloads.map((d) => d.license))];
-const ncBytes = downloads.reduce((n, d) => n + d.files.reduce((m, f) => m + f[1], 0), 0);
-fs.writeFileSync(
-  path.join(dlDir, "nc-fonts.json"),
-  JSON.stringify(
-    {
-      id: "nc-fonts",
-      kind: "fonts",
-      title: "Non-commercial embroidery fonts",
-      summary: `${downloads.length} more fonts from the Ink/Stitch community collection (${downloads.map((d) => d.name).join(", ")}). Their authors allow only non-commercial use, so Yes doesn't include them.`,
-      license: {
-        name: licenses.join(" / "),
-        url: LICENSE_URLS[licenses[0]] ?? "https://github.com/inkstitch/embroidery-fonts",
-        terms:
-          "Free for personal and other non-commercial use. Give the font's author credit and share changes to the font under the same licence. Designs stitched with these fonts may not be sold or used commercially.",
-      },
-      source: { label: "inkstitch/embroidery-fonts", url: `https://github.com/inkstitch/embroidery-fonts/tree/${commit}/src` },
-      base: `https://raw.githubusercontent.com/inkstitch/embroidery-fonts/${commit}/src/`,
-      version: commit,
-      bytes: ncBytes,
-      items: downloads,
-    },
-    null,
-    1,
-  ) + "\n",
-);
-console.log(`\n${downloads.length} fonts listed for download (${(ncBytes / 1e6).toFixed(1)} MB) → public/downloads/nc-fonts.json`);
 console.log(`\n${index.length} fonts · glyph SVG ${(rawBytes / 1e6).toFixed(1)} MB → ${(outBytes / 1e6).toFixed(1)} MB`);

@@ -209,59 +209,193 @@
   border: 0;
 }
 
-/* At phone widths the stats need their own row, the fit controls wrap, and a
- * thread row gives its actions a second row so the editable fields keep a
- * usable width instead of forcing a horizontal scrollbar. */
+/* A phone's thread sheet: the stats read as tiles, every control is a thumb
+ * target, the fit controls stack in two columns, and a thread row puts its
+ * buttons on their own line. The list keeps a short scroll so the chart is
+ * never far below it, the chart's swatches grow to finger size, and Done
+ * takes the full width of the footer under the other actions. */
 @media (max-width: 700px) {
   .tm-top {
     flex-wrap: wrap;
-    align-items: flex-start;
+    align-items: stretch;
+    gap: var(--sp-1-5);
   }
   .tm-stats {
     flex: 1 1 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-1);
+  }
+  .tm-stats span {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--sp-1);
+    padding: var(--sp-1-5) var(--sp-2);
+    border-radius: var(--r-md);
+    white-space: normal;
   }
   .tm-top-btn {
     display: inline-flex;
+    flex: 1 1 0;
     align-items: center;
+    justify-content: center;
     gap: var(--sp-1);
-    flex: 1 1 auto;
-    white-space: nowrap;
+    min-width: 0;
+    min-height: 44px;
+    height: auto;
+    padding: var(--sp-1) var(--sp-2);
+    font-size: var(--fs-sm);
+    line-height: 1.25;
+    text-align: center;
+    white-space: normal;
   }
   .tm-fitbar {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: var(--sp-1-5);
+    padding: var(--sp-2);
   }
   .tm-fit-label {
-    flex: none;
+    grid-column: 1 / -1;
     white-space: nowrap;
   }
-  .tm-fitbar > .select {
-    flex: 1 1 140px;
+  .tm-fitbar > .select,
+  .tm-fitbar > .tm-target {
+    grid-column: 1 / -1;
+    width: 100%;
     min-width: 0;
     max-width: none;
+    height: 44px;
   }
-  .tm-fitbar .spacer {
+  .tm-target > button,
+  .tm-target select {
+    height: 44px;
+  }
+  .tm-match-btn {
+    display: flex;
+    grid-column: 1 / -1;
+  }
+  .tm-match-btn > .btn {
+    flex: 1 1 auto;
+    justify-content: center;
+    min-height: 44px;
+  }
+  .tm-fitbar > .tm-fit-all,
+  .tm-fitbar > .tm-fit-selected {
+    min-height: 44px;
+  }
+  .tm-fitbar > .spacer {
     display: none;
   }
   .tm-fitbar > .tm-quality {
-    flex: 1 1 100%;
+    grid-column: 1 / -1;
   }
   .tm-revert {
-    margin-left: auto;
+    grid-column: 1 / -1;
+    justify-content: center;
+    margin-left: 0;
+    min-height: 44px;
   }
   .tm-revert:disabled {
     display: none;
   }
   .tm-list {
+    max-height: 50dvh;
     overflow-x: hidden;
   }
   .tm-row {
     grid-template-columns: 40px minmax(0, 1fr);
+    gap: var(--sp-1-5);
+    padding: var(--sp-1-5);
   }
+  /* one line of thumb targets; a narrow phone swipes the strip a little */
   .tm-actions {
     grid-column: 1 / -1;
-    justify-content: flex-end;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tm-actions::-webkit-scrollbar {
+    display: none;
+  }
+  .tm-actions .icon-btn {
+    flex: none;
+    width: 40px;
+    height: 40px;
+  }
+  .tm-actions .tm-merge {
+    flex: none;
+    width: 96px;
+    min-width: 96px;
+    height: 40px;
   }
   .tm-head {
     gap: var(--sp-0-5);
+  }
+  .tm-head .input.tm-weight,
+  .tm-head .input.tm-min,
+  .tm-meta .input {
+    height: 34px;
+  }
+  .tm-hex {
+    width: 84px;
+  }
+  .tm-side {
+    height: 40px;
+  }
+  .tm-side button {
+    height: 40px;
+  }
+  .tm-chart-head {
+    flex-wrap: wrap;
+    min-height: 0;
+  }
+  .tm-chart .chart-grid {
+    grid-template-columns: repeat(auto-fill, minmax(32px, 1fr));
+    gap: 3px;
+  }
+  .tm-chart .chart-near-item {
+    min-width: 40px;
+    min-height: 40px;
+  }
+  .tm-chart .hint {
+    font-size: var(--fs-xs);
+  }
+  /* the footer: the merge row, the two tidy-up actions, then Done full width */
+  .tm-foot {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--sp-2);
+  }
+  .tm-foot .spacer {
+    display: none;
+  }
+  .tm-foot .tm-similar {
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+    gap: var(--sp-1-5);
+  }
+  .tm-foot .btn,
+  .tm-foot .num,
+  .tm-foot > .tm-tidy {
+    min-height: 40px;
+  }
+  .tm-foot > .tm-tidy {
+    justify-self: start;
+  }
+  .tm-foot > .icon-btn {
+    width: 40px;
+    height: 40px;
+  }
+  .tm-foot > .tm-done {
+    grid-column: 1 / -1;
+    justify-content: center;
+    height: 46px;
+    font-size: var(--fs-md);
   }
 }
