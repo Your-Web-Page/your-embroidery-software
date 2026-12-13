@@ -643,6 +643,20 @@ export function loadFont(key: string): Promise<LoadedFont> {
   return p;
 }
 
+/**
+ * The app's own copy of a Google font, by its file name ("MarckScript-Regular.ttf"):
+ * a lettering saved with an imported Google font finds it again in the folder.
+ */
+let googleFilesP: Promise<{ id: string; file: string }[]> | null = null;
+async function bundledGoogleFile(name: string): Promise<string | null> {
+  googleFilesP ??= fetch(`${GOOGLE_FONTS}/files.json`)
+    .then((r) => (r.ok ? (r.json() as Promise<{ fonts?: { id: string; file: string }[] }>) : { fonts: [] }))
+    .then((j) => j.fonts ?? [])
+    .catch(() => []);
+  const hit = (await googleFilesP).find((f) => (f.file.split("/").pop() ?? f.file) === name);
+  return hit ? `${GOOGLE_FONTS}/${hit.file}` : null;
+}
+
 async function loadOutline(key: string): Promise<OutlineFont> {
   // letterings saved before the folders moved under /fonts
   for (const [from, to] of [
@@ -655,8 +669,13 @@ async function loadOutline(key: string): Promise<OutlineFont> {
   if (key.startsWith("ttf:")) buf = await (await fetch(key.slice(4))).arrayBuffer();
   else if (key.startsWith("file:")) {
     const hit = (await idbAll()).find((f) => f.name === key.slice(5));
-    if (!hit) throw new Error(`Font ${key.slice(5)} is not installed`);
-    buf = hit.bytes;
+    if (hit) buf = hit.bytes;
+    else {
+      // imported before this computer had the family in the app's folder
+      const url = await bundledGoogleFile(key.slice(5));
+      if (!url) throw new Error(`Font ${key.slice(5)} is not installed`);
+      buf = await (await fetch(url)).arrayBuffer();
+    }
   } else if (key.startsWith("local:")) {
     if (!localFonts) await systemFonts();
     const f = localFonts?.find((x) => x.postscriptName === key.slice(6));
