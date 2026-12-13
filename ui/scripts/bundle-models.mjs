@@ -73,19 +73,25 @@ function copy(from, to) {
 }
 
 console.log("Bundling digitizer models →", pub);
-for (const m of MODELS) {
-  const dir = path.join(pub, m.dir);
-  fs.mkdirSync(dir, { recursive: true });
-  for (const f of m.files) {
-    const dest = f.cache ? path.join(cache, f.name) : path.join(dir, f.name);
-    fs.mkdirSync(path.dirname(dest), { recursive: true });
-    await download(f.url, dest, f.size);
+// The Android APK is built without the model files (CI sets this): aapt2 copies
+// them again for every CPU type, and Gradle parses them a second time, which
+// needs more memory than the runner has.
+const skipModels = process.env.YES_SKIP_MODELS === "1";
+if (skipModels) console.log("YES_SKIP_MODELS=1: the model files are left out of this build.");
+if (!skipModels)
+  for (const m of MODELS) {
+    const dir = path.join(pub, m.dir);
+    fs.mkdirSync(dir, { recursive: true });
+    for (const f of m.files) {
+      const dest = f.cache ? path.join(cache, f.name) : path.join(dir, f.name);
+      fs.mkdirSync(path.dirname(dest), { recursive: true });
+      await download(f.url, dest, f.size);
+    }
   }
-}
 // DexiNed: OpenCV-only quantization layout → standard int8 per channel
 const dexOut = path.join(pub, "models/dexined/dexined.onnx");
 const dexIn = path.join(cache, "dexined-opencv.onnx");
-if (!fs.existsSync(dexOut) || fs.statSync(dexOut).mtimeMs < fs.statSync(dexIn).mtimeMs) {
+if (!skipModels && (!fs.existsSync(dexOut) || fs.statSync(dexOut).mtimeMs < fs.statSync(dexIn).mtimeMs)) {
   process.stdout.write("  ⚙ re-quantizing DexiNed … ");
   console.log(`${fixQuantizedModel(dexIn, dexOut)} tensors, ${(fs.statSync(dexOut).size / 1e6).toFixed(1)} MB`);
 }

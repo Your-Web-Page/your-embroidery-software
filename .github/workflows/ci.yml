@@ -209,6 +209,16 @@ jobs:
     needs: [changelog]
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    # The runner stops itself ("The runner has received a shutdown signal")
+    # when too many heavy processes run at once: rustc, Gradle and the Kotlin
+    # compiler each ask for 2+ GB, and the runner has 16 GB. Two jobs at a time
+    # is slower but fits.
+    env:
+      CARGO_BUILD_JOBS: "2"
+      CARGO_INCREMENTAL: "0"
+      CARGO_NET_GIT_FETCH_WITH_CLI: "true"
+      CMAKE_BUILD_PARALLEL_LEVEL: "2"
+      GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx3g -Dorg.gradle.workers.max=2 -Dorg.gradle.daemon=false"
     steps:
       - uses: actions/checkout@v4
 
@@ -286,6 +296,12 @@ jobs:
           npm --prefix ui ci
 
       - name: Generate the Android project
+        # The model files are big (about 95 MB of ONNX). aapt2 copies them again
+        # for every CPU type, and Gradle parses them a second time, which needs
+        # memory the runner does not have. The APK is built without them; the
+        # app downloads a model the first time it is used.
+        env:
+          YES_SKIP_MODELS: "1"
         run: |
           npm run wasm
           npx tauri android init --ci
