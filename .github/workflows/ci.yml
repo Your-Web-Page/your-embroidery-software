@@ -145,9 +145,15 @@ jobs:
           rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown
           rustup default stable
 
-      # no cache for src-tauri/target: a cached libyes_desktop_lib.rlib came back
-      # corrupt (error[E0786]), and the library is small enough to build each run
+      # no cache for target/: the app itself is built from scratch each run. A
+      # cached libyes_desktop_lib.rlib came back corrupt (error[E0786]), and
+      # deleting that one file was not enough. The downloaded crates stay cached
+      # in ~/.cargo (registry and git dependencies).
+      # The prefix key also leaves the caches from before this change unused.
       - uses: Swatinem/rust-cache@v2
+        with:
+          prefix-key: v1-rust
+          cache-targets: false
 
       # the version must match wasm-bindgen in Cargo.lock
       - name: wasm-bindgen-cli
@@ -160,12 +166,9 @@ jobs:
           npm ci
           npm --prefix ui ci
 
-      # A moved or half-written rlib gives "found invalid metadata files for
-      # crate yes_desktop_lib" and stops the build; the library is built again.
       - name: Build the app
         shell: bash
         run: |
-          find src-tauri/target -name 'libyes_desktop_lib.rlib' -delete 2>/dev/null || true
           npm run wasm
           npx tauri build --no-bundle
 
@@ -265,11 +268,12 @@ jobs:
             --target x86_64-linux-android
           rustup default stable
 
-      # no cache for src-tauri/target: a cached libyes_desktop_lib.rlib came back
-      # corrupt (error[E0786]), and the library is small enough to build each run
+      # no cache for target/: the app itself is built from scratch each run
+      # (see the Windows job). The downloaded crates stay cached.
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: . -> target
+          prefix-key: v1-rust
+          cache-targets: false
 
       - name: wasm-bindgen-cli
         uses: taiki-e/install-action@v2
