@@ -14,6 +14,7 @@ import { followPins } from "./lib/pins";
 import { repairLayers } from "./lib/fillLayers";
 import { HISTORY_LIMIT } from "./lib/history";
 import { loadJson, safeRemoveItem, safeSetItem } from "./lib/storage";
+import { accountScope, adoptLegacyKeys } from "./lib/accountScope";
 import * as cloudSync from "./lib/cloudSync";
 import { checkDoc, DOC_VERSION } from "./lib/docCheck";
 import { INKSTITCH_DEFAULTS } from "./lib/machines";
@@ -342,10 +343,16 @@ const RECENT_KEY = "yes.recentDesigns";
 // browser do not open each other's tabs. Set before loadAutosave/flushAutosave.
 let autosaveOwner = "";
 export function setAutosaveOwner(id: string | null): void {
-  const clean = id ? id.replace(/[^a-zA-Z0-9_-]/g, "_") : "";
+  const clean = id ? accountScope(id) : "";
   autosaveOwner = clean ? `.${clean}` : "";
+  if (id && clean) adoptLegacyOwnerKeys(id, clean);
   // the start screen's recents belong to the account too
   useStore.setState({ recent: loadRecent() });
+}
+
+/** Take over what an older version saved for this account (lib/accountScope: adoptLegacyKeys). */
+function adoptLegacyOwnerKeys(key: string, scope: string): void {
+  adoptLegacyKeys(localStorage, [DOC_KEY, DIRTY_KEY, EDITED_KEY, RECENT_KEY], key, scope);
 }
 const docKey = () => `${DOC_KEY}${autosaveOwner}`;
 const dirtyKey = () => `${DIRTY_KEY}${autosaveOwner}`;
@@ -1020,7 +1027,21 @@ export function flushAutosave(): boolean {
     autosaveTrimmed = false;
     return true;
   }
-  // quota: keep the designs, drop the reference pictures from the autosave
+  // Quota: the start screen's snapshots give way to the design being edited.
+  // They are snapshots of files, so nothing is lost that a file does not hold.
+  if (localStorage.getItem(recentKey()) != null) {
+    safeRemoveItem(recentKey());
+    useStore.setState({ recent: [] });
+    if (safeSetItem(docKey(), JSON.stringify({ active: s.activeTab, tabs }))) {
+      safeSetItem(editedKey(), String(Date.now()));
+      if (!autosaveTrimmed) {
+        autosaveTrimmed = true;
+        s.toast("Recent designs were cleared to make room for the recovery copy. Their files are still where you saved them.", "info");
+      }
+      return true;
+    }
+  }
+  // keep the designs, drop the reference pictures from the autosave
   const dropped = tabs.reduce((n, t) => n + (t.doc.references?.length ?? 0), 0);
   const lean = tabs.map((t) => ({ ...t, doc: { ...t.doc, references: undefined } }));
   if (safeSetItem(docKey(), JSON.stringify({ active: s.activeTab, tabs: lean }))) {

@@ -2,6 +2,7 @@
 // rest of its browser storage — are kept in the container's folder too: they
 // survive an update or a rebuild, and every browser opening the same container
 // starts from them (main.tsx reads them before the editor loads).
+import { accountScope } from "./accountScope";
 import { CLOUD_AUTH_KEY, CLOUD_SERVER_KEY, storedCloudAccountKey } from "./cloudAuth";
 import { readStoredSettings, serverAvailable, writeStoredSettings } from "./serverFiles";
 
@@ -16,18 +17,53 @@ const PRIVATE = new Set([CLOUD_AUTH_KEY, CLOUD_SERVER_KEY, "yes.settingsOwner"])
 const AUTOSAVE = "yes.autosave";
 const isAutosave = (key: string) => key === AUTOSAVE || key.startsWith(`${AUTOSAVE}.`);
 const OWNER_KEY = "yes.settingsOwner";
+// The start screen's recent designs are per device and per account (their own
+// keys in store.ts): they are not a setting and do not travel in the settings
+// file, which keeps that file small.
+const RECENT_KEY = "yes.recentDesigns";
+const isRecent = (key: string) => key === RECENT_KEY || key.startsWith(`${RECENT_KEY}.`);
+// This browser's copy of another account's settings while a different account
+// is signed in: nothing is deleted when accounts change over.
+const STASH = "yes.settings.";
+const stashKey = (owner: string) => STASH + accountScope(owner);
 
-/** Drop this browser's editor settings when a different account signs in; its own file follows. */
-function clearForeignSettings(owner: string | null): void {
-  const held = localStorage.getItem(OWNER_KEY);
-  if (!held || !owner || held === owner) return;
-  const drop: string[] = [];
-  for (let i = 0; i < localStorage.length; i++) {
-    const key = localStorage.key(i);
-    if (!key?.startsWith(PREFIX) || PRIVATE.has(key) || isAutosave(key)) continue;
-    drop.push(key);
+function stash(owner: string, settings: Record<string, string>): void {
+  try {
+    localStorage.setItem(stashKey(owner), JSON.stringify(settings));
+  } catch {
+    // a full storage: the account's file in the folder keeps them
   }
-  for (const key of drop) localStorage.removeItem(key);
+}
+
+function stashed(owner: string): Record<string, string> | null {
+  try {
+    const raw = localStorage.getItem(stashKey(owner));
+    const v = raw ? (JSON.parse(raw) as unknown) : null;
+    return v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, string>) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * One account's settings in this browser. The account that was signed in
+ * before keeps its own copy (put aside here), and the one signing in gets its
+ * copy back: switching accounts loses nothing and shows nothing of the other's.
+ */
+function swapSettings(owner: string | null): void {
+  // Signed out: the sign-in screen keeps the look the editor had.
+  if (!owner) return;
+  const held = localStorage.getItem(OWNER_KEY);
+  const now = snapshot();
+  if (held && held !== owner) stash(held, now);
+  for (const key of Object.keys(now)) localStorage.removeItem(key);
+  for (const [key, value] of Object.entries(stashed(owner) ?? {})) {
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      // a full or blocked storage: the folder's file follows below
+    }
+  }
 }
 
 let timer: ReturnType<typeof setTimeout> | undefined;
@@ -37,7 +73,7 @@ function snapshot(): Record<string, string> {
   const out: Record<string, string> = {};
   for (let i = 0; i < localStorage.length; i++) {
     const key = localStorage.key(i);
-    if (!key?.startsWith(PREFIX) || PRIVATE.has(key) || isAutosave(key)) continue;
+    if (!key?.startsWith(PREFIX) || PRIVATE.has(key) || isAutosave(key) || isRecent(key) || key.startsWith(STASH)) continue;
     const value = localStorage.getItem(key);
     if (value != null) out[key] = value;
   }
@@ -51,7 +87,8 @@ function snapshot(): Record<string, string> {
  */
 export async function hydrateSettings(): Promise<void> {
   const owner = storedCloudAccountKey();
-  clearForeignSettings(owner);
+  // this account's own settings first, then the folder's copy over them
+  swapSettings(owner);
   if (!owner) return;
   if (!(await serverAvailable())) return;
   let saved: Record<string, string> | null = null;
@@ -65,6 +102,7 @@ export async function hydrateSettings(): Promise<void> {
     // for that account; never copy the previous account's local settings up.
     if (localStorage.getItem(OWNER_KEY) === owner) await push();
     localStorage.setItem(OWNER_KEY, owner);
+    stash(owner, snapshot());
     return;
   }
   for (const [key, value] of Object.entries(saved)) {
@@ -76,6 +114,7 @@ export async function hydrateSettings(): Promise<void> {
     }
   }
   localStorage.setItem(OWNER_KEY, owner);
+  stash(owner, snapshot());
 }
 
 /**
@@ -83,7 +122,7 @@ export async function hydrateSettings(): Promise<void> {
  * for a burst of changes. Only the editor's own keys are sent.
  */
 export function mirrorSetting(key: string): void {
-  if (!key.startsWith(PREFIX) || PRIVATE.has(key) || isAutosave(key)) return;
+  if (!key.startsWith(PREFIX) || PRIVATE.has(key) || isAutosave(key) || isRecent(key) || key.startsWith(STASH)) return;
   clearTimeout(timer);
   timer = setTimeout(() => void push(), 500);
 }
@@ -92,8 +131,10 @@ async function push(): Promise<void> {
   const owner = storedCloudAccountKey();
   if (!owner || !(await serverAvailable())) return;
   try {
-    await writeStoredSettings(snapshot());
+    const settings = snapshot();
+    await writeStoredSettings(settings);
     localStorage.setItem(OWNER_KEY, owner);
+    stash(owner, settings);
   } catch {
     // the browser kept the setting anyway; the next change sends them all again
   }
