@@ -1,4 +1,4 @@
-import { ALargeSmall, AlignCenter, AlignJustify, AlignLeft, AlignRight, Check, Search, Type, Unlink } from "lucide-react";
+import { ALargeSmall, AlignCenter, AlignJustify, AlignLeft, AlignRight, Check, Search, Type, Unlink, X } from "lucide-react";
 import { LetterSpacing, TextArc } from "../icons/stitch";
 import { useEffect, useMemo, useRef, useState } from "react";
 import opentype from "opentype.js";
@@ -609,7 +609,7 @@ function OutlinePreview({ entry, text }: { entry: FontEntry; text: string }) {
       cancel = true;
     };
   }, [seen, entry.key, text]);
-  return <canvas ref={ref} style={{ width: 220, height: 46 }} />;
+  return <canvas ref={ref} />;
 }
 
 export function FontPickerDialog({ onClose }: { onClose: () => void }) {
@@ -703,6 +703,7 @@ export function FontPickerDialog({ onClose }: { onClose: () => void }) {
       live
       wide
       title="Fonts"
+      className="font-picker"
       onClose={onClose}
       footer={
         <>
@@ -712,22 +713,35 @@ export function FontPickerDialog({ onClose }: { onClose: () => void }) {
         </>
       }
     >
-      <div className="font-tabs">
-        <div className="seg">
-          {sets === null && <button className="on">Loading fonts…</button>}
-          {sets?.map(({ set, fonts }) => (
-            <button key={set.id} className={active?.set.id === set.id ? "on" : ""} onClick={() => setTab(set.id)} title={`The fonts in ${set.base}`}>
-              {set.name}
-              {fonts.length ? ` (${fonts.length})` : ""}
-            </button>
-          ))}
+      <div className="font-picker-controls">
+        <div className="font-tabs">
+          <div className="seg">
+            {sets === null && <button className="on">Loading fonts…</button>}
+            {sets?.map(({ set, fonts }) => (
+              <button key={set.id} className={active?.set.id === set.id ? "on" : ""} onClick={() => setTab(set.id)} title={`The fonts in ${set.base}`}>
+                {set.name}
+                {fonts.length ? ` (${fonts.length})` : ""}
+              </button>
+            ))}
+          </div>
+          <div className="ctx-field font-search">
+            <Search size={13} />
+            <input
+              value={query}
+              aria-label="Search fonts"
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search fonts"
+              style={{ width: "100%", textAlign: "left" }}
+            />
+            {query && (
+              <button type="button" className="font-search-clear" aria-label="Clear the font search" title="Clear the search" onClick={() => setQuery("")}>
+                <X size={13} />
+              </button>
+            )}
+          </div>
         </div>
-        <label className="ctx-field" style={{ flex: 1 }}>
-          <Search size={13} />
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search fonts" style={{ width: "100%", textAlign: "left" }} />
-        </label>
       </div>
-      <p className="hint" style={{ padding: "6px 2px" }}>
+      <p className="hint font-intro" style={{ padding: "6px 2px" }}>
         {embroidery
           ? "Hand-digitized embroidery fonts with built-in satin columns and underlay — cleanest stitch quality within their designed size range. Each font carries its own licence (Help ▸ Licences)."
           : active?.set.kind === "google"

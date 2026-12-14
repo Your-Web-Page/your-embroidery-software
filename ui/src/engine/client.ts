@@ -37,7 +37,7 @@ const withCuts =
 /** The document as the engine reads it: reference pictures stay in the UI. */
 const engineJson = (doc: StitchDocument) => JSON.stringify(doc.references ? { ...doc, references: undefined } : doc);
 
-/** Every export carries the design's DST trim profile, including batch exports. */
+/** Every DST export carries the design's trim profile, including large-design pieces. */
 const withDstProfile = (doc: StitchDocument, opts: ExportOptions): ExportOptions => ({ ...opts, ...dstExportOptions(doc.machine) });
 
 /** A region of the Shape Builder: its rings and the objects covering it. */

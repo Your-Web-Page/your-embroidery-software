@@ -71,6 +71,10 @@ CREATE TABLE IF NOT EXISTS account_settings (
   json TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS meta (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
 `;
 
 export function openDatabase(path) {
@@ -98,6 +102,9 @@ function queries(db) {
     updateUser: db.prepare("UPDATE users SET email = ?, name = ?, role = ?, salt = ?, hash = ?, updated_at = ? WHERE id = ?"),
     deleteUser: db.prepare("DELETE FROM users WHERE id = ?"),
     deleteSessionsOf: db.prepare("DELETE FROM sessions WHERE user_id = ?"),
+    clearSessions: db.prepare("DELETE FROM sessions"),
+    meta: db.prepare("SELECT value FROM meta WHERE key = ?"),
+    setMeta: db.prepare("INSERT INTO meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value"),
     listUsers: db.prepare("SELECT * FROM users ORDER BY created_at, id"),
     insertSession: db.prepare("INSERT INTO sessions (token_hash, user_id, created_at) VALUES (?, ?, ?)"),
     sessionUser: db.prepare("SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?"),
@@ -148,6 +155,11 @@ function queries(db) {
       add: (tokenHash, userId) => q.insertSession.run(tokenHash, Number(userId), new Date().toISOString()),
       user: (tokenHash) => q.sessionUser.get(tokenHash) ?? null,
       remove: (tokenHash) => q.deleteSession.run(tokenHash),
+      clear: () => q.clearSessions.run(),
+    },
+    meta: {
+      get: (key) => q.meta.get(String(key))?.value ?? null,
+      set: (key, value) => q.setMeta.run(String(key), String(value)),
     },
     projects: {
       get: (id) => q.project.get(String(id)) ?? null,

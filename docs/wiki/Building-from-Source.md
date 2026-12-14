@@ -21,6 +21,7 @@ Yes is a Rust stitch engine compiled to WebAssembly, a React + TypeScript editor
 ## Build and run
 
 ```bash
+cp .env.example .env                     # set AUTH_KEY
 npm install && npm --prefix ui install   # JavaScript dependencies
 npm run wasm                             # Rust engine → ui/src/wasm/pkg
 npm run dev                              # editor in the browser: http://localhost:1420
@@ -33,24 +34,22 @@ npm run desktop:build                    # release build and installers
 - the app itself, `yes`
 - the installers, under `bundle/`. On Linux these are `deb/`, `rpm/` and `appimage/`. To build the AppImage, Tauri downloads `linuxdeploy` the first time.
 
-A desktop or Android build leaves the two big font libraries out of the app: `ui/public/fonts/windows` (about 665 MB) and `ui/public/fonts/google` (about 1.4 GB). The build command in `src-tauri/tauri.conf.json` removes both folders from `ui/dist` after the editor is built (`scripts/strip-fonts.mjs`), because the Tauri app puts every file of `ui/dist` inside the executable, and 2 GB of fonts stops the compiler with `memory allocation of 8973620827 bytes failed`. `sets.json` still names both folders: the app loads them from its server (the one it signs in to, `https://embroidery.yourwebpage.ca` by default), so the Fonts dialog shows Windows and Google. The shell's `get_url` command (`src-tauri/src/lib.rs`) fetches those files, so the webview's cross-origin rules do not apply; the server also sends `Access-Control-Allow-Origin: *` for `/fonts/`, for a page that reads them from another address. The browser build (`npm run build:web`) and `npm run dev` keep every font in the folder. To build for this PC only, keep them: `YES_BUNDLE_FONTS=1 npm run desktop:build`.
+A desktop or Android build leaves the two big font libraries out of the app: `ui/public/fonts/windows` (about 665 MB) and `ui/public/fonts/google` (about 1.4 GB). The build command in `src-tauri/tauri.conf.json` removes both folders from `ui/dist` after the editor is built (`scripts/strip-fonts.mjs`), because the Tauri app puts every file of `ui/dist` inside the executable, and 2 GB of fonts stops the compiler with `memory allocation of 8973620827 bytes failed`. `sets.json` still names both folders: the app loads them from its server (the one it unlocks against, `https://embroidery.yourwebpage.ca` by default), so the Fonts dialog shows Windows and Google. The shell's `get_url` command (`src-tauri/src/lib.rs`) fetches those files, so the webview's cross-origin rules do not apply; the server also sends `Access-Control-Allow-Origin: *` for `/fonts/`, for a page that reads them from another address. The browser build (`npm run build:web`) and `npm run dev` keep every font in the folder. To build for this PC only, keep them: `YES_BUNDLE_FONTS=1 npm run desktop:build`.
 
-`npm run build:web` builds the browser version into `ui/dist`, ready to serve through the Yes server (`server/main.mjs`), which also provides the accounts and saved designs under `/payload`. A plain static host has no sign-in server and cannot open the editor.
+`npm run build:web` builds the browser version into `ui/dist`, ready to serve through the Yes server (`server/main.mjs`), which also provides the auth key and saved designs under `/cloud`. A plain static host has no server to unlock it and cannot open the editor.
 
 > **npm and install scripts:** recent npm versions block install scripts unless you allow them. Yes builds fine without them. npm will mention esbuild, protobufjs and tesseract.js, but their scripts are optional.
 
 ## Yes Cloud
 
-Yes Cloud is the server the app signs in to, and it is part of `server/main.mjs`: no other application, no separate build. `server/cloud.mjs` holds its API (accounts, sessions, saved designs, releases and the admin panel), `server/store.mjs` its SQLite tables, and it answers under `/payload`. In development start it beside Vite, which proxies `/payload` there:
+Yes Cloud is the server the app unlocks against, and it is part of `server/main.mjs`: no other application, no separate build. `server/cloud.mjs` holds its API (auth key, sessions, saved designs, releases and the admin panel), `server/store.mjs` its SQLite tables, and it answers under `/cloud`. In development start it beside Vite, which proxies `/cloud` there:
 
 ```bash
 PORT=8787 npm run cms:dev                   # the server on http://127.0.0.1:8787
-YES_API=http://127.0.0.1:8787 npm run dev    # editor on http://localhost:1420, proxies /api and /payload
+YES_API=http://127.0.0.1:8787 npm run dev    # editor on http://localhost:1420, proxies /api and /cloud
 ```
 
-With no `DATA_DIR` it keeps its database in `./data/db/yes.db`, so a local run starts empty and keeps its accounts. The editor opens on a sign-in screen; create the first account there (it becomes the administrator) and use it on later launches. `/payload/admin` is the panel.
-
-A database an earlier version kept in `cms/` (Payload's `payload.db`) is brought over with `node server/import-old.mjs path/to/payload.db`; its accounts need a new password (see [Yes Cloud](Yes-Cloud.md#moving-from-an-older-server)).
+With no `DATA_DIR` it keeps its database in `./data/db/yes.db`, so a local run starts empty and keeps its saved designs. The server reads `AUTH_KEY` from the root `.env`; type it once on the unlock screen. There is no account to create. `/cloud/admin` opens with the same key.
 
 ## What the CI builds
 
@@ -94,17 +93,17 @@ Set these under **Settings ▸ Secrets and variables ▸ Actions**:
 
 | Kind     | Name            | What it is                                                               |
 | -------- | --------------- | ------------------------------------------------------------------------ |
-| Variable | `SERVER_URL` (or `YES_SERVER_URL`) | the server's public address, such as `https://embroidery.yourwebpage.ca` |
+| Variable | `YES_SERVER_URL` | the server's public address, such as `https://embroidery.yourwebpage.ca` |
 
-The server reads the newest official GitHub Release of the repository in `RELEASE_REPO` (by default `Your-Web-Page/your-embroidery-software`) and stores its Windows and Android builds. The publish step only needs the server's address, asks for a sync, and then checks the public feed until both platforms offer the new version. It does not need an API key, so a key mismatch cannot leave every device without an update.
+The server reads the newest official GitHub Release of `Your-Web-Page/your-embroidery-software` and stores its Windows and Android builds. The publish step only needs the server's address, asks for a sync, and then checks the public feed until both platforms offer the new version. It needs no key of its own, so a missing or wrong key cannot leave every device without an update.
 
-The reverse proxy in front of the server (Cloudflare) refuses request bodies over 100 MB, and the current Windows and Android builds are larger, so the server downloads the file itself. `RELEASE_REPO` can point at a fork. An optional `API_KEY` (any long random string, `openssl rand -base64 32`) still lets an administrator import a build by hand; it may only publish, change and delete builds, and cannot sign in to the panel or read anyone's designs.
+The reverse proxy in front of the server (Cloudflare) refuses request bodies over 100 MB, and the current Windows and Android builds are larger, so the server downloads the file itself.
 
 ### Manual upload
 
-In the admin panel (`https://<your-server>/payload/admin`) ▸ **App releases**, choose the build; it is published on upload. The file's extension says the platform (`.exe` Windows, `.apk` Android) and its name gives the version when the field is empty. Uploading a version again replaces it; **Unpublish** keeps a build in the folder without offering it.
+In the admin panel (`https://<your-server>/cloud/admin`) ▸ **App releases**, choose the build; it is published on upload. The file's extension says the platform (`.exe` Windows, `.apk` Android) and its name gives the version when the field is empty. Uploading a version again replaces it; **Unpublish** keeps a build in the folder without offering it.
 
-A build can be uploaded through the panel only when it is smaller than the proxy's body limit (100 MB on Cloudflare's free plan). To import a larger build by hand, send its GitHub Release download link to `/payload/releases/import` with `{"url": "https://github.com/<owner>/<repo>/releases/download/<tag>/<file>", "platform": "windows", "version": "0.3.9"}` and an `Authorization: Bearer $API_KEY` header. The answer names a job; `GET /payload/releases/import/<job>` says when the build is stored. `POST /payload/releases/sync` does the same for the newest official release and needs no key.
+A build can be uploaded through the panel only when it is smaller than the proxy's body limit (100 MB on Cloudflare's free plan). To import a larger build by hand, an administrator signed in to the panel sends its GitHub Release download link to `/cloud/releases/import` with `{"url": "https://github.com/<owner>/<repo>/releases/download/<tag>/<file>", "platform": "windows", "version": "0.3.9"}`. The answer names a job; `GET /cloud/releases/import/<job>` says when the build is stored. `POST /cloud/releases/sync` does the same for the newest official release and needs no key.
 
 ### How the app updates itself
 
@@ -200,7 +199,7 @@ cp assets/logo/yes-icon.svg ui/public/favicon.svg
 npx tauri icon assets/logo/yes-icon-1024.png -o src-tauri/icons
 ```
 
-`ui/public/icon.svg` is the in-app mark (menu bar, sign-in screen). `ui/public/favicon.svg`, which `ui/index.html` loads as the browser tab's icon, is the same file: the browser tab, the app window, the Android launcher and the desktop all show the same E on the teal tile.
+`ui/public/icon.svg` is the in-app mark (menu bar, unlock screen). `ui/public/favicon.svg`, which `ui/index.html` loads as the browser tab's icon, is the same file: the browser tab, the app window, the Android launcher and the desktop all show the same E on the teal tile.
 
 ## The screenshots
 

@@ -1,10 +1,10 @@
-// Export: the design's machine, frame, origination, stops, repeats, format and
-// the pre-flight checks. DST is the default; PES, PEC, JEF, EXP, VP3, XXX,
-// U01, TBF and SEW are the other machine files the engine writes.
+// Export: the design's machine, frame, origination, stops, repeats and the
+// pre-flight checks. DST is the only machine file the editor writes; every
+// other supported format still opens and imports.
 
 import { AlertTriangle, CheckCircle2, XCircle } from "lucide-react";
 import { exportStitchFile } from "../lib/exportFiles";
-import { DEFAULT_EXPORT_FORMAT, EXPORT_FORMATS, exportFormatInfo, stitchFileName, type ExportFormat } from "../lib/exportPolicy";
+import { DEFAULT_EXPORT_FORMAT, exportFormatInfo, stitchFileName } from "../lib/exportPolicy";
 import { RepeatOptions, StopPositionChoice } from "./ExportExtras";
 import { SendToMachinePanel } from "./SendToMachinePanel";
 import { useEffect, useMemo, useState } from "react";
@@ -14,7 +14,7 @@ import { cleanFileName, exportChecks, pickFrame, type CheckLevel, type OvalReach
 import { fieldRadius, inHoop, ovalNorm } from "../lib/materials";
 import { useStore } from "../store";
 import { FLAG, type ExportOptions, type MachineColorInfo, type PlanData } from "../types";
-import { Btn, Dialog, fmtTime, Num, SelectBox, TextInput } from "./ui";
+import { Btn, Dialog, fmtTime, Num, TextInput } from "./ui";
 import { cutterOf } from "../lib/cuts";
 import { planBounds } from "../lib/planBounds";
 import { profileOfSetup, setupOfDesign } from "../lib/needleSetup";
@@ -43,11 +43,11 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
       return m;
     };
   }, [plan]);
-  // the design's machine and hoop: set in one place, Machine, hoop & needles
+  // the design's machine and hoop: set in one place, Machine settings
   const setup = setupOfDesign(doc.machine.profile);
   const machine = profileOfSetup(setup);
   const [name, setName] = useState(doc.name || "design");
-  const [format, setFormat] = useState<ExportFormat>(DEFAULT_EXPORT_FORMAT);
+  const format = DEFAULT_EXPORT_FORMAT;
   const [formatProblem, setFormatProblem] = useState<string | null>(null);
   // starts true with a live plan: the first writer check has not run yet
   const [formatChecking, setFormatChecking] = useState(() => !!stats?.stitches);
@@ -62,8 +62,8 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
   const hasStitches = !!stats?.stitches;
   const copies = (repeat.xRepeats ?? 1) * (repeat.yRepeats ?? 1);
   const opts = useMemo<ExportOptions>(() => ({ ...repeat }), [repeat]);
-  // A dry run through the real writer: a format that cannot hold the design
-  // says so here, before the save.
+  // A dry run through the real writer: if DST cannot hold the design, say so
+  // here, before the save.
   useEffect(() => {
     let live = true;
     setFormatProblem(null);
@@ -181,15 +181,15 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
       ? "The engine is planning the stitches…"
       : "Add stitched objects to the design before exporting"
     : formatChecking
-      ? "Checking that the chosen format can hold this design…"
+      ? "Checking that DST can hold this design…"
       : formatProblem
-        ? "The chosen format cannot hold this design — choose another format"
+        ? "The DST writer cannot hold this design — review the problem on the right"
         : errors
           ? "The machine will probably reject this file — review the problems on the right"
           : undefined;
   const doExport = () => {
     onClose();
-    void exportStitchFile(opts, fileName, format);
+    void exportStitchFile(opts, fileName);
   };
   const icon = (l: CheckLevel) => (l === "ok" ? <CheckCircle2 size={15} /> : l === "warn" ? <AlertTriangle size={15} /> : <XCircle size={15} />);
 
@@ -248,9 +248,9 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
                 onClose();
                 useStore.getState().setDialog("needles");
               }}
-              title="Choose the machine, its hoops and the colour in each needle"
+              title="Add or choose the machine, its hoops and the colour in each needle"
             >
-              Machine, hoop & needles…
+              Machine settings…
             </Btn>
           </section>
 
@@ -287,22 +287,12 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
 
           <section className="xp-sec">
             <h4>Format</h4>
-            <SelectBox
-              aria-label="Format"
-              value={format}
-              onChange={(e) => {
-                setFormatChecking(true);
-                setFormat(e.target.value as ExportFormat);
-              }}
-              title={`The machine file to write — ${fmt.hint}`}
-            >
-              {EXPORT_FORMATS.map((f) => (
-                <option key={f.id} value={f.id}>
-                  {f.label} — {f.name}
-                </option>
-              ))}
-            </SelectBox>
-            <p className="hint">{fmt.note}</p>
+            <p title={fmt.hint}>
+              <b>
+                {fmt.label} — {fmt.name}
+              </b>
+            </p>
+            <p className="hint">{fmt.note} This editor writes DST only; PES, JEF and the other supported formats still open and import.</p>
           </section>
 
           <section className="xp-sec">
@@ -360,14 +350,9 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
             <SendToMachinePanel
               name={saveName}
               opts={opts}
-              format={format}
               disabled={!!formatProblem || formatChecking}
               disabledReason={
-                formatChecking
-                  ? "Checking whether the chosen format can hold this design…"
-                  : formatProblem
-                    ? `${formatProblem} Choose another format before sending.`
-                    : undefined
+                formatChecking ? "Checking whether DST can hold this design…" : formatProblem ? `${formatProblem} Fix the problem before sending.` : undefined
               }
             />
           </section>
@@ -377,7 +362,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
   );
 }
 
-/** The colour sequence the chosen format stores, and what to load in the machine. */
+/** The colour sequence the DST file stores, and what to load in the machine. */
 function MachineColours({ colours, note }: { colours: MachineColorInfo[]; note: string }) {
   return (
     <div className="exp-colours">

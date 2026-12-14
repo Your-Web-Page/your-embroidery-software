@@ -136,7 +136,7 @@ The window, top to bottom: a menu bar with quick icons (save, undo, redo), a tit
   - automatic stitch type: running for hairlines, **medial-axis satin** (Zhang–Suen skeleton, longest path) for strokes, tatami at the PCA angle for areas
   - colour-grouped ordering
   - about 100 ms for a 640×480 image
-- [x] **Formats** (`crates/yes`, 31 tests, checked against Ink/Stitch's pystitch): DST, PES (v1 + PEC), PEC, JEF, EXP, VP3 and XXX read; DST (default), PES, PEC, JEF, EXP, VP3, XXX, U01, TBF and SEW write. The editor and CLI use the same write policy.
+- [x] **Formats** (`crates/yes`, 31 tests, checked against Ink/Stitch's pystitch): DST, PES (v1 + PEC), PEC, JEF, EXP, VP3 and XXX read; the editor and CLI write DST and `.yes` projects; every other format is import-only.
 
 ### Editor (`ui/`)
 
@@ -158,7 +158,7 @@ The window, top to bottom: a menu bar with quick icons (save, undo, redo), a tit
 - [x] Fabric calibration: a measured swatch (two fill discs, two satin bars) sets the pull compensation, column-end pull-in and fill expand new objects start from, per fabric on the device.
 - [x] Stitch-out player: a timeline of the colour blocks (trims, stops, thread changes), machine-time clock, playback speeds, follow the needle, block-by-block stepping; zoom, a colour-sequence strip, hover readout and gradient brackets; its own icons.
 - [x] Dialogs:
-  - Export: DST (default), PES, PEC, JEF, EXP, VP3, XXX, U01, TBF and SEW; statistics, hoop overflow warning
+  - Export: DST; every other supported format stays import-only; statistics, hoop overflow warning
   - Auto-digitize: presets, size with aspect lock and fit-to-hoop, editable colour list (coverage, hide/eyedropper, recolour, lock/merge, thread charts), fill method/density/angle/underlay, satin and running toggles, satin or running outline around fills, cleanup controls, and Original / Colours / Stitches (realistic) / Shapes previews with live stitch count and run time
   - Lettering
   - Thread colours: match to Madeira, Isacord, Brother, Janome, Robison-Anton, Gunold, Marathon or DMC
@@ -277,5 +277,5 @@ npm run dev                   # browser at http://localhost:1420
 npm run desktop:dev           # native window (Tauri)
 npm run desktop:build         # installers for the current OS
 cargo test --workspace --exclude yes
-cargo run -p yes-cli -- convert design.svg design.pes
+cargo run -p yes-cli -- convert design.svg design.dst
 ```

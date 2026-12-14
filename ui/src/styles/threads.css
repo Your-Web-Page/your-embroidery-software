@@ -457,11 +457,6 @@
   width: 46px;
 }
 
-.select.stitch-colors {
-  width: 128px;
-  height: 22px;
-  font-size: var(--fs-sm);
-}
 /* Two columns only when the thread list keeps room for its name and metadata;
    below this the chart moves under the list instead of squeezing the rows. */
 @media (max-width: 1199px) {
@@ -477,10 +472,4 @@
   .tm-match {
     display: none;
   }
-}
-.color-tools {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-0-5);
-  flex: none;
 }

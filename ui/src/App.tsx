@@ -4,7 +4,7 @@ import { DensityLegend } from "./components/DensityPanel";
 import { is2D, removeNodes, selectedGradient } from "./lib/gradient";
 import { TextEditorOverlay } from "./components/Lettering";
 import { StartScreen } from "./components/StartScreen";
-import { Mountain, PenTool, Scissors, Type, Upload } from "lucide-react";
+import { PenTool, Scissors, Type, Upload } from "lucide-react";
 import { Digitize } from "./icons/stitch";
 import { useEffect } from "react";
 import { Canvas } from "./canvas/Canvas";
@@ -23,7 +23,6 @@ import { MenuBar } from "./components/MenuBar";
 import { importFile, newDocument, nudge, openDocument, saveDocument, selectAll, cloneSelection } from "./lib/actions";
 import { DesignTabs } from "./components/DesignTabs";
 import { fit, KEY_ZOOM, zoomBy } from "./lib/zoom";
-import { loadSample } from "./sample";
 import { useStore } from "./store";
 import { nodeToolKey } from "./lib/nodeActions";
 import { referenceKey } from "./lib/references";
@@ -302,10 +301,6 @@ export function EmptyHint() {
         <button className="card" onClick={() => useStore.getState().setTool("text")}>
           <Type size={18} />
           <b>Lettering</b>Add text with stitched embroidery fonts or regular fonts, straight or curved.
-        </button>
-        <button className="card" onClick={loadSample}>
-          <Mountain size={18} />
-          <b>Sample</b>Open the mountain badge demo.
         </button>
       </div>
     </div>

@@ -566,18 +566,6 @@
   padding: var(--sp-2);
 }
 
-/* the chat fills the panel, so its log scrolls and its composer stays in reach;
-   the chevron still grows it like any other panel */
-.mpanel.chat:not(.tall) {
-  height: min(58dvh, var(--mpanel-max));
-}
-
-.mpanel-body.flush {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
 /* the desktop panels keep their own scrolling; the panel around them scrolls */
 .mpanel .panel-body,
 .mpanel .props,
@@ -672,31 +660,129 @@
   cursor: default;
 }
 
-/* the tools drawer: a side menu from the left edge, over the same dimmed app */
+/* the tools menu: a bottom sheet of thumb-sized tiles, over the same dimmed app */
 
 .msheet.mtools {
-  top: 0;
-  right: auto;
+  top: auto;
+  right: 0;
   bottom: 0;
-  width: min(300px, 86vw);
-  max-height: 100dvh;
-  padding-top: env(safe-area-inset-top);
-  border-top: 0;
-  border-right: 1px solid var(--border);
-  border-radius: 0;
-  animation: mtools-in var(--dur-slide) var(--ease);
-}
-
-@keyframes mtools-in {
-  from {
-    transform: translateX(-100%);
-  }
+  left: 0;
+  width: 100%;
+  max-height: min(78dvh, calc(100dvh - var(--mtop-h) - var(--sp-4)));
+  padding-top: 0;
+  border-top: 1px solid var(--border);
+  border-right: 0;
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  animation: msheet-up var(--dur-slide) var(--ease);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .msheet.mtools {
     animation: none;
   }
+}
+
+.mtools .msheet-scroll {
+  padding: var(--sp-2);
+}
+
+.mtool-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-2);
+}
+
+.mtool-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-0-5);
+  min-width: 0;
+  min-height: 92px;
+  padding: var(--sp-2-5);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--bg-3);
+  color: var(--text);
+  text-align: left;
+}
+
+.mtool-card:hover,
+.mtool-card:focus-visible {
+  border-color: var(--border-strong);
+  background: var(--bg-2);
+  outline: none;
+}
+
+.mtool-card:active {
+  background: var(--border);
+}
+
+.mtool-card.on {
+  border-color: var(--select);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.mtool-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 24px;
+}
+
+.mtool-card-ico {
+  display: grid;
+  place-items: center;
+  color: var(--text);
+}
+
+.mtool-card.on .mtool-card-ico {
+  color: var(--accent-text);
+}
+
+.mtool-card-arrow {
+  color: var(--muted);
+}
+
+.mtool-card-check {
+  display: grid;
+  place-items: center;
+}
+
+.mtool-card-label {
+  overflow: hidden;
+  max-width: 100%;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mtool-card-hint {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.mtool-card.on .mtool-card-hint {
+  color: inherit;
+  opacity: 0.8;
+}
+
+.mtools .msheet-foot {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.mtools .msheet-foot .mchip {
+  justify-content: center;
 }
 
 /* the drawer's actions, pinned under its list */
@@ -765,6 +851,99 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: var(--sp-1-5) var(--sp-2);
+}
+
+/* The command sheet's first level: ten signposts in a two-column grid, each with
+   the mark, the menu name, what it holds and how many commands are inside. */
+.cmdsheet .msheet-scroll {
+  padding: var(--sp-2-5);
+}
+
+.mmenu-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-2);
+}
+
+.mmenu-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-0-5);
+  min-width: 0;
+  min-height: 96px;
+  padding: var(--sp-2-5);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--bg-3);
+  color: var(--text);
+  text-align: left;
+}
+
+.mmenu-card:hover,
+.mmenu-card:focus-visible {
+  border-color: var(--border-strong);
+  background: var(--bg-2);
+  outline: none;
+}
+
+.mmenu-card:active {
+  background: var(--border);
+}
+
+.mmenu-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.mmenu-card-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-md);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-bold);
+}
+
+.mmenu-card-name {
+  overflow: hidden;
+  max-width: 100%;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mmenu-card-hint {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.mmenu-card-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-0-5);
+  color: var(--faint);
+}
+
+.mmenu-card .mstat {
+  color: var(--faint);
+}
+
+.mmenu-card-arrow {
+  color: var(--faint);
 }
 
 /* a list that scrolls says so at its ends (lib/useScrollHint marks them) */

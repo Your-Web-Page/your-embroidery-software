@@ -34,17 +34,17 @@ const doc = {
 };
 const release = toRelease(doc, "https://yes.example/");
 check(release?.version === "v0.4.0", "the uploaded version is kept as written");
-check(release?.url === "https://yes.example/payload/releases/file/Yes%200.4.0.apk", "the download URL is the file route, name encoded");
-check(feedUrl("https://yes.example/", "android").startsWith("https://yes.example/payload/releases?"), "the feed asks the releases collection");
+check(release?.url === "https://yes.example/cloud/releases/file/Yes%200.4.0.apk", "the download URL is the file route, name encoded");
+check(feedUrl("https://yes.example/", "android").startsWith("https://yes.example/cloud/releases?"), "the feed asks the releases collection");
 check(feedUrl("https://yes.example", "android").includes("where%5Bplatform%5D%5Bequals%5D=android"), "the feed asks for this platform");
 check(feedUrl("https://yes.example", "android").includes("where%5Bpublished%5D%5Bequals%5D=true"), "the feed asks only for published builds");
 check(
-  releaseFileUrl("https://yes.example", "Yes 0.4.0.apk") === "https://yes.example/payload/releases/file/Yes%200.4.0.apk",
+  releaseFileUrl("https://yes.example", "Yes 0.4.0.apk") === "https://yes.example/cloud/releases/file/Yes%200.4.0.apk",
   "a build's file URL is the collection's file route",
 );
 check(releaseFileName(release!) === "Yes 0.4.0.apk", "a downloaded build keeps the server's file name");
 check(
-  releaseFileName({ ...release!, url: "https://yes.example/payload/releases/file/" }) === "Yes-0.4.0-android.apk",
+  releaseFileName({ ...release!, url: "https://yes.example/cloud/releases/file/" }) === "Yes-0.4.0-android.apk",
   "a download address without a name uses the standard name",
 );
 check(!releaseFileName({ ...release!, url: "https://yes.example/a%2F..%2Frun.apk" }).includes("/"), "a downloaded file name cannot carry a path");
@@ -59,7 +59,7 @@ check(formatSize(12.5 * 1024 * 1024) === "12.5 MB", "sizes read in megabytes");
 check(formatSize(800 * 1024) === "800 KB", "small sizes read in kilobytes");
 check(formatSize(0) === "", "an unknown size says nothing");
 check(
-  latestUrl("https://yes.example/", "windows") === "https://yes.example/payload/releases/latest?platform=windows",
+  latestUrl("https://yes.example/", "windows") === "https://yes.example/cloud/releases/latest?platform=windows",
   "the newest build is asked for by platform",
 );
 check(standardName("0.4.0", "windows") === "Yes-0.4.0-windows-x64.exe", "the standard Windows build name");

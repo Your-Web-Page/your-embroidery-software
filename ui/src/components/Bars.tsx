@@ -26,7 +26,7 @@ import { Btn, Num, placeNear, Row, Seg, SelectBox, Toggle, trapTab, useDismiss }
 
 export { FABRICS } from "../lib/materials";
 
-/** The machine the design is set to: opens Machine, hoop & needles. */
+/** The machine the design is set to: opens Machine settings. */
 function MachineChip() {
   const setDialog = useStore((s) => s.setDialog);
   const profile = useStore((s) => s.doc.machine.profile);
@@ -35,8 +35,8 @@ function MachineChip() {
   return (
     <button
       className="machine-chip"
-      title={`Machine: ${setup.name} — choose your machine, its hoop and the colour in each needle`}
-      aria-label={`Machine: ${setup.name} — needles and hoop`}
+      title={`Machine: ${setup.name} — choose the machine, its hoops and needle colours`}
+      aria-label={`Machine settings: ${setup.name}`}
       onClick={() => setDialog("needles")}
     >
       <Spool size={14} />
@@ -126,7 +126,7 @@ export function TitleBar() {
             if (h) {
               commit((d) => ({ ...d, hoop: hoopCopy(h) }));
               // the next new design starts in this hoop too, as it does when
-              // the hoop is chosen in Machine, hoop & needles
+              // the hoop is chosen in Machine settings
               rememberHoop(h);
             }
           }}
@@ -143,7 +143,7 @@ export function TitleBar() {
             <option value="fit" disabled={!doc.objects.length}>
               Fit to the design
             </option>
-            <option value="needles">Machine, hoop & needles…</option>
+            <option value="needles">Machine settings…</option>
           </optgroup>
         </SelectBox>
       </label>
@@ -602,8 +602,8 @@ export function ToolRail() {
       </button>
       <button
         className="icon-btn"
-        aria-label="Machine and needles"
-        title="Machine, hoop & needles — your machine, its hoop and the thread in each needle"
+        aria-label="Machine settings"
+        title="Machine settings — your machine, its hoops and the thread in each needle"
         onClick={() => setDialog("needles")}
       >
         <Spool size={17} />

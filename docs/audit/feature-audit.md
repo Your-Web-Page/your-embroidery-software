@@ -7,7 +7,7 @@ This report records what I tested in the app, what passed, what failed, and what
 - The full automated suite passed: Rust tests, lint, typecheck, UI logic tests, wording, docs, releases and design checks.
 - Desktop: all 10 menus are present. I opened File, Edit, Object, Stitch and Help in the UI, listed every command from the menu model, and ran the Optimise button. I opened about 30 dialogs and ran the main flows: start screen, sample, command palette, hoop split, group export, export, print, cloud, preferences, themes, updates, docs and licences.
 - Mobile: the phone shell, the command sheet with 231 commands, the canvas menu, the view modes, the export dialog and all five task panels opened and worked.
-- I did not test hardware, an AI provider, native file pickers, destructive commands, video recording, print output or the camera. The sections below say why.
+- I did not test hardware, native file pickers, destructive commands, video recording, print output or the camera. The sections below say why.
 - One possible issue: after a live window resize from desktop width to phone width, the app kept the desktop layout until a reload. A reload showed the phone shell. This may be a test-tool artifact; see Findings.
 
 ## How I tested
@@ -77,7 +77,6 @@ This report records what I tested in the app, what passed, what failed, and what
 | Find and organise layers | Pass | Search, type filter and grouping controls are present. |
 | Issues panel | Pass | 6 issues were listed for the sample. |
 | Properties panel | Pass | Selection and Design tabs, hoop, fabric, thread and hidden stitching. |
-| AI assistant | Pass (panel) | Opened; the local agent works without a key. |
 | Vector, Stitch and Realistic views | Pass | All three switched the canvas. |
 | Finished piece | Not run | Toggle is present. |
 | Stitch-out player | Not run | Player controls are present; playback was not run. |
@@ -251,7 +250,6 @@ This report records what I tested in the app, what passed, what failed, and what
 | Divide for hoops | Pass | End-to-end test: 4 sections, 4 DST files, each starts on its start crosshair. |
 | Optimise stitch order | Pass | Ran; the sample was already optimal. |
 | What Optimise may change | Pass (menu) | Group colours, shortest way, centre out, outlines, 3D foam, end points, connections and locked objects. |
-| AI optimise | Pass (dialog) | Reports that no AI is set up, with the environment variables to set. |
 | Test swatches | Not run | Disabled without a selection. |
 | Calibrate a fabric | Pass (dialog) | Dialog opened. |
 | Basting | Pass (menu) | Three choices are present. |
@@ -306,7 +304,6 @@ This report records what I tested in the app, what passed, what failed, and what
 | Licences | Pass | 142 embroidery fonts, 3 fonts, 42 JavaScript and 446 Rust entries. |
 | About | Pass | Version, credits and licence text. |
 | FAQ and troubleshooting | Pass (docs) | The docs page is present. |
-| AI assistant | Pass (panel) | Local agent works without a key. |
 
 ### Command line and development
 
@@ -334,7 +331,6 @@ The phone layout was tested at 390 × 844. The screenshot shows the phone layout
 | Properties panel | Pass | Object and Design tabs, hoop and fabric settings. |
 | Colour panel | Pass | 8 threads, colour blocks, thread metres and fitting controls. |
 | History panel | Pass | First step and current state. |
-| AI panel | Pass | Local agent and the no-key message. |
 | Drawing with touch | Not run | Needs a real touch device or pointer input. |
 | Camera | Not run | Needs a camera. |
 | Mobile file pickers | Not run | Open and import use the system picker. |
@@ -345,14 +341,12 @@ The phone layout was tested at 390 × 844. The screenshot shows the phone layout
 1. **Live resize to phone width did not switch the shell.** After I resized the window from 1200 px to 390 px, the app kept the desktop menu bar and panels. A reload at 390 px showed the phone shell. The preview tool resizes the viewport through the browser’s emulation, which may not fire the `matchMedia` change event. I did not confirm this in a normal window resize. If it reproduces, the `useNarrow` hook needs a `resize` listener as a fallback.
 2. **The sample design cannot be divided for hoops.** Two shapes cross a seam, so **Divide** is blocked, as designed. A fill-only design divided into 2 × 2 sections and exported correctly.
 3. **The Optimise button runs the optimise directly.** It does not open a menu. The options are under **Stitch ▸ What Optimise may change**. This is by design but may surprise a new user.
-4. **AI features need a provider key.** AI optimise reports the missing key and names the environment variables. The local AI assistant works without a key.
-5. **The update check works.** It reports version 0.3.9 and no newer build.
-6. **The mobile screenshot is wider than the phone.** The preview screenshot captures the window, not the emulated viewport. The phone layout is 390 px wide at the left. This is a test-tool artifact, not an app issue.
+4. **The update check works.** It reports version 0.3.9 and no newer build.
+5. **The mobile screenshot is wider than the phone.** The preview screenshot captures the window, not the emulated viewport. The phone layout is 390 px wide at the left. This is a test-tool artifact, not an app issue.
 
 ## Not tested, and why
 
 - **Hardware:** sending to a machine, the laser, the hoop, and actual sewing need a machine.
-- **AI provider answers:** no AI key is set on the test server. The app reports this correctly.
 - **Native file pickers:** Open, Import, Save as, Add reference picture and thread-list import open the system picker.
 - **Destructive commands:** delete, clean up, remove unused threads, merge colours, fit threads and sort threads were not run, to keep the sample intact.
 - **Video and print output:** the dialogs opened, but I did not record a video or print a sheet.

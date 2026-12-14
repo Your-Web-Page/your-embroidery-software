@@ -30,8 +30,6 @@
 #   ANDROID_KEYSTORE_PASSWORD    the keystore password
 #   ANDROID_KEY_ALIAS            the key alias inside the keystore
 #   ANDROID_KEY_PASSWORD         optional; defaults to the keystore password
-#   API_KEY                      optional: the server's key, for importing a build by
-#                                hand; the release feed itself needs no key
 # Repository variables (Settings ▸ Secrets and variables ▸ Actions ▸ Variables):
 #   DOKPLOY_WEBHOOK              webhook URL from the service's Deployments tab
 #   YES_SERVER_URL               the server's public address (SERVER_URL is also read)
@@ -572,7 +570,7 @@ jobs:
           YES_SERVER_URL: ${{ vars.YES_SERVER_URL || vars.SERVER_URL }}
         run: |
           set -euo pipefail
-          server=$(node -e 'console.log(process.env.YES_SERVER_URL.replace(/\/+$/, "").replace(/\/payload$/, ""))')
+          server=$(node -e 'console.log(process.env.YES_SERVER_URL.replace(/\/+$/, "").replace(/\/cloud$/, ""))')
           for attempt in $(seq 1 60); do
             answer=$(curl -fsS --max-time 10 "$server/api/health" || true)
             if printf '%s' "$answer" | grep -q '"cloud":true'; then
@@ -594,7 +592,7 @@ jobs:
           YES_SERVER_URL: ${{ vars.YES_SERVER_URL || vars.SERVER_URL }}
         run: |
           set -euo pipefail
-          server=$(node -e 'console.log(process.env.YES_SERVER_URL.replace(/\/+$/, "").replace(/\/payload$/, ""))')
+          server=$(node -e 'console.log(process.env.YES_SERVER_URL.replace(/\/+$/, "").replace(/\/cloud$/, ""))')
           version=${TAG#v}
           already=0
           synced=0
@@ -606,7 +604,7 @@ jobs:
           for round in $(seq 1 4); do
             job=""
             for attempt in $(seq 1 12); do
-              code=$(curl -sS --max-time 30 -o answer.json -w '%{http_code}' -X POST "$server/payload/releases/sync" \
+              code=$(curl -sS --max-time 30 -o answer.json -w '%{http_code}' -X POST "$server/cloud/releases/sync" \
                 -H 'Accept: application/json' || true)
               case "$code" in
                 200)
@@ -636,7 +634,7 @@ jobs:
             fi
             synced=0
             for poll in $(seq 1 120); do
-              code=$(curl -sS --max-time 30 -o answer.json -w '%{http_code}' "$server/payload/releases/sync/$job" \
+              code=$(curl -sS --max-time 30 -o answer.json -w '%{http_code}' "$server/cloud/releases/sync/$job" \
                 -H 'Accept: application/json' || true)
               case "$code" in
                 200)
@@ -676,7 +674,7 @@ jobs:
           for platform in windows android; do
             offered=0
             for poll in $(seq 1 120); do
-              curl -sS --max-time 30 -o feed.json "$server/payload/releases/latest?platform=$platform" || true
+              curl -sS --max-time 30 -o feed.json "$server/cloud/releases/latest?platform=$platform" || true
               got=$(node -e 'try { const a = JSON.parse(require("fs").readFileSync("feed.json", "utf8")); process.stdout.write(a.doc?.version || "") } catch { process.stdout.write("") }' 2>/dev/null || true)
               if [ "$got" = "$version" ]; then
                 offered=1

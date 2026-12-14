@@ -9,7 +9,6 @@ The features in Yes, grouped by what you want to do. Each row links to the page 
 | [Start screen](Reference-Desktop-and-Phone.md)              | Recent designs, a blank design, a project or artwork to open; designs open in tabs stay open behind it     |
 | [New design](Getting-Started.md)                            | Opens a blank design in its own tab, then sets its machine, hoop and needles                               |
 | [Open a project or artwork](Reference-Files-and-Data.md)    | Opens a `.yes` project, an SVG or a machine file; an SVG or machine file can merge into the current design |
-| [Load the sample design](Getting-Started.md)                | Opens the Mountain badge sample in a new tab                                                               |
 | [Import artwork or embroidery](Reference-Files-and-Data.md) | Brings in SVG, DST, PES, JEF and the other supported formats, or a picture to digitize                     |
 | [Auto-digitize a picture](Auto-Digitize.md)                 | Turns a picture into fills, satins and lines with a preset                                                 |
 | [Cross stitch from a picture](Auto-Digitize.md)             | Turns a picture into a cross-stitch grid                                                                   |
@@ -17,11 +16,10 @@ The features in Yes, grouped by what you want to do. Each row links to the page 
 | [Save and Save as](Reference-Files-and-Data.md)             | Saves the editable `.yes` project, or a copy under another name                                            |
 | [Autosave and recovery](Reference-Files-and-Data.md)        | Keeps a recovery copy and offers it after a crash                                                          |
 | [Design tabs](Tour-of-the-Editor.md)                        | Holds several open designs; the plus button starts a new one                                               |
-| [Yes Cloud](Yes-Cloud.md)                                   | Shows your account, saves designs to the server, and opens or deletes saved designs                        |
-| [Export embroidery](Export-and-Print.md)                    | Writes the design in DST, PES, PEC, JEF, EXP, VP3, XXX, U01, TBF or SEW                                    |
+| [Yes Cloud](Yes-Cloud.md)                                   | Unlocks with the server's auth key, saves designs to the server, and opens or deletes saved designs       |
+| [Export embroidery](Export-and-Print.md)                    | Writes the design as DST; every supported format still opens and imports                                   |
 | [Export for a large design](Export-and-Print.md#if-the-design-doesnt-fit) | Cuts a design bigger than the hoop into pieces that fit it, with entry marks and a frame line |
 | [DST workshop](DST-Workshop.md)                             | Edits machine records: trim profiles, stitch-level changes, needles, QC and file comparison                |
-| [Batch export formats](Create.md)                           | Writes one design in several machine formats at once                                                       |
 | [Customer mockup](Create.md)                                | Places the design on a shirt or a garment photo and saves a PNG                                            |
 | [Print and PDF](Export-and-Print.md)                        | Makes client and operator job sheets                                                                       |
 | [Files dialog](Reference-Panels.md)                         | Lists, opens and saves files in the server folder, or on this computer                                     |
@@ -41,8 +39,7 @@ The features in Yes, grouped by what you want to do. Each row links to the page 
 | [Sewing details](Reference-Panels.md)                       | A second line per object: stitch count, locks, what follows it, and whether it is hidden   |
 | [Find and organise layers](Reference-Panels.md)             | Searches names and threads, filters by stitch type, and groups by thread or stitch type    |
 | [Issues panel](Reference-Panels.md)                         | Lists everything that could sew poorly, with a fix where Yes can offer one                 |
-| [Properties panel](Reference-Panels.md)                     | Selection, Design and AI tabs for the selected object or the whole design                  |
-| [AI assistant](Reference-Panels.md)                         | Builds and edits the design, checks it, and answers where a feature lives                  |
+| [Properties panel](Reference-Panels.md)                     | Selection and Design tabs for the selected object or the whole design                      |
 | [Vector, Stitch and Realistic views](Tour-of-the-Editor.md) | Clean shapes, individual stitches, or thread sheen and fabric                              |
 | [Finished piece](Reference-Menus.md)                        | Shows the piece as it comes out of the hoop, without jump threads or basting               |
 | [Stitch-out player](Reference-Panels.md)                    | The timeline of colour blocks, play and pause, follow the needle, and the playback speed   |
@@ -61,7 +58,7 @@ The features in Yes, grouped by what you want to do. Each row links to the page 
 | [References](Reference-Panels.md)                           | Pictures placed to trace over, with opacity, size and lock                                 |
 | [Fabric look](Reference-Panels.md)                          | Fabric colour, texture, visible weave, and whether the fabric shows in every view          |
 | [Design info](Reference-Panels.md)                          | Size, position, stitch and colour totals, thread use and machine time for the whole design |
-| [Bottom bar](Reference-Panels.md)                           | Thread swatches, colour focus, stitch count, Animate and Video                             |
+| [Bottom bar](Reference-Panels.md)                           | Zoom, stitch count, Animate and Video                                                     |
 
 ## Drawing and editing
 
@@ -196,7 +193,7 @@ The features in Yes, grouped by what you want to do. Each row links to the page 
 | [Thread palettes and thread lists](Reference-Menus.md)   | Imports a `.gpl` palette, or restores colours from a TXT, COL, EDR or INF thread list |
 | [Gradients](Threads-and-Colours.md)                      | Blends colours, or shades one colour from dense to open rows                          |
 | [Colour sequence and monochrome](Reference-Menus.md)     | Colours stitches by thread, by sewing sequence, or in one colour                      |
-| [Active colour](Reference-Menus.md)                      | Dims every colour but the one focused in Properties or clicked in the bottom bar      |
+| [Active colour](Reference-Menus.md)                      | Dims every colour but the one focused in Properties                                  |
 | [Select the active thread's objects](Reference-Menus.md) | Selects every object sewn in the focused thread colour                                |
 | [Thread weight](Production-Tools.md)                     | Sets No. 75 to No. 12 and recommends backing, topping, needle and smallest text       |
 
@@ -213,7 +210,6 @@ The features in Yes, grouped by what you want to do. Each row links to the page 
 | [Fit to design and fit hoop](Reference-Machines-and-Hoops.md) | Sizes a hoop to the design, or checks the design against the frame                                                                                    |
 | [Optimise stitch order](Production-Tools.md)                  | Reorders objects for fewer colour changes and less travel                                                                                             |
 | [What Optimise may change](Reference-Menus.md)                | Chooses the steps Optimise may use: group colours, shortest way, centre out, outlines, 3D foam, end points, connections, locked objects and selection |
-| [AI optimise](Production-Tools.md)                            | Asks the optional configured model for stitch-setting suggestions                                                                                     |
 | [Test swatches](Production-Tools.md)                          | Makes a grid of copies, each with one stitch setting changed                                                                                          |
 | [Calibrate a fabric](Production-Tools.md)                     | Sews a swatch, measures it and stores the fabric's pull compensation                                                                                  |
 | [Basting](Production-Tools.md)                                | Adds a temporary box or contour tacking stitch                                                                                                        |
@@ -229,12 +225,11 @@ The features in Yes, grouped by what you want to do. Each row links to the page 
 
 | Feature                                         | What it does                                                                     |
 | ----------------------------------------------- | -------------------------------------------------------------------------------- |
-| [Machine formats](Export-and-Print.md)          | Writes DST, PES, PEC, JEF, EXP, VP3, XXX, U01, TBF or SEW                        |
+| [Machine formats](Export-and-Print.md)          | Writes DST; imports every supported machine format                               |
 | [Pre-flight check](Export-and-Print.md)         | Checks the frame, machine limits, uncut jumps and oval-frame reach before export |
 | [Origin and end point](Reference-Panels.md)     | Sets where the needle starts, and where the frame moves out on stops             |
 | [Repeats](Reference-Panels.md)                  | Copies the design across and down in one file                                    |
 | [Colour sequence](Reference-Panels.md)          | Shows the threads in the order the machine asks for them                         |
-| [Batch export formats](Create.md)               | Writes one design in several machine formats at once                             |
 | [Customer mockup](Create.md)                    | Places the design on a shirt or a garment photo and saves a PNG                  |
 | [Print and PDF](Export-and-Print.md)            | Makes client and operator job sheets, pattern pages and information sheets       |
 | [Open Ink/Stitch designs](Export-and-Print.md)  | Opens Ink/Stitch SVGs and keeps their stitches                                   |
@@ -267,7 +262,6 @@ The features in Yes, grouped by what you want to do. Each row links to the page 
 | [Licences](Reference-Menus.md)                 | Every bundled font, package and crate with its licence                    |
 | [About](Reference-Menus.md)                    | Version, credits and open-source details                                  |
 | [FAQ and troubleshooting](FAQ.md)              | Common questions, fixes and where the data lives                          |
-| [AI assistant](Reference-Panels.md)            | Answers where a feature lives, and suggests changes to the design         |
 
 ## Command line and development
 

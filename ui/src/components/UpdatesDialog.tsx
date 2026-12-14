@@ -168,7 +168,7 @@ export function UpdatesDialog({ onClose }: { onClose: () => void }) {
       {state.step === "error" && (
         <>
           <p>Could not check for updates — {state.message}.</p>
-          <p className="hint">The app looks for builds on the Yes Cloud server it uses; check the server address on the sign-in screen.</p>
+          <p className="hint">The app looks for builds on the Yes Cloud server it uses; check the server address on the unlock screen.</p>
         </>
       )}
       {release && (

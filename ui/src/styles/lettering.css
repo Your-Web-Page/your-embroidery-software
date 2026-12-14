@@ -47,11 +47,146 @@
   border: 1px solid var(--border);
   white-space: nowrap;
 }
+.font-picker-controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+.font-search {
+  flex: 1;
+}
+.font-search-clear {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-full);
+  background: var(--bg-2);
+  color: var(--muted);
+}
+.font-search-clear:hover {
+  background: var(--border);
+  color: var(--text);
+}
 .font-tabs {
   display: flex;
   align-items: center;
   gap: var(--sp-2-5);
   flex-wrap: wrap;
+}
+
+/* A phone is a font shelf, not a list: two compact cards per row, the folder
+   tabs and search stay at the top while the shelf scrolls, and the long
+   explanation gives way to the fonts themselves. */
+@media (max-width: 860px) {
+  .font-picker .dialog-body {
+    padding: 0;
+  }
+  .font-picker-controls {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding: var(--sp-2-5) var(--sp-3);
+    border-bottom: 1px solid var(--border);
+    background: var(--panel);
+  }
+  .font-picker .font-tabs {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--sp-2);
+    flex-wrap: nowrap;
+  }
+  .font-picker .font-tabs .seg {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-1);
+    width: 100%;
+  }
+  .font-picker .font-tabs .seg button {
+    width: 100%;
+    height: 40px;
+  }
+  .font-picker .font-search {
+    flex: none;
+    width: 100%;
+    height: 40px;
+  }
+  .font-picker .font-search input {
+    min-width: 0;
+  }
+  .font-picker .font-search-clear {
+    flex: none;
+    width: 32px;
+    height: 32px;
+  }
+  .font-picker .font-intro {
+    display: none;
+  }
+  .font-picker .font-tags {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: var(--sp-2) var(--sp-3);
+    scrollbar-width: none;
+  }
+  .font-picker .font-tags::-webkit-scrollbar {
+    display: none;
+  }
+  .font-picker .font-tags .chip {
+    flex: none;
+    min-height: 32px;
+  }
+  .font-picker .font-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-2);
+    max-height: none;
+    overflow: visible;
+    padding: var(--sp-2-5) var(--sp-3) var(--sp-4);
+  }
+  .font-picker .font-card {
+    gap: var(--sp-0-5);
+    padding: var(--sp-2);
+    border-radius: var(--r-md);
+  }
+  .font-picker .font-preview {
+    height: 44px;
+    border-radius: var(--r-sm);
+  }
+  .font-picker .font-preview canvas {
+    width: 100%;
+    height: 44px;
+  }
+  .font-picker .font-preview img {
+    max-height: 44px;
+  }
+  .font-picker .font-card b {
+    overflow: hidden;
+    max-width: 100%;
+    font-size: var(--fs-sm);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .font-picker .font-card .font-desc {
+    display: none;
+  }
+  .font-picker .font-card .font-meta {
+    font-size: var(--fs-2xs);
+  }
+  .font-picker .dialog-foot .hint {
+    display: none;
+  }
+  .font-picker .dialog-foot .btn {
+    flex: 1;
+  }
+}
+
+@media (max-width: 300px) {
+  .font-picker .font-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .font-grid {
   display: grid;
@@ -98,6 +233,11 @@
   border-radius: var(--r-md);
   background: var(--paper);
   color: var(--paper-text);
+}
+.font-preview canvas {
+  display: block;
+  width: 100%;
+  height: 46px;
 }
 .font-preview img {
   max-width: 100%;

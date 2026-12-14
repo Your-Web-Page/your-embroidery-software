@@ -18,7 +18,7 @@ The app switches to this workspace when the window is 860 px wide or less, and b
 │    − 100% + Fit  Tools  ⋯                │
 │  12,967 st · 85 × 52 mm · 1 min 25 s      │
 ├──────────────────────────────────────────┤
-│  Layers  Properties  Colour  History  AI │
+│  Layers   Properties   History           │
 └──────────────────────────────────────────┘
 ```
 
@@ -29,14 +29,14 @@ The app switches to this workspace when the window is 860 px wide or less, and b
 | **Tools**       | The button beside the zoom pill, showing the tool in hand: opens the tools drawer                 |
 | **Canvas menu** | Beside it: the three view modes and Finished piece                                                |
 | **Canvas**      | The hoop and the design, with the zoom pill, the menu, the size readout and the stitch-out player |
-| **Task bar**    | The panels: Layers, Properties, Colour, History and AI                                            |
+| **Task bar**    | The panels: Layers, Properties and History                                                        |
 | **Panel**       | The floating panel the task bar opened, over the canvas and above the task bar                    |
 
 ## The top bar
 
 - **Menu** (☰) opens every menu the desktop's menu bar has — File, Edit, Object, Create, Path, Stitch, Threads, View, Tools and Help — with the same commands, check marks and disabled states. It also holds the actions the desktop keeps around its canvas: the stitch-out player and its video, Follow the needle, the player's start and end, playback speed, the Optimise steps, screen calibration and the panels. Type in **Search every command** to find one by name or by the menu it lives in.
 - **Docs**: the guide is **☰ Menu ▸ Help ▸ Docs**, the same pages as the desktop's **Help ▸ Docs**, with a search, the page list, Back and links that stay in the reader. It opens on the page, not with the keyboard up, so the guide is readable straight away.
-- **The design's name** opens **Designs**, and its caret shows it is a menu. There are the designs open in this session, and **New design**, **Rename**, **Save**, **Close this design**, **Files** and **Yes Cloud**. A dot beside the name means the design has changes that are not in a file yet. **New design** opens a blank design and its **Machine, hoop & needles** screen first.
+- **The design's name** opens **Designs**, and its caret shows it is a menu. There are the designs open in this session, and **New design**, **Rename**, **Save**, **Close this design**, **Files** and **Yes Cloud**. A dot beside the name means the design has changes that are not in a file yet. **New design** opens a blank design and its **Machine settings** screen first.
 - **Undo** and **Redo** are one tap each; hold either one to step through several changes without lifting your finger.
 - **Save** writes the design to a file, and is dimmed when everything is saved.
 - **Export** opens the Export dialog with the pre-flight check; its **Send** panel sends the design to a machine on the network. On a phone 330 px wide or narrower, Export leaves the top bar to leave room for the design's name; it stays in **File ▸ Export embroidery…** and the command sheet.
@@ -47,12 +47,12 @@ Every command has one home, and the phone's **Menu** shows the same ten menus as
 
 | Menu        | What it holds                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **File**    | New design, Open, Save and Save as; import artwork or an embroidery file; Auto-digitize and cross stitch from a picture; export, DST workshop, Batch export formats and Customer mockup; Print / PDF (the production sheet)                                                                                                                                                                                         |
+| **File**    | New design, Open, Save and Save as; import artwork or an embroidery file; Auto-digitize and cross stitch from a picture; export, DST workshop and Customer mockup; Print / PDF (the production sheet)                                                                                                                                                                                         |
 | **Edit**    | Undo and redo; cut, copy, paste and paste in place; duplicate and delete; select all and select same; stitch properties; Preferences                                                                                                                                                                                                                                                                                                          |
 | **Object**  | Arrange, align and distribute; mirror and rotate; repeat; group and ungroup; lock, hide and show; the stitch order and the connections between objects                                                                                                                                                                                                                                                                                        |
 | **Create**  | Monogram, border and frame, quilting, in-the-hoop projects, photo stitch, reusable lettering and logo styles, and the fabric presets                                                                                                                                                                                                                                                                                                          |
 | **Path**    | Join, break and close paths; convert a path to satin, fill or running; path effects; simplify; node actions; cutwork segmentation                                                                                                                                                                                                                                                                                                             |
-| **Stitch**  | Appliqué and its cutting file; specialty textures and device guides; gradients, cross stitch and knockdowns; basting; test swatches and fabric calibration; **Optimise stitch order**, **What Optimise may change** and **AI optimise…**; hidden stitching; Smart edit and cleanup; Troubleshoot                                                                                                                                              |
+| **Stitch**  | Appliqué and its cutting file; specialty textures and device guides; gradients, cross stitch and knockdowns; basting; test swatches and fabric calibration; **Optimise stitch order** and **What Optimise may change**; hidden stitching; Smart edit and cleanup; Troubleshoot                                                                                                                                              |
 | **Threads** | **Thread colours** (its crosshair selects a thread's objects); select the active thread's objects; fit the design to My threads and revert it; match a chart; merge similar colours; remove unused colours                                                                                                                                                                                                                                    |
 | **View**    | The three view modes and the finished piece; **Show** (jumps, pins, underlay, grid, fabric, grid spacing and the **density map**); **Stitch colours** and **Only the active colour**; snapping; the zoom menu, including **Calibrate the screen…**; the **stitch-out player**, **Record stitch-out video**, **Follow the needle**, **Playback speed**, **Stitch-out: to the start** and **to the end**; the panels (dimmed on a phone: its panels open from the task bar); the theme; shortcut hints |
 | **Tools**   | All 16 drawing and editing tools, with their desktop shortcuts                                                                                                                                                                                                                                                                                                                                                                                |
@@ -75,9 +75,9 @@ The **⋯** at the right end of the pill opens the **Canvas menu** upwards, so t
 - **Vector view**, **Stitch view** and **Realistic view** switch the canvas; the view in use is ticked.
 - **Finished piece** hides the jump threads you snip by hand and the basting you pull out. It is unavailable in Vector view, where there are no jumps to hide.
 
-The drawer groups the tools into one row per kind of work. A single-tool row picks that tool; a row with alternatives opens its own list:
+The drawer groups the tools into one tile per kind of work. A single-tool tile picks that tool; a tile with alternatives opens its own list:
 
-| Row            | Tools behind it                                          |
+| Tile           | Tools behind it                                          |
 | -------------- | -------------------------------------------------------- |
 | **Select**     | Move, resize, rotate and skew objects                    |
 | **Nodes**      | Move points and handles, shape curves                    |
@@ -89,14 +89,14 @@ The drawer groups the tools into one row per kind of work. A single-tool row pic
 | **Gradient**   | Colour gradients, shading and density blends             |
 | **More tools** | Measure, Direction and Builder                           |
 
-The **More tools** row holds the three tools a design needs less often: **Measure** (distance and angle), **Direction** (guides that steer a satin's stitch angle) and **Builder** (combine overlapping shapes). Once you pick one, its name stands at the start of the options bar.
+The **More tools** tile holds the three tools a design needs less often: **Measure** (distance and angle), **Direction** (guides that steer a satin's stitch angle) and **Builder** (combine overlapping shapes). Once you pick one, its name stands at the start of the options bar.
 
 At the foot of the drawer:
 
 - **Import** opens SVG artwork, an embroidery file or a picture.
 - **Auto-digitize** turns a picture into stitches.
 
-The drawer scrolls when the window is short; its ends fade instead of showing a scrollbar. The foot stays put, so **Import** and **Auto-digitize** are always one tap away. Picking a tool closes the drawer and returns you to the canvas. **Colour** on the task bar opens **Thread colours**.
+The drawer scrolls when the window is short; its ends fade instead of showing a scrollbar. The foot stays put, so **Import** and **Auto-digitize** are always one tap away. Picking a tool closes the drawer and returns you to the canvas.
 
 ## Panels and the task bar
 
@@ -106,9 +106,7 @@ The task bar at the bottom holds the panels, as a studio app keeps its panels wi
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Layers**     | Every object in stitch order, with **Layers** and **Issues** tabs; the badge counts the objects and the Issues tab counts what needs checking. The **•••** on a row (or a press-and-hold) opens its actions: group, select same, show only this, lock and delete |
 | **Properties** | The selection's settings, or the whole design, with **Object** and **Design** tabs                                                                                                                                                                               |
-| **Colour**     | Opens **Thread colours**: the thread in each colour block, with its brand spool and the tools that match colours                                                                                                                              |
 | **History**    | Every change since the design opened; tap a step to go back to it                                                                                                                                                                                                |
-| **AI**         | The AI assistant: ask about the design, or where any tool, setting or command lives on this phone and on the desktop                                                                                                                                             |
 
 One panel is open at a time, and it floats over the canvas instead of pushing the design aside. Its tabs stay at the top, the chevron grows it over half the screen, and its × closes it — as does the task bar button that opened it. Tapping another panel button replaces the open panel. On a short landscape window the panel moves to the right of the canvas and the canvas makes room for it, so the design stays in view.
 
@@ -134,8 +132,6 @@ While the **Issues** tab is open, its markers appear on the canvas, exactly as o
 
 ## What is different from the desktop
 
-![The same design in the desktop workspace, with its tool rail, layers and properties panels around the canvas](images/desktop-workspace.jpg)
-
 | Desktop                                              | Phone and tablet                                                                                                                                                                                                              |
 | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Menu bar                                             | **Menu** in the top bar, searchable                                                                                                                                                                                           |
@@ -144,7 +140,7 @@ While the **Issues** tab is open, its markers appear on the canvas, exactly as o
 | Tool rail                                            | The **Tools** button beside the zoom pill, with the less-used tools in **More tools**                                                                                                                                         |
 | Canvas view modes                                    | The **Canvas menu** beside the zoom pill                                                                                                                                                                                      |
 | Docked Layers / Issues and Properties                | Floating panels from the task bar                                                                                                                                                                                             |
-| Bottom bar: swatches, zoom, stats, Animate and Video | **Colour** on the task bar and **Threads ▸ Select the active thread's objects**, the zoom pill and the size readout; **View** has the stitch-out player, its video, Follow, playback speed, and **to the start / to the end** |
+| Bottom bar: zoom, stats, Animate and Video             | The zoom pill and the size readout; **View** has the stitch-out player, its video, Follow, playback speed, and **to the start / to the end**. Threads are in **☰ ▸ Threads**; the needle board is in **Machine settings** |
 | Title bar: fabric and hoop, Optimise                 | **Properties ▸ Design** for fabric and hoop; **Stitch** for **Optimise stitch order** and **What Optimise may change**                                                                                                        |
 | Keyboard shortcuts                                   | Touch, pen and the hold gestures                                                                                                                                                                                              |
 | Hints line                                           | Not shown                                                                                                                                                                                                                     |
@@ -159,8 +155,8 @@ While the **Issues** tab is open, its markers appear on the canvas, exactly as o
 | What sews on top of what                             | **Layers**                                                                                                                                   |
 | Group, lock, delete or show only a layer             | **Layers**, then **•••** on its row (or press and hold it)                                                                                   |
 | A sewing problem                                     | **Layers ▸ Issues**                                                                                                                          |
-| A thread colour or a spool                           | **Colour** on the task bar                                                                                                                   |
-| The machine, hoop or needles                         | **Threads ▸ Machine, hoop & needles…** in **☰ Menu**                                                                                         |
+| A thread colour or a spool                           | **Threads ▸ Thread colours…** in **☰ Menu**, or **Machine settings** for the needle board                                                    |
+| The machine, hoop or needles                         | **Threads ▸ Machine settings…** in **☰ Menu**                                                                                         |
 | An earlier version of the design                     | **History**                                                                                                                                  |
 | Preferences, export, files or the guide              | **Menu**                                                                                                                                     |
 | A drawing tool                                       | The **Tools** button beside the zoom pill                                                                                                    |
@@ -171,7 +167,7 @@ While the **Issues** tab is open, its markers appear on the canvas, exactly as o
 | The playback speed or Follow the needle              | **View ▸ Playback speed** or **View ▸ Follow the needle**                                                                                    |
 | The density map, stitch colours or the active colour | **View**                                                                                                                                     |
 | A zoom level or the screen calibration               | **View**, in the zoom section                                                                                                                |
-| A stitch test, fabric calibration or AI optimisation | **Stitch**                                                                                                                                   |
+| A stitch test or fabric calibration                  | **Stitch**                                                                                                                                   |
 | Every object sewn in one thread                      | The crosshair in **Thread colours**, or **Threads ▸ Select the active thread's objects** (focus the colour in **Properties ▸ Object** first) |
 
 ## Further reading

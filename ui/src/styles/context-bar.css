@@ -90,7 +90,7 @@
     background var(--dur-fast) var(--ease),
     color var(--dur-fast) var(--ease);
 }
-.seg button:hover:not(:disabled) {
+.seg button:hover:not(:disabled):not(.on) {
   background: var(--bg-2);
   color: var(--text);
 }

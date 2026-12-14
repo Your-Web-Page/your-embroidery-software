@@ -2,7 +2,7 @@
 // runs the optimiser (lib/actions optimizeOrder) with the steps ticked in the
 // flyout under its arrow; the steps stay ticked across designs (Preferences).
 
-import { Check, ChevronDown, Sparkles } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SewOrder } from "../icons/stitch";
 import { optimizeOrder } from "../lib/actions";
@@ -129,21 +129,6 @@ function OptimizeMenu({ anchor, onClose }: { anchor: DOMRect; onClose: (focus?: 
           <SewOrder size={14} />
         </span>
         Optimise now
-      </button>
-      <div className="menu-sep" role="separator" />
-      <button
-        role="menuitem"
-        className="menu-item"
-        title="Ask the AI set up in your environment which stitch settings this design would sew better with — you see every change before it is applied"
-        onClick={() => {
-          onClose();
-          useStore.getState().setDialog("ai");
-        }}
-      >
-        <span className="check">
-          <Sparkles size={14} />
-        </span>
-        AI optimise…
       </button>
       <p className="menu-note">Overlapping objects always keep their stacking, whatever is ticked.</p>
     </div>

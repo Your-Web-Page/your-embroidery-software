@@ -112,7 +112,7 @@ export function ScenePanel() {
               title="Change the machine, add or remove its hoops, and set the thread in each needle"
               onClick={() => useStore.getState().setDialog("needles")}
             >
-              Machine, hoop & needles…
+              Machine settings…
             </Btn>
           </div>
         </Row>

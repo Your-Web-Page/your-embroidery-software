@@ -2,8 +2,9 @@
 // opens on the menus, a menu opens its commands, a command runs and the sheet
 // closes. It reads the same menu model the menu bar reads, so every command,
 // every check mark and every disabled state is the desktop's.
-import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
+import { Boxes, ChevronLeft, ChevronRight, CircleHelp, Eye, FolderOpen, PenTool, Search, Sparkles, Spline, Undo2, X } from "lucide-react";
 import { useEffect, useMemo, useRef } from "react";
+import { Spool, StitchSatin } from "../../icons/stitch";
 import { flattenMenuTree, menuAt } from "../../lib/menuTree";
 import type { MenuItem } from "../menuModel";
 import { trapTab, useModalFocus } from "../ui";
@@ -61,6 +62,20 @@ const countIn = (items: MenuItem[]): number => {
 };
 
 const searchOf = (q: string, path: string, c: Command) => q.split(/\s+/).every((w) => `${path} ${c.label} ${c.hint ?? ""}`.toLowerCase().includes(w));
+
+/** A short signpost for each top-level menu: a tile reads faster than a list row. */
+const MENU_CARDS: Record<string, { hint: string; icon: MenuIcon }> = {
+  File: { hint: "Start, open, import, save and export", icon: FolderOpen },
+  Edit: { hint: "Undo, clipboard, selection and settings", icon: Undo2 },
+  Object: { hint: "Arrange, align, repeat and group", icon: Boxes },
+  Create: { hint: "Monograms, borders and ready-made designs", icon: Sparkles },
+  Path: { hint: "Nodes, effects, conversions and routing", icon: Spline },
+  Stitch: { hint: "Appliqué, gradients and sewing options", icon: StitchSatin },
+  Threads: { hint: "Colours, palettes and thread charts", icon: Spool },
+  View: { hint: "Canvas, panels, theme and zoom", icon: Eye },
+  Tools: { hint: "The drawing and editing tools", icon: PenTool },
+  Help: { hint: "Guides, licences and updates", icon: CircleHelp },
+};
 
 export function CommandSheet({
   entries,
@@ -137,7 +152,7 @@ export function CommandSheet({
   const path = menu ? menu.split(" › ") : [];
   const here = menuAt(entries, path) ?? [];
   const { commands, subs } = levelOf(here);
-  const title = path.length ? path[path.length - 1] : "Commands";
+  const title = path.length ? path[path.length - 1] : "Menu";
 
   const back = () => {
     if (path.length > 1) onMenu(path.slice(0, -1).join(" › "));
@@ -151,7 +166,7 @@ export function CommandSheet({
       className="msheet cmdsheet"
       role="dialog"
       aria-modal="true"
-      aria-label="Commands"
+      aria-label="Menu"
       tabIndex={-1}
       onKeyDown={(e) => {
         if (e.key === "Escape") {
@@ -255,18 +270,27 @@ export function CommandSheet({
             ))}
           </>
         ) : (
-          <>
-            {Object.keys(entries).map((name) => (
-              <button key={name} className="mitem" aria-haspopup="menu" aria-expanded={false} onClick={() => onMenu(name)}>
-                <Mark />
-                <span className="mitem-label">
-                  <span className="mitem-name">{name}</span>
-                </span>
-                <small className="mstat">{countIn(entries[name])}</small>
-                <ChevronRight size={15} className="mitem-glyph" />
-              </button>
-            ))}
-          </>
+          <div className="mmenu-grid">
+            {Object.keys(entries).map((name) => {
+              const card = MENU_CARDS[name];
+              const Icon = card?.icon;
+              return (
+                <button key={name} className="mmenu-card" aria-label={card ? `${name} — ${card.hint}` : name} onClick={() => onMenu(name)}>
+                  <span className="mmenu-card-top">
+                    <span className="mmenu-card-icon" aria-hidden="true">
+                      {Icon ? <Icon size={19} /> : name.slice(0, 1)}
+                    </span>
+                    <span className="mmenu-card-meta">
+                      <small className="mstat">{countIn(entries[name])}</small>
+                      <ChevronRight size={14} className="mmenu-card-arrow" aria-hidden="true" />
+                    </span>
+                  </span>
+                  <span className="mmenu-card-name">{name}</span>
+                  {card && <span className="mmenu-card-hint">{card.hint}</span>}
+                </button>
+              );
+            })}
+          </div>
         )}
       </div>
     </div>

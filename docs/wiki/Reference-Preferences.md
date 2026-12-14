@@ -1,10 +1,10 @@
 # Preferences reference
 
-**Edit ▸ Preferences…** (<kbd>Ctrl</kbd>+<kbd>,</kbd>) holds the settings that follow you between designs: the look of the editor, how it edits, and the thread charts it matches against. Everything here is stored for the signed-in account in this browser or app profile (and in that account's settings on a Yes server), not in the `.yes` file.
+**Edit ▸ Preferences…** (<kbd>Ctrl</kbd>+<kbd>,</kbd>) holds the settings that follow you between designs: the look of the editor, how it edits, the machine you sew on, and the thread charts it matches against. Everything here is stored in this browser or app profile (and in the server's settings on a Yes server), not in the `.yes` file.
 
 On a phone open **☰ Menu ▸ Edit ▸ Preferences…**; the same eight tabs appear in a full-screen sheet. This page uses the desktop dialog's names. See [Desktop and phone reference](Reference-Desktop-and-Phone.md) for the rest of the shell map.
 
-Unlike preferences, **hoop, fabric, machine and stitch processing** belong to the design and live in the **Design** tab of the Properties panel. See [Panel reference](Reference-Panels.md).
+**Preferences ▸ Machine** is where you add machines, hoops and needles. The **hoop, fabric and stitch processing** a design uses belong to the design and live in the **Design** tab of the Properties panel. See [Panel reference](Reference-Panels.md).
 
 The dialog has eight tabs. It stays open while you change settings, so you can see the effect on the canvas, and <kbd>Esc</kbd> closes it.
 
@@ -26,13 +26,31 @@ The dialog has eight tabs. It stays open while you change settings, so you can s
 | **Arrow keys ▸ Points**       | The same for selected curve points in the Node tool. Default 0.1 mm and 1 mm                                                                                                                       |
 | **Drawing tools**             | **Reset every tool's settings** restores the default widths, stitch types and options of every drawing tool                                                                                        |
 
+## Machine
+
+One place for the machine, its hoops and its needles. The change is saved on this device and on a Yes server, so it follows you to another computer.
+
+| Control          | What it does                                                                                                                                                                          |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Sewing on**    | The machine new designs use, with its needle and hoop counts. Choosing another machine here changes it for the current design too                                                     |
+| **Add machine**  | Opens a small form: the machine's name and its needle count (1 to 16). **Add machine** creates it with one round 100 × 100 mm hoop, then selects it                                  |
+| **Add hoop**     | Adds a hoop to the selected machine: a name, width, height and shape (**Square**, **Rounded** or **Oval**). The name defaults to the size                                                     |
+| **Add needle**   | Adds the next needle to the selected machine. **Remove needle** takes the last one away; a machine keeps at least one                                                                  |
+| **Needle board…** | Opens the board, one card per needle, to set the thread colour and move parts to a needle                                                                                            |
+| **HOOPS**        | The machine's hoops, each with its size and **Remove**. The current hoop is the one the design uses                                                                                   |
+| **NEEDLES**      | How many needles the machine has. Add one here, or open the needle board to give each a colour                                                                                       |
+
+A machine of your own starts with one round 100 × 100 mm hoop. **Generic (design hoop)** stands in until you add a machine: it has 1 needle and no hoops, and uses the design's hoop. Adding a hoop to it makes your own copy.
+
+The Export dialog uses the machine and hoop saved in the design; repeat settings start at one copy each time. A new design opens on the machine you used last. Imports are not restricted: **File ▸ Open** and **Import** still read every supported embroidery format.
+
 ## Export
 
-| Setting    | What it does                                                                                                                                                            |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Format** | **DST** is the default; Export also writes PES, PEC, JEF, EXP, VP3, XXX, U01, TBF and SEW. This row is a reminder, not a choice; choose the format in the Export dialog |
+| Setting    | What it does                                                                 |
+| ---------- | ---------------------------------------------------------------------------- |
+| **Format** | **DST**, fixed. This row is a reminder; the Export dialog has no format picker |
 
-The Export dialog uses the machine and hoop saved in the design; repeat settings start at one copy each time. A new design opens on the machine you used last, so there is no default machine to choose here. Imports are not restricted: **File ▸ Open** and **Import** still read every supported embroidery format.
+The Export dialog writes DST only. Imports still read every supported embroidery format.
 
 ## Threads
 
@@ -49,7 +67,6 @@ Matching settings also appear at the bottom of the Thread colours dialog, so you
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Settings**     | **Reset digitizer settings** returns every auto-digitizer control (sensitivity, colours, smoothing, stitch settings and the pane layout) to its defaults. The pictures themselves are untouched                                                                                                                                                                                                                                                                                                                              |
 | **On-device AI** | The four helpers bundled with Yes and run on this computer, with nothing uploaded: **Object selection**, **Edge detection**, **Line drawing** and **Text recognition**                                                                                                                                                                                                                                                                                                                                                       |
-| **AI optimise**  | Shows whether an optional language-model provider is configured. It runs only when you ask, and it is sent the design's stitch settings — not the stitches or any picture. The keys live in the server's environment (`NVIDIA_API_KEY`, `NVIDIA_MODEL` for NVIDIA Nemotron; `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL` for an OpenAI-compatible endpoint; or `GEMINI_API_KEY`, `GEMINI_MODEL`; `AI_PROVIDER` chooses when more than one is set) and are never typed into a dialog. **AI optimise…** opens the suggestion dialog |
 
 ## Downloads
 
@@ -64,7 +81,7 @@ Below the packs, **Included with Yes** lists the bundled embroidery fonts, the t
 
 | Setting                        | What it does                                                                                                                                                                      |
 | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Autosave**                   | Keeps a recovery copy of every open design tab in app storage for the signed-in account as you edit and restores them on launch. It is not a project file: use **Save** for those |
+| **Autosave**                   | Keeps a recovery copy of every open design tab in app storage as you edit and restores them on launch. On a Yes server it also keeps the design there. It is not a project file: use **Save** for those |
 | **Clear the autosaved design** | Deletes the recovery copy after a confirmation. The next launch starts clean                                                                                                      |
 | **Reset preferences**          | Puts appearance, hints, snapping and arrow-key steps back to their defaults. Your designs, threads and My threads are not touched                                                 |
 
@@ -78,8 +95,8 @@ Below the packs, **Included with Yes** lists the bundled embroidery fonts, the t
 
 ## What is saved where
 
-- **Preferences** live in this browser's local storage for the signed-in account, mirrored to that account's settings folder on the server. They follow the account on this device, not the design.
+- **Preferences** live in this browser's local storage, mirrored to the server's settings folder. They follow the device, not the design.
 - **Designs** are `.yes` project files. They carry their own hoop, fabric, machine, processing, threads, notes and references.
-- **Autosave** is a recovery copy of the open design tabs, in app storage for the signed-in account. It is replaced as you work and stops updating when autosave is turned off; **Clear the autosaved design** deletes it.
-- **My threads, downloaded packs, installed charts, your machines and their hoops** are device data too, shared by every design you open there.
-- **Network use:** signing in checks the server; with a server, preferences and the autosave copy sync to the signed-in account's folder. AI optimise and optional pack downloads use the network too. Nothing else leaves this device. See [Files and data](Reference-Files-and-Data.md) for the folders and formats.
+- **Autosave** is a recovery copy of the open design tabs. It is replaced as you work and stops updating when autosave is turned off; **Clear the autosaved design** deletes it.
+- **My threads, downloaded packs, installed charts** are device data, shared by every design you open there. **Your machines and their hoops** are device data too, mirrored to the server's settings, so another computer that unlocks the same server sees them.
+- **Network use:** unlocking checks the server; with a server, preferences and the autosave copy sync to its settings folder. Optional pack downloads use the network too. Nothing else leaves this device. See [Files and data](Reference-Files-and-Data.md) for the folders and formats.

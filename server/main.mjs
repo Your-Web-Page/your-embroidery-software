@@ -1,25 +1,36 @@
 // Yes's web server: the built editor, the folder that keeps your designs and
 // settings, and Yes Cloud (accounts, saved designs and app releases) on the
-// same origin under /payload. Durable data lives in DATA_DIR (designs,
+// same origin under /cloud. Durable data lives in DATA_DIR (designs,
 // settings, media, the SQLite database).
 //
 //   PORT      the port it listens on (80 in the image)
 //   HOST      the address it listens on (all of them in the image)
-//   DATA_DIR  designs/<account>/, settings/ and db/ (see docker-compose.yml; /data in the image)
-//   MEDIA_DIR saved designs and app releases (/data/media); SESSION_SECRET signs the admin panel
+//   DATA_DIR  one folder for everything: designs/, releases/, db/ and settings.json
+//             (see docker-compose.yml; /data in the image)
+//   SESSION_SECRET signs the admin panel's cookie
 //
 // The editor saves through it when the page is served by it (ui/src/lib/platform),
-// and keeps its settings there too (ui/src/lib/serverSettings). Those routes and
-// the optional AI use the same Yes Cloud sign-in as /payload: a public server
+// and keeps its settings there too (ui/src/lib/serverSettings). Those routes
+// use the same Yes Cloud sign-in as /cloud: a public server
 // must not let a stranger read or overwrite the designs in its data folder.
 import { createServer } from "node:http";
+import { loadEnvFile } from "node:process";
 import { createReadStream } from "node:fs";
 import { mkdir, readdir, readFile, rename, stat, unlink, writeFile } from "node:fs/promises";
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { dirname, extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createCloud } from "./cloud.mjs";
 import { databasePath, openDatabase } from "./store.mjs";
+
+// The repository's .env: the auth key and the server settings stay there.
+// Docker and the platform set the same names in the environment, so a missing
+// file is normal.
+try {
+  loadEnvFile();
+} catch {
+  // no .env: the environment has the values
+}
 
 const WEB = resolve(dirname(fileURLToPath(import.meta.url)), "..", "ui", "dist");
 const DATA = resolve(process.env.DATA_DIR || "/data");
@@ -27,22 +38,30 @@ const DESIGNS = join(DATA, "designs");
 const SETTINGS = join(DATA, "settings.json");
 const PORT = Number(process.env.PORT || 80);
 const HOST = process.env.HOST || "0.0.0.0";
-// Yes Cloud: accounts and saved designs, on this server under /payload. Its
-// database is SQLite beside the designs, its files and the app's releases are
-// in MEDIA_DIR, and SESSION_SECRET (PAYLOAD_SECRET is read as well) signs the
-// admin panel's cookie: changing it only signs the panel out.
+// Yes Cloud: accounts and saved designs, on this server under /cloud. Its
+// database is SQLite beside the designs, and its files and the app's releases
+// are in DATA_DIR. SESSION_SECRET signs the admin panel's cookie: changing it
+// only signs the panel out.
 const CMS_OFF = process.env.CMS_DISABLE === "true";
-const sessionSecret = process.env.SESSION_SECRET || process.env.PAYLOAD_SECRET || randomBytes(32).toString("base64");
-// a machine's key for the release uploads (CI), so no administrator's account is needed
-const apiKey = String(process.env.API_KEY || "").trim();
-if (apiKey && apiKey.length < 32) {
-  console.warn("API_KEY is shorter than 32 characters: use one like `openssl rand -base64 32`.");
+const sessionSecret = process.env.SESSION_SECRET || randomBytes(32).toString("base64");
+// The one auth key the editor opens with.
+const authKey = String(process.env.AUTH_KEY || "").trim();
+if (!authKey) {
+  console.warn("AUTH_KEY is not set: the editor cannot open. Put AUTH_KEY in .env and restart.");
 }
-if (!process.env.SESSION_SECRET && !process.env.PAYLOAD_SECRET) {
+
+if (!process.env.SESSION_SECRET) {
   console.warn("SESSION_SECRET is not set: a random one is used for the admin panel's cookie, so a restart signs it out.");
 }
-const MEDIA = resolve(process.env.MEDIA_DIR || join(DATA, "media"));
-const cloud = CMS_OFF ? null : createCloud({ store: openDatabase(databasePath(DATA)), dataDir: DATA, mediaDir: MEDIA, secret: sessionSecret, apiKey });
+const store = openDatabase(databasePath(DATA));
+// Changing AUTH_KEY invalidates every device session made with the old key.
+// The fingerprint is not the key, so the database never holds the credential.
+const keyStamp = createHash("sha256").update(authKey).digest("hex");
+if (store.meta.get("auth_key") !== keyStamp) {
+  store.sessions.clear();
+  store.meta.set("auth_key", keyStamp);
+}
+const cloud = CMS_OFF ? null : createCloud({ store, dataDir: DATA, secret: sessionSecret, authKey });
 
 // What the editor opens and saves: designs, machine files, pictures to
 // digitize, fonts and thread lists, and the files it exports.
@@ -232,114 +251,11 @@ async function readSettings(file = SETTINGS) {
   }
 }
 
-// The AI optimise option (ui/src/lib/ai.ts): a language model that suggests
-// stitch settings for a design. Any OpenAI-compatible endpoint answers (OpenAI,
-// a local server, or NVIDIA's Nemotron endpoints), and Gemini does too. The key
-// stays here — the page asks /api/ai and never sees it.
-//
-//   AI_API_KEY      the key (OPENAI_API_KEY is read as well)
-//   AI_BASE_URL     the endpoint: https://api.openai.com/v1, or a local server's
-//                   http://127.0.0.1:11434/v1 (default: OpenAI's)
-//   AI_MODEL        the model's name (default: gpt-4o-mini)
-//   GEMINI_API_KEY  Gemini instead, with GEMINI_MODEL (default: gemini-2.0-flash)
-//   NVIDIA_API_KEY  NVIDIA Nemotron instead, with NVIDIA_MODEL (default: the free
-//                   nvidia/nemotron-3.5-lightning-30b-a3b endpoint). Its models
-//                   think before they answer unless asked not to (see askAi).
-//   AI_PROVIDER     which one when more than one is set:
-//                   openai | gemini | nvidia
-const AI_LIMIT = 200 * 1024;
-const NVIDIA_BASE = "https://integrate.api.nvidia.com/v1";
-const NVIDIA_MODEL = "nvidia/nemotron-3.5-lightning-30b-a3b";
-
-/** The provider to ask, or null when no key is set: which, its key, endpoint and model. */
-function aiSetup() {
-  const env = process.env;
-  const openai = {
-    provider: "openai",
-    key: env.AI_API_KEY || env.OPENAI_API_KEY || "",
-    base: env.AI_BASE_URL || env.OPENAI_BASE_URL || "https://api.openai.com/v1",
-    model: env.AI_MODEL || env.OPENAI_MODEL || "gpt-4o-mini",
-  };
-  const gemini = { provider: "gemini", key: env.GEMINI_API_KEY || "", model: env.GEMINI_MODEL || "gemini-2.0-flash" };
-  // NVIDIA answers the same OpenAI chat-completions request as OpenAI does; it
-  // only has its own address, key and model name.
-  const nvidia = {
-    provider: "nvidia",
-    key: env.NVIDIA_API_KEY || "",
-    base: env.NVIDIA_BASE_URL || NVIDIA_BASE,
-    model: env.NVIDIA_MODEL || NVIDIA_MODEL,
-  };
-  const all = [openai, gemini, nvidia];
-  const want = String(env.AI_PROVIDER || "").toLowerCase();
-  return all.find((p) => p.provider === want && p.key) || all.find((p) => p.key) || null;
-}
-
-/** The provider's own error, word for word when it gives one. */
-const aiError = (body) => (typeof body?.error?.message === "string" ? body.error.message : typeof body?.error === "string" ? body.error : "");
-
-/** Ask the provider and give its answer as plain text. */
-async function askAi(setup, system, user) {
-  // a provider that never answers must not hold the request for ever
-  const signal = AbortSignal.timeout(90_000);
-  if (setup.provider === "gemini") {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(setup.model)}:generateContent?key=${encodeURIComponent(setup.key)}`;
-    const r = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      signal,
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: system }] },
-        contents: [{ role: "user", parts: [{ text: user }] }],
-        generationConfig: { temperature: 0.2 },
-      }),
-    });
-    const body = await r.json().catch(() => null);
-    if (!r.ok) throw new Error(aiError(body) || `the provider answered ${r.status}`);
-    const parts = body?.candidates?.[0]?.content?.parts ?? [];
-    return parts.map((p) => p?.text ?? "").join("");
-  }
-  const base = setup.base.replace(/\/+$/, "");
-  const url = /\/chat\/completions$/.test(base) ? base : `${base}/chat/completions`;
-  // NVIDIA's Nemotron models reason before they answer. The reasoning counts
-  // against the reply and can take all of it, leaving `content` null while the
-  // thinking sits in `reasoning_content` — which looks like an empty answer.
-  // Ask for the answer only; NVIDIA accepts the flag on its other chat models
-  // too, and the ceiling keeps a model that ignores it from spending unbounded.
-  const nvidia = setup.provider === "nvidia";
-  const r = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${setup.key}` },
-    signal,
-    body: JSON.stringify({
-      model: setup.model,
-      temperature: 0.2,
-      ...(nvidia ? { max_tokens: 2048, chat_template_kwargs: { enable_thinking: false } } : {}),
-      messages: [
-        { role: "system", content: system },
-        { role: "user", content: user },
-      ],
-    }),
-  });
-  const body = await r.json().catch(() => null);
-  if (!r.ok) throw new Error(aiError(body) || `the provider answered ${r.status}`);
-  const message = body?.choices?.[0]?.message;
-  const content = message?.content;
-  const text = typeof content === "string" ? content : Array.isArray(content) ? content.map((p) => p?.text ?? "").join("") : "";
-  if (!text && typeof message?.reasoning_content === "string" && message.reasoning_content)
-    throw new Error(
-      setup.provider === "nvidia"
-        ? `the model (${setup.model}) answered with its reasoning only — set NVIDIA_MODEL to an instruction model, for example nvidia/nemotron-3.5-bolt-e4b`
-        : `the model (${setup.model}) answered with its reasoning only — set AI_MODEL to an instruction model`,
-    );
-  return text;
-}
-
 /** Whether the CMS answers right now; a 5xx means it is not ready. */
 /**
- * The `/api` folder and AI are for the signed-in account, checked by Yes
- * Cloud's own session endpoint (/payload/users/me). With no CMS
- * (`CMS_DISABLE=true`) this is a local-only server, and the folder stays
- * available as it always was.
+ * The `/api` folder is for the signed-in account, checked by Yes Cloud's own
+ * session endpoint (/cloud/users/me). With no CMS (`CMS_DISABLE=true`) this
+ * is a local-only server, and the folder stays available as it always was.
  */
 async function requireSignIn(req, res) {
   if (CMS_OFF) return { id: "local" };
@@ -350,7 +266,7 @@ async function requireSignIn(req, res) {
   }
   // in this process: an unavailable session answer only means a missing or ended one
   try {
-    const r = await fetch(`http://127.0.0.1:${PORT}/payload/users/me`, {
+    const r = await fetch(`http://127.0.0.1:${PORT}/cloud/users/me`, {
       headers: { Authorization: auth, Accept: "application/json" },
       signal: AbortSignal.timeout(5000),
     });
@@ -361,7 +277,7 @@ async function requireSignIn(req, res) {
     json(res, 503, { error: "Yes Cloud is starting or unavailable. Try again in a moment." });
     return null;
   }
-  json(res, 401, { error: "Your Yes Cloud session has ended. Sign in again." });
+  json(res, 401, { error: "Your Yes Cloud session has ended. Unlock the editor again." });
   return null;
 }
 
@@ -380,7 +296,7 @@ async function api(req, res, url) {
   }
 
   let account = null;
-  if (head === "files" || head === "settings" || head === "ai") {
+  if (head === "files" || head === "settings") {
     account = await requireSignIn(req, res);
     if (!account) return;
   }
@@ -441,53 +357,6 @@ async function api(req, res, url) {
     return json(res, 405, { error: "that is not something I can do with the settings" });
   }
 
-  if (head === "ai") {
-    const setup = aiSetup();
-    if (req.method === "GET") return json(res, 200, setup ? { provider: setup.provider, model: setup.model } : { provider: null });
-    if (req.method !== "POST") return json(res, 405, { error: "that is not something to ask the AI" });
-    if (!setup)
-      return json(res, 503, {
-        error: "no AI is set up: give this server AI_API_KEY (any OpenAI-compatible endpoint), GEMINI_API_KEY or NVIDIA_API_KEY",
-      });
-    // the page's own origin only: a key on this machine is not for other sites to spend.
-    // A proxy in front may rewrite Host (Dokploy, a tunnel), so the address in
-    // SERVER_URL — the origin people actually visit — counts as this page too.
-    const origin = req.headers.origin;
-    if (origin) {
-      let from = "?";
-      try {
-        from = new URL(origin).host;
-      } catch {
-        from = "?";
-      }
-      let publicHost = "";
-      try {
-        publicHost = new URL(process.env.SERVER_URL || "").host;
-      } catch {
-        publicHost = "";
-      }
-      if (from !== req.headers.host && from !== publicHost) return json(res, 403, { error: "that page may not use the AI" });
-    }
-    let ask;
-    try {
-      ask = JSON.parse((await body(req, AI_LIMIT)).toString("utf8"));
-    } catch {
-      return json(res, 400, { error: "the request has to be JSON" });
-    }
-    const system = typeof ask?.system === "string" ? ask.system.slice(0, 20000) : "";
-    const user = typeof ask?.user === "string" ? ask.user.slice(0, 100000) : "";
-    if (!user) return json(res, 400, { error: "the request has no design to look at" });
-    try {
-      const text = (await askAi(setup, system, user)).trim();
-      if (!text) return json(res, 502, { error: "the provider answered nothing" });
-      return json(res, 200, { text });
-    } catch (e) {
-      // the host's logs say why (a wrong model, a spent key), not just the page
-      console.error(`AI request failed (${setup.provider} ${setup.model || "?"}): ${e?.message ?? e}`);
-      return json(res, 502, { error: String(e?.message ?? e) });
-    }
-  }
-
   return json(res, 404, { error: "there is no such endpoint" });
 }
 
@@ -526,7 +395,7 @@ async function files(res, pathname) {
 function serveCloud(req, res, url) {
   if (CMS_OFF) return json(res, 404, { error: "Yes Cloud is switched off on this server" });
   if (url.pathname === "/admin" || url.pathname.startsWith("/admin/")) {
-    res.writeHead(301, { Location: `/payload/admin${url.pathname.slice("/admin".length)}${url.search}` });
+    res.writeHead(301, { Location: `/cloud/admin${url.pathname.slice("/admin".length)}${url.search}` });
     return res.end();
   }
   // the panel's cookie is Secure only when people reach the server over HTTPS
@@ -538,7 +407,7 @@ const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url || "/", "http://localhost");
     if (url.pathname.startsWith("/api/")) await api(req, res, url);
-    else if (url.pathname === "/payload" || url.pathname.startsWith("/payload/") || url.pathname === "/admin" || url.pathname.startsWith("/admin/"))
+    else if (url.pathname === "/cloud" || url.pathname.startsWith("/cloud/") || url.pathname === "/admin" || url.pathname.startsWith("/admin/"))
       await serveCloud(req, res, url);
     else if (req.method === "GET" || req.method === "HEAD") await files(res, url.pathname);
     else json(res, 405, { error: "that is not something I can do here" });

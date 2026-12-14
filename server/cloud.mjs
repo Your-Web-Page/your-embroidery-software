@@ -1,38 +1,37 @@
 // Yes Cloud's API: accounts and their saved designs, plus the app releases the
-// update check reads. server/main.mjs sends every /payload request here.
+// update check reads. server/main.mjs sends every /cloud request here.
 //
 // The routes are the ones the editor already calls (lib/cloud.ts, lib/updates.ts):
 //
-//   POST   /payload/users               create an account (open sign-up)
-//   POST   /payload/users/login         { email, password } → { token, exp, user }
-//   GET    /payload/users/me            the signed-in account
-//   POST   /payload/users/logout        ends this device's session
-//   POST   /payload/users/me/password   change the signed-in account's password
-//   GET    /payload/settings            the account's saved machines and hoops
-//   PUT    /payload/settings            keep them: {"settings": {"yes.machines.v1": "[…]", …}}
-//   GET    /payload/users               administrator: every account
-//   POST   /payload/users/:id/role      administrator: make an account admin or designer
-//   DELETE /payload/users/:id           administrator: delete an account and its designs
-//   GET    /payload/projects            the account's saved designs (?limit=&page=)
-//   POST   /payload/projects            upload one (a form: file, _payload {"title":…})
-//   PUT    /payload/projects/:id/content  write the file in place (the editor's autosave)
-//   POST   /payload/projects/:id/autosave {"autosave":true}  keep auto-saving this one
-//   DELETE /payload/projects/:id        remove one
-//   GET    /payload/projects/file/:name the file, to its owner or an administrator
-//   GET    /payload/releases            published builds for ?where[platform][equals]=…
-//   POST   /payload/releases/import     import a build from its public GitHub Release (admin or API_KEY)
-//   GET    /payload/releases/import/:id  the import's status
-//   POST   /payload/releases/sync       import the newest official GitHub Release (public)
-//   GET    /payload/releases/sync/:id    the sync's status
-//   GET    /payload/releases/file/:name an installer (admins may read drafts too)
-//   /payload/admin and /payload/admin/… the admin panel's pages
+//   POST   /cloud/auth/key            { key } → { token, exp, user }, the env auth key
+//   GET    /cloud/users/me            the signed-in account
+//   POST   /cloud/users/logout        ends this device's session
+//   GET    /cloud/settings            the account's saved machines and hoops
+//   PUT    /cloud/settings            keep them: {"settings": {"yes.machines.v1": "[…]", …}}
+//   GET    /cloud/users               administrator: every account
+//   POST   /cloud/users/:id/role      administrator: make an account admin or designer
+//   DELETE /cloud/users/:id           administrator: delete an account and its designs
+//   GET    /cloud/projects            the account's saved designs (?limit=&page=)
+//   POST   /cloud/projects            upload one (a form: file, _meta {"title":…})
+//   PUT    /cloud/projects/:id/content  write the file in place (the editor's autosave)
+//   POST   /cloud/projects/:id/autosave {"autosave":true}  keep auto-saving this one
+//   DELETE /cloud/projects/:id        remove one
+//   GET    /cloud/projects/file/:name the file, to its owner or an administrator
+//   GET    /cloud/releases            published builds for ?where[platform][equals]=…
+//   POST   /cloud/releases/import     import a build from its public GitHub Release (an administrator)
+//   GET    /cloud/releases/import/:id  the import's status
+//   POST   /cloud/releases/sync       import the newest official GitHub Release (public)
+//   GET    /cloud/releases/sync/:id    the sync's status
+//   GET    /cloud/releases/file/:name an installer (admins may read drafts too)
+//   /cloud/admin and /cloud/admin/… the admin panel's pages
+//   /cloud/admin/files                the media folder: upload, rename, replace, delete
 //
 // Accounts and designs are in the SQLite database (store.mjs); design and
-// installer files are in MEDIA_DIR, like the design files in the server's folder.
+// installer files are in DATA_DIR, like the design files in the server's folder.
 
 import { createHash, createHmac, randomBytes, scrypt as scryptCallback, timingSafeEqual } from "node:crypto";
 import { createReadStream, createWriteStream } from "node:fs";
-import { mkdir, readFile, rename, stat, unlink, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, rename, stat, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
@@ -63,14 +62,11 @@ function compareVersions(a, b) {
 
 const scrypt = promisify(scryptCallback);
 
-/** Sessions do not expire: a device stays signed in until it signs out (or a password changes). */
+/** Sessions do not expire: a device stays unlocked until it logs out (or AUTH_KEY changes). */
 export const SESSION = "until signed out";
-const PASSWORD_MIN = 8;
-// scrypt cost: the login server burns a fraction of a second per attempt, not a memory-hard minute
+// scrypt cost: making the hidden owner account's random password is one quick hash
 const SCRYPT = { N: 16384, r: 8, p: 1 };
 const KEY_BYTES = 64;
-const MAX_STRIKES = 5;
-const LOCK_MS = 10 * 60 * 1000;
 const MAX_FILE = 256 * 1024 * 1024;
 // A build fetched from GitHub may be larger than an upload through the site:
 // the Windows app is about 155 MB and the Android APK about 600 MB, and a
@@ -79,7 +75,7 @@ const MAX_RELEASE = 2 * 1024 * 1024 * 1024;
 const IMPORT_TTL = 60 * 60 * 1000;
 // The public repository whose GitHub Releases are the app's updates. A
 // self-hosted server can point this at its own fork.
-const RELEASE_REPO = String(process.env.RELEASE_REPO || "Your-Web-Page/your-embroidery-software").trim();
+const RELEASE_REPO = "Your-Web-Page/your-embroidery-software";
 const PROJECT_EXT = ".yes";
 const INSTALLER_MIME = {
   apk: "application/vnd.android.package-archive",
@@ -97,12 +93,6 @@ async function hashPassword(password) {
   const salt = randomBytes(16).toString("hex");
   const key = await scrypt(password, salt, KEY_BYTES, SCRYPT);
   return { salt, hash: key.toString("hex") };
-}
-
-async function passwordMatches(user, password) {
-  const key = await scrypt(password, user.salt, KEY_BYTES, SCRYPT);
-  const stored = Buffer.from(user.hash, "hex");
-  return stored.length === key.length && timingSafeEqual(stored, key);
 }
 
 /** The session key kept in the database: the token itself is never stored. */
@@ -290,46 +280,31 @@ export function githubReleaseAsset(value) {
 // What the API does
 
 /**
- * The API, made once at start: it holds the database, the login strikes and
- * where files live.
+ * The API, made once at start: it holds the database, the auth key and where
+ * files live.
  *
  *   store       the database (store.mjs)
- *   dataDir     /data: designs, settings
- *   mediaDir    /data/media: saved designs and installers
- *   secret      SESSION_SECRET (PAYLOAD_SECRET, the old variable's name, is read too): signs the admin panel's cookie
- *   apiKey      API_KEY, if set: a machine's key for the builds. It may publish, change and delete releases (CI uploads with it), and nothing else.
+ *   dataDir     /data: saved designs, installers, the database and the settings
+ *   secret      SESSION_SECRET: signs the admin panel's cookie
+ *   authKey     AUTH_KEY: the one key the editor opens with.
  */
-export function createCloud({ store, dataDir, mediaDir, secret, apiKey = "" }) {
-  const designsDir = join(mediaDir, "designs");
-  const releasesDir = join(mediaDir, "releases");
+export function createCloud({ store, dataDir, secret, authKey = "" }) {
+  const key = String(authKey || "").trim();
+  const designsDir = join(dataDir, "designs");
+  const releasesDir = join(dataDir, "releases");
   // imports the server fetches from GitHub: id → { status, message, doc, startedAt }
   const importJobs = new Map();
   // the newest release's sync, which anyone may ask for, and its statuses
   const syncJobs = new Map();
   let syncRunning = null;
-  // wrong passwords, per account, until the lock runs out; in memory only, so a restart clears them
-  const strikes = new Map();
   /**
-   * The admin panel's cookie signature: tied to the account's password hash, so
-   * a password change ends every panel session and one account's signature
-   * cannot be paired with another account's address.
+   * The admin panel's cookie signature: tied to the auth key, so changing the
+   * key ends every panel session, and one account's signature cannot be paired
+   * with another account's address.
    */
-  const adminSignature = (user) => createHmac("sha256", secret).update(`admin-panel:${user.email}:${user.hash}`).digest("hex");
+  const adminSignature = (user) => createHmac("sha256", secret).update(`admin-panel:${key}:${user.email}`).digest("hex");
 
-  const locked = (id) => {
-    const strike = strikes.get(id);
-    return strike && strike.until > Date.now() ? strike : null;
-  };
-
-  function strikeFailed(id) {
-    const now = Date.now();
-    const strike = strikes.get(id);
-    const count = strike && strike.until > now ? strike.count + 1 : 1;
-    // a lock that ran out starts over; one that has not yet locks on the fifth wrong password
-    strikes.set(id, count >= MAX_STRIKES ? { count, until: now + LOCK_MS } : { count, until: 0 });
-  }
-
-  /** The account this request is signed in as, or null. */
+  /** The account this request is unlocked as, or null. */
   function accountOf(req) {
     const token = bearer(req.headers);
     return token ? store.sessions.user(sessionHash(token)) : null;
@@ -337,7 +312,7 @@ export function createCloud({ store, dataDir, mediaDir, secret, apiKey = "" }) {
 
   function requireAccount(req) {
     const user = accountOf(req);
-    if (!user) throw new HttpError(401, "Your Yes Cloud session has ended. Sign in again.");
+    if (!user) throw new HttpError(401, "Your Yes Cloud session has ended. Unlock the editor again.");
     return user;
   }
 
@@ -347,24 +322,34 @@ export function createCloud({ store, dataDir, mediaDir, secret, apiKey = "" }) {
     return user;
   }
 
-  /** Whether this request carries API_KEY as its `Authorization: Bearer <key>`. */
-  function hasApiKey(req) {
-    const key = String(apiKey || "");
-    const sent = bearer(req.headers);
-    if (!key || !sent) return false;
-    // compared over digests, so neither the length nor the first wrong byte leaks in the time taken
-    const a = createHash("sha256").update(sent).digest();
-    const b = createHash("sha256").update(key).digest();
-    return timingSafeEqual(a, b);
+  /**
+   * The account the auth key opens. It is one hidden account: an existing
+   * administrator (so earlier saved designs stay visible), else the first
+   * account, else a new one made on first use. Accounts are no longer created
+   * from the editor.
+   */
+  let ownerPromise = null;
+  function ownerAccount() {
+    ownerPromise ??= (async () => {
+      let user = store.users.list().find((u) => u.role === "admin") ?? store.users.list()[0] ?? null;
+      if (!user) {
+        const random = randomBytes(32).toString("base64url");
+        const { salt, hash } = await hashPassword(random);
+        user = store.users.insert({ email: "owner@yes.local", name: "Owner", role: "admin", salt, hash });
+      } else if (user.role !== "admin") {
+        user = store.users.update({ ...user, role: "admin" });
+      }
+      return user;
+    })();
+    return ownerPromise;
   }
 
-  /**
-   * An administrator, or a machine holding API_KEY. Without API_KEY set, only an
-   * administrator's session works, as before.
-   */
-  function requireAdminOrKey(req) {
-    if (hasApiKey(req)) return { id: "api-key", email: "api-key", role: "admin" };
-    return requireAdmin(req);
+  /** Whether the sent key is the server's auth key, compared without a timing clue. */
+  function keyMatches(sent) {
+    if (!key || !sent) return false;
+    const a = createHash("sha256").update(String(sent)).digest();
+    const b = createHash("sha256").update(key).digest();
+    return timingSafeEqual(a, b);
   }
 
   function accountFromBody(body) {
@@ -372,51 +357,15 @@ export function createCloud({ store, dataDir, mediaDir, secret, apiKey = "" }) {
     return { data: body.data && typeof body.data === "object" ? body.data : body, id: body.id };
   }
 
-  // -- accounts
+  // -- the auth key
 
-  async function createUser(req, res) {
+  /** The one unlock: the key from the server's environment. No account is made. */
+  async function loginWithKey(req, res) {
+    if (!key) throw new HttpError(503, "This server has no auth key. Set AUTH_KEY in its .env file, then restart it.");
     const { data } = accountFromBody(await readJson(req));
-    const email = String(data.email ?? "")
-      .trim()
-      .toLowerCase();
-    const password = String(data.password ?? "");
-    const name = typeof data.name === "string" ? data.name.trim().slice(0, 120) : "";
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new HttpError(400, "Use an email address such as name@example.com.");
-    if (password.length < PASSWORD_MIN) throw new HttpError(400, `Use a password of at least ${PASSWORD_MIN} characters.`);
-    if (store.users.byEmail(email)) throw new HttpError(400, "An account with that email address already exists.");
-    // the first account on a fresh server owns it; sign-up stays open after that
-    const role = store.users.count() === 0 ? "admin" : "user";
-    const { salt, hash } = await hashPassword(password);
-    let doc;
-    try {
-      doc = store.users.insert({ email, name, role, salt, hash });
-    } catch {
-      // a second sign-up with the same email between the check and the insert
-      throw new HttpError(400, "An account with that email address already exists.");
-    }
-    sendJson(res, 200, { doc: userOut(doc), message: "That account is ready." });
-  }
-
-  async function login(req, res) {
-    const { data } = accountFromBody(await readJson(req));
-    const email = String(data.email ?? "")
-      .trim()
-      .toLowerCase();
-    const password = String(data.password ?? "");
-    const user = store.users.byEmail(email);
-    const lockedUntil = user ? locked(user.id) : null;
-    if (lockedUntil) throw new HttpError(423, "Too many wrong passwords. Try again in a few minutes.");
-    // The same scrypt work for an unknown address and a known one, so the time
-    // taken does not say who has an account.
-    let matches = false;
-    if (user) matches = await passwordMatches(user, password);
-    else await hashPassword(password);
-    const ok = user && matches;
-    if (!ok) {
-      if (user) strikeFailed(user.id);
-      throw new HttpError(401, "The email or password provided is incorrect.");
-    }
-    strikes.delete(user.id);
+    const sent = String(data.key ?? "");
+    if (!keyMatches(sent)) throw new HttpError(401, "The auth key is not correct.");
+    const user = await ownerAccount();
     const token = randomBytes(32).toString("base64url");
     store.sessions.add(sessionHash(token), user.id);
     sendJson(res, 200, { token, exp: SESSION, user: userOut(user) });
@@ -465,19 +414,6 @@ export function createCloud({ store, dataDir, mediaDir, secret, apiKey = "" }) {
     }
     const doc = store.settings.save(user.id, JSON.stringify(Object.fromEntries(entries)));
     sendJson(res, 200, { doc: { settings: JSON.parse(doc.json), updatedAt: doc.updated_at } });
-  }
-
-  async function changePassword(req, res) {
-    const user = requireAccount(req);
-    const { data } = accountFromBody(await readJson(req));
-    const current = String(data.currentPassword ?? "");
-    const next = String(data.password ?? "");
-    if (!(await passwordMatches(user, current))) throw new HttpError(400, "The current password is not right.");
-    if (next.length < PASSWORD_MIN) throw new HttpError(400, `Use a password of at least ${PASSWORD_MIN} characters.`);
-    const { salt, hash } = await hashPassword(next);
-    store.users.update({ ...user, salt, hash });
-    store.users.signOutEverywhere(user.id);
-    sendJson(res, 200, { message: "Password changed. Sign in again on each device." });
   }
 
   function listUsers(req, res) {
@@ -544,7 +480,7 @@ export function createCloud({ store, dataDir, mediaDir, secret, apiKey = "" }) {
     const part = multipart(raw, boundary[1] || boundary[2]);
     if (!part.filename || !/\.yes$/i.test(part.filename)) throw new HttpError(400, "The server takes .yes projects: export the design as a .yes file first.");
     if (!part.bytes.length) throw new HttpError(400, "The file is empty.");
-    // the details come beside the file as _payload, or with the file's bytes when the form was built that way
+    // the details come beside the file as _meta, or with the file's bytes when the form was built that way
     const meta = await readMeta(raw, boundary[1] || boundary[2]);
     const title =
       String(meta.title ?? "")
@@ -555,7 +491,8 @@ export function createCloud({ store, dataDir, mediaDir, secret, apiKey = "" }) {
     const filename = `${fileId()}-${safeName(part.filename, "design")}${PROJECT_EXT}`;
     await mkdir(designsDir, { recursive: true });
     const file = join(designsDir, filename);
-    const temp = `${file}.${randomBytes(4).toString("hex")}.tmp`;
+    // a dot file: a write in progress is never one of the folder's files
+    const temp = join(designsDir, `.tmp-${randomBytes(6).toString("hex")}`);
     await writeFile(temp, part.bytes);
     await rename(temp, file);
     let doc;
@@ -568,7 +505,7 @@ export function createCloud({ store, dataDir, mediaDir, secret, apiKey = "" }) {
     sendJson(res, 200, { doc: projectOut(doc), message: "Saved." });
   }
 
-  /** The `_payload` field of an upload: the JSON the editor sends beside the file. */
+  /** The `_meta` field of an upload: the JSON the editor sends beside the file. */
   async function readMeta(raw, boundary) {
     const delimiter = Buffer.from(`--${boundary}`);
     let at = raw.indexOf(delimiter);
@@ -577,7 +514,7 @@ export function createCloud({ store, dataDir, mediaDir, secret, apiKey = "" }) {
       if (next === -1) break;
       const part = raw.subarray(at + delimiter.length, next).subarray(2, -2);
       const split = part.indexOf("\r\n\r\n");
-      if (split !== -1 && /name="_payload"/i.test(part.subarray(0, split).toString("latin1"))) {
+      if (split !== -1 && /name="_meta"/i.test(part.subarray(0, split).toString("latin1"))) {
         try {
           const value = JSON.parse(part.subarray(split + 4).toString("utf8"));
           return value && typeof value === "object" && !Array.isArray(value) ? value : {};
@@ -625,7 +562,8 @@ export function createCloud({ store, dataDir, mediaDir, secret, apiKey = "" }) {
     const file = join(designsDir, doc.filename);
     if (!(await stat(file).catch(() => null))) throw new HttpError(404, "That saved design has no file to write.");
     // written beside the old one and put in its place: a save cut off leaves the old file whole
-    const temp = `${file}.${randomBytes(4).toString("hex")}.tmp`;
+    // a dot file: a write in progress is never one of the folder's files
+    const temp = join(designsDir, `.tmp-${randomBytes(6).toString("hex")}`);
     await writeFile(temp, bytes);
     await rename(temp, file);
     if (autosave) store.projects.setAutosaved(user.id, doc.id);
@@ -682,7 +620,7 @@ export function createCloud({ store, dataDir, mediaDir, secret, apiKey = "" }) {
    * information the releases list gives.
    */
   function latestRelease(req, res, url) {
-    // the check asks plainly: /payload/releases/latest?platform=windows
+    // the check asks plainly: /cloud/releases/latest?platform=windows
     const params = new URLSearchParams(url.search);
     const platform = params.get("platform") || params.get("where[platform][equals]") || "";
     if (!platform || !PLATFORMS.includes(platform)) throw new HttpError(400, "Say which platform's build you want: ?platform=windows or android.");
@@ -804,7 +742,7 @@ export function createCloud({ store, dataDir, mediaDir, secret, apiKey = "" }) {
    * CI can ask for its status until it is stored.
    */
   async function importRelease(req, res) {
-    requireAdminOrKey(req);
+    requireAdmin(req);
     const { data } = accountFromBody(await readJson(req));
     const platform = String(data.platform ?? "").trim();
     const version = String(data.version ?? "")
@@ -832,7 +770,7 @@ export function createCloud({ store, dataDir, mediaDir, secret, apiKey = "" }) {
   }
 
   function importStatus(req, res, id) {
-    requireAdminOrKey(req);
+    requireAdmin(req);
     pruneImports();
     const job = importJobs.get(id);
     if (!job) throw new HttpError(404, "That import is no longer running. Start it again.");
@@ -969,7 +907,7 @@ export function createCloud({ store, dataDir, mediaDir, secret, apiKey = "" }) {
   }
 
   async function createRelease(req, res) {
-    requireAdminOrKey(req);
+    requireAdmin(req);
     const type = String(req.headers["content-type"] || "");
     const boundary = /boundary=(?:"([^"]+)"|([^;]+))/i.exec(type);
     if (!/^multipart\/form-data/i.test(type) || !boundary) throw new HttpError(400, "Send the installer as a form with a file.");
@@ -998,7 +936,7 @@ export function createCloud({ store, dataDir, mediaDir, secret, apiKey = "" }) {
   }
 
   async function updateRelease(req, res, id) {
-    requireAdminOrKey(req);
+    requireAdmin(req);
     const doc = store.releases.get(id);
     if (!doc) throw new HttpError(404, "There is no such build.");
     const body = await readJson(req);
@@ -1020,7 +958,7 @@ export function createCloud({ store, dataDir, mediaDir, secret, apiKey = "" }) {
   }
 
   async function removeRelease(req, res, id) {
-    requireAdminOrKey(req);
+    requireAdmin(req);
     const doc = store.releases.get(id);
     if (!doc) throw new HttpError(404, "There is no such build.");
     store.releases.remove(doc.id);
@@ -1070,37 +1008,131 @@ main{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:28px;wi
 h1{font-size:18px;margin:0 0 4px}p{margin:0 0 16px;color:#6b7280;font-size:13px}
 label{display:block;margin:0 0 12px;font-size:13px}input{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:8px 10px;border:1px solid #d1d5db;border-radius:8px;font:inherit}
 button{width:100%;padding:9px;border:0;border-radius:8px;background:#0f766e;color:#fff;font:inherit;cursor:pointer}.err{color:#b91c1c;font-size:13px}
-</style></head><body><main><h1>Yes Cloud</h1><p>Sign in with an administrator's email and password.</p>
+</style></head><body><main><h1>Yes Cloud</h1><p>Enter the auth key from the server's .env file.</p>
 ${error ? `<p class="err">${error}</p>` : ""}
-<form method="post" action="/payload/admin/login"><label>Email<input name="email" type="email" required autofocus autocomplete="username"></label>
-<label>Password<input name="password" type="password" required autocomplete="current-password"></label><button>Sign in</button></form></main></body></html>`);
+<form method="post" action="/cloud/admin/login"><label>Auth key<input name="key" type="password" required autofocus autocomplete="current-password"></label><button>Open</button></form></main></body></html>`);
+  }
+
+  // the panel's pages share one stylesheet and three small formatters
+  const ADMIN_CSS = `<style>
+body{font:14px/1.5 system-ui,sans-serif;background:#f6f7f9;color:#1f2937;margin:0;padding:24px}
+main{max-width:1040px;margin:0 auto}h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;margin:28px 0 8px}
+p.top{color:#6b7280;margin:0 0 8px}table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e5e7eb;border-radius:10px;overflow:hidden}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #f1f2f4;vertical-align:middle}th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#6b7280;background:#fafafa}
+tr:last-child td{border-bottom:0}.muted{color:#9ca3af}form.in{display:inline}button,a.btn{display:inline-block;padding:5px 10px;border:1px solid #d1d5db;border-radius:7px;background:#fff;color:#1f2937;font:inherit;font-size:13px;cursor:pointer;text-decoration:none}
+button.sm{padding:3px 8px;font-size:12px}.danger{color:#b91c1c;border-color:#fecaca}select,input,textarea{font:inherit;padding:5px 7px;border:1px solid #d1d5db;border-radius:7px}
+.out{float:right;display:inline-flex;gap:8px;align-items:center;color:#6b7280;font-size:13px}
+.notice{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;padding:8px 12px;border-radius:8px;margin:12px 0;font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:12px}
+.grid label{font-size:12px;color:#6b7280;display:flex;flex-direction:column;gap:4px}.grid .wide{grid-column:1 / -1}.grid button{grid-column:1 / -1;background:#0f766e;color:#fff;border:0;padding:8px;font-size:14px}
+</style>`;
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const when = (iso) => (iso ? new Date(iso).toLocaleString() : "");
+  const kb = (n) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} kB`);
+
+  // -- the media folder, as the panel shows it
+
+  /** The two folders in DATA_DIR: saved designs, and the app's builds. */
+  const FOLDERS = { designs: () => designsDir, releases: () => releasesDir };
+
+  /** A name that is one file in one folder: no path and no "..". */
+  function mediaName(name) {
+    const base = String(name || "").trim();
+    if (!base || base === "." || base === ".." || /[\\/\u0000]/.test(base)) return null;
+    return base;
+  }
+
+  /** The file types each media folder keeps: designs are .yes, builds are installers. */
+  const BUILD_EXT = new Set(Object.values(EXTENSIONS).map((ext) => ext.toLowerCase()));
+  function mediaExtOk(folder, name) {
+    const ext = (/\.([a-z0-9]+)$/i.exec(name)?.[1] ?? "").toLowerCase();
+    return folder === "designs" ? ext === PROJECT_EXT.slice(1) : BUILD_EXT.has(ext);
+  }
+  function mediaExtMessage(folder) {
+    return folder === "designs"
+      ? "A saved design is a .yes file: export the design as a .yes project first."
+      : `A build is one of ${[...BUILD_EXT].join(", ")}.`;
+  }
+
+  /** The folder and name of a media file, or null for anything that is not ours. */
+  function mediaFile(folder, name) {
+    if (!(folder in FOLDERS)) return null;
+    const base = mediaName(name);
+    return base ? { folder, name: base, path: join(FOLDERS[folder](), base) } : null;
+  }
+
+  /** Every file in the media folder, by folder and name. */
+  async function listMedia() {
+    const files = [];
+    for (const folder of Object.keys(FOLDERS)) {
+      const dir = FOLDERS[folder]();
+      const names = await readdir(dir).catch(() => []);
+      for (const name of names) {
+        // a write in progress is a dot file, not a file of the folder
+        if (name.startsWith(".")) continue;
+        const info = await stat(join(dir, name)).catch(() => null);
+        if (info?.isFile()) files.push({ folder, name, size: info.size, at: info.mtime.toISOString() });
+      }
+    }
+    return files.sort((a, b) => a.folder.localeCompare(b.folder) || a.name.localeCompare(b.name));
+  }
+
+  /** The saved record a media file belongs to, so its row follows a rename or a delete. */
+  function recordOf(folder, name) {
+    if (folder === "designs") return store.projects.byFilename(name) ?? null;
+    if (folder === "releases") return store.releases.byFilename(name) ?? null;
+    return null;
+  }
+
+  /** The panel's Files page: every file in the media folder, to download, rename, replace or delete. */
+  async function adminFilesPage(req, res, notice = "") {
+    const files = await listMedia();
+    const rows =
+      files
+        .map((f) => {
+          const where = `/cloud/admin/file/${f.folder}/${encodeURIComponent(f.name)}`;
+          return `<tr><td><code>${esc(f.name)}</code></td><td>${f.folder}</td><td>${kb(f.size)}</td><td>${when(f.at)}</td>
+<td><a class="btn" href="${where}" download>Download</a>
+<form class="in" method="post" action="${where}/rename"><input name="name" value="${esc(f.name)}" size="20" aria-label="New name for ${esc(f.name)}"><button class="sm">Rename</button></form>
+<form class="in" method="post" enctype="multipart/form-data" action="${where}/replace"><input type="file" name="file" required aria-label="A new file for ${esc(f.name)}"><button class="sm">Replace</button></form>
+<form class="in" method="post" action="${where}/delete" onsubmit="return confirm('Delete this file? The saved design or build that uses it goes too.')"><button class="sm danger">Delete</button></form></td></tr>`;
+        })
+        .join("") || `<tr><td colspan="5" class="muted">The media folder is empty.</td></tr>`;
+    res.writeHead(200, { ...isolation, "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
+    res.end(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Files — Yes Cloud admin</title>${ADMIN_CSS}</head><body><main>
+<h1>Files in the media folder</h1><p class="top"><a href="/cloud/admin">← Saved designs and builds</a></p>
+${notice ? `<div class="notice">${esc(notice)}</div>` : ""}
+<form class="grid" method="post" action="/cloud/admin/files/upload" enctype="multipart/form-data">
+<label>File<input type="file" name="file" required></label>
+<label>Folder<select name="folder"><option value="designs">designs</option><option value="releases">releases</option></select></label>
+<button>Upload</button></form>
+<table style="margin-top:10px"><tr><th>File</th><th>Folder</th><th>Size</th><th>Changed</th><th></th></tr>${rows}</table>
+<p class="top" style="margin-top:12px">Rename, Replace and Delete change the file itself. A saved design or a build keeps its record in step: its row follows a new name, and its record goes when the file goes.</p>
+</main></body></html>`);
+  }
+
+  /** A media file, as the panel's Download link sends it. */
+  async function sendMedia(res, folder, name) {
+    const f = mediaFile(folder, name);
+    const info = f ? await stat(f.path).catch(() => null) : null;
+    if (!f || !info?.isFile()) {
+      res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+      return res.end("There is no such file.");
+    }
+    return streamFile(res, f.path, "application/octet-stream");
   }
 
   function adminPage(req, res, notice = "") {
-    const users = store.users.list();
     const projects = store.projects.list(null);
-    const byId = new Map(users.map((u) => [u.id, u]));
-    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-    const when = (iso) => (iso ? new Date(iso).toLocaleString() : "");
-    const kb = (n) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} kB`);
-    const userRows = users
-      .map(
-        (u) => `<tr><td>${esc(u.email)}</td><td>${esc(u.name || "")}</td>
-<td><form method="post" action="/payload/admin/user/${u.id}/role"><select name="role"><option${u.role === "admin" ? " selected" : ""}>admin</option><option${u.role === "user" ? " selected" : ""}>user</option></select><button class="sm">Set</button></form></td>
-<td>${when(u.created_at)}</td><td>${projectCount(u.id)}</td>
-<td><form method="post" action="/payload/admin/user/${u.id}/delete" onsubmit="return confirm('Delete this account and its saved designs?')"><button class="sm danger">Delete</button></form></td></tr>`,
-      )
-      .join("");
     const projectRows =
       projects
         .map(
-          (
-            p,
-          ) => `<tr><td>${esc(p.title)}</td><td>${esc(byId.get(p.owner_id)?.email || "owner removed")}</td><td>${kb(p.filesize)}</td><td>${when(p.updated_at)}</td>
-<td><a class="btn" href="/payload/projects/file/${encodeURIComponent(p.filename)}" download>Download</a> <form class="in" method="post" action="/payload/admin/project/${p.id}/delete" onsubmit="return confirm('Delete this saved design?')"><button class="sm danger">Delete</button></form></td></tr>`,
+          (p) => `<tr><td>${esc(p.title)}</td><td>${kb(p.filesize)}</td><td>${when(p.updated_at)}</td>
+<td><a class="btn" href="/cloud/projects/file/${encodeURIComponent(p.filename)}" download>Download</a> <form class="in" method="post" action="/cloud/admin/project/${p.id}/delete" onsubmit="return confirm('Delete this saved design?')"><button class="sm danger">Delete</button></form></td></tr>`,
         )
-        .join("") || `<tr><td colspan="5" class="muted">Nothing saved yet.</td></tr>`;
-    const releaseForm = `<form class="grid" method="post" action="/payload/admin/releases" enctype="multipart/form-data">
+        .join("") || `<tr><td colspan="4" class="muted">Nothing saved yet.</td></tr>`;
+    const releaseForm = `<form class="grid" method="post" action="/cloud/admin/releases" enctype="multipart/form-data">
 <label>Build<input type="file" name="file" accept=".exe,.apk,.ipa,.dmg,.AppImage" required></label>
 <label>Version<input name="version" placeholder="0.4.0 (from the file name when left empty)"></label>
 <label>Platform<select name="platform"><option value="" selected>from the file</option>${PLATFORMS.map((p) => `<option>${p}</option>`).join("")}</select></label>
@@ -1113,27 +1145,15 @@ ${error ? `<p class="err">${error}</p>` : ""}
           (
             r,
           ) => `<tr><td>${esc(r.version)}</td><td>${esc(r.platform)}</td><td><code>${esc(releaseName(r.platform, r.version) ?? r.filename)}</code></td><td>${r.published ? "published" : "draft"}</td><td>${kb(r.filesize)}</td><td>${when(r.created_at)}</td>
-<td><form class="in" method="post" action="/payload/admin/release/${r.id}/published"><button class="sm">${r.published ? "Unpublish" : "Publish"}</button></form> <a class="btn" href="/payload/releases/file/${encodeURIComponent(r.filename)}" download>Download</a> <form class="in" method="post" action="/payload/admin/releases/${r.id}/delete" onsubmit="return confirm('Delete this build?')"><button class="sm danger">Delete</button></form></td></tr>`,
+<td><form class="in" method="post" action="/cloud/admin/release/${r.id}/published"><button class="sm">${r.published ? "Unpublish" : "Publish"}</button></form> <a class="btn" href="/cloud/releases/file/${encodeURIComponent(r.filename)}" download>Download</a> <form class="in" method="post" action="/cloud/admin/releases/${r.id}/delete" onsubmit="return confirm('Delete this build?')"><button class="sm danger">Delete</button></form></td></tr>`,
         )
         .join("") || `<tr><td colspan="7" class="muted">No builds uploaded yet.</td></tr>`;
     res.writeHead(200, { ...isolation, "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
     res.end(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Yes Cloud admin</title><style>
-body{font:14px/1.5 system-ui,sans-serif;background:#f6f7f9;color:#1f2937;margin:0;padding:24px}
-main{max-width:1040px;margin:0 auto}h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;margin:28px 0 8px}
-p.top{color:#6b7280;margin:0 0 8px}table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e5e7eb;border-radius:10px;overflow:hidden}
-th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #f1f2f4;vertical-align:middle}th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#6b7280;background:#fafafa}
-tr:last-child td{border-bottom:0}.muted{color:#9ca3af}form.in{display:inline}button,a.btn{display:inline-block;padding:5px 10px;border:1px solid #d1d5db;border-radius:7px;background:#fff;color:#1f2937;font:inherit;font-size:13px;cursor:pointer;text-decoration:none}
-button.sm{padding:3px 8px;font-size:12px}.danger{color:#b91c1c;border-color:#fecaca}select,input,textarea{font:inherit;padding:5px 7px;border:1px solid #d1d5db;border-radius:7px}
-.out{float:right;display:inline-flex;gap:8px;align-items:center;color:#6b7280;font-size:13px}
-.notice{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;padding:8px 12px;border-radius:8px;margin:12px 0;font-size:13px}
-.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:12px}
-.grid label{font-size:12px;color:#6b7280;display:flex;flex-direction:column;gap:4px}.grid .wide{grid-column:1 / -1}.grid button{grid-column:1 / -1;background:#0f766e;color:#fff;border:0;padding:8px;font-size:14px}
-</style></head><body><main><form class="out" method="post" action="/payload/admin/logout"><span>${esc(cookieEmail(req)?.email ?? "Signed in")}</span><button class="sm">Sign out</button></form>
-<h1>Yes Cloud</h1><p class="top">Accounts, their saved designs and the app's releases. <a href="/">Open Yes</a></p>
+<title>Yes Cloud admin</title>${ADMIN_CSS}</head><body><main><form class="out" method="post" action="/cloud/admin/logout"><span>Unlocked with the auth key</span><button class="sm">Lock panel</button></form>
+<h1>Yes Cloud</h1><p class="top">Saved designs and the app's releases. <a href="/">Open Yes</a> · <a href="/cloud/admin/files">Files in the media folder</a></p>
 ${notice ? `<div class="notice">${esc(notice)}</div>` : ""}
-<h2>Accounts</h2><table><tr><th>Email</th><th>Name</th><th>Role</th><th>Created</th><th>Designs</th><th></th></tr>${userRows}</table>
-<h2>Saved designs</h2><table><tr><th>Title</th><th>Owner</th><th>Size</th><th>Updated</th><th></th></tr>${projectRows}</table>
+<h2>Saved designs</h2><table><tr><th>Title</th><th>Size</th><th>Updated</th><th></th></tr>${projectRows}</table>
 <h2>App releases</h2>${releaseForm}<table style="margin-top:10px"><tr><th>Version</th><th>Platform</th><th>File</th><th>State</th><th>Size</th><th>Uploaded</th><th></th></tr>${releaseRows}</table>
 </main></body></html>`);
   }
@@ -1145,7 +1165,7 @@ ${notice ? `<div class="notice">${esc(notice)}</div>` : ""}
    * the panel at once).
    */
   const adminCookieHeader = (user, secure) =>
-    `yes_admin=${adminSignature(user)}.${Buffer.from(user.email).toString("base64url")}; Path=/payload; HttpOnly; SameSite=Lax; Max-Age=${365 * 24 * 60 * 60}${secure ? "; Secure" : ""}`;
+    `yes_admin=${adminSignature(user)}.${Buffer.from(user.email).toString("base64url")}; Path=/cloud; HttpOnly; SameSite=Lax; Max-Age=${365 * 24 * 60 * 60}${secure ? "; Secure" : ""}`;
 
   /** The signed-in administrator from the panel's cookie, or null. */
   function cookieEmail(req) {
@@ -1165,47 +1185,25 @@ ${notice ? `<div class="notice">${esc(notice)}</div>` : ""}
   async function adminRoute(req, res, parts, secure) {
     const sub = parts[0] ?? "";
     if (sub === "logout") {
-      res.writeHead(303, { "Set-Cookie": "yes_admin=; Path=/payload; HttpOnly; SameSite=Lax; Max-Age=0", Location: "/payload/admin" });
+      res.writeHead(303, { "Set-Cookie": "yes_admin=; Path=/cloud; HttpOnly; SameSite=Lax; Max-Age=0", Location: "/cloud/admin" });
       return res.end();
     }
     if (sub === "login") {
       if (req.method !== "POST") return adminLoginPage(res);
       const form = new URLSearchParams((await readBody(req, 64 * 1024)).toString("utf8"));
-      const email = String(form.get("email") || "")
-        .trim()
-        .toLowerCase();
-      const user = store.users.byEmail(email);
-      const lockedNow = user ? locked(user.id) : null;
-      if (lockedNow) return adminLoginPage(res, "Too many wrong passwords. Try again in a few minutes.");
-      const ok = user && user.role === "admin" && (await passwordMatches(user, String(form.get("password") || "")));
-      if (!ok) {
-        if (user) strikeFailed(user.id);
-        // a designer's password is right but has no administrator rights: the same page either way
-        return adminLoginPage(res, "That email and password are not an administrator's.");
+      if (!keyMatches(String(form.get("key") || ""))) {
+        return adminLoginPage(res, key ? "The auth key is not correct." : "This server has no auth key. Set AUTH_KEY in its .env file.");
       }
-      strikes.delete(user.id);
-      res.writeHead(303, { "Set-Cookie": adminCookieHeader(user, secure), Location: "/payload/admin" });
+      const user = await ownerAccount();
+      res.writeHead(303, { "Set-Cookie": adminCookieHeader(user, secure), Location: "/cloud/admin" });
       return res.end();
     }
     // everything below needs the cookie; a form post with no cookie gets the form back
-    // (the CI publishes a build with the server's API_KEY and Accept: application/json)
-    const viaKey = hasApiKey(req);
-    const script = String(req.headers.accept || "").includes("application/json") || viaKey;
-    // the panel's forms: /payload/admin/user/:id/role, …/project/:id/delete, …/release/:id/published, …/releases (upload)
+    // (a script asks with Accept: application/json and the session's token)
+    const script = String(req.headers.accept || "").includes("application/json");
+    // the panel's forms: /cloud/admin/user/:id/role, …/project/:id/delete, …/release/:id/published, …/releases (upload)
     const [id, action] = [parts[1], parts[2]];
-    // a wrong API_KEY is a refused script, not a page: the key is never asked for by a form
-    if (req.headers.authorization && !viaKey && !accountOf(req))
-      return sendJson(res, 401, { message: "That API key was not accepted. Check that the server's API_KEY is the same value as YES_API_KEY." });
-    // The key is for publishing builds, not for running the panel: it cannot
-    // read accounts or designs, or change or delete either.
-    if (viaKey) {
-      // the panel deletes with /releases/:id/delete and publishes with /release/:id/published
-      const releaseAction =
-        req.method === "POST" &&
-        ((sub === "releases" && !id) || ((sub === "release" || sub === "releases") && (action === "published" || action === "delete")));
-      if (!releaseAction) return sendJson(res, 403, { message: "That API key may only publish, change and delete builds." });
-    }
-    if (script) requireAdminOrKey(req);
+    if (script) requireAdmin(req);
     if (!script && !cookieEmail(req)) return adminLoginPage(res);
     const back = (notice) => {
       if (!script) return (adminPage(req, res, notice), undefined);
@@ -1286,8 +1284,88 @@ ${notice ? `<div class="notice">${esc(notice)}</div>` : ""}
       await unlink(join(releasesDir, doc.filename)).catch(() => {});
       return back(`Deleted ${doc.platform} ${doc.version}.`);
     }
+    // the media folder: its page, an upload, and one file's download, rename, replace or delete
+    const backFiles = (notice) => (script ? sendJson(res, 200, { message: notice }) : adminFilesPage(req, res, notice));
+    if (sub === "files") {
+      if (!id && req.method === "GET") return void (await adminFilesPage(req, res));
+      if (id === "upload" && req.method === "POST") return void (await uploadMedia(req, res, backFiles));
+      return void (await backFiles("Nothing happened: that is not one of the file forms."));
+    }
+    if (sub === "file") {
+      if (req.method === "GET") return void (await sendMedia(res, parts[1], parts[2]));
+      if (req.method === "POST") return void (await changeMedia(req, res, parts[1], parts[2], parts[3], backFiles));
+      return void (await backFiles("Nothing happened: that is not one of the file forms."));
+    }
     if (req.method !== "GET") return back("Nothing happened: that is not one of the panel's forms.");
     adminPage(req, res);
+  }
+
+  /** A new file in the media folder, from the panel's upload form. */
+  async function uploadMedia(req, res, done) {
+    const type = String(req.headers["content-type"] || "");
+    const boundary = /boundary=(?:"([^"]+)"|([^;]+))/i.exec(type);
+    if (!/^multipart\/form-data/i.test(type) || !boundary) return done("Choose a file to upload.");
+    const form = multipartFields(await readBody(req, MAX_FILE), boundary[1] || boundary[2]);
+    const file = form.files.find((f) => f.filename);
+    if (!file) return done("Choose a file to upload.");
+    const folder = String(form.fields.folder ?? "").trim();
+    if (!(folder in FOLDERS)) return done("Choose the folder: designs or releases.");
+    const name = mediaName(file.filename);
+    if (!name) return done("That name cannot be used for a file.");
+    if (!mediaExtOk(folder, name)) return done(mediaExtMessage(folder));
+    const target = join(FOLDERS[folder](), name);
+    if (await stat(target).catch(() => null)) return done(`${name} is already there. Replace it from its row, or choose another name.`);
+    await mkdir(FOLDERS[folder](), { recursive: true });
+    await writeFile(target, file.bytes);
+    return done(`Uploaded ${name} to ${folder}.`);
+  }
+
+  /** Rename, replace or delete one media file, and keep its saved record in step. */
+  async function changeMedia(req, res, folder, name, action, done) {
+    const f = mediaFile(folder, name);
+    const info = f ? await stat(f.path).catch(() => null) : null;
+    if (!f || !info?.isFile()) return done("There is no such file.");
+    const record = recordOf(f.folder, f.name);
+    if (action === "delete") {
+      if (record) {
+        if (f.folder === "designs") store.projects.remove(record.id);
+        else store.releases.remove(record.id);
+      }
+      await unlink(f.path).catch(() => {});
+      return done(`Deleted ${f.name}.`);
+    }
+    if (action === "rename") {
+      const form = new URLSearchParams((await readBody(req, 64 * 1024)).toString("utf8"));
+      const next = mediaName(form.get("name") || "");
+      if (!next) return done("A file name cannot be empty, and cannot contain a slash.");
+      if (!mediaExtOk(f.folder, next)) return done(mediaExtMessage(f.folder));
+      if (next === f.name) return done("That is the same name.");
+      if (await stat(join(FOLDERS[f.folder](), next)).catch(() => null)) return done(`There is already a file called ${next}.`);
+      await rename(f.path, join(FOLDERS[f.folder](), next));
+      // the database serves and downloads the file by this name
+      if (record) {
+        if (f.folder === "designs") store.projects.update({ ...record, filename: next });
+        else store.releases.update({ ...record, filename: next });
+      }
+      return done(`Renamed ${f.name} to ${next}.`);
+    }
+    if (action === "replace") {
+      const type = String(req.headers["content-type"] || "");
+      const boundary = /boundary=(?:"([^"]+)"|([^;]+))/i.exec(type);
+      if (!/^multipart\/form-data/i.test(type) || !boundary) return done("Choose the file that replaces it.");
+      const form = multipartFields(await readBody(req, MAX_FILE), boundary[1] || boundary[2]);
+      const file = form.files.find((x) => x.filename);
+      if (!file) return done("Choose the file that replaces it.");
+      if (!mediaExtOk(f.folder, file.filename)) return done(mediaExtMessage(f.folder));
+      await writeFile(f.path, file.bytes);
+      // the saved record shows the new size
+      if (record) {
+        if (f.folder === "designs") store.projects.update({ ...record, filesize: file.bytes.length });
+        else store.releases.update({ ...record, filesize: file.bytes.length });
+      }
+      return done(`Replaced ${f.name} with ${kb(file.bytes.length)}.`);
+    }
+    return done("Nothing happened: that is not one of the file actions.");
   }
 
   /** Every field of a multipart form, with its files kept apart. */
@@ -1318,7 +1396,7 @@ ${notice ? `<div class="notice">${esc(notice)}</div>` : ""}
   // -- the routes
 
   /**
-   * Serve one /payload request. Returns false for a path the API does not own.
+   * Serve one /cloud request. Returns false for a path the API does not own.
    * `secure` marks the admin panel's cookie Secure (the request came over HTTPS).
    */
   async function handle(req, res, url, secure = false) {
@@ -1341,7 +1419,7 @@ ${notice ? `<div class="notice">${esc(notice)}</div>` : ""}
       return true;
     }
     const parts = url.pathname
-      .slice("/payload".length)
+      .slice("/cloud".length)
       .split("/")
       .filter(Boolean)
       .map((p) => {
@@ -1357,18 +1435,20 @@ ${notice ? `<div class="notice">${esc(notice)}</div>` : ""}
     if (head === "admin") return void (await adminRoute(req, res, rest, secure));
 
     if (!head) {
-      sendJson(res, 200, { message: "Yes Cloud: accounts and saved designs. The panel is at /payload/admin." });
+      sendJson(res, 200, { message: "Yes Cloud: accounts and saved designs. The panel is at /cloud/admin." });
       return true;
+    }
+
+    if (head === "auth") {
+      if (rest.length === 1 && rest[0] === "key" && method === "POST") return void (await loginWithKey(req, res));
+      throw new HttpError(405, "That is not something the auth API does.");
     }
 
     if (head === "users") {
       if (!rest.length) {
-        if (method === "POST") return void (await createUser(req, res));
         if (method === "GET") return void listUsers(req, res);
       }
-      if (rest.length === 1 && rest[0] === "login" && method === "POST") return void (await login(req, res));
       if (rest.length === 1 && rest[0] === "logout" && method === "POST") return void logout(req, res);
-      if (rest.length === 2 && rest[0] === "me" && rest[1] === "password" && method === "POST") return void (await changePassword(req, res));
       if (rest.length === 1 && rest[0] === "me" && method === "GET") return void me(req, res);
       if (rest.length === 2 && rest[1] === "role" && method === "POST") return void (await setRole(req, res, rest[0]));
       if (rest.length === 1 && method === "DELETE") return void (await removeUser(req, res, rest[0]));
@@ -1401,7 +1481,7 @@ ${notice ? `<div class="notice">${esc(notice)}</div>` : ""}
         // the admin panel's signed cookie can download any design; a session its owner's
         const admin = user?.role === "admin" || !!cookieEmail(req);
         if (!doc || (!admin && (!user || doc.owner_id !== user.id)))
-          return void sendJson(res, 401, { message: "Your Yes Cloud session has ended. Sign in again." });
+          return void sendJson(res, 401, { message: "Your Yes Cloud session has ended. Unlock the editor again." });
         return void (await streamFile(res, join(designsDir, doc.filename), "application/json; charset=utf-8"));
       }
       if (rest.length >= 1 && rest.length <= 2 && rest[0] !== "file") {

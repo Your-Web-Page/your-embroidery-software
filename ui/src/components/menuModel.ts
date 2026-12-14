@@ -21,7 +21,6 @@ import {
   AlignCenterHorizontal,
   ArrowDownUp,
   BookOpen,
-  FileArchive,
   History as HistoryIcon,
   Scaling,
   Clipboard,
@@ -51,7 +50,6 @@ import {
   Link2,
   Lock,
   LockOpen,
-  Mountain,
   Printer,
   Redo2,
   RotateCw,
@@ -156,7 +154,6 @@ import {
   sortBySewOrder,
   STITCH_COLORS,
 } from "../lib/threads";
-import { loadSample } from "../sample";
 import { useStore } from "../store";
 import type { Tool, ViewMode } from "../types";
 import { CONVERSIONS, openConvert } from "./ConvertTools";
@@ -362,7 +359,6 @@ export function buildMenus(): Record<string, MenuItem[]> {
       "-",
       { label: "New design", icon: FilePlus, kbd: `${mod}N`, run: newDocument, hint: "Start a blank design — choose the machine, hoop and needles first" },
       { label: "Open…", icon: FolderOpen, kbd: `${mod}O`, run: openDocument, hint: "Open a saved .yes project or embroidery file" },
-      { label: "Load sample design", icon: Mountain, run: loadSample, hint: "Open the mountain badge example to explore stitch settings" },
       "-",
       {
         label: "Import artwork or embroidery…",
@@ -391,7 +387,7 @@ export function buildMenus(): Record<string, MenuItem[]> {
         label: "Yes Cloud…",
         icon: Cloud,
         run: () => s.setDialog("cloud"),
-        hint: "Save this design to your account, open a design saved there, or sign out",
+        hint: "Save this design to your server, or open a design saved there",
       },
       "-",
       {
@@ -399,7 +395,7 @@ export function buildMenus(): Record<string, MenuItem[]> {
         icon: FileDown,
         kbd: `${mod}E`,
         run: () => s.setDialog("export"),
-        hint: "Export the design as a stitch file for your machine",
+        hint: "Export the design as a DST stitch file for your machine",
       },
       {
         label: "Export for a large design…",
@@ -414,14 +410,6 @@ export function buildMenus(): Record<string, MenuItem[]> {
         icon: Gauge,
         run: () => s.setDialog("dstworkshop"),
         hint: "Edit the machine records themselves: trim profiles, stitch-level changes, needles, preflight, playback and file comparison",
-      },
-      {
-        label: "Batch export formats…",
-        icon: FileArchive,
-        run: () => s.setDialog("batchexport"),
-        disabled: !s.doc.objects.length,
-        hint: "Write one design to several machine formats at once and save them together in a ZIP",
-        disabledHint: "Draw or open a design first",
       },
       {
         label: "Customer mockup…",
@@ -1139,12 +1127,6 @@ export function buildMenus(): Record<string, MenuItem[]> {
         hint: "Choose the steps Optimise may take; the ticks are kept across designs",
         sub: [...ORDER_STEPS.map(optStep), "-", ...OBJECT_STEPS.map(optStep), "-", ...SCOPE_STEPS.map(optStep)],
       },
-      {
-        label: "AI optimise…",
-        icon: Sparkles,
-        run: () => s.setDialog("ai"),
-        hint: "Ask the AI set up in your environment which stitch settings this design would sew better with — you see every change before it is applied",
-      },
       "-",
       toggle(
         "Remove hidden stitching",
@@ -1205,16 +1187,16 @@ export function buildMenus(): Record<string, MenuItem[]> {
     ],
     Threads: [
       {
-        label: "Machine, hoop & needles…",
+        label: "Machine settings…",
         icon: Spool,
         run: () => s.setDialog("needles"),
-        hint: "Choose your machine, the hoop on it and the colour in each needle, then sew the selected parts with a needle",
+        hint: "Add and choose machines, hoops and needles, give each needle a colour, then sew the selected parts with it",
       },
       { label: "Thread colours…", icon: Spool, run: () => s.setDialog("threads"), hint: "Manage design threads, pick real brand spools and track My threads" },
       {
         label: "Select the active thread's objects",
         icon: Spool,
-        hint: "Select every object sewn in the active thread colour — the same as clicking its swatch on the desktop or its crosshair in Thread colours",
+        hint: "Select every object sewn in the active thread colour — the same as its crosshair in Thread colours",
         disabled: !s.activeThread,
         disabledHint: "Set the active thread first — focus a colour in Properties ▸ Object",
         run: () => {
@@ -1371,7 +1353,7 @@ export function buildMenus(): Record<string, MenuItem[]> {
           {
             label: "Only the active colour",
             hint: "Dim every other colour so you can inspect one thread at a time",
-            disabledHint: "Click a thread swatch, or focus a colour in Properties ▸ Object, first",
+            disabledHint: "Focus a colour in Properties ▸ Object first",
             run: () => s.set({ colorFocus: !s.colorFocus }),
             checked: s.colorFocus,
             disabled: !s.activeThread,

@@ -1,6 +1,6 @@
-// Yes Cloud: the account server behind the same origin (server/cloud.mjs).
-// The editor signs in with an email and password, keeps the session token on
-// this device, and uploads or downloads .yes projects through /payload. The
+// Yes Cloud: the server behind the same origin (server/cloud.mjs). The editor
+// unlocks with the one auth key from the environment, keeps the session token
+// on this device, and uploads or downloads .yes projects through /cloud. The
 // server keeps the files in its media folder; the access check runs on every
 // request.
 
@@ -10,7 +10,7 @@ import { isTauri } from "./platform";
 
 export const DEFAULT_CLOUD_SERVER = DEFAULT_SERVER;
 
-/** A 401 means the saved token is no longer valid (or was revoked); the app returns to the sign-in gate. */
+/** A 401 means the saved token is no longer valid (or was revoked); the app returns to the unlock gate. */
 export class CloudAuthError extends Error {
   constructor(message: string) {
     super(message);
@@ -155,7 +155,7 @@ export function accountsRequired(): Promise<boolean> {
   return requiredAsked;
 }
 
-const apiBase = () => `${cloudServerUrl()}/payload`;
+const apiBase = () => `${cloudServerUrl()}/cloud`;
 
 function readAuth(): Auth | null {
   try {
@@ -174,6 +174,15 @@ function writeAuth(auth: Auth | null): void {
 
 export function signedIn(): boolean {
   return !!readAuth();
+}
+
+/**
+ * The account this device unlocked as. The editor opens with it when the
+ * server cannot be reached at all (offline); the token is still checked by the
+ * server on every request once it answers again.
+ */
+export function savedCloudUser(): CloudUser | null {
+  return readAuth()?.user ?? null;
 }
 
 export function clearCloudAuth(): void {
@@ -275,32 +284,16 @@ export async function cloudSettingsPut(settings: Record<string, string>): Promis
   return body.doc;
 }
 
-/** Sign in and keep the token on this device. */
-export async function cloudLogin(email: string, password: string): Promise<CloudUser> {
+/** Unlock with the server's auth key and keep the session token on this device. */
+export async function cloudAuthKey(key: string): Promise<CloudUser> {
   const server = cloudServerUrl();
-  // Anonymous and without the token-clearing behaviour: a wrong password must
-  // leave the sign-in screen as it is, not sign this device out again.
-  const r = await request("/users/login", { method: "POST", body: JSON.stringify({ email: email.trim(), password }) }, { auth: false, clear: false });
+  // Anonymous and without the token-clearing behaviour: a wrong key must leave
+  // the unlock screen as it is, not sign this device out again.
+  const r = await request("/auth/key", { method: "POST", body: JSON.stringify({ key: key.trim() }) }, { auth: false, clear: false });
   const body = (await r.json()) as { token?: string; user?: CloudUser };
-  if (!body.token || !body.user) throw new Error("The server answered without a sign-in token.");
+  if (!body.token || !body.user) throw new Error("The server answered without a session token.");
   writeAuth({ token: body.token, user: body.user, server });
   return body.user;
-}
-
-/** Create an account, then sign it in. The first account on a new server is its administrator. */
-export async function cloudRegister(email: string, password: string, name?: string): Promise<CloudUser> {
-  const clean = email.trim();
-  const r = await request(
-    "/users",
-    {
-      method: "POST",
-      body: JSON.stringify({ email: clean, password, ...(name?.trim() ? { name: name.trim() } : {}) }),
-    },
-    { auth: false, clear: false },
-  );
-  const body = (await r.json().catch(() => null)) as { doc?: { id?: string } } | null;
-  if (!body?.doc?.id) throw new Error("The server did not create the account.");
-  return cloudLogin(clean, password);
 }
 
 export async function cloudMe(): Promise<CloudUser | null> {
@@ -313,15 +306,6 @@ export async function cloudMe(): Promise<CloudUser | null> {
   }
   writeAuth({ token: readAuth()!.token, user: body.user, server: cloudServerUrl() });
   return body.user;
-}
-
-/**
- * Change the signed-in account's password. Every device is signed out (this
- * one included), so the caller returns to the sign-in screen afterwards.
- */
-export async function cloudChangePassword(currentPassword: string, password: string): Promise<void> {
-  await request("/users/me/password", { method: "POST", body: JSON.stringify({ currentPassword, password }) }, { clear: false });
-  clearCloudAuth();
 }
 
 export async function cloudLogout(): Promise<void> {
@@ -357,7 +341,7 @@ const fileName = (title: string) => {
 export async function cloudUpload(title: string, bytes: Uint8Array, designName?: string, signal?: AbortSignal): Promise<CloudProject> {
   const form = new FormData();
   form.append("file", new File([bytes as BlobPart], fileName(title), { type: "application/json" }));
-  form.append("_payload", JSON.stringify({ title: title.trim(), designName }));
+  form.append("_meta", JSON.stringify({ title: title.trim(), designName }));
   const r = await request("/projects", { method: "POST", body: form, signal }, { timeoutMs: TRANSFER_TIMEOUT });
   const body = (await r.json()) as { doc?: CloudProject };
   if (!body.doc) throw new Error("The server saved nothing.");
@@ -379,7 +363,7 @@ export async function cloudDownload(project: CloudProject, signal?: AbortSignal)
  */
 export async function cloudWrite(project: CloudProject, bytes: Uint8Array, claim: boolean, signal?: AbortSignal): Promise<CloudProject> {
   const auth = readAuth();
-  if (!auth) throw new CloudAuthError("Your Yes Cloud session has ended. Sign in again.");
+  if (!auth) throw new CloudAuthError("Your Yes Cloud session has ended. Unlock the editor again.");
   const r = await fetch(`${apiBase()}/projects/${encodeURIComponent(project.id)}/content${claim ? "?autosave=1" : ""}`, {
     method: "PUT",
     headers: { Accept: "application/json", "Content-Type": "application/json", Authorization: `JWT ${auth.token}` },

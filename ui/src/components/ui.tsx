@@ -604,6 +604,7 @@ export function Dialog({
   children,
   footer,
   footerClass,
+  className,
   onClose,
   wide,
   xwide,
@@ -614,6 +615,8 @@ export function Dialog({
   footer?: ReactNode;
   /** Extra class on the footer, for a dialog whose actions need their own layout. */
   footerClass?: string;
+  /** Extra class on the dialog, for a screen with its own layout (the Fonts picker). */
+  className?: string;
   onClose: () => void;
   wide?: boolean;
   xwide?: boolean;
@@ -660,7 +663,7 @@ export function Dialog({
     >
       <div
         ref={box}
-        className={`dialog ${wide ? "wide" : ""} ${xwide ? "xwide" : ""}`}
+        className={`dialog ${wide ? "wide" : ""} ${xwide ? "xwide" : ""}${className ? ` ${className}` : ""}`}
         role="dialog"
         aria-modal="true"
         aria-label={title}

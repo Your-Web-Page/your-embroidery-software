@@ -46,7 +46,7 @@ Yes's documentation is a single set of Markdown pages in [`wiki/`](wiki/). They 
 | [Stitch settings reference](wiki/Reference-Stitch-Settings.md)     | The settings for each stitch type, method by method                            |
 | [Preferences reference](wiki/Reference-Preferences.md)             | Every preference and where device data is stored                               |
 | [Files and data](wiki/Reference-Files-and-Data.md)                 | Project and machine files, machine-format export, imports, autosave, privacy   |
-| [Yes Cloud](wiki/Yes-Cloud.md)                                     | Accounts, sign-in, saved designs, S3 and database deployment                   |
+| [Yes Cloud](wiki/Yes-Cloud.md)                                     | The auth key, saved designs, server and database deployment                    |
 | [Keyboard shortcuts](wiki/Keyboard-Shortcuts.md)                   | Every shortcut on one page                                                     |
 
 ## For developers
@@ -58,7 +58,7 @@ Yes's documentation is a single set of Markdown pages in [`wiki/`](wiki/). They 
 
 ## Writing and checking the docs
 
-The pages follow [`WRITING_GUIDE.md`](WRITING_GUIDE.md): British English (except _digitize_), sentence case, `▸` for menu paths, and an em dash for asides. New pages are picked up automatically by the in-app guide; their order comes from `ORDER` in [`ui/src/docs/pages.ts`](../ui/src/docs/pages.ts). The AI assistant also reads every page, in that order, along with the live menu catalog, so editing a page updates its answers without a separate knowledge file.
+The pages follow [`WRITING_GUIDE.md`](WRITING_GUIDE.md): British English (except _digitize_), sentence case, `▸` for menu paths, and an em dash for asides. New pages are picked up automatically by the in-app guide; their order comes from `ORDER` in [`ui/src/docs/pages.ts`](../ui/src/docs/pages.ts).
 
 When you add or rename a page, update the links in [`wiki/Home.md`](wiki/Home.md), [`wiki/_Sidebar.md`](wiki/_Sidebar.md) and this index; the page also needs an entry in `ORDER`. Pictures live in [`wiki/images/`](wiki/images/) and are written `images/name.webp`.
 

@@ -2,7 +2,7 @@
 
 **Create** gathers the commands that build a new piece of the design for you: a monogram, a frame, quilting, an in-the-hoop project, a photo mosaic and reusable logo styles. Most of them preview the result and add ordinary, editable objects in one undo step, so the generator is a starting point rather than a locked effect. **Lettering & logo styles** applies a saved recipe to the current selection, and **Fabric preset & compensation** opens the design's fabric settings without adding anything.
 
-This page also covers the finishing dialogs that live in **File** and **Stitch**: batch export, customer mockups, appliqué cutting files, specialty textures and device guides, and Smart edit. For every command and shortcut, see [Menu and command reference](Reference-Menus.md).
+This page also covers the finishing dialogs that live in **File** and **Stitch**: customer mockups, appliqué cutting files, specialty textures and device guides, and Smart edit. For every command and shortcut, see [Menu and command reference](Reference-Menus.md).
 
 ## Monogram library…
 
@@ -107,12 +107,6 @@ The dialog shows the project size, the number of objects and the **Operator step
 
 ## File finishing commands
 
-### Batch export formats…
-
-**File ▸ Batch export formats…** writes one design in several machine formats at once and saves them together in one ZIP. Tick any combination of the supported machine formats, or use **All** and **None**. Every file keeps the same design and colour order; formats that store a thread table use their own brand colours.
-
-The footer shows the chosen format count, the approximate archive size, the actual stitch count and size, and the file names inside the archive. **Export ZIP** waits for the stitch plan and then writes the files one by one, reporting progress. The dialog needs at least one stitched object and one chosen format.
-
 ### Customer mockup…
 
 **File ▸ Customer mockup…** places a realistic preview of the design on the built-in shirt or on a customer's garment photo, then saves it as a PNG. Photos are read on this computer and are never uploaded.
@@ -161,4 +155,4 @@ Choose the **Guide thread**, then **Add guides**. Stop and fit the attachment wh
 
 ## Undo and limits
 
-Every command that changes design objects is one undo step. Export, print, batch export, customer mockup and appliqué cutting files write a file instead, so Undo does not take that file back. If a command is disabled, hover it or read the dialog: it names the selection, hoop size or missing stitches it needs. A label whose text changes with the design — a chart name, a thread count, a size — may differ from this page; the menu still has the same command.
+Every command that changes design objects is one undo step. Export, print, customer mockup and appliqué cutting files write a file instead, so Undo does not take that file back. If a command is disabled, hover it or read the dialog: it names the selection, hoop size or missing stitches it needs. A label whose text changes with the design — a chart name, a thread count, a size — may differ from this page; the menu still has the same command.

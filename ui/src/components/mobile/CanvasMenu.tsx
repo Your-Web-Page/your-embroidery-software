@@ -8,7 +8,7 @@ import { useStore } from "../../store";
 import { Menu } from "../MenuBar";
 import type { MenuItem } from "../menuModel";
 import { useDismiss } from "../ui";
-import { FINISHED_PIECE_HINT, VIEW_MODE_OPTIONS } from "../viewModeOptions";
+import { VIEW_MODE_OPTIONS } from "../viewModeOptions";
 
 /** The view modes button for the zoom pill: it opens the canvas views upwards. */
 export function CanvasMenu() {
@@ -29,11 +29,16 @@ export function CanvasMenu() {
   useAndroidBack(() => setAt(null), !!at);
 
   const items: MenuItem[] = [
-    ...VIEW_MODE_OPTIONS.map(({ id, label, icon, hint }) => ({
+    ...VIEW_MODE_OPTIONS.map(({ id, label, icon }) => ({
       label,
       icon,
       checked: view === id,
-      hint,
+      hint:
+        id === "vector"
+          ? "Clean shapes for drawing and node editing"
+          : id === "stitch"
+            ? "Every stitch, as the machine sews it"
+            : "Thread sheen and fabric texture",
       run: () => setViewMode(id),
     })),
     "-",
@@ -42,8 +47,8 @@ export function CanvasMenu() {
       icon: Scissors,
       checked: finished,
       disabled: view === "vector",
-      disabledHint: "Switch to Stitch or Realistic view to use Finished piece",
-      hint: FINISHED_PIECE_HINT,
+      disabledHint: "Switch to Stitch or Realistic view to use it",
+      hint: "Hide jump threads and basting from the preview",
       run: () => set({ finished: !finished }),
     },
   ];
@@ -65,7 +70,7 @@ export function CanvasMenu() {
       >
         <MoreHorizontal size={16} />
       </button>
-      {at && <Menu items={items} x={at.x} y={at.y} up onClose={() => setAt(null)} />}
+      {at && <Menu items={items} x={at.x} y={at.y} up label="Canvas view" hints onClose={() => setAt(null)} />}
     </>
   );
 }

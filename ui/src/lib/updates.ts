@@ -39,9 +39,9 @@ export interface ReleaseDoc {
 
 const PLATFORMS: UpdatePlatform[] = ["android", "ios", "windows", "macos", "linux"];
 
-// The builds the admin panel uploads (/payload/admin). Both routes live here so
+// The builds the admin panel uploads (/cloud/admin). Both routes live here so
 // a change to the server's route is one edit.
-const releasesBase = (server: string) => `${server.replace(/\/+$/, "")}/payload/releases`;
+const releasesBase = (server: string) => `${server.replace(/\/+$/, "")}/cloud/releases`;
 
 /** The newest published build of one platform: `{ doc }` with it, or `{ doc: null }`. */
 export function latestUrl(server: string, platform: UpdatePlatform): string {

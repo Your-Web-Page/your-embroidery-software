@@ -21,9 +21,6 @@ export const MAX_RECENT = 10;
 /** Recent snapshots share local storage with the autosave: this is their slice. */
 export const RECENT_BUDGET = 600_000;
 
-/** The sample behind a fresh start screen: no row, so a saved earlier sample is never overwritten. */
-export const SAMPLE_TAB_RECENT_ID = `sample-tab-${Math.random().toString(36).slice(2, 8)}`;
-
 /** A blank design with no file and no changes is a placeholder, not a recent design. */
 export const isRecentEmpty = (doc: StitchDocument, filePath: string | null, dirty: boolean): boolean => !doc.objects.length && !filePath && !dirty;
 
@@ -56,7 +53,7 @@ export function mergeRecent(
   const name = doc.name.trim() || "Untitled";
   const ref = { name, filePath };
   // A tab's own row id wins (its name and path may have changed); undefined
-  // falls back to identity, null means it has no row yet (the sample, a blank).
+  // falls back to identity, null means it has no row yet (a blank design).
   let atIndex =
     targetId !== undefined
       ? targetId === null

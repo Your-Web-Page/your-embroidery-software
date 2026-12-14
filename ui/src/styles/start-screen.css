@@ -222,42 +222,6 @@
   color: var(--accent-fg);
 }
 
-.start-alt {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-1);
-  margin-top: var(--sp-5);
-  padding-top: var(--sp-4);
-  border-top: 1px dashed var(--border-strong);
-}
-
-.start-sample {
-  display: inline-flex;
-  align-items: center;
-  align-self: flex-start;
-  gap: var(--sp-1-5);
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--accent-text);
-  font-size: var(--fs-md);
-  font-weight: var(--fw-medium);
-  text-align: left;
-}
-
-.start-sample:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.start-tip {
-  max-width: 36ch;
-  margin: 0;
-  color: var(--faint);
-  font-size: var(--fs-sm);
-  line-height: 1.5;
-}
-
 /* ---------------- recent designs ---------------- */
 
 .start-recent {
@@ -487,8 +451,7 @@
     padding-top: 0;
   }
 
-  .start-lede,
-  .start-tip {
+  .start-lede {
     max-width: 56ch;
   }
 
@@ -506,10 +469,6 @@
   .start-recent {
     padding-left: 0;
     border-left: 0;
-  }
-
-  .start-alt {
-    margin-top: var(--sp-4);
   }
 }
 

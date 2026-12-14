@@ -5,13 +5,12 @@
 // account, so a closed design is still here after a relaunch.
 
 import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, FilePlus, FolderOpen, Import, Mountain, Moon, Settings2, Sun, Trash2 } from "lucide-react";
+import { ArrowLeft, FilePlus, FolderOpen, Import, Moon, Settings2, Sun, Trash2 } from "lucide-react";
 import { importFile, newDocument, openDocument } from "../lib/actions";
 import { objectBounds, unionBoxes } from "../lib/geometry";
 import { fabricInfo } from "../lib/materials";
 import { isRecentEmpty, recentWhen, sameDesign, type RecentDesign } from "../lib/recent";
 import { isTauri } from "../lib/platform";
-import { loadSample } from "../sample";
 import { dropPlaceholderTab, forgetRecent, openDesigns, useStore, type OpenDesign } from "../store";
 import type { StitchDocument } from "../types";
 import { useWindowTitle, WindowControls } from "./WindowControls";
@@ -138,16 +137,6 @@ export function StartScreen() {
     forgetRecent(row.recentId);
   };
 
-  const openSample = () => {
-    const s = useStore.getState();
-    // the mark, not the name: a user's own design can also be called "Mountain badge"
-    const sample = openDesigns(s).find((d) => d.doc.sample === true);
-    if (sample) {
-      if (sample.tabId === s.activeTab) s.set({ home: false });
-      else s.switchTab(sample.tabId);
-    } else loadSample();
-  };
-
   return (
     <div className="start-screen">
       <header className={`start-top ${isTauri ? "titlebar" : ""}`} data-tauri-drag-region>
@@ -222,15 +211,6 @@ export function StartScreen() {
                 <small>SVG, PNG, JPG and more</small>
               </span>
             </button>
-          </div>
-
-          <div className="start-alt">
-            <button className="start-sample" onClick={openSample}>
-              <Mountain size={15} />
-              Open the sample design
-              <ArrowRight size={13} />
-            </button>
-            <p className="start-tip">The sample shows fills, satins and running stitches in one design.</p>
           </div>
         </section>
 

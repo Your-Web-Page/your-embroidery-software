@@ -22,7 +22,7 @@ Pick the **thread** weight too (No. 75 down to No. 12). Yes then recommends a **
 
 ## Machine and stitch-out
 
-The **Design** tab's _Machine_ section shows the machine, its needles and its hoops, with a button to **Machine, hoop & needles**. Its **Settings preset** loads Ink/Stitch's stitch values. **Stitch-out** sets:
+The **Design** tab's _Machine_ section shows the machine, its needles and its hoops, with a button to **Machine settings**. Its **Settings preset** loads Ink/Stitch's stitch values. **Stitch-out** sets:
 
 - tie-in / tie-off and the start and end locks
 - _Trim jumps over_ (the length at which jumps are trimmed, see [Where it trims](#where-it-trims))

@@ -209,6 +209,8 @@ export function Menu({
   y,
   alt,
   up,
+  label,
+  hints,
   onClose,
   onBack,
   id,
@@ -221,6 +223,10 @@ export function Menu({
   id?: string;
   /** Opens upwards: `y` is where it ends (a button in the bottom bar). */
   up?: boolean;
+  /** A heading for a menu that needs to say what it is (the phone's Canvas menu). */
+  label?: string;
+  /** Show each command's hint under its name: a thumb has no tooltip. */
+  hints?: boolean;
   onClose: () => void;
   onBack?: () => void;
 }) {
@@ -283,8 +289,9 @@ export function Menu({
     <div
       ref={ref}
       id={id}
-      className={`menu ${onBack ? "menu-sub" : ""}`}
+      className={`menu ${onBack ? "menu-sub" : ""}${hints ? " menu-hint-list" : ""}`}
       role="menu"
+      aria-label={label}
       style={{ left: place.x, top: place.y, maxHeight: limit }}
       onKeyDown={(e) => {
         if (
@@ -313,6 +320,7 @@ export function Menu({
         }
       }}
     >
+      {label && <div className="menu-head">{label}</div>}
       {items.map((it, i) =>
         it === "-" ? (
           <div key={i} className="menu-sep" role="separator" />
@@ -341,7 +349,12 @@ export function Menu({
             }}
           >
             <span className="check">{it.checked ? <Check size={13} /> : it.icon && <it.icon size={14} />}</span>
-            {it.label}
+            <span className="menu-copy">
+              <span className="menu-item-label">{it.label}</span>
+              {hints && (it.disabled && it.disabledHint ? it.disabledHint : it.hint) && (
+                <span className="menu-hint">{it.disabled && it.disabledHint ? it.disabledHint : it.hint}</span>
+              )}
+            </span>
             {it.kbd && <span className="kbd">{it.kbd}</span>}
             {it.sub && <ChevronRight size={13} className="sub-arrow" />}
           </button>

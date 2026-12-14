@@ -17,7 +17,7 @@
   <a href="#licence">Licence</a>
 </p>
 
-![The Yes editor with the sample design in the realistic view](docs/wiki/images/editor-light.webp)
+![The Yes editor in the realistic view](docs/wiki/images/editor-light.webp)
 
 ## What is Yes?
 
@@ -39,7 +39,7 @@ Under the hood is a fast stitch engine written in Rust. It's a port of the algor
 
 **Production tools.** These include knockdown stitches for towels and fleece, basting, and removing stitching hidden under other objects, with rules for what hides what, a preview on the canvas and per-object overrides. You can also optimise the stitch order for fewer jumps and colour changes, run test swatches, print job sheets and send a design straight to a machine on your network. Fabric presets set sensible density, underlay and pull compensation for you, and you can calibrate a fabric for your own setup by sewing and measuring one swatch.
 
-**Opens almost anything, writes ten machine formats.** Yes reads DST, PES, JEF, EXP, VP3, XXX, U01, TBF, SEW and 30 further formats (HUS, SHV, PCS, KSM, …). Export writes DST (the default), PES, PEC, JEF, EXP, VP3, XXX, U01, TBF or SEW; `.yes` projects and stitch-out videos are saved separately.
+**Opens almost anything, writes DST.** Yes reads DST, PES, JEF, EXP, VP3, XXX, U01, TBF, SEW and 30 further formats (HUS, SHV, PCS, KSM, …). **Export** writes DST, the format Tajima and most machines read. Every supported format still opens and imports; `.yes` projects and stitch-out videos are saved separately.
 
 <table>
   <tr>
@@ -78,7 +78,7 @@ Under the hood is a fast stitch engine written in Rust. It's a port of the algor
 | [Machine and hoop reference](docs/wiki/Reference-Machines-and-Hoops.md) | Machine presets, hoops and dividing for hoops                        |
 | [Preferences reference](docs/wiki/Reference-Preferences.md)             | Every preference, and what is stored where                           |
 | [Files and data](docs/wiki/Reference-Files-and-Data.md)                 | Projects, machine files, autosave, formats, device data              |
-| [Yes Cloud](docs/wiki/Yes-Cloud.md)                                     | Sign-in, saved designs, where the server keeps them and its database |
+| [Yes Cloud](docs/wiki/Yes-Cloud.md)                                     | The auth key, saved designs, where the server keeps them and its database |
 | [Keyboard shortcuts](docs/wiki/Keyboard-Shortcuts.md)                   | Every shortcut on one page                                           |
 | [Command line](docs/wiki/Command-Line.md)                               | Convert, inspect and digitize in batches                             |
 | [Building from source](docs/wiki/Building-from-Source.md)               | Toolchain, desktop builds and the project layout                     |
@@ -88,15 +88,16 @@ Under the hood is a fast stitch engine written in Rust. It's a port of the algor
 You need Rust (stable, with the `wasm32-unknown-unknown` target), `wasm-bindgen-cli` 0.2.130 and Node 20 or newer.
 
 ```bash
+cp .env.example .env      # set AUTH_KEY
 npm install && npm --prefix ui install
 npm run wasm              # compile the stitch engine to WebAssembly
-PORT=8787 npm run cms:dev # terminal 1: the server (accounts, designs) on http://127.0.0.1:8787
+PORT=8787 npm run cms:dev # terminal 1: the server (auth key, designs) on http://127.0.0.1:8787
 YES_API=http://127.0.0.1:8787 npm run dev  # terminal 2: the editor at http://localhost:1420
 npm run desktop:dev       # the desktop app (Tauri 2)
 npm run desktop:build     # installers for your OS (.deb, .rpm and AppImage on Linux)
 ```
 
-The editor opens on a sign-in screen and needs the server; without it you cannot create an account or open the editor.
+The editor needs the server and asks for the auth key from the root `.env` once; the session stays on that device. There are no accounts to create.
 
 The Windows portable `.exe` is built by the [CI](.github/workflows/ci.yml) workflow. The [Building from source](docs/wiki/Building-from-Source.md) page covers the toolchain, tests and release process.
 

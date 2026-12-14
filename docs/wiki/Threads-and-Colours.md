@@ -2,7 +2,7 @@
 
 ## The Thread colours dialog
 
-Open it with **Threads ▸ Thread colours…**, the spool button in the bottom bar, or by double-clicking a colour swatch.
+Open it with **Threads ▸ Thread colours…**, or with **Thread colours…** in Machine settings.
 
 ![The Thread colours dialog](images/threads.webp)
 
@@ -24,9 +24,11 @@ On the right are two tabs:
 - **Palette ▸ Import thread palette** for `.gpl` palettes (Inkscape and GIMP use them too)
 - **Thread list ▸ Apply thread list…** takes the colours from a TXT, COL, EDR or INF thread list, so you can match a file someone sent you. These are imports; Yes does not write a thread list or palette.
 
-## The bottom bar
+## Threads and needles
 
-The swatches in the bottom bar are the colour changes in sew order. Click one to select its objects, or double-click it to open the Thread colours dialog. The **Colour the stitches by** menu can show _Thread colours_, the _Colour sequence_ or _Monochrome_, which is handy for checking the sew order. **Only the active colour** dims everything else.
+The thread in each needle is set in **Machine settings ▸ Needle board**. The needle board is the one place that says which spool each needle carries, so the editor does not repeat a thread strip in the bottom bar.
+
+To change the design's palette, open **Threads ▸ Thread colours…**. **View ▸ Stitch colours** can show _Thread colours_, the _Colour sequence_ or _Monochrome_, which is handy for checking the sew order.
 
 ## Gradients
 

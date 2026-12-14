@@ -39,18 +39,18 @@ fn load(path: &str) -> Result<Document, String> {
 
 fn save(doc: &Document, engine: &mut Engine, path: &str) -> Result<(), String> {
     let format = ext(path);
-    // The same machine formats as the editor, plus editable projects; imports
-    // can be any format.
+    // The editor writes DST; so does the command line, plus editable projects.
+    // Imports can be any format.
     if !writes(&format) {
-        return Err(format!("the command-line tool cannot write .{format}; it writes DST, PES, PEC, JEF, EXP, VP3, XXX, U01, TBF and SEW, or .yes projects"));
+        return Err(format!("the command-line tool cannot write .{format}; it writes DST or a .yes project"));
     }
     let bytes = io::export(doc, engine, &format)?;
     std::fs::write(path, bytes).map_err(|e| format!("{path}: {e}"))
 }
 
-/// The files this tool may write: a machine file or an editable .yes project.
+/// The files this tool may write: DST or an editable .yes project.
 fn writes(format: &str) -> bool {
-    io::can_write(format)
+    format == "dst" || format == "yes"
 }
 
 fn flag(args: &[String], name: &str) -> Option<String> {
@@ -142,7 +142,7 @@ fn run(args: Vec<String>) -> Result<(), String> {
         }
         Some("formats") => {
             for f in io::formats() {
-                // The tool reads every supported format and writes the machine formats (or a .yes project).
+                // The tool reads every supported format and writes DST (or a .yes project).
                 out!("{:<12} {:<28} {}{}", f.extension, f.name, if f.can_read { "read " } else { "     " }, if writes(&f.extension) { "write" } else { "" });
             }
         }
@@ -172,12 +172,12 @@ fn main() -> ExitCode {
 #[cfg(test)]
 mod tests {
     #[test]
-    fn writes_machine_formats_and_projects() {
-        for ext in ["dst", "pes", "pec", "jef", "exp", "vp3", "xxx", "u01", "tbf", "sew", "yes"] {
+    fn writes_dst_and_projects() {
+        for ext in ["dst", "yes"] {
             assert!(super::writes(ext), ".{ext} is a design export");
         }
-        for other in ["json", "svg", "threadlist", "png", "hus", "csv"] {
-            assert!(!super::writes(other), ".{other} must stay import-only");
+        for other in ["pes", "jef", "exp", "json", "svg", "threadlist", "png", "hus", "csv"] {
+            assert!(!super::writes(other), ".{other} must stay import-only or is not written here");
         }
     }
 }

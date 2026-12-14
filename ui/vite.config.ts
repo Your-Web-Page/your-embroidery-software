@@ -7,22 +7,24 @@ import tauri from "../src-tauri/tauri.conf.json";
 // (SharedArrayBuffer); the Tauri app sends the same headers.
 const isolation = { "Cross-Origin-Opener-Policy": "same-origin", "Cross-Origin-Embedder-Policy": "require-corp" };
 
-// The dev server has no /api or /payload of its own. Run Yes's server beside it
-// (PORT=8787 AI_API_KEY=… node server/main.mjs) and the page's API and account
-// calls go there, as they do in the container — the AI's key stays on the
-// server, and accounts land in its SQLite database. YES_API points this at
-// another port. The host is passed through unchanged, which is what lets the
-// server's same-origin check accept the page.
+// The dev server has no /api or /cloud of its own. Run Yes's server beside it
+// (PORT=8787 node server/main.mjs) and the page's API and account calls go
+// there, as they do in the container, and accounts land in its SQLite database.
+// YES_API points this at another port. The host is passed through unchanged,
+// which is what lets the server's same-origin check accept the page.
 const api = process.env.YES_API || "http://127.0.0.1:8787";
 const proxy = {
   "/api": { target: api },
-  "/payload": { target: api },
+  "/cloud": { target: api },
   "/admin": { target: api },
 };
 
 // Shared by the browser build and the Tauri shells (desktop + mobile).
 export default defineConfig({
   plugins: [react()],
+  // The repository's .env is the one file for every VITE_ value; only the
+  // VITE_ names reach the page.
+  envDir: "..",
   clearScreen: false,
   server: { port: 1420, strictPort: true, host: process.env.TAURI_DEV_HOST || false, headers: isolation, proxy },
   preview: { headers: isolation, proxy },

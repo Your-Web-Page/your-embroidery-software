@@ -1,10 +1,9 @@
-// Send to machine, inside Export: once the design has a machine file the
-// machine on the network is one click away. There is nothing to choose — the
-// address is found or typed, and Send puts the same file Export writes (in the
-// format chosen there) onto the machine over the controller's own protocol
-// (port 222). The desktop app and the Android app open the socket themselves;
-// a hosted page uses the bridge on a computer beside the machine
-// (lib/machineLink).
+// Send to machine, inside Export: once the design has a DST file the machine
+// on the network is one click away. There is nothing to choose — the address
+// is found or typed, and Send puts the same DST Export writes onto the machine
+// over the controller's own protocol (port 222). The desktop app and the
+// Android app open the socket themselves; a hosted page uses the bridge on a
+// computer beside the machine (lib/machineLink).
 
 import { CheckCircle2, Loader2, RefreshCw, Send, Terminal, WifiOff } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -51,13 +50,11 @@ function isAddress(text: string) {
 export function SendToMachinePanel({
   name,
   opts,
-  format = "dst",
   disabled = false,
   disabledReason,
 }: {
   name: string;
   opts: ExportOptions;
-  format?: string;
   /** The writer preflight failed: the same file would fail to send. */
   disabled?: boolean;
   disabledReason?: string;
@@ -169,8 +166,8 @@ export function SendToMachinePanel({
     setError(null);
     setResult(null);
     try {
-      // the bytes Export would write, so what goes out is what was chosen
-      const bytes = await stitchFileBytes(useStore.getState().doc, opts, format);
+      // the DST bytes Export would write, so what goes out is what was written
+      const bytes = await stitchFileBytes(useStore.getState().doc, opts);
       let text: string;
       if (!ownProtocol && printPort) {
         // found as a printer: the file goes on as a print job, the way the
@@ -228,13 +225,7 @@ export function SendToMachinePanel({
           variant="primary"
           disabled={!canSend}
           onClick={() => void send()}
-          title={
-            disabled
-              ? (disabledReason ?? "The chosen format cannot hold this design")
-              : stitches
-                ? `Send ${name} to the machine`
-                : "This design has no stitches yet"
-          }
+          title={disabled ? (disabledReason ?? "DST cannot hold this design") : stitches ? `Send ${name} to the machine` : "This design has no stitches yet"}
         >
           {sending ? (
             <>

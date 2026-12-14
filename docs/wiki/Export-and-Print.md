@@ -4,25 +4,19 @@
 
 Click **Export** in the title bar (<kbd>Ctrl</kbd>+<kbd>E</kbd>).
 
-Yes writes the machine format you choose. DST is the default and the one every machine reads; PES, PEC, JEF, EXP, VP3, XXX, U01, TBF and SEW are there for a machine or workflow that prefers its own file. Any supported embroidery file can still be **opened or imported**.
+Yes writes **DST**, the common commercial format and the one every machine reads. Any supported embroidery file can still be **opened or imported**.
 
-1. **Machine**: the design's machine is shown, with its needles and hoops and a button to **Machine, hoop & needles**. The dialog checks the design against its hoop and limits; the format you choose below is what is written.
-2. **Format**: **DST** — Tajima, the default and the one every machine reads. The list also writes PES, PEC, JEF, EXP, VP3, XXX, U01, TBF and SEW; the note under it says what each does with thread colours.
+1. **Machine**: the design's machine is shown, with its needles and hoops and a button to **Machine settings**. The dialog checks the design against its hoop and limits.
+2. **Format**: **DST — Tajima**, fixed. There is no format picker; the note says what DST stores about thread colours.
 3. **Origin — where the needle starts**: whether the design is centred on the needle position (the machine default) or starts from a fixed point. The nine-square picker puts the start on a corner, the middle of a side or the centre of the design — clicking a square switches Origin to **Point** — and X and Y take any other point. The **End point — frame out on stops** section just after it does the same for the spot the needle — and so your machine's laser — sits on at every stop.
 4. **Repeats**: copies side by side or below each other in one file. Each colour sews all copies before the next colour; the dialog warns when copies overlap.
-5. **File name**: the name, saved with the chosen format's extension. Brother machines hide names with spaces or special characters, so the dialog cleans them and says so.
+5. **File name**: the name, saved as `.dst`. Brother machines hide names with spaces or special characters, so the dialog cleans them and says so.
 
-The top of the dialog shows the stitch count, colours, size and time. A **pre-flight check** then reports either **Ready for the machine** or the problems it found, such as a design too big for the hoop, a stitch count over the machine's limit, or an oval frame the design reaches past. The dialog also runs the chosen writer before you save; if that format cannot hold the design, it says so and keeps **Export** disabled until you choose another format. **Colour sequence on the machine** lists the threads in the order your machine will ask for them, and for PES, PEC, JEF and SEW it shows both the design thread and the machine-table colour the file stores.
+The top of the dialog shows the stitch count, colours, size and time. A **pre-flight check** then reports either **Ready for the machine** or the problems it found, such as a design too big for the hoop, a stitch count over the machine's limit, or an oval frame the design reaches past. The dialog runs the DST writer before you save; if DST cannot hold the design, it says so and keeps **Export** disabled. **Colour sequence on the machine** lists the threads in the order your machine will ask for them.
 
-### Which format?
+### What DST stores
 
-DST is the common commercial embroidery format and the default. It stores the stitches and every colour change, and machines from Tajima, Brother, Janome, Melco, Pfaff, Singer, Barudan and others can read it — sometimes through their own software or a USB stick. It stores **no thread colours**: the machine stops at each colour change and asks for the next thread, and the dialog's colour sequence is the loading order. For record-level checks and repairs, use the [DST workshop](DST-Workshop.md).
-
-The other formats follow their maker's convention:
-
-- **PES / PEC** (Brother) and **JEF / SEW** (Janome) store the nearest colour in that maker's thread table, so the machine shows a close match rather than the exact spool; the dialog's two swatches show both colours.
-- **VP3** (Pfaff), **XXX** (Singer) and **TBF** (Tajima) store the exact thread colours.
-- **EXP** (Melco) and **U01** (Barudan) store no thread colours, like DST; load the threads in the dialog's sequence.
+DST stores the stitches and every colour change, and machines from Tajima, Brother, Janome, Melco, Pfaff, Singer, Barudan and others can read it — sometimes through their own software or a USB stick. It stores **no thread colours**: the machine stops at each colour change and asks for the next thread, and the dialog's colour sequence is the loading order. For record-level checks and repairs, use the [DST workshop](DST-Workshop.md).
 
 The `.yes` project keeps the exact threads for editing, and the print job sheet lists them for the operator. The editor does not write a separate thread file.
 
@@ -30,7 +24,7 @@ The `.yes` project keeps the exact threads for editing, and the print job sheet 
 
 **File ▸ Open…** and **File ▸ Import artwork or embroidery…** accept every format Yes can read, including DST, PES, PEC, JEF, EXP, VP3, XXX, U01, TBF, SEW, HUS, SHV, PCS and the other machine formats, Ink/Stitch SVG, `.yes` projects and pictures. Importing is not restricted to DST. See [Files and data](Reference-Files-and-Data.md#file-formats) for the full list.
 
-An imported machine file arrives as editable objects, so you can recolour, resize, combine and re-export it in any of the write formats. A PES or JEF file's colours are read where the format stores them; a DST has none. If you have its companion thread list, **Threads ▸ Thread list ▸ Apply thread list…** reads it — importing is still supported even though Yes does not write one.
+An imported machine file arrives as editable objects, so you can recolour, resize, combine and re-export it as DST. A PES or JEF file's colours are read where the format stores them; a DST has none. If you have its companion thread list, **Threads ▸ Thread list ▸ Apply thread list…** reads it — importing is still supported even though Yes does not write one.
 
 ### If the design doesn't fit
 
@@ -59,7 +53,7 @@ Add the job details, operator notes, the estimated time and your own branding. T
 
 ## Send to a machine
 
-The **Send to machine** block is always in the Export dialog: the machines Yes found, an address box and **Send**. It sends the format chosen in the dialog.
+The **Send to machine** block is always in the Export dialog: the machines Yes found, an address box and **Send**. It sends the same DST file that Export writes.
 
 - **Machines found**: every machine answering on the network is listed as an address — click one to send to it. The machine you sent to last is picked for you when it shows up.
 - **Address**: type the machine's address (`192.168.2.43`) when discovery missed it — another subnet, or an address it changed to.

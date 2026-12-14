@@ -5,30 +5,14 @@ services:
     expose:
       - "80"
     environment:
-      SERVER_URL: ${SERVER_URL:-http://localhost:8080}
-      # The public repository whose newest GitHub Release the server offers.
-      RELEASE_REPO: ${RELEASE_REPO:-Your-Web-Page/your-embroidery-software}
+      # The one key that opens the editor (openssl rand -base64 36). Type it on
+      # the unlock screen; there are no accounts.
+      AUTH_KEY: ${AUTH_KEY:?set AUTH_KEY in .env (openssl rand -base64 36)}
       # Signs the admin panel's cookie (openssl rand -base64 32).
       SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET (openssl rand -base64 32)}
-      # Lets CI publish releases (openssl rand -base64 32); empty means only an administrator's session can.
-      API_KEY: ${API_KEY:-}
-      # The accounts and saved-design records: one SQLite file, in its own folder.
-      DATABASE_URL: ${DATABASE_URL:-file:/data/db/yes.db}
-      AI_PROVIDER: ${AI_PROVIDER:-}
-      AI_API_KEY: ${AI_API_KEY:-}
-      AI_BASE_URL: ${AI_BASE_URL:-}
-      AI_MODEL: ${AI_MODEL:-}
-      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
-      GEMINI_MODEL: ${GEMINI_MODEL:-}
-      NVIDIA_API_KEY: ${NVIDIA_API_KEY:-}
-      NVIDIA_MODEL: ${NVIDIA_MODEL:-}
     volumes:
-      # designs, settings and uploaded designs
+      # the one folder: designs/, releases/, db/ and settings.json
       - embroidery-data:/data
-      # the SQLite database, mounted separately so it survives a new image and
-      # can be backed up on its own (/data/db/yes.db in the container)
-      - cms-database:/data/db
 
 volumes:
   embroidery-data:
-  cms-database:

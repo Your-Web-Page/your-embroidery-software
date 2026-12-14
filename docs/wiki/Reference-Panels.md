@@ -10,7 +10,7 @@ The bar under the menus belongs to the current design:
 
 - **Design name**: click to rename. A dot beside **Edited** means there are changes not in a file yet.
 - **Fabric** preset: the fabric of this design. It tunes density, underlay and the starting pull compensation; the recommended backing, topping, needle and smallest text appear under **Design ▸ Fabric & thread**.
-- **Hoop** preset: one of the machine's hoops. Add or remove them in **Machine, hoop & needles**.
+- **Hoop** preset: one of the machine's hoops. Add or remove them in **Preferences ▸ Machine** or **Machine settings**.
 - **Optimise**: reorders the objects for fewer colour changes and less travel. The arrow beside it opens the steps it may change.
 - **Export**: opens the Export dialog (<kbd>Ctrl</kbd>+<kbd>E</kbd>).
 
@@ -52,11 +52,7 @@ Every row's right-click menu has group, ungroup, move to group, select same colo
 
 ## Properties panel
 
-The right panel has **Selection**, **Design** and **AI** tabs, a **Search properties** box (<kbd>Ctrl</kbd>+<kbd>F</kbd>) and a rail of section icons. On a phone the same panel opens from the task bar as **Properties**: its first tab is **Object** (called **Selection** on the desktop), its second is **Design**, and the assistant is **AI** on the task bar rather than a third tab. This section uses the desktop tab names.
-
-### AI tab
-
-The assistant builds and edits the design, checks it, and answers where a tool, command or setting lives on either shell. It reads the current design, every page of the in-app guide and the live menu catalog; suggestions that change the canvas are shown as actions before you apply them. The tab itself is not part of the saved design. On a phone open **AI** on the task bar.
+The right panel has **Selection** and **Design** tabs, a **Search properties** box (<kbd>Ctrl</kbd>+<kbd>F</kbd>) and a rail of section icons. On a phone the same panel opens from the task bar as **Properties**: its first tab is **Object** (called **Selection** on the desktop) and its second is **Design**. This section uses the desktop tab names.
 
 ### Selection tab
 
@@ -83,11 +79,11 @@ With **nothing selected**, the tab explains where settings live. Click the compa
 
 | Section               | What it holds                                                                                                                                                             |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Hoop**              | Preset (the machine's hoops), width and height, square / rounded / oval corners, **Fit to design**, **Machine, hoop & needles…**, **Fabric inside**                       |
+| **Hoop**              | Preset (the machine's hoops), width and height, square / rounded / oval corners, **Fit to design**, **Machine settings…**, **Fabric inside**                       |
 | **Fabric & thread**   | Fabric, pull compensation, preset (Fabric defaults, Yes, NOVAstitch), thread weight, and the recommended backing, topping, needle and smallest text; **Calibrate fabric** |
 | **Hidden stitching**  | The switch, the stitch saving, **Show on canvas**, overlap under the top, what hides stitching, what is removed, and the per-object list                                  |
 | **Stitch processing** | Basting (none, box or contour), knockdown, **Avoid holes**, **Hide travel**                                                                                               |
-| **Machine**           | The machine, its needles and its hoops, a button to **Machine, hoop & needles**, its settings preset and stitch-out values                                                |
+| **Machine**           | The machine, its needles and its hoops, a button to **Machine settings**, its settings preset and stitch-out values                                                |
 | **Stitch-out**        | Tie-in and tie-off, lock shapes and sizes, trim distance, thread cutter, minimum and maximum stitch length                                                                |
 | **Time estimates**    | Sewing speed, trim time and colour-change time for the estimate; the result is shown with the totals                                                                      |
 | **Fabric look**       | Fabric colour, texture, **Visible weave**, and whether the fabric shows in every view                                                                                     |
@@ -99,10 +95,6 @@ Hoop, fabric, hidden stitching, stitch processing, machine and stitch-out settin
 
 From left to right:
 
-- **Thread swatches** in sewing order. Click one to select its objects; double-click it to open **Thread colours**.
-- **Focus active colour** dims every other colour.
-- **Colour stitches by**: Thread colours, Colour sequence or Monochrome.
-- **Thread colours** button.
 - **Zoom**: click for the zoom menu and **Calibrate the screen…**.
 - **Stitch count**, then the estimated sewing time.
 - **Animate**: opens the stitch-out player at the end of the design.
@@ -121,25 +113,25 @@ Dialogs are windows over the canvas; <kbd>Esc</kbd> closes them. The most-used o
 | ----------------------- | -------------------------------------------------------------------------------------------------- |
 | Export                  | **Export**, File ▸ Export embroidery…, <kbd>Ctrl</kbd>+<kbd>E</kbd>                                |
 | DST workshop            | File ▸ DST workshop…                                                                               |
-| Thread colours          | Threads ▸ Thread colours…, Thread colours… in Machine, hoop & needles, or double-clicking a swatch |
+| Thread colours          | Threads ▸ Thread colours…, or Thread colours… in Machine settings                                 |
 | Fonts                   | The font name in the lettering context bar                                                         |
 | Preferences             | Edit ▸ Preferences…, <kbd>Ctrl</kbd>+<kbd>,</kbd>                                                  |
-| Machine, hoop & needles | Threads ▸ Machine, hoop & needles…, the machine chip, or the spool button                          |
+| Machine settings | Threads ▸ Machine settings…, the machine chip, or the spool button                          |
 | Print / PDF             | File ▸ Print / PDF…, <kbd>Ctrl</kbd>+<kbd>P</kbd>                                                  |
 | Docs                    | Help ▸ Docs, <kbd>F1</kbd>                                                                         |
 | Keyboard shortcuts      | <kbd>?</kbd> or Help ▸ Keyboard shortcuts                                                          |
 | History                 | Edit ▸ History…                                                                                    |
 | Files                   | Opens automatically from Save and Open when Yes's server folder is running                         |
 
-The **Create menu** dialogs — **Monogram library**, **Border & frame**, **Quilting designer**, **Photo stitch**, **In-the-hoop project**, **Lettering & logo styles** and **Fabric preset & compensation** — and the **Batch export**, **Customer mockup**, **Appliqué cutting file**, **Specialty stitching** and **Smart edit** dialogs are walked through in [Create menu and finishing tools](Create.md).
+The **Create menu** dialogs — **Monogram library**, **Border & frame**, **Quilting designer**, **Photo stitch**, **In-the-hoop project**, **Lettering & logo styles** and **Fabric preset & compensation** — and the **Customer mockup**, **Appliqué cutting file**, **Specialty stitching** and **Smart edit** dialogs are walked through in [Create menu and finishing tools](Create.md).
 
 ### Export dialog
 
-The left column sets up the file, the right shows what it will contain. [Export and print](Export-and-Print.md) explains the machine formats and the checks; this is the field guide.
+The left column sets up the file, the right shows what it will contain. [Export and print](Export-and-Print.md) explains DST export and the checks; this is the field guide.
 
 - **Machine**: the design's machine (the same value as **Design ▸ Machine**). Picking one changes the machine settings, not the hoop or the format. Its **frames** are buttons; picking one makes that frame the design hoop and the check measures against it.
-- **Format**: **DST** by default, or PES, PEC, JEF, EXP, VP3, XXX, U01, TBF or SEW. The note under the list says what the chosen format stores about thread colours. Imports are separate and still accept every supported format.
-- **File**: the name, saved with the chosen format's extension. Brother machines hide names with spaces or special characters, so the dialog cleans them and says so.
+- **Format**: **DST**, always. There is no format picker; the note says what DST stores about thread colours. Imports are separate and still accept every supported format.
+- **File**: the name, saved as `.dst`. Brother machines hide names with spaces or special characters, so the dialog cleans them and says so.
 - **Origin — where the needle starts**: **Centre** puts the design's centre on the needle start, the usual choice. **Point** starts from a fixed hoop coordinate, defaulting to the design's top-left corner. The nine-square picker sets both numbers to a corner, the middle of a side or the centre of the design — clicking a square switches Origin to **Point** — and X and Y take a point of your own whenever you like. Arrow keys walk the squares once one has focus.
 - **End point — frame out on stops**: **Stay** leaves the hoop in place at a stop; **Move to point** sends it to a hoop coordinate (top centre by default) so you can place appliqué fabric or foam, then brings it back. Its nine-square picker offers the hoop's own corners, sides and centre — clicking a square switches to **Move to point** — and the coordinates stay editable. Arrow keys walk the squares once one has focus.
 - **Repeats**: copies **across** and **down** in one file, with a **Step** distance between them. Each colour sews all copies before the next colour. The dialog warns when copies overlap.

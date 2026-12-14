@@ -1,6 +1,6 @@
 // The app's side of updates: which version this build is, the newest build
 // published for this platform in Yes Cloud, and handing its download to the
-// system. Builds are uploaded in the admin panel (/payload/admin, listed by
+// system. Builds are uploaded in the admin panel (/cloud/admin, listed by
 // server/cloud.mjs); the feed rules live in lib/updates.ts.
 
 import { cloudServerUrl } from "./cloud";

@@ -6,7 +6,7 @@ Press <kbd>T</kbd> (or pick the **Lettering** card on an empty design), click wh
 
 ## Fonts
 
-Click the font name in the context bar (**Choose font**) to open the **Fonts** dialog. It has one tab per font folder in `ui/public/fonts/sets.json`: Windows, Google, Ink/Stitch and Custom. Every font comes from the app's own folder, `ui/public/fonts`.
+Click the font name in the context bar (**Choose font**) to open the **Fonts** dialog. It has one tab per font folder in `ui/public/fonts/sets.json`: Windows, Google, Ink/Stitch and Custom. Every font comes from the app's own folder, `ui/public/fonts`. On a phone the tabs and the search stay pinned at the top while the two-column font shelf scrolls under them; tap a card to use that font.
 
 - **Embroidery fonts**: **134** pre-digitized fonts from the Ink/Stitch community collection are bundled, and 8 more are an optional download (see below). Every letter was digitized by hand with its own satin columns and underlay, so these give the best results. Each font is designed for a range of sizes (for example 18–37 mm), and Yes warns you if you go outside it. The collection includes right-to-left and multi-colour fonts, and everything works offline.
 - **Outline fonts**: TTF/OTF fonts, stitched by Yes as a fill, a satin edge, a fill with an edge, or a triple-run outline. The Windows and Google tabs hold these; the Custom folder is where your own go.

@@ -1,6 +1,6 @@
 // The machines you sew on, in the account: the machine setups, their needle
 // boards and their hoops (lib/needleSetup) live in the account's own record on
-// the server (/payload/settings, a row in the cloud database), so a phone and a
+// the server (/cloud/settings, a row in the cloud database), so a phone and a
 // computer signed in to the same account start from the same machines.
 //
 // The device keeps its copy for startup and offline use. After sign-in the

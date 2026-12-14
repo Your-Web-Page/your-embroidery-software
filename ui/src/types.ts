@@ -615,8 +615,6 @@ export interface StitchDocument {
   groupParents?: Record<string, string>;
   /** Needle number for each colour block of a DST (1-based; absent: not assigned). */
   needles?: number[];
-  /** The built-in sample design (the start screen opens it by this mark, not by its name). */
-  sample?: boolean;
 }
 
 /** A reference picture on the canvas, for tracing. */

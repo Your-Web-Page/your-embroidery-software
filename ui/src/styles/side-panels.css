@@ -19,9 +19,6 @@
 .side-panel.inspector {
   grid-template-rows: 40px auto minmax(0, 1fr);
 }
-.side-panel.inspector.ai-mode {
-  grid-template-rows: 40px minmax(0, 1fr);
-}
 .side-stack {
   position: relative;
   display: grid;

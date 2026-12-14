@@ -23,12 +23,7 @@
 .bottombar > * {
   flex: none;
 }
-.bottombar > .swatches {
-  flex: 0 1 auto;
-  min-width: 48px;
-}
-/* the count is short and never worth truncating: the colour strip beside it
-   scrolls instead ("0 stitc…" read worse than one fewer swatch in view) */
+/* the count is short and never worth truncating */
 .bottombar > .stat {
   flex: 0 0 auto;
   min-width: 0;
@@ -78,103 +73,21 @@
     padding: 0 var(--sp-2);
   }
 }
-@container (max-width: 560px) {
-  .bottombar .stitch-colors {
-    display: none;
-  }
-}
 /* the narrowest canvas (both panels open near the desktop breakpoint): the
-   swatches and the stitch-out buttons give way, so the colour tools, zoom and
-   the stitch count stay on screen instead of scrolling off unseen */
+   stitch-out buttons give way, so the zoom and the stitch count stay on
+   screen instead of scrolling off unseen */
 @container (max-width: 360px) {
-  .bottombar > .swatches,
   .bottombar > .vsep,
   .bottombar > .btn:not(.bb-zoom) {
     display: none;
   }
 }
-/* both panels open at 991 leave 379 px: the stitch count and colour controls
-   are worth more than the stitch-out buttons, which still sit in the View menu */
+/* both panels open at 991 leave 379 px: the stitch count is worth more than
+   the stitch-out buttons, which still sit in the View menu */
 @container (max-width: 420px) {
   .bottombar > .btn:not(.bb-zoom) {
     display: none;
   }
-}
-/* bottom bar colour strip: the padding leaves room for the selection ring
-   and count badges, which the horizontal scroller would otherwise clip */
-.swatches {
-  display: flex;
-  gap: var(--sp-1);
-  align-items: center;
-  overflow-x: auto;
-  overflow-y: hidden;
-  max-width: 40%;
-  padding: var(--sp-1) var(--sp-2) var(--sp-2) var(--sp-1);
-  scrollbar-width: none;
-}
-.swatches::-webkit-scrollbar {
-  display: none;
-}
-.swatches button {
-  position: relative;
-  width: 18px;
-  height: 18px;
-  border-radius: var(--r-sm);
-  border: 0;
-  padding: 0;
-  flex: none;
-  /* hairline edge so white threads (light theme) and black ones (dark) still read */
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 22%, transparent);
-  transition:
-    box-shadow var(--dur-fast) var(--ease),
-    opacity var(--dur-fast) var(--ease),
-    transform var(--dur-fast) var(--ease);
-}
-.swatches button:hover {
-  transform: translateY(-1px);
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--text) 22%, transparent),
-    0 0 0 2px var(--bg),
-    0 0 0 3px var(--border-strong);
-}
-.swatches button:focus-visible {
-  outline: none;
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--text) 22%, transparent),
-    0 0 0 2px var(--bg),
-    0 0 0 3px var(--select);
-}
-.swatches button.active,
-.swatches button.active:hover {
-  transform: none;
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--text) 22%, transparent),
-    0 0 0 2px var(--bg),
-    0 0 0 4px var(--select);
-}
-.swatches button.dim {
-  opacity: 0.35;
-}
-.swatches button.dim:hover {
-  opacity: 0.75;
-}
-/* sewn in several blocks: count badge */
-.swatches button sub {
-  position: absolute;
-  right: -5px;
-  bottom: -5px;
-  min-width: 11px;
-  height: 11px;
-  padding: 0 var(--sp-0-5);
-  border-radius: var(--r-md);
-  background: var(--text);
-  color: var(--bg);
-  box-shadow: 0 0 0 1.5px var(--bg);
-  font-size: var(--fs-3xs);
-  line-height: 11px;
-  font-weight: var(--fw-bold);
-  text-align: center;
-  pointer-events: none;
 }
 .stat {
   color: var(--muted);

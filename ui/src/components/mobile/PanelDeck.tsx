@@ -1,11 +1,10 @@
 // The floating panel above the task bar: the layers and their issues, the
-// selection's and the design's properties, the undo history and the AI
-// assistant. It behaves like a studio panel — the canvas stays visible behind
+// selection's and the design's properties, and the undo history. It behaves
+// like a studio panel — the canvas stays visible behind
 // it, its tabs are always at the top, it can grow to half the screen and it
 // closes with its × or the task bar button that opened it.
 import { ChevronDown, ChevronUp, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { AiChatPanel } from "../AiChatPanel";
 import { HistoryBody } from "../HistoryDialog";
 import { PropertiesPanel, ScenePanel } from "../Dock";
 import { IssuesPanel, useIssueCount } from "../IssuesPanel";
@@ -14,13 +13,12 @@ import { PanelBoundary } from "../PanelBoundary";
 import { useScrollHint } from "../../lib/useScrollHint";
 import { useStore } from "../../store";
 
-export type PanelName = "layers" | "properties" | "history" | "ai";
+export type PanelName = "layers" | "properties" | "history";
 
 const TITLES: Record<PanelName, string> = {
   layers: "Layers",
   properties: "Properties",
   history: "History",
-  ai: "AI assistant",
 };
 
 export function PanelDeck({ panel, onClose }: { panel: PanelName; onClose: () => void }) {
@@ -32,7 +30,6 @@ export function PanelDeck({ panel, onClose }: { panel: PanelName; onClose: () =>
   const objects = useStore((s) => s.doc.objects.length);
   const issues = useIssueCount();
   const attach = useScrollHint<HTMLDivElement>();
-  const flush = panel === "ai";
 
   // a panel opens at its natural height; the chevron grows it over half the canvas
   useEffect(() => setTall(false), [panel]);
@@ -42,7 +39,7 @@ export function PanelDeck({ panel, onClose }: { panel: PanelName; onClose: () =>
   // belongs to the desktop's side panel; on a phone it is its own panel.
   useEffect(() => {
     if (panel !== "properties") return;
-    if (inspectorTab === "ai" || (!hasSelection && inspectorTab === "selection")) {
+    if (!hasSelection && inspectorTab === "selection") {
       set({ inspectorTab: hasSelection ? "selection" : "design" });
     }
   }, [panel, hasSelection, inspectorTab, set]);
@@ -56,7 +53,7 @@ export function PanelDeck({ panel, onClose }: { panel: PanelName; onClose: () =>
   }, [panel, outlineTab, set]);
 
   return (
-    <section className={`mpanel${tall ? " tall" : ""}${flush ? " chat" : ""}`} aria-label={TITLES[panel]}>
+    <section className={`mpanel${tall ? " tall" : ""}`} aria-label={TITLES[panel]}>
       <header className="mpanel-head">
         {panel === "layers" ? (
           <div className="mpanel-tabs" role="tablist" aria-label="Layers and issues">
@@ -118,7 +115,7 @@ export function PanelDeck({ panel, onClose }: { panel: PanelName; onClose: () =>
           <X size={18} />
         </button>
       </header>
-      <div className={flush ? "mpanel-body flush" : "mpanel-body"} ref={flush ? undefined : attach}>
+      <div className="mpanel-body" ref={attach}>
         <PanelBoundary key={`${panel}-${panel === "layers" ? outlineTab : inspectorTab}`} label={TITLES[panel]}>
           {panel === "layers" ? (
             outlineTab === "layers" ? (
@@ -132,12 +129,10 @@ export function PanelDeck({ panel, onClose }: { panel: PanelName; onClose: () =>
             ) : (
               <ScenePanel />
             )
-          ) : panel === "history" ? (
+          ) : (
             <div className="mpanel-pad">
               <HistoryBody />
             </div>
-          ) : (
-            <AiChatPanel />
           )}
         </PanelBoundary>
       </div>

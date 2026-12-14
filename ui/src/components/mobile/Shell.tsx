@@ -9,7 +9,7 @@
 //           Delete while something is selected
 //   canvas  the hoop and the design, with the zoom pill, its tool button, its
 //           view menu and the size readout
-//   task    Layers, Properties, Colour, History and AI, as floating panels
+//   task    Layers, Properties and History, as floating panels
 //
 // The tools are a drawer opened from the tool button beside the zoom pill (its
 // icon is the tool in hand): the desktop's rail would take a tenth of a phone's
@@ -18,9 +18,8 @@
 // desktop shell (menu bar, rails, docked panels,
 // bottom bar) is not mounted on a phone; dialogs are the desktop's own, full
 // screen.
-import { ChevronDown, FileDown, History, Layers, Menu, Redo2, Save, SlidersHorizontal, Sparkles, Trash2, Undo2 } from "lucide-react";
+import { ChevronDown, FileDown, History, Layers, Menu, Redo2, Save, SlidersHorizontal, Trash2, Undo2 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Spool } from "../../icons/stitch";
 import { saveDocument } from "../../lib/actions";
 import { useAndroidBack } from "../../lib/androidBack";
 import { useHold } from "../../lib/useHold";
@@ -69,8 +68,7 @@ export function MobileShell({ canvas }: { canvas: ReactNode }) {
   useEffect(() => {
     const has = selection > 0;
     if (has !== hadSelection.current) {
-      const st = useStore.getState();
-      if (st.inspectorTab !== "ai") st.set({ inspectorTab: has ? "selection" : "design" });
+      useStore.getState().set({ inspectorTab: has ? "selection" : "design" });
     }
     hadSelection.current = has;
   }, [selection]);
@@ -230,19 +228,6 @@ export function MobileShell({ canvas }: { canvas: ReactNode }) {
           active={panel === "properties"}
           onClick={() => setPanel((p) => (p === "properties" ? null : "properties"))}
         />
-        <button
-          className="mtask-btn"
-          onClick={() => {
-            setPanel(null);
-            useStore.getState().setDialog("threads");
-          }}
-          title="Thread colours — the thread in each colour block"
-        >
-          <span className="mtask-icon">
-            <Spool size={20} />
-          </span>
-          <span>Colour</span>
-        </button>
         <TaskButton
           panel="history"
           icon={<History size={20} />}
@@ -250,7 +235,6 @@ export function MobileShell({ canvas }: { canvas: ReactNode }) {
           active={panel === "history"}
           onClick={() => setPanel((p) => (p === "history" ? null : "history"))}
         />
-        <TaskButton panel="ai" icon={<Sparkles size={20} />} label="AI" active={panel === "ai"} onClick={() => setPanel((p) => (p === "ai" ? null : "ai"))} />
       </nav>
 
       {sheet !== null && <button className="msheet-scrim" tabIndex={-1} aria-label="Close" onClick={close} />}

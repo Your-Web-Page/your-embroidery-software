@@ -101,13 +101,12 @@ export function cloudAutosaveStart(localEditedAt: number): void {
 
 /**
  * Another computer's design replaces this device's when this device shows
- * nothing of its own (the blank start, or the sample); a design whose changes
+ * nothing of its own (the blank start); a design whose changes
  * are not in a file anywhere is this device's work, and is asked about first.
  */
 function mayReplaceLocal(): boolean {
   const s = useStore.getState();
-  const sample = s.tabs.length === 1 && (s.doc.name === "Mountain badge" || !s.doc.objects.length);
-  if (sample) return true;
+  if (s.tabs.length === 1 && !s.doc.objects.length) return true;
   // the recovery copy says whether it holds changes not in a file; it was flushed on pagehide
   const restored = s.prefs.autosave ? loadAutosave() : null;
   const dirty = !!restored && restored.tabs.some((t) => t.dirty && t.doc.name === s.doc.name);

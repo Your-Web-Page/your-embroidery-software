@@ -27,7 +27,7 @@ export function MachineSettings() {
   const commit = useStore((s) => s.commit);
   const up = (p: Partial<typeof m>) => commit((d) => ({ ...d, machine: { ...d.machine, ...p } }));
   const { preset: found, modified } = currentPreset(m);
-  // the settings the design started from; the machine itself is set in Machine, hoop & needles
+  // the settings the design started from; the machine itself is set in Machine settings
   const preset = presetById(presetIdOf(m.profile)) ?? found;
   const setup = setupOfDesign(m.profile);
   const profile = profileOfSetup(setup);
@@ -46,13 +46,13 @@ export function MachineSettings() {
     <>
       <Section
         title="Machine"
-        hint={`${setup.name}: ${setup.needles} ${needleWord} and ${setup.hoops.length} ${hoopWord}. Change the machine, its hoops and the needles in Machine, hoop & needles.`}
+        hint={`${setup.name}: ${setup.needles} ${needleWord} and ${setup.hoops.length} ${hoopWord}. Change the machine, its hoops and the needles in Machine settings.`}
       >
         <Row label="Machine & hoop" title="The machine, its hoops and the needles are set in one place">
           <span className="dz-inline">
             <b>{setup.name}</b>
             <Btn size="small" onClick={() => useStore.getState().setDialog("needles")} title="Choose the machine, its hoop and the needle colours">
-              Machine, hoop & needles…
+              Machine settings…
             </Btn>
           </span>
         </Row>
@@ -106,7 +106,7 @@ export function MachineSettings() {
                 </div>
               )}
             </dl>
-            <p className="hint">Hoops: {setup.hoops.length ? setup.hoops.map((h) => h.name).join(", ") : "none yet — add one in Machine, hoop & needles"}.</p>
+            <p className="hint">Hoops: {setup.hoops.length ? setup.hoops.map((h) => h.name).join(", ") : "none yet — add one in Machine settings"}.</p>
           </div>
         )}
       </Section>

@@ -1,13 +1,13 @@
-// File ▸ Yes Cloud…: the signed-in account, saving this design on the server
-// (S3-backed), and opening a saved design on this or another device.
+// File ▸ Yes Cloud…: saving this design on the server, and opening a saved
+// design on this or another device. The one auth key opens the workspace; no
+// account is shown or changed here.
 
-import { Cloud, FileText, LogOut, RefreshCw, Trash2, Upload } from "lucide-react";
+import { Cloud, FileText, RefreshCw, Trash2, Upload } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   clearCloudAuth,
   CloudAuthError,
   cloudDownload,
-  cloudLogout,
   cloudMe,
   cloudProjects,
   cloudRemove,
@@ -21,7 +21,7 @@ import {
 import { openDocumentBytes } from "../lib/actions";
 import { cloudDeleted, cloudOpened } from "../lib/cloudSync";
 import { projectBytes } from "../lib/projectFile";
-import { tabsWithChanges, useStore } from "../store";
+import { useStore } from "../store";
 import { Dialog } from "./ui";
 
 const when = (iso: string) => {
@@ -102,25 +102,6 @@ export function CloudDialog({ onClose }: { onClose: () => void }) {
     };
   }, [failed, load]);
 
-  const signOut = async () => {
-    const s = useStore.getState();
-    if (!s.prefs.autosave) {
-      const lost = tabsWithChanges(s).length;
-      if (lost && !confirm(`Sign out without saving? ${lost === 1 ? "One design has" : `${lost} designs have`} changes that aren't in a file.`)) return;
-    }
-    setBusy(true);
-    setError(null);
-    try {
-      await cloudLogout();
-      setUser(null);
-      setProjects(null);
-      setTotal(0);
-      useStore.getState().toast("Signed out of Yes Cloud", "success");
-    } finally {
-      setBusy(false);
-    }
-  };
-
   const upload = async () => {
     const name = title.trim();
     if (!name) return;
@@ -190,7 +171,7 @@ export function CloudDialog({ onClose }: { onClose: () => void }) {
       onClose={onClose}
       footer={
         <>
-          <span className="stat">{user ? `Connected to ${server.replace(/^https?:\/\//, "")}` : checking ? "Checking account…" : "Not signed in"}</span>
+          <span className="stat">{user ? `Connected to ${server.replace(/^https?:\/\//, "")}` : checking ? "Checking the server…" : "Not unlocked"}</span>
           <div className="spacer" />
           {(uploading || opening) && (
             <button className="btn" onClick={() => transferStop.current?.abort()}>
@@ -212,12 +193,12 @@ export function CloudDialog({ onClose }: { onClose: () => void }) {
     >
       {checking ? (
         <p className="hint" style={{ marginTop: 0 }}>
-          Checking your Yes Cloud account…
+          Checking your Yes server…
         </p>
       ) : !user ? (
         <div className="cloud-signedout">
           <p className="hint" style={{ marginTop: 0 }}>
-            Yes Cloud is not signed in on this device. The editor is holding the current workspace, so sign in again on the app's sign-in screen.
+            This editor is not unlocked on this device. The current workspace stays open; reload the page and enter the auth key again.
           </p>
           {error && (
             <p className="hint cloud-error" role="alert">
@@ -226,24 +207,21 @@ export function CloudDialog({ onClose }: { onClose: () => void }) {
           )}
           <div className="cloud-actions">
             <button className="btn primary" onClick={() => clearCloudAuth()}>
-              <Cloud size={14} /> Go to sign in
+              <Cloud size={14} /> Unlock again
             </button>
-            <a className="btn sm ghost" href={`${server.replace(/\/+$/, "")}/payload/admin`} target="_blank" rel="noreferrer">
+            <a className="btn sm ghost" href={`${server.replace(/\/+$/, "")}/cloud/admin`} target="_blank" rel="noreferrer">
               Open the admin panel
             </a>
           </div>
-          <p className="hint">The editor closes and opens the sign-in screen. Saved designs stay on the server.</p>
+          <p className="hint">The editor reloads and asks for the auth key. Saved designs stay on the server.</p>
         </div>
       ) : (
         <>
           <div className="cloud-account">
             <div>
-              <strong>{user.email}</strong>
-              <span className="stat">{user.role === "admin" ? "administrator" : "designer"}</span>
+              <strong>Your saved designs</strong>
+              <span className="stat">Unlocked with your auth key</span>
             </div>
-            <button className="btn sm ghost" onClick={() => void signOut()} disabled={busy}>
-              <LogOut size={13} /> Sign out
-            </button>
           </div>
 
           <div className="cloud-save">
@@ -262,8 +240,8 @@ export function CloudDialog({ onClose }: { onClose: () => void }) {
             </button>
           </div>
           <p className="hint" style={{ marginTop: 0 }}>
-            The design is uploaded as a <code>.yes</code> project and kept in the server's media folder. Saved from this laptop, it opens on your PC after
-            signing in there.
+            The design is uploaded as a <code>.yes</code> project and kept in the server's media folder. Saved on this device, it opens on another device with
+            the same auth key.
           </p>
 
           <div className="cloud-head">

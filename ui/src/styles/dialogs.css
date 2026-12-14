@@ -277,32 +277,6 @@ textarea.input {
   flex: none;
 }
 
-/* AI optimise: the settings the model suggests, one tickable line each (the
-   object and setting, the value now and then, and why) */
-.ai-changes {
-  margin: var(--sp-2) 0 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-1-5);
-}
-.ai-changes li {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--sp-2);
-  font-size: var(--fs-md);
-  line-height: 1.45;
-}
-.ai-changes .why {
-  display: block;
-  color: var(--muted);
-  font-size: var(--fs-sm);
-}
-.ai-changes .from {
-  color: var(--muted);
-}
-
 /* ---------------- DST workshop ---------------- */
 .dst-panel {
   display: flex;

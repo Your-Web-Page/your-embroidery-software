@@ -35,7 +35,7 @@ import type {
 import { mapObjects } from "./lib/docEdit";
 import { applyPullComp, byHand } from "./lib/fabricPresets";
 import { calibratedDefaults } from "./lib/calibration";
-import { fitRecent, isRecentEmpty, MAX_RECENT, mergeRecent, RECENT_BUDGET, SAMPLE_TAB_RECENT_ID, type RecentDesign } from "./lib/recent";
+import { fitRecent, isRecentEmpty, MAX_RECENT, mergeRecent, RECENT_BUDGET, type RecentDesign } from "./lib/recent";
 
 export type StitchPatch = { type?: StitchParams["type"] } & Record<string, unknown>;
 
@@ -44,7 +44,6 @@ export type { View } from "./lib/view";
 import type { View } from "./lib/view";
 
 export type DialogName =
-  | "ai"
   | "calibrate"
   | "screen"
   | "swatches"
@@ -85,7 +84,6 @@ export type DialogName =
   | "ith"
   | "smartedit"
   | "styles"
-  | "batchexport"
   | "mockup"
   | null;
 
@@ -194,7 +192,7 @@ export interface State {
   /** The Layers tab shows a second line per object: stitches, locks, what follows it, stop. */
   layerDetails: boolean;
   /** The properties panel: the selection, or the design (follows the selection). */
-  inspectorTab: "selection" | "design" | "ai";
+  inspectorTab: "selection" | "design";
   /** Panel sizes and placement. */
   layout: Layout;
   /** Phone shell: issue markers are drawn while the Issues sheet tab is open (the desktop uses layout.showOutline). */
@@ -409,7 +407,7 @@ export interface TabSave {
 const tabMemory = new Map<string, TabMemory>();
 let tabSeq = 0;
 const nextTabId = () => `tab-${++tabSeq}`;
-/** The tab of a fresh launch (its design is the sample, or the autosave). */
+/** The tab of a fresh launch (its design is blank, or the autosave). */
 const FIRST_TAB = nextTabId();
 
 const tabSnapshot = (s: State): TabMemory => ({
@@ -513,7 +511,7 @@ export const useStore = create<State>((set, get) => ({
   historyTrimmed: false,
   saved: true,
   filePath: null,
-  recentId: SAMPLE_TAB_RECENT_ID,
+  recentId: null,
   cloudSaved: true,
   tabs: [FIRST_TAB],
   activeTab: FIRST_TAB,

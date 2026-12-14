@@ -331,7 +331,7 @@ export function exportChecks(opts: {
     out.push({
       id: "format-writer",
       level: "error",
-      title: "The chosen format cannot hold this design",
+      title: "DST cannot hold this design",
       detail: `${opts.formatError} Choose another format, such as DST.`,
     });
   }

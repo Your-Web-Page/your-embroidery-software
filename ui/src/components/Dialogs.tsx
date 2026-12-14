@@ -25,7 +25,6 @@ import { NeedleDialog } from "./NeedleDialog";
 import { ShapeEffectsDialog } from "./ShapeEffects";
 import { FilesDialog } from "./FilesDialog";
 import { CloudDialog } from "./CloudDialog";
-import { AiOptimizeDialog } from "./AiOptimizeDialog";
 import { HistoryDialog } from "./HistoryDialog";
 import { DstWorkshopDialog } from "./DstWorkshopDialog";
 import { DocsDialog } from "./DocsDialog";
@@ -40,7 +39,6 @@ import { QuiltDialog } from "./QuiltDialog";
 import { IthDialog } from "./IthDialog";
 import { SmartEditDialog } from "./SmartEditDialog";
 import { StyleTemplatesDialog } from "./StyleTemplatesDialog";
-import { BatchExportDialog } from "./BatchExportDialog";
 import { MockupDialog } from "./MockupDialog";
 
 const IS_MAC = typeof navigator !== "undefined" && navigator.platform.toLowerCase().includes("mac");
@@ -288,8 +286,6 @@ export function Dialogs() {
           }}
         />
       );
-    case "ai":
-      return <AiOptimizeDialog onClose={close} />;
     case "fonts":
       return <FontPickerDialog onClose={close} />;
     case "threads":
@@ -358,8 +354,6 @@ export function Dialogs() {
       return <SmartEditDialog onClose={close} />;
     case "styles":
       return <StyleTemplatesDialog onClose={close} />;
-    case "batchexport":
-      return <BatchExportDialog onClose={close} />;
     case "mockup":
       return <MockupDialog onClose={close} />;
     default:

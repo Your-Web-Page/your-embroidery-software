@@ -1,9 +1,9 @@
-// Machine, hoop & needles: the one place for the machine you sew on, the hoops
-// on it and the thread in each needle. Pick the machine at the top, choose one
-// of its hoops (add and remove them here), give each needle its colour, then
-// select parts on the canvas and tap the needle that should sew them. A machine
-// is a device: it stays threaded for every design you open here. A new design
-// opens this screen first.
+// Machine settings: the one place for the machine you sew on, the hoops on it
+// and the thread in each needle. Pick the machine at the top, add or remove its
+// hoops, add a needle, give each needle its colour, then select parts on the
+// canvas and tap the needle that should sew them. A machine is a device: it
+// stays threaded for every design you open here. A new design opens this screen
+// first.
 
 import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
@@ -16,7 +16,6 @@ import {
   MAX_NEEDLES,
   type MachineSetup,
   hoopCopy,
-  machineSetups,
   newMachineSetup,
   profileOfSetup,
   rememberHoop,
@@ -48,8 +47,8 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
   const selection = useStore((s) => s.selection);
   const commit = useStore((s) => s.commit);
   const setups = useMachineSetups();
-  // no machine is bundled: a new install adds its first machine here
-  const [adding, setAdding] = useState(() => !machineSetups().some((s) => s.mine));
+  // no machine is bundled: a new install starts with the Add machine button
+  const [adding, setAdding] = useState(false);
   const [renaming, setRenaming] = useState(false);
   const [renameName, setRenameName] = useState("");
   const [newName, setNewName] = useState("");
@@ -291,7 +290,7 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <Dialog
-      title="Machine, hoop & needles"
+      title="Machine settings"
       wide
       onClose={onClose}
       footerClass="nd-foot"
@@ -365,6 +364,7 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
         {adding && (
           <form
             className="nd-add"
+            aria-label="Add a machine"
             onSubmit={(e) => {
               e.preventDefault();
               addMachine();
@@ -435,7 +435,7 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
               </optgroup>
             </SelectBox>
             <Btn size="small" onClick={() => setHoopsOpen((v) => !v)} title="Add or remove the hoops on this machine" aria-expanded={hoopsOpen}>
-              Hoops…
+              Add or remove hoops…
             </Btn>
           </div>
         </div>
@@ -514,7 +514,25 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
           <span className="nd-label">Needles</span>
           <div className="nd-control">
             <Num value={setup.needles} onChange={setNeedles} min={1} max={MAX_NEEDLES} step={1} digits={0} label="Needles on the machine" />
-            <span className="nd-hint">How many needles this machine has. Changing it on a listed machine makes your own copy.</span>
+            <Btn
+              size="small"
+              icon={<Plus size={13} />}
+              onClick={() => setNeedles(setup.needles + 1)}
+              disabled={setup.needles >= MAX_NEEDLES}
+              title={setup.needles >= MAX_NEEDLES ? `This editor holds up to ${MAX_NEEDLES} needles` : `Add needle ${setup.needles + 1}`}
+            >
+              Add needle
+            </Btn>
+            <Btn
+              size="small"
+              variant="subtle"
+              onClick={() => setNeedles(setup.needles - 1)}
+              disabled={setup.needles <= 1}
+              title="Remove the last needle from the board"
+            >
+              Remove needle
+            </Btn>
+            <span className="nd-hint">Add the needles this machine has. Changing a listed machine makes your own copy.</span>
           </div>
         </div>
       </section>
