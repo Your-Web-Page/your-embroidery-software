@@ -55,6 +55,7 @@ import { FoldAllGroups, LayersPanel, SewingDetailsToggle } from "./LayersPanel";
 import { ElementInfoSection } from "./ElementInfo";
 import { useScrollHint } from "../lib/useScrollHint";
 import { setPanel } from "../lib/panelActions";
+import { overlayOpen } from "../lib/overlay";
 import { followPointer, openSection, SectionScope, Btn } from "./ui";
 
 const isMac = typeof navigator !== "undefined" && navigator.platform.toLowerCase().includes("mac");
@@ -414,7 +415,7 @@ function Inspector({ mainRef, stacked }: { mainRef: MainRef; stacked?: boolean }
   // Ctrl+F: search the properties
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "f" && !useStore.getState().dialog) {
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "f" && !useStore.getState().dialog && !overlayOpen()) {
         e.preventDefault();
         searchRef.current?.focus();
         searchRef.current?.select();

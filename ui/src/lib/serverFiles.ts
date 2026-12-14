@@ -60,7 +60,9 @@ async function ok(r: Response): Promise<Response> {
 /** The files in the folder, newest first. */
 export async function storedFiles(): Promise<StoredFile[]> {
   const r = await ok(await fetch(new URL("files", base()), { headers: authHeaders({ Accept: "application/json" }), signal: timed(QUICK_TIMEOUT) }));
-  const body = (await r.json()) as { files?: StoredFile[] };
+  // a host that answers with a page instead of the API must not show a parse error
+  const body = (await r.json().catch(() => null)) as { files?: StoredFile[] } | null;
+  if (!body) throw new Error("The folder did not send its file list. Try again, or save the file on this computer.");
   return Array.isArray(body.files) ? body.files : [];
 }
 
@@ -84,8 +86,8 @@ export async function writeStored(name: string, bytes: Uint8Array): Promise<void
 export async function readStoredSettings(): Promise<Record<string, string> | null> {
   const r = await fetch(new URL("settings", base()), { headers: authHeaders({ Accept: "application/json" }), signal: timed(QUICK_TIMEOUT) });
   if (!r.ok) return null;
-  const body = (await r.json()) as { settings?: Record<string, string> | null };
-  return body.settings && typeof body.settings === "object" ? body.settings : null;
+  const body = (await r.json().catch(() => null)) as { settings?: Record<string, string> | null } | null;
+  return body?.settings && typeof body.settings === "object" ? body.settings : null;
 }
 
 export async function writeStoredSettings(settings: Record<string, string>): Promise<void> {

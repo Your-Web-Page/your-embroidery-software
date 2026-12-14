@@ -716,12 +716,7 @@ export function FontPickerDialog({ onClose }: { onClose: () => void }) {
         <div className="seg">
           {sets === null && <button className="on">Loading fonts…</button>}
           {sets?.map(({ set, fonts }) => (
-            <button
-              key={set.id}
-              className={active?.set.id === set.id ? "on" : ""}
-              onClick={() => setTab(set.id)}
-              title={`The fonts in ${set.base}`}
-            >
+            <button key={set.id} className={active?.set.id === set.id ? "on" : ""} onClick={() => setTab(set.id)} title={`The fonts in ${set.base}`}>
               {set.name}
               {fonts.length ? ` (${fonts.length})` : ""}
             </button>

@@ -307,7 +307,7 @@ export function downNode(c: CanvasCtx, tool: "node", s: StoreState, e: RPointerE
           }
         }
       }
-      const cw = cornerWidgetHit(p, Math.max(tol, 6 / s.view.scale));
+      const cw = cornerWidgetAt(p, s.view.scale);
       if (cw) {
         if (e.altKey) {
           penState.cornerStyle = penState.cornerStyle === "round" ? "inverted" : penState.cornerStyle === "inverted" ? "chamfer" : "round";
@@ -320,7 +320,7 @@ export function downNode(c: CanvasCtx, tool: "node", s: StoreState, e: RPointerE
         dragRef.current = { kind: "corner", id: cw.o.id, sp: cw.sp, k: cw.w.k, orig: cw.o, all: e.shiftKey, p: cw.w.p, dir: cw.w.dir, phi: cw.w.phi };
         return;
       }
-      const ins = nodeInsertTarget(p, Math.max(tol, 7 / s.view.scale));
+      const ins = insertTargetAt(p, s.view.scale);
       if (ins) {
         // on a segment: drag to bend it, click to add a point there
         dragRef.current = { kind: "bend", o: ins.o, sp: ins.sp, seg: ins.seg, t: ins.t, start: p, moved: false, both: e.ctrlKey || e.metaKey };
@@ -374,6 +374,16 @@ export const nodeInsertTarget = (p: Vec2, tol: number) => {
   const near = b.o.paths[b.sp].nodes.some((n) => dist(n.p, b.p) < tol * 1.2 || (n.i && dist(n.i, p) < tol) || (n.o && dist(n.o, p) < tol));
   return near ? null : b;
 };
+
+/** The corner-widget and insert hit radii in pixels: the hover preview and the click read the same numbers. */
+export const CORNER_HIT_PX = 7;
+export const INSERT_HIT_PX = 8;
+
+/** The live corner widget under the pointer (node tool), with the radius the hover preview shows. */
+export const cornerWidgetAt = (p: Vec2, scale: number) => cornerWidgetHit(p, CORNER_HIT_PX / scale);
+
+/** Where a node-tool click would add a point, with the radius the hover preview shows. */
+export const insertTargetAt = (p: Vec2, scale: number) => nodeInsertTarget(p, INSERT_HIT_PX / scale);
 
 export const deleteFromObject = (o: DesignObject, si: number, ni: number, both = false): DesignObject | null => {
   const sp = o.paths[si];

@@ -1,7 +1,8 @@
 // Help ▸ Check for updates…: asks Yes Cloud for the newest published build of
 // this platform and downloads it inside the app. The desktop shell downloads
-// it and starts it; a page downloads the file itself, with progress, and the
-// user opens it. No update opens a browser to download.
+// it and starts it; a phone downloads the APK in its browser, because Android
+// installs an app only from a browser it has allowed. A page downloads the
+// file itself, with progress, and the user opens it.
 
 import { Check } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -19,7 +20,7 @@ function installHint(platform: ReturnType<typeof platformOf>): string {
   // Android only installs an app from a browser it has allowed: a WebView cannot
   if (platform === "android") {
     return isTauri
-      ? "Android installs an app only from its own browser. Download the APK there and open it, and Android asks to update this app. Allow your browser to install unknown apps when it asks."
+      ? "Android installs an app only from its own browser, so Yes opens your browser at the APK. Open the file when the download finishes, and Android asks to update this app. Allow your browser to install unknown apps when it asks."
       : "Android downloads the APK and asks you to install it. If the browser asks, allow it to install unknown apps.";
   }
   if (platform === "windows") {
@@ -146,7 +147,15 @@ export function UpdatesDialog({ onClose }: { onClose: () => void }) {
           <Btn onClick={close}>{release ? "Later" : "Close"}</Btn>
           {release && (
             <Btn variant="primary" disabled={!!job} onClick={() => void download(release)}>
-              {job ? "Downloading…" : failure ? "Try again" : downloaded ? "Download again" : isTauri ? "Update now" : "Download update"}
+              {job
+                ? "Downloading…"
+                : failure
+                  ? "Try again"
+                  : downloaded || browserDownload
+                    ? "Download again"
+                    : isTauri && platform !== "android"
+                      ? "Update now"
+                      : "Download update"}
             </Btn>
           )}
         </>
@@ -197,7 +206,13 @@ export function UpdatesDialog({ onClose }: { onClose: () => void }) {
               <Check size={14} /> Saved. Open the file to install this version.
             </p>
           )}
-          {browserDownload && <p className="hint">The browser is downloading the file. Open it when the download finishes.</p>}
+          {browserDownload && (
+            <p className="hint">
+              {platform === "android"
+                ? "Your browser is downloading the APK. Open it when the download finishes, and Android asks to update this app."
+                : "The browser is downloading the file. Open it when the download finishes."}
+            </p>
+          )}
           {failure && (
             <p className="update-error" role="alert">
               Could not download the update — {failure}.

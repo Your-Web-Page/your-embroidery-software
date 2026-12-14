@@ -16,6 +16,7 @@ import { useStore } from "../store";
 import { FLAG, type ExportOptions, type MachineColorInfo, type PlanData } from "../types";
 import { Btn, Dialog, fmtTime, Num, SelectBox, TextInput } from "./ui";
 import { cutterOf } from "../lib/cuts";
+import { planBounds } from "../lib/planBounds";
 import { profileOfSetup, setupOfDesign } from "../lib/needleSetup";
 import { AnchorGrid } from "./AnchorGrid";
 
@@ -28,21 +29,15 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
   // oval / round frames: how far the stitches reach, the design centred in the frame
   const reach = useMemo<OvalReach | undefined>(() => {
     if (!plan || !plan.flags.length) return undefined;
+    const box = planBounds(plan);
+    if (!box) return undefined;
     const { coords, flags } = plan;
-    let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];
-    for (let i = 0; i < flags.length; i++) {
-      if (flags[i] & (FLAG.COLOR_CHANGE | FLAG.TRIM | FLAG.STOP | FLAG.END)) continue;
-      const [x, y] = [coords[2 * i], coords[2 * i + 1]];
-      if (x < x0) x0 = x;
-      if (x > x1) x1 = x;
-      if (y < y0) y0 = y;
-      if (y > y1) y1 = y;
-    }
-    const [cx, cy] = [(x0 + x1) / 2, (y0 + y1) / 2];
+    const [cx, cy] = [box.x + box.w / 2, box.y + box.h / 2];
     return (w, h) => {
       let m = 0;
       for (let i = 0; i < flags.length; i++) {
-        if (flags[i] & (FLAG.COLOR_CHANGE | FLAG.TRIM | FLAG.STOP | FLAG.END)) continue;
+        // commands (jumps too) are not needle holes: they must not stretch the reach
+        if (flags[i] & FLAG.COMMANDS) continue;
         m = Math.max(m, ovalNorm(cx, cy, w, h, coords[2 * i], coords[2 * i + 1]));
       }
       return m;
@@ -121,8 +116,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
         !!plan &&
         (() => {
           const { coords, flags } = plan;
-          for (let i = 0; i < flags.length; i++)
-            if (!(flags[i] & (FLAG.COLOR_CHANGE | FLAG.TRIM | FLAG.STOP | FLAG.END)) && !inHoop(doc.hoop, coords[2 * i], coords[2 * i + 1], 0.5)) return true;
+          for (let i = 0; i < flags.length; i++) if (!(flags[i] & FLAG.COMMANDS) && !inHoop(doc.hoop, coords[2 * i], coords[2 * i + 1], 0.5)) return true;
           return false;
         })()));
   const fileName = cleanFileName(name, machine.fileNames);
@@ -294,6 +288,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
           <section className="xp-sec">
             <h4>Format</h4>
             <SelectBox
+              aria-label="Format"
               value={format}
               onChange={(e) => {
                 setFormatChecking(true);

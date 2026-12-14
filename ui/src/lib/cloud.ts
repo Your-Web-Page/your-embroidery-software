@@ -254,6 +254,27 @@ async function request(path: string, init: RequestInit = {}, opts: RequestOption
   return r;
 }
 
+/** The account's saved machines: the values, and when the account saved them. */
+export interface CloudSettings {
+  settings: Record<string, string>;
+  updatedAt: string;
+}
+
+/** The machines this account keeps on the server, or null when it has none yet. */
+export async function cloudSettingsGet(): Promise<CloudSettings | null> {
+  const r = await request("/settings");
+  const body = (await r.json()) as { doc?: CloudSettings | null };
+  return body.doc ?? null;
+}
+
+/** Keep these values in the account's record on the server. */
+export async function cloudSettingsPut(settings: Record<string, string>): Promise<CloudSettings> {
+  const r = await request("/settings", { method: "PUT", body: JSON.stringify({ settings }) });
+  const body = (await r.json()) as { doc?: CloudSettings | null };
+  if (!body.doc?.updatedAt) throw new Error("The server did not keep the machines.");
+  return body.doc;
+}
+
 /** Sign in and keep the token on this device. */
 export async function cloudLogin(email: string, password: string): Promise<CloudUser> {
   const server = cloudServerUrl();

@@ -1,6 +1,7 @@
 // The shapes the Shape tool draws (npm run test:match).
 
 import { flattenSubPath } from "./bezier";
+import { ellipsePath } from "./geometry";
 import { SHAPE_KINDS, shapeName, shapeToolPath } from "./shapeOps";
 
 let failed = 0;
@@ -51,6 +52,22 @@ for (const { kind, name } of SHAPE_KINDS) {
   // smooth shapes are fitted to a handful of curves, not sampled points
   if (sampled.has(kind)) check(sp.nodes.length < 60, `${name}: a few curves, not ${sp.nodes.length} points`);
 }
+
+// the ellipse is the Ellipse tool's own outline, not a fitted copy of it
+const ellipse = shapeToolPath("ellipse", box, opts(0));
+const ellipseRef = ellipsePath(box.x + box.w / 2, box.y + box.h / 2, box.w / 2, box.h / 2);
+const sameHandle = (a?: [number, number], b?: [number, number]) => (a === undefined && b === undefined) || (!!a && !!b && a[0] === b[0] && a[1] === b[1]);
+check(
+  ellipse.nodes.length === ellipseRef.nodes.length &&
+    ellipse.nodes.every(
+      (n, k) =>
+        n.p[0] === ellipseRef.nodes[k].p[0] &&
+        n.p[1] === ellipseRef.nodes[k].p[1] &&
+        sameHandle(n.i, ellipseRef.nodes[k].i) &&
+        sameHandle(n.o, ellipseRef.nodes[k].o),
+    ),
+  "ellipse: exactly the four-curve outline the Ellipse tool draws",
+);
 
 // the sides choose the shape: polygon corners, star points, gear teeth and flower petals
 check(shapeToolPath("polygon", box, { ...opts(0), sides: 8 }).nodes.length === 8, "8-gon: 8 corners");

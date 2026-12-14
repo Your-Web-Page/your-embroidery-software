@@ -5,19 +5,12 @@
 // convention) and the stitch angle follows the drawing.
 
 import type { PathNode, SubPath, Vec2 } from "../types";
+import { cubicPoint } from "./geometry";
 
 const unit = (x: number, y: number): Vec2 => {
   const l = Math.hypot(x, y);
   return l < 1e-12 ? [0, 0] : [x / l, y / l];
 };
-
-function cubic(a: Vec2, c1: Vec2, c2: Vec2, b: Vec2, t: number): Vec2 {
-  const u = 1 - t;
-  return [
-    u * u * u * a[0] + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * b[0],
-    u * u * u * a[1] + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * b[1],
-  ];
-}
 
 /** Centre line samples with interpolated widths, and both column edges. */
 export function satinOutlineOf(nodes: PathNode[], widths: number[], closed = false, steps = 14) {
@@ -37,7 +30,7 @@ export function satinOutlineOf(nodes: PathNode[], widths: number[], closed = fal
     const k = curved ? steps : 1;
     for (let j = 1; j <= k; j++) {
       const t = j / k;
-      center.push(curved ? cubic(a.p, a.o ?? a.p, b.i ?? b.p, b.p, t) : [a.p[0] + (b.p[0] - a.p[0]) * t, a.p[1] + (b.p[1] - a.p[1]) * t]);
+      center.push(curved ? cubicPoint(a.p, a.o ?? a.p, b.i ?? b.p, b.p, t) : [a.p[0] + (b.p[0] - a.p[0]) * t, a.p[1] + (b.p[1] - a.p[1]) * t]);
       w.push(wa + (wb - wa) * t);
     }
   }

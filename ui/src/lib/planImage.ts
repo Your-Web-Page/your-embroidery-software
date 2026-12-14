@@ -147,6 +147,9 @@ export function renderPicture(plan: PlanData, opts: PictureOptions): HTMLCanvasE
     const tmp = document.createElement("canvas");
     tmp.width = w;
     tmp.height = h;
+    // the same picture as the WebGL path: the plan's own box at the canvas
+    // edge, and no fabric behind it when the background is transparent (else
+    // a picture placed in mm coordinates would sit a few pixels off)
     renderPlanPreview(tmp.getContext("2d")!, plan, {
       width: w,
       height: h,
@@ -154,6 +157,8 @@ export function renderPicture(plan: PlanData, opts: PictureOptions): HTMLCanvasE
       mode: "realistic",
       fabricColor: opts.fabricColor ?? "#f4f1ea",
       theme: THEME,
+      pad: 0,
+      noFabric: bg === "transparent",
     });
     ctx.drawImage(tmp, 0, 0);
     return out;

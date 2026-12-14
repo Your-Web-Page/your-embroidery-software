@@ -14,6 +14,7 @@ import { accountsRequired, adoptServedBy } from "./lib/cloud";
 import { gateOpen, holdDroppedFile, setGateOpen, takeDroppedFile } from "./lib/pendingDrop";
 import { isTauri } from "./lib/platform";
 import { listenAndroidBack } from "./lib/androidBack";
+import { overlayOpen } from "./lib/overlay";
 
 // New objects start from the fabric's pull compensation, the design's preset,
 // if one is on, and the fabric's calibrated numbers on top (Calibrate fabric…).
@@ -134,7 +135,7 @@ window.addEventListener("drop", (e) => {
   const f = e.dataTransfer?.files?.[0];
   if (!f || e.defaultPrevented) return;
   e.preventDefault();
-  if (document.querySelector(".backdrop")) return;
+  if (overlayOpen()) return;
   // On the sign-in screen the account's workspace replaces the store after
   // signing in, so the file waits there and opens with the account's designs.
   if (gateOpen()) holdDroppedFile(f);

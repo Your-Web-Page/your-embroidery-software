@@ -8,6 +8,8 @@
 //   GET    /payload/users/me            the signed-in account
 //   POST   /payload/users/logout        ends this device's session
 //   POST   /payload/users/me/password   change the signed-in account's password
+//   GET    /payload/settings            the account's saved machines and hoops
+//   PUT    /payload/settings            keep them: {"settings": {"yes.machines.v1": "[…]", …}}
 //   GET    /payload/users               administrator: every account
 //   POST   /payload/users/:id/role      administrator: make an account admin or designer
 //   DELETE /payload/users/:id           administrator: delete an account and its designs
@@ -422,6 +424,40 @@ export function createCloud({ store, dataDir, mediaDir, secret, apiKey = "" }) {
     const token = bearer(req.headers);
     if (token) store.sessions.remove(sessionHash(token));
     sendJson(res, 200, { message: "You are signed out." });
+  }
+
+  /**
+   * The account's saved machines: the machine setups, their needle boards and
+   * their hoops, in the database, so a phone and a computer signed in to the
+   * same account start from the same machines.
+   */
+  function getSettings(req, res) {
+    const user = requireAccount(req);
+    const doc = store.settings.get(user.id);
+    sendJson(res, 200, { doc: doc ? { settings: JSON.parse(doc.json), updatedAt: doc.updated_at } : null });
+  }
+
+  /**
+   * The keys an account keeps here: its machines (lib/machineData.mjs on the
+   * editor's side). Anything else — a token, a design, another setting — is
+   * refused, so this record stays small and holds nothing secret.
+   */
+  const SETTING_KEYS = new Set(["yes.machines.v1", "yes.machines.last", "yes.hoop.last"]);
+  const SETTING_VALUE_MAX = 200_000;
+
+  async function putSettings(req, res) {
+    const user = requireAccount(req);
+    const body = await readJson(req, 512 * 1024);
+    const settings = body.settings;
+    if (!settings || typeof settings !== "object" || Array.isArray(settings)) throw new HttpError(400, "settings has to be an object of saved values.");
+    const entries = Object.entries(settings);
+    if (!entries.length) throw new HttpError(400, "Send the settings to keep, or nothing changes.");
+    for (const [key, value] of entries) {
+      if (!SETTING_KEYS.has(key)) throw new HttpError(400, `"${key}" is not a setting the account keeps here.`);
+      if (typeof value !== "string" || value.length > SETTING_VALUE_MAX) throw new HttpError(400, `"${key}" is not a saved value.`);
+    }
+    const doc = store.settings.save(user.id, JSON.stringify(Object.fromEntries(entries)));
+    sendJson(res, 200, { doc: { settings: JSON.parse(doc.json), updatedAt: doc.updated_at } });
   }
 
   async function changePassword(req, res) {
@@ -1312,6 +1348,12 @@ ${notice ? `<div class="notice">${esc(notice)}</div>` : ""}
         return void sendJson(res, 200, { doc: userOut(doc) });
       }
       throw new HttpError(405, "That is not something the accounts API does.");
+    }
+
+    if (head === "settings") {
+      if (!rest.length && method === "GET") return void getSettings(req, res);
+      if (!rest.length && method === "PUT") return void (await putSettings(req, res));
+      throw new HttpError(405, "That is not something the settings API does.");
     }
 
     if (head === "projects") {

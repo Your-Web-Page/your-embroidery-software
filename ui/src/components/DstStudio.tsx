@@ -28,6 +28,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { DstPattern, DstStitch } from "../types";
+import { fitPoints } from "../lib/view";
 import {
   DST_MAX_MOVE,
   addBastingBox,
@@ -1481,24 +1482,6 @@ interface DstView {
   panY: number;
 }
 
-function frame(points: { x: number; y: number }[], w: number, h: number, margin = 24) {
-  if (!points.length) return { sx: 1, sy: 1, ox: 0, oy: 0 };
-  let x0 = Infinity;
-  let y0 = Infinity;
-  let x1 = -Infinity;
-  let y1 = -Infinity;
-  for (const q of points) {
-    x0 = Math.min(x0, q.x);
-    y0 = Math.min(y0, q.y);
-    x1 = Math.max(x1, q.x);
-    y1 = Math.max(y1, q.y);
-  }
-  const sx = (w - margin * 2) / Math.max(1, x1 - x0);
-  const sy = (h - margin * 2) / Math.max(1, y1 - y0);
-  const s = Math.min(sx, sy);
-  return { sx: s, sy: s, ox: margin - x0 * s + (w - margin * 2 - (x1 - x0) * s) / 2, oy: margin - y0 * s + (h - margin * 2 - (y1 - y0) * s) / 2 };
-}
-
 function niceStep(v: number) {
   const p = Math.pow(10, Math.floor(Math.log10(Math.max(1e-6, v))));
   const n = v / p;
@@ -1519,7 +1502,7 @@ function drawStudio(
   ctx.fillStyle = "#fbfaf7";
   ctx.fillRect(0, 0, w, h);
   const pts = pattern.stitches.filter((s) => !isEnd(s));
-  const f = frame(pts, w, h);
+  const f = fitPoints(pts, w, h, 24);
   const X = (x: number) => f.ox + x * f.sx;
   const Y = (y: number) => f.oy + y * f.sy;
   let x0 = Infinity;
@@ -1778,10 +1761,11 @@ function StudioCanvas({
     if (!rect) return { x: 0, y: 0 };
     const px = (clientX - rect.left - view.panX) / view.zoom;
     const py = (clientY - rect.top - view.panY) / view.zoom;
-    const f = frame(
+    const f = fitPoints(
       pattern.stitches.filter((s) => !isEnd(s)),
       rect.width,
       rect.height,
+      24,
     );
     return { x: (px - f.ox) / f.sx, y: (py - f.oy) / f.sy };
   };
@@ -1841,10 +1825,11 @@ function StudioCanvas({
           const rect = e.currentTarget.getBoundingClientRect();
           const px = e.clientX - rect.left;
           const py = e.clientY - rect.top;
-          const f = frame(
+          const f = fitPoints(
             pattern.stitches.filter((s) => !isEnd(s)),
             rect.width,
             rect.height,
+            24,
           );
           let best = -1;
           let closest = 16;

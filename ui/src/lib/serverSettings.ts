@@ -3,6 +3,7 @@
 // survive an update or a rebuild, and every browser opening the same container
 // starts from them (main.tsx reads them before the editor loads).
 import { accountScope } from "./accountScope";
+import { MACHINE_DEVICE_KEYS, MACHINE_KEYS } from "./machineData";
 import { CLOUD_AUTH_KEY, CLOUD_SERVER_KEY, storedCloudAccountKey } from "./cloudAuth";
 import { readStoredSettings, serverAvailable, writeStoredSettings } from "./serverFiles";
 
@@ -22,6 +23,11 @@ const OWNER_KEY = "yes.settingsOwner";
 // file, which keeps that file small.
 const RECENT_KEY = "yes.recentDesigns";
 const isRecent = (key: string) => key === RECENT_KEY || key.startsWith(`${RECENT_KEY}.`);
+// The machines and hoops are the account's, kept in its own record in the
+// database (lib/cloudSettings): the shared settings file must not carry them
+// from one signed-in account to another.
+const ACCOUNT_KEYS = new Set<string>([...MACHINE_KEYS, ...MACHINE_DEVICE_KEYS]);
+const isAccountKey = (key: string) => ACCOUNT_KEYS.has(key);
 // This browser's copy of another account's settings while a different account
 // is signed in: nothing is deleted when accounts change over.
 const STASH = "yes.settings.";
@@ -73,7 +79,7 @@ function snapshot(): Record<string, string> {
   const out: Record<string, string> = {};
   for (let i = 0; i < localStorage.length; i++) {
     const key = localStorage.key(i);
-    if (!key?.startsWith(PREFIX) || PRIVATE.has(key) || isAutosave(key) || isRecent(key) || key.startsWith(STASH)) continue;
+    if (!key?.startsWith(PREFIX) || PRIVATE.has(key) || isAutosave(key) || isRecent(key) || isAccountKey(key) || key.startsWith(STASH)) continue;
     const value = localStorage.getItem(key);
     if (value != null) out[key] = value;
   }
@@ -106,7 +112,7 @@ export async function hydrateSettings(): Promise<void> {
     return;
   }
   for (const [key, value] of Object.entries(saved)) {
-    if (!key.startsWith(PREFIX) || PRIVATE.has(key) || isAutosave(key) || typeof value !== "string") continue;
+    if (!key.startsWith(PREFIX) || PRIVATE.has(key) || isAutosave(key) || isAccountKey(key) || typeof value !== "string") continue;
     try {
       localStorage.setItem(key, value);
     } catch {
@@ -122,7 +128,7 @@ export async function hydrateSettings(): Promise<void> {
  * for a burst of changes. Only the editor's own keys are sent.
  */
 export function mirrorSetting(key: string): void {
-  if (!key.startsWith(PREFIX) || PRIVATE.has(key) || isAutosave(key) || isRecent(key) || key.startsWith(STASH)) return;
+  if (!key.startsWith(PREFIX) || PRIVATE.has(key) || isAutosave(key) || isRecent(key) || isAccountKey(key) || key.startsWith(STASH)) return;
   clearTimeout(timer);
   timer = setTimeout(() => void push(), 500);
 }

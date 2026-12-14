@@ -31,7 +31,7 @@ import { GradientBarCompact, KindPicker, RowStylePicker } from "./GradientPanel"
 import { CheckBox, Num, RangeSlider, Seg, Btn, SelectBox } from "./ui";
 import { GuideActions } from "./SatinGuides";
 
-type DrawTool = "pen" | "freehand" | "satin";
+type DrawTool = "pen" | "curve" | "freehand" | "satin";
 
 const isMac = typeof navigator !== "undefined" && navigator.platform.toLowerCase().includes("mac");
 const modName = isMac ? "⌘" : "Ctrl";
@@ -48,12 +48,12 @@ function HelpLine({ text }: { text: string }) {
 export function ToolOptionsBar({ tool }: { tool: DrawTool }) {
   const opts = useStore((s) => s.toolOptions);
   const set = useStore((s) => s.setToolOptions);
-  if (tool === "pen")
+  if (tool === "pen" || tool === "curve")
     return (
       <div className="contextbar">
         <span className="obj-name">
-          <PenTool size={14} />
-          <span>Pen</span>
+          {tool === "curve" ? <Spline size={14} /> : <PenTool size={14} />}
+          <span>{tool === "curve" ? "Curvature" : "Pen"}</span>
         </span>
         <Seg
           label="Stitch"
@@ -80,7 +80,11 @@ export function ToolOptionsBar({ tool }: { tool: DrawTool }) {
           onChange={(v) => set("pen", { closed: v })}
         />
         <HelpLine
-          text={`Click for corners · Drag for curves · ${altName}+drag breaks handles · Space moves point · Hold ${modName} to skip snapping · ${altName}-click deletes a point`}
+          text={
+            tool === "curve"
+              ? `Click points and the path curves smoothly through them · double-click a point for a corner · Enter or Esc finishes · Hold ${modName} to skip snapping`
+              : `Click for corners · Drag for curves · ${altName}+drag breaks handles · Space moves point · Hold ${modName} to skip snapping · ${altName}-click deletes a point`
+          }
         />
       </div>
     );

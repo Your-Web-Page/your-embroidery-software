@@ -3,34 +3,55 @@
 // its frame line, and it sews the entry mark of the next pieces, so the fabric
 // carries the target of the next hoop (lib/largeDesign.ts does the work).
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { engine } from "../engine/client";
-import { countsPerBox, entryPoint, planBounds, sewOrderText, splitBoxes, splitPieces, SPLIT_DEFAULTS, type SplitOptions } from "../lib/largeDesign";
-import { cleanFileName } from "../lib/machines";
-import { setupOfDesign, useMachineSetups } from "../lib/needleSetup";
+import {
+  boxFileName,
+  boxHeight,
+  boxWidth,
+  countsPerBox,
+  entryPoint,
+  planBounds,
+  sewArea,
+  sewOrderText,
+  splitBoxes,
+  splitPieces,
+  SPLIT_DEFAULTS,
+  type SplitBox,
+  type SplitOptions,
+} from "../lib/largeDesign";
+import { cleanFileName, dstWriteOptions } from "../lib/machines";
+import { profileOfSetup, setupOfDesign } from "../lib/needleSetup";
 import { saveFile } from "../lib/platform";
+import { renderPicture } from "../lib/planImage";
 import { zip } from "../lib/zip";
 import { useStore } from "../store";
 import { FLAG, type DstPattern } from "../types";
 import { Btn, Dialog, Num, Row, Toggle } from "./ui";
 
-/** The biggest hoop of the design's machine: pieces are split to fit it. */
-function biggestHoop() {
-  const doc = useStore.getState().doc;
-  const hoops = setupOfDesign(doc.machine.profile).hoops;
-  const here = doc.hoop ? hoops.find((h) => h.width === doc.hoop.width && h.height === doc.hoop.height) : undefined;
-  if (here) return here;
-  return [...hoops].sort((a, b) => b.width * b.height - a.width * a.height)[0] ?? { name: "Hoop", width: doc.hoop.width, height: doc.hoop.height };
+/** The hoop on the design now: each piece is split to fit the frame you will sew in. */
+function designHoop() {
+  return useStore.getState().doc.hoop;
 }
 
 const mm = (v: number) => (Math.round(v * 10) / 10).toFixed(1);
+
+/** The design's own picture, placed in the plan's millimetres. */
+interface Picture {
+  url: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
 
 export function LargeDesignDialog({ onClose }: { onClose: () => void }) {
   const doc = useStore((s) => s.doc);
   const plan = useStore((s) => s.plan);
   const toast = useStore((s) => s.toast);
-  useMachineSetups();
-  const hoop = useMemo(biggestHoop, [doc.hoop, doc.machine.profile]);
+  const hoop = useMemo(designHoop, [doc.hoop]);
+  // a custom hoop may be larger than the machine reaches: pieces are split to the smaller area
+  const area = useMemo(() => sewArea(hoop, profileOfSetup(setupOfDesign(doc.machine.profile)).field), [hoop, doc.machine.profile]);
   const [opts, setOpts] = useState<SplitOptions>(SPLIT_DEFAULTS);
   const [sel, setSel] = useState(0);
   const [busy, setBusy] = useState("");
@@ -39,9 +60,13 @@ export function LargeDesignDialog({ onClose }: { onClose: () => void }) {
   const bounds = useMemo(() => (plan ? planBounds(plan) : null), [plan]);
   const boxes = useMemo(() => (bounds ? splitBoxes(bounds, opts) : []), [bounds, opts]);
   const counts = useMemo(() => (plan && boxes.length ? countsPerBox(plan, boxes) : []), [plan, boxes]);
-  const selected = boxes[Math.min(sel, Math.max(0, boxes.length - 1))];
-  const tooBig = (b: { x1: number; x0: number; y1: number; y0: number }) => b.x1 - b.x0 > hoop.width + 0.01 || b.y1 - b.y0 > hoop.height + 0.01;
+  // the piece list shrinks when a row or a column goes: one chosen index serves the card and the preview
+  const chosen = boxes.length ? Math.min(sel, boxes.length - 1) : -1;
+  const selected = boxes[chosen];
+  const tooBig = (b: SplitBox) => boxWidth(b) > area.width + 0.01 || boxHeight(b) > area.height + 0.01;
   const big = boxes.filter(tooBig).length;
+  // with no stitches there are no pieces: the dialog says so rather than showing an empty size
+  const largest = boxes.length ? { w: Math.max(...boxes.map(boxWidth)), h: Math.max(...boxes.map(boxHeight)) } : null;
 
   /** The design's stitches as one path, thinned: the preview only needs its shape. */
   const cloud = useMemo(() => {
@@ -60,31 +85,67 @@ export function LargeDesignDialog({ onClose }: { onClose: () => void }) {
     return d;
   }, [plan, bounds]);
 
+  // The design as it sews, in its own thread colours — the picture the designer
+  // knows from the canvas. The pieces are laid over it, so the preview shows
+  // which part of the design each piece carries, not a thin grey outline. It is
+  // made after the first paint, so the split shows at once, and it is sized by
+  // pixels: a small badge is as sharp in this box as a large quilt.
+  const [picture, setPicture] = useState<Picture | null>(null);
+  useEffect(() => {
+    let live = true;
+    setPicture(null);
+    if (!plan || !bounds || !plan.flags.length) return;
+    const t = setTimeout(() => {
+      const long = Math.max(bounds.x1 - bounds.x0, bounds.y1 - bounds.y0, 1);
+      try {
+        const canvas = renderPicture(plan, {
+          kind: "realistic",
+          // the preview box is about 500 px wide; 1000 px keeps it sharp
+          dpi: Math.min(2400, Math.max(30, (1000 / long) * 25.4)),
+          margin: 0,
+          background: "transparent",
+          threadWeight: doc.options?.threadWeight,
+          maxSide: 1000,
+        });
+        if (!canvas.width || !canvas.height || (canvas.width === 1 && canvas.height === 1)) return;
+        if (!live) return;
+        setPicture({
+          url: canvas.toDataURL("image/png"),
+          x: bounds.x0,
+          y: bounds.y0,
+          w: Math.max(0.1, bounds.x1 - bounds.x0),
+          h: Math.max(0.1, bounds.y1 - bounds.y0),
+        });
+      } catch {
+        // no canvas here: the line drawing below still shows the split
+      }
+    }, 30);
+    return () => {
+      live = false;
+      clearTimeout(t);
+    };
+  }, [plan, bounds, doc.options?.threadWeight]);
+
   const view = bounds ? { x0: bounds.x0 - 10, y0: bounds.y0 - 10, w: bounds.x1 - bounds.x0 + 20, h: bounds.y1 - bounds.y0 + 20 } : null;
   const base = cleanFileName(doc.name || "design") || "design";
-  const fileName = (b: { row: number; col: number }) => `${base}_r${b.row + 1}c${b.col + 1}.dst`;
 
   const doExport = async () => {
     if (!plan || !bounds) return;
     setBusy("Cutting the design into pieces…");
     try {
       const pieces = splitPieces(plan, opts);
-      const write = {
-        trimJumps: doc.machine.dstTrimJumps ?? 3,
-        trimSize: doc.machine.dstTrimSize ?? 0.2,
-        terminator: doc.machine.dstTerminator ?? false,
-        pad: doc.machine.dstPad ?? false,
-      };
+      const write = dstWriteOptions(doc.machine);
       const entries: { name: string; bytes: Uint8Array }[] = [];
       for (const p of pieces) {
         setBusy(`Writing piece ${p.n + 1} of ${pieces.length}…`);
-        const pattern: DstPattern = { name: fileName(p.box).replace(/\.dst$/, ""), stitches: p.stitches, threads: plan.threads };
-        entries.push({ name: fileName(p.box), bytes: await engine.writeDst(pattern, write) });
+        const file = boxFileName(base, p.box);
+        const pattern: DstPattern = { name: file.replace(/\.dst$/, ""), stitches: p.stitches, threads: plan.threads };
+        entries.push({ name: file, bytes: await engine.writeDst(pattern, write) });
       }
       setBusy("Writing the sew order…");
       entries.push({
         name: `${base}_sew-order.txt`,
-        bytes: new TextEncoder().encode(sewOrderText(base, pieces, opts, `${hoop.name} — ${hoop.width} × ${hoop.height} mm`)),
+        bytes: new TextEncoder().encode(sewOrderText(base, pieces, opts, `${area.name} — ${area.width} × ${area.height} mm`)),
       });
       const name = `${base}_${pieces.length}-pieces.zip`;
       setBusy("Saving the archive…");
@@ -100,7 +161,8 @@ export function LargeDesignDialog({ onClose }: { onClose: () => void }) {
     }
   };
 
-  const canExport = !!plan && boxes.length > 0 && !busy;
+  // a piece bigger than the hoop cannot be sewn in it
+  const canExport = !!plan && boxes.length > 0 && big === 0 && !busy;
 
   return (
     <Dialog
@@ -110,11 +172,11 @@ export function LargeDesignDialog({ onClose }: { onClose: () => void }) {
       onClose={onClose}
       footer={
         <>
-          <span className={`xp-verdict ${big ? "warn" : "ok"}`}>
+          <span className={`xp-verdict ${boxes.length && !big ? "ok" : "warn"}`}>
             {big
-              ? `${big} piece${big === 1 ? "" : "s"} bigger than the hoop`
+              ? `${big} piece${big === 1 ? "" : "s"} bigger than the sewing area`
               : boxes.length
-                ? `${boxes.length} pieces — every piece fits ${hoop.width} × ${hoop.height} mm`
+                ? `${boxes.length} pieces — every piece fits ${area.width} × ${area.height} mm`
                 : "No stitches to split"}
           </span>
           <div className="spacer" />
@@ -123,7 +185,13 @@ export function LargeDesignDialog({ onClose }: { onClose: () => void }) {
             variant="primary"
             disabled={!canExport}
             onClick={doExport}
-            title={big ? "Some pieces are bigger than the hoop — add a row or a column" : "Write one machine file for each piece, in a ZIP"}
+            title={
+              big
+                ? "Some pieces are bigger than the sewing area — add a row or a column"
+                : boxes.length
+                  ? "Write one machine file for each piece, in a ZIP"
+                  : "There are no stitches to split"
+            }
           >
             {busy || `Export ${boxes.length || ""} pieces`}
           </Btn>
@@ -137,7 +205,13 @@ export function LargeDesignDialog({ onClose }: { onClose: () => void }) {
             <p>
               <b>{hoop.name}</b> — {hoop.width} × {hoop.height} mm
             </p>
-            <p className="hint">Every piece is split to fit this hoop. The outside of the design sets the split; the inside seams overlap.</p>
+            {area.width < hoop.width || area.height < hoop.height ? (
+              <p className="hint warn">
+                The machine's field is {area.width} × {area.height} mm, smaller than this hoop, so every piece is split to fit the field.
+              </p>
+            ) : (
+              <p className="hint">Every piece is split to fit this hoop. The outside of the design sets the split; the inside seams overlap.</p>
+            )}
           </section>
 
           <section className="xp-sec">
@@ -180,17 +254,17 @@ export function LargeDesignDialog({ onClose }: { onClose: () => void }) {
                 <Btn
                   key={`${b.row}-${b.col}`}
                   size="small"
-                  variant={i === sel ? "primary" : undefined}
+                  variant={i === chosen ? "primary" : undefined}
                   className={tooBig(b) ? "danger" : ""}
                   onClick={() => setSel(i)}
-                  title={`Row ${b.row + 1}, column ${b.col + 1} — ${mm(b.x1 - b.x0)} × ${mm(b.y1 - b.y0)} mm`}
+                  title={`Row ${b.row + 1}, column ${b.col + 1} — ${mm(boxWidth(b))} × ${mm(boxHeight(b))} mm`}
                 >
-                  {i + 1} · {mm(b.x1 - b.x0)}×{mm(b.y1 - b.y0)}
+                  {i + 1} · {mm(boxWidth(b))}×{mm(boxHeight(b))}
                 </Btn>
               ))}
             </div>
             <p className="hint">
-              {counts.length ? `${counts.reduce((a, b) => a + b, 0).toLocaleString()} stitches in ${boxes.length} pieces. ` : ""}
+              {counts.length ? `${counts.reduce((a, b) => a + b, 0).toLocaleString()} stitches sewn in ${boxes.length} pieces. ` : ""}
               Each piece sews the design, then the marks, then the frame line last.
             </p>
           </section>
@@ -203,42 +277,53 @@ export function LargeDesignDialog({ onClose }: { onClose: () => void }) {
                 viewBox={`${view.x0} ${view.y0} ${view.w} ${view.h}`}
                 style={{ width: "100%", height: "auto", display: "block", background: "var(--canvas)" }}
               >
-                <path d={cloud} fill="none" stroke="var(--muted)" strokeWidth={Math.max(0.4, view.w / 900)} strokeLinejoin="round" />
+                {picture ? (
+                  <image href={picture.url} x={picture.x} y={picture.y} width={picture.w} height={picture.h} preserveAspectRatio="none" />
+                ) : (
+                  <path d={cloud} fill="none" stroke="var(--muted)" strokeWidth={Math.max(0.4, view.w / 900)} strokeLinejoin="round" />
+                )}
+
                 {boxes.map((b, i) => (
                   <g key={`${b.row}-${b.col}`}>
                     <rect
                       x={b.x0}
                       y={b.y0}
-                      width={b.x1 - b.x0}
-                      height={b.y1 - b.y0}
-                      fill={i === sel ? "var(--accent-soft)" : "transparent"}
-                      stroke={tooBig(b) ? "var(--danger)" : i === sel ? "var(--accent)" : "var(--border-strong)"}
+                      width={boxWidth(b)}
+                      height={boxHeight(b)}
+                      fill={i === chosen ? "var(--accent-soft)" : "transparent"}
+                      fillOpacity={i === chosen ? 0.1 : 1}
+                      stroke={tooBig(b) ? "var(--danger)" : i === chosen ? "var(--accent)" : "var(--border-strong)"}
                       strokeWidth={Math.max(0.6, view.w / 400)}
-                      strokeDasharray={i === sel ? undefined : `${view.w / 60} ${view.w / 90}`}
+                      strokeDasharray={i === chosen ? undefined : `${view.w / 60} ${view.w / 90}`}
                     />
                     <text
                       x={b.x0 + view.w / 90}
                       y={b.y0 + view.w / 55}
                       fontSize={view.w / 34}
                       fontWeight={600}
-                      fill={i === sel ? "var(--accent-text)" : "var(--faint)"}
+                      fill={i === chosen ? "var(--accent-text)" : "var(--faint)"}
                     >
                       {i + 1}
                     </text>
                   </g>
                 ))}
               </svg>
+              <p className="hint" style={{ margin: "6px 8px 8px" }}>
+                The design as it sews. The squares are the pieces; the bright one is the piece you picked.
+              </p>
             </div>
           )}
 
           <div className="xp-checks">
             <div className={`xp-check ${big ? "warn" : "ok"}`}>
               <div>
-                <b>{big ? "Pieces bigger than the hoop" : "Every piece fits the hoop"}</b>
+                <b>{big ? "Pieces bigger than the sewing area" : boxes.length ? "Every piece fits the sewing area" : "No stitches to split yet"}</b>
                 <span>
                   {big
-                    ? "Add a row or a column until each piece is inside the hoop."
-                    : `Largest piece: ${mm(Math.max(...boxes.map((b) => b.x1 - b.x0)))} × ${mm(Math.max(...boxes.map((b) => b.y1 - b.y0)))} mm.`}
+                    ? `Add a row or a column until each piece is inside ${area.width} × ${area.height} mm.`
+                    : largest
+                      ? `Largest piece: ${mm(largest.w)} × ${mm(largest.h)} mm.`
+                      : "Draw or open a design first — the split needs stitches to cut."}
                 </span>
               </div>
             </div>
@@ -254,9 +339,9 @@ export function LargeDesignDialog({ onClose }: { onClose: () => void }) {
             {selected && (
               <div className="xp-check ok">
                 <div>
-                  <b>Piece {sel + 1}</b>
+                  <b>Piece {chosen + 1}</b>
                   <span>
-                    {mm(selected.x1 - selected.x0)} × {mm(selected.y1 - selected.y0)} mm, {counts[sel]?.toLocaleString() ?? 0} design stitches
+                    {mm(boxWidth(selected))} × {mm(boxHeight(selected))} mm, {counts[chosen]?.toLocaleString() ?? 0} stitches
                     {opts.marks ? `, entry mark at ${mm(entryPoint(selected, opts)[0] - selected.x0)} mm from the left` : ""}
                     {opts.frame ? ", frame line last" : ""}.
                   </span>
@@ -268,8 +353,9 @@ export function LargeDesignDialog({ onClose }: { onClose: () => void }) {
           <section className="xp-sec">
             <h4>What the archive holds</h4>
             <p className="hint">
-              One DST for each piece ({fileName(boxes[0])}
-              {boxes.length > 1 ? ` … ${fileName(boxes[boxes.length - 1])}` : ""}) and a text sheet with the order, the sizes and the steps at the machine.
+              {boxes.length
+                ? `One DST for each piece (${boxFileName(base, boxes[0])}${boxes.length > 1 ? ` … ${boxFileName(base, boxes[boxes.length - 1])}` : ""}) and a text sheet with the order, the sizes and the steps at the machine.`
+                : "The archive starts when the design has stitches: one DST for each piece and a text sheet with the sew order."}
             </p>
           </section>
         </div>

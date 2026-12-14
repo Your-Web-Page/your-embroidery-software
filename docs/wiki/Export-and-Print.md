@@ -36,6 +36,8 @@ An imported machine file arrives as editable objects, so you can recolour, resiz
 
 **Object ▸ Scale to fit hoop** shrinks the selection (or the whole design, when nothing is selected) in proportion until it fits the frame, centres it, and says the percentage it used. It never makes a design bigger: one that already fits is only centred. Locked and hidden objects stay where they are and out of the measurement. Undo puts it back.
 
+**File ▸ Export for a large design…** writes a design bigger than the hoop as rows and columns of pieces, one DST each. The dialog sets the rows, columns and overlap (1 mm: the doubled stitches on each shared seam) and checks every piece against the design's hoop, or the machine's field when that is smaller. Each piece sews its part of the design, the entry marks of the piece to its right and the one below, then a frame line last. At the machine, hoop the next piece with the needle on its entry mark and run the laser along the sewn frame line before you sew. The ZIP holds the pieces and a sheet with the sew order.
+
 ## Open Ink/Stitch designs
 
 Yes opens Ink/Stitch SVGs with their stitch settings, so you can keep editing an SVG made in Inkscape with the Ink/Stitch extension. It does not write SVG: **Export** writes machine files, not drawing files.

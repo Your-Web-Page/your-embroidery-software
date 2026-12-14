@@ -144,7 +144,7 @@ export function pathsToPath2D(paths: SubPath[]): Path2D {
   return p;
 }
 
-function cubicPoint(a: Vec2, c1: Vec2, c2: Vec2, b: Vec2, t: number): Vec2 {
+export function cubicPoint(a: Vec2, c1: Vec2, c2: Vec2, b: Vec2, t: number): Vec2 {
   const u = 1 - t;
   return [
     u * u * u * a[0] + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * b[0],

@@ -12,6 +12,7 @@
 // hoop already carries the target of its start point.
 
 import { FLAG, type DstStitch, type PlanData } from "../types";
+import { planBounds as stitchBounds } from "./planBounds";
 
 export interface SplitOptions {
   rows: number;
@@ -61,22 +62,30 @@ export const boxWidth = (b: SplitBox) => b.x1 - b.x0;
 export const boxHeight = (b: SplitBox) => b.y1 - b.y0;
 export const clampSplit = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, Math.round(Number.isFinite(v) ? v : lo)));
 
-/** The box that holds every stitch of the plan, in the plan's own mm. */
+/** The area a piece must fit: the hoop, capped by the machine's field when that is smaller. */
+export interface SewArea {
+  /** The hoop's name, with a note when the machine's field is the limit. */
+  name: string;
+  width: number;
+  height: number;
+}
+
+/**
+ * The area pieces are split to fit: the hoop chosen in the design, but never
+ * more than the machine's own field. A custom hoop can be larger than the
+ * machine reaches, and a piece that size cannot be sewn.
+ */
+export function sewArea(hoop: { name: string; width: number; height: number }, field?: { width: number; height: number }): SewArea {
+  const width = field && field.width > 0 ? Math.min(hoop.width, field.width) : hoop.width;
+  const height = field && field.height > 0 ? Math.min(hoop.height, field.height) : hoop.height;
+  const capped = width < hoop.width - 1e-6 || height < hoop.height - 1e-6;
+  return { name: capped ? `${hoop.name} (machine field)` : hoop.name, width, height };
+}
+
+/** The box that holds every stitch of the plan, as the split's first box (lib/planBounds does the walk). */
 export function planBounds(plan: PlanData): SplitBox | null {
-  let x0 = Infinity;
-  let y0 = Infinity;
-  let x1 = -Infinity;
-  let y1 = -Infinity;
-  for (let i = 0; i < plan.flags.length; i++) {
-    if (!isSew(plan.flags[i])) continue;
-    const x = plan.coords[2 * i];
-    const y = plan.coords[2 * i + 1];
-    if (x < x0) x0 = x;
-    if (x > x1) x1 = x;
-    if (y < y0) y0 = y;
-    if (y > y1) y1 = y;
-  }
-  return Number.isFinite(x0) ? { row: 0, col: 0, x0, y0, x1, y1 } : null;
+  const box = stitchBounds(plan);
+  return box ? { row: 0, col: 0, x0: box.x, y0: box.y, x1: box.x + box.w, y1: box.y + box.h } : null;
 }
 
 /**
@@ -232,14 +241,20 @@ export function markPaths(centre: Pt, size: number): Pt[][] {
   const arm = h * 0.8;
   return [
     resample(square, MARK_RUN, true),
-    [
-      { x: centre.x - arm, y: centre.y },
-      { x: centre.x + arm, y: centre.y },
-    ],
-    [
-      { x: centre.x, y: centre.y - arm },
-      { x: centre.x, y: centre.y + arm },
-    ],
+    resample(
+      [
+        { x: centre.x - arm, y: centre.y },
+        { x: centre.x + arm, y: centre.y },
+      ],
+      MARK_RUN,
+    ),
+    resample(
+      [
+        { x: centre.x, y: centre.y - arm },
+        { x: centre.x, y: centre.y + arm },
+      ],
+      MARK_RUN,
+    ),
   ];
 }
 
@@ -343,8 +358,8 @@ export function countsPerBox(plan: PlanData, boxes: readonly SplitBox[]): number
 }
 
 /** `design_r2c3.dst` — row and column count from 1, the way the dialog lists them. */
-export function pieceFileName(base: string, piece: Piece): string {
-  return `${base}_r${piece.box.row + 1}c${piece.box.col + 1}.dst`;
+export function boxFileName(base: string, box: { row: number; col: number }): string {
+  return `${base}_r${box.row + 1}c${box.col + 1}.dst`;
 }
 
 /** The sheet that goes in the archive: the order, the marks and what to do at the machine. */
@@ -360,7 +375,7 @@ export function sewOrderText(name: string, pieces: readonly Piece[], opts: Split
   for (const p of pieces) {
     const r = p.box.row + 1;
     const c = p.box.col + 1;
-    lines.push(`  ${p.n + 1}. row ${r}, column ${c} — ${pieceFileName(name, p)} — ${p.width.toFixed(1)} × ${p.height.toFixed(1)} mm, ${p.count} stitches`);
+    lines.push(`  ${p.n + 1}. row ${r}, column ${c} — ${boxFileName(name, p.box)} — ${p.width.toFixed(1)} × ${p.height.toFixed(1)} mm, ${p.count} stitches`);
   }
   lines.push("");
   lines.push("Each file sews: the design, then the entry marks, then the frame line last.");

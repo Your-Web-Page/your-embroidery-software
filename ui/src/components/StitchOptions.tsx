@@ -10,6 +10,7 @@ import { Presets, StitchDefaults, StitchPreview, StylePicker } from "./StitchPan
 import { MeanderPicker } from "./MeanderPicker";
 import { GradientSection } from "./GradientPanel";
 import { defaultGuide, normAngle, objectBounds, satinBandsPerOutline } from "../lib/geometry";
+import { SATIN_SPACING, SATIN_WIDTH } from "../lib/stitchLimits";
 import { useStore, type StitchPatch } from "../store";
 import type { DesignObject, StitchParams } from "../types";
 import { Num, PatternInput, Row, Section, Seg, Slider, Toggle, Btn, SelectBox, TextInput } from "./ui";
@@ -235,7 +236,18 @@ function FillOptions({ e, st }: { e: Edit; st: Extract<StitchParams, { type: "fi
       )}
       {st.method !== "hilbert" && st.method !== "stipple" && st.method !== "guided" && st.method !== "circular" && (
         <Row label="Angle" title="Stitch direction in degrees — affects thread sheen and which way the fabric pulls">
-          <Slider min={-90} max={90} step={1} value={st.angle} unit="°" digits={1} {...sl("angle")} onChange={(v) => up({ angle: normAngle(v) })} />
+          <Slider
+            min={-90}
+            max={90}
+            step={1}
+            value={st.angle}
+            unit="°"
+            digits={1}
+            {...sl("angle")}
+            // the drag previews the angle under the pointer; the undo step stores
+            // the same direction inside -90…90 (so -90 is stored as +90)
+            onChange={(v) => up({ angle: normAngle(v) })}
+          />
         </Row>
       )}
       {st.method === "curved" && !st.gradient && (
@@ -648,11 +660,11 @@ function SatinOptions({ e, st }: { e: Edit; st: Extract<StitchParams, { type: "s
               : "Width of the satin column — wider than about 7 mm, use Split longer so long stitches don't snag"
           }
         >
-          <Slider min={0.5} max={12} step={0.1} value={st.width} unit="mm" {...sl("width")} />
+          <Slider min={SATIN_WIDTH.min} max={SATIN_WIDTH.max} step={SATIN_WIDTH.step} value={st.width} unit="mm" {...sl("width")} />
         </Row>
       )}
       <Row label="Spacing" title="Distance between side-to-side satin stitches — smaller values give denser, glossier coverage">
-        <Slider min={0.2} max={2} step={0.01} value={st.spacing} unit="mm" {...sl("spacing")} />
+        <Slider min={SATIN_SPACING.min} max={SATIN_SPACING.max} step={SATIN_SPACING.step} value={st.spacing} unit="mm" {...sl("spacing")} />
       </Row>
       <Row label="Pull comp." title="Widen both sides of the satin column by a fixed amount to offset fabric pull" mark={mark("pullComp")}>
         <Num value={st.pullComp} step={0.05} unit="mm" onChange={(v) => up({ pullComp: v })} />

@@ -233,9 +233,9 @@ export function MobileShell({ canvas }: { canvas: ReactNode }) {
           className="mtask-btn"
           onClick={() => {
             setPanel(null);
-            useStore.getState().setDialog("needles");
+            useStore.getState().setDialog("threads");
           }}
-          title="Machine, hoop & needles — your machine, its hoop and the colour in each needle"
+          title="Thread colours — the thread in each colour block"
         >
           <span className="mtask-icon">
             <Spool size={20} />

@@ -16,9 +16,10 @@
     "android:dev": "tauri android dev",
     "ios:dev": "tauri ios dev",
     "docs": "node scripts/check-docs.mjs",
+    "menus": "node ui/scripts/check-menus.mjs",
     "format": "cargo fmt --all && node ui/node_modules/prettier/bin/prettier.cjs --write --log-level warn .",
     "lint": "cargo fmt --all --check && node ui/node_modules/prettier/bin/prettier.cjs --check --log-level warn . && npm --prefix ui run lint && cargo clippy --workspace --exclude yes-desktop --all-targets -- -D warnings",
-    "test": "cargo test --workspace --exclude yes-desktop && npm run lint && npm --prefix ui run typecheck && npm --prefix ui run test:match && node scripts/check-wording.mjs && node scripts/check-docs.mjs && node scripts/check-releases.mjs && node ui/scripts/check-design.mjs"
+    "test": "cargo test --workspace --exclude yes-desktop && npm run lint && npm --prefix ui run typecheck && node ui/scripts/check-menus.mjs && npm --prefix ui run test:match && node scripts/check-wording.mjs && node scripts/check-docs.mjs && node scripts/check-releases.mjs && node ui/scripts/check-design.mjs"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2"

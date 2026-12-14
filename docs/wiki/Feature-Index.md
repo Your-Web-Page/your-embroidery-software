@@ -19,6 +19,7 @@ The features in Yes, grouped by what you want to do. Each row links to the page 
 | [Design tabs](Tour-of-the-Editor.md)                        | Holds several open designs; the plus button starts a new one                                               |
 | [Yes Cloud](Yes-Cloud.md)                                   | Shows your account, saves designs to the server, and opens or deletes saved designs                        |
 | [Export embroidery](Export-and-Print.md)                    | Writes the design in DST, PES, PEC, JEF, EXP, VP3, XXX, U01, TBF or SEW                                    |
+| [Export for a large design](Export-and-Print.md#if-the-design-doesnt-fit) | Cuts a design bigger than the hoop into pieces that fit it, with entry marks and a frame line |
 | [DST workshop](DST-Workshop.md)                             | Edits machine records: trim profiles, stitch-level changes, needles, QC and file comparison                |
 | [Batch export formats](Create.md)                           | Writes one design in several machine formats at once                                                       |
 | [Customer mockup](Create.md)                                | Places the design on a shirt or a garment photo and saves a PNG                                            |

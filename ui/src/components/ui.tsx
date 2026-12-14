@@ -376,9 +376,17 @@ const OPEN_KEY = "yes.sections";
 const openMemory: Record<string, boolean> = loadJson(OPEN_KEY, {});
 type SectionCmd = { scope: string; depth: number; title: string; kind: "open" | "solo" };
 const sectionListeners = new Set<(c: SectionCmd) => void>();
+/** Sections mounted now: a request for one that is not can wait for its panel. */
+const mountedSections = new Set<string>();
+let pendingSection: { scope: string; depth: number; title: string } | null = null;
 
-/** Open one top-level section of a panel (the section rail). */
+/**
+ * Open one top-level section of a panel (the section rail, a menu command).
+ * A panel that is not in view yet takes the request when its section mounts,
+ * so the caller can switch to its tab and ask in the same breath.
+ */
 export function openSection(scope: string, title: string) {
+  if (!mountedSections.has(`${scope}:0:${title}`)) pendingSection = { scope, depth: 0, title };
   sectionListeners.forEach((f) => f({ scope, depth: 0, title, kind: "open" }));
 }
 
@@ -398,13 +406,23 @@ export function Section({ title, children, defaultOpen = true, extra }: { title:
   setRef.current = setOpen;
   useEffect(() => {
     if (!scope) return;
+    const key = `${scope}:${depth}:${title}`;
+    mountedSections.add(key);
+    // asked for before this panel was in view: open now
+    if (pendingSection && pendingSection.scope === scope && pendingSection.depth === depth && pendingSection.title === title) {
+      pendingSection = null;
+      setRef.current(true);
+    }
     const f = (c: SectionCmd) => {
       if (c.scope !== scope || c.depth !== depth) return;
       if (c.kind === "solo") setRef.current(c.title === title);
       else if (c.title === title) setRef.current(true);
     };
     sectionListeners.add(f);
-    return () => void sectionListeners.delete(f);
+    return () => {
+      mountedSections.delete(key);
+      sectionListeners.delete(f);
+    };
   }, [scope, depth, title]);
   // a search shows every section, so their rows can be matched
   const shown = open || !!ctx?.query;

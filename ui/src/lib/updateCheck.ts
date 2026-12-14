@@ -39,6 +39,24 @@ export async function currentVersion(): Promise<string> {
 }
 
 /**
+ * This request's timeout. Not `AbortSignal.timeout`: the WebView of an older
+ * Android phone has no such function, and the check threw before it asked.
+ */
+function timed(ms: number): AbortSignal {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  controller.signal.addEventListener("abort", () => clearTimeout(timer), { once: true });
+  return controller.signal;
+}
+
+const checked = (error: unknown) =>
+  new Error(
+    (error as Error).name === "AbortError" || (error as Error).name === "TimeoutError"
+      ? "the server did not answer in time"
+      : "the server could not be reached",
+  );
+
+/**
  * Ask the server for the newest published build of this platform. A failed
  * request throws (the dialog says why); no newer build is `release: null`.
  * The check gives up after a few seconds: a server that never answers must
@@ -54,10 +72,11 @@ export async function checkForUpdates(): Promise<UpdateCheck> {
     // before that route answers 404, and the list below is read instead
     answer = await fetch(latestUrl(server, platform), {
       headers: { Accept: "application/json" },
-      signal: AbortSignal.timeout(15_000),
+      cache: "no-store",
+      signal: timed(15_000),
     });
   } catch (error) {
-    throw new Error((error as Error).name === "TimeoutError" ? "the server did not answer in time" : "the server could not be reached");
+    throw checked(error);
   }
   if (answer.ok) {
     const body = (await answer.json()) as { doc?: ReleaseDoc | null };
@@ -68,7 +87,8 @@ export async function checkForUpdates(): Promise<UpdateCheck> {
   if (answer.status !== 404) throw new Error(`the server answered ${answer.status}`);
   const list = await fetch(feedUrl(server, platform), {
     headers: { Accept: "application/json" },
-    signal: AbortSignal.timeout(15_000),
+    cache: "no-store",
+    signal: timed(15_000),
   });
   if (!list.ok) throw new Error(`the server answered ${list.status}`);
   const body = (await list.json()) as { docs?: ReleaseDoc[] };
@@ -130,7 +150,10 @@ export async function downloadRelease(release: AppRelease, onProgress?: (progres
     } finally {
       stop?.();
     }
-    return "installed";
+    // Android installs an app only from its own browser, so the shell opens
+    // the APK download there (src-tauri/src/updater.rs): nothing is installed
+    // yet, and the dialog says so rather than claiming an update started.
+    return platformOf() === "android" ? "browser" : "installed";
   }
 
   const name = releaseFileName(release);
@@ -158,7 +181,7 @@ export async function downloadRelease(release: AppRelease, onProgress?: (progres
   }
   const file = await handle.createWritable();
   try {
-    const response = await fetch(release.url, { signal: signal ?? AbortSignal.timeout(30 * 60 * 1000) });
+    const response = await fetch(release.url, { signal: signal ?? timed(30 * 60 * 1000) });
     if (!response.ok) throw new Error(`the server answered ${response.status}`);
     const total = Number(response.headers.get("content-length")) || release.size;
     if (total > MAX_UPDATE_BYTES) throw new Error("the update is larger than 1 GB, so the download was stopped");

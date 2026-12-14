@@ -1256,7 +1256,19 @@ export class Renderer {
 export function renderPlanPreview(
   ctx: CanvasRenderingContext2D,
   plan: PlanData,
-  opts: { width: number; height: number; dpr: number; mode: "stitch" | "realistic"; fabricColor: string; theme: Theme; showUnderlay?: boolean },
+  opts: {
+    width: number;
+    height: number;
+    dpr: number;
+    mode: "stitch" | "realistic";
+    fabricColor: string;
+    theme: Theme;
+    showUnderlay?: boolean;
+    /** Space around the stitches (px, 14 by default); 0 puts the plan's box at the canvas edge. */
+    pad?: number;
+    /** Do not paint the fabric behind the stitches (a picture for a mockup). */
+    noFabric?: boolean;
+  },
 ) {
   const { width, height, dpr } = opts;
   resetState(ctx);
@@ -1265,10 +1277,10 @@ export function renderPlanPreview(
   const b = planBounds(plan);
   if (!b || !(b.w > 0) || !(b.h > 0)) return;
   const [x0, y0, x1, y1] = [b.x, b.y, b.x + b.w, b.y + b.h];
-  const pad = 14;
+  const pad = opts.pad ?? 14;
   const scale = Math.min((width - 2 * pad) / (x1 - x0), (height - 2 * pad) / (y1 - y0));
   const view = { scale, ox: (width - (x1 - x0) * scale) / 2 - x0 * scale, oy: (height - (y1 - y0) * scale) / 2 - y0 * scale };
-  if (opts.mode === "realistic") {
+  if (opts.mode === "realistic" && !opts.noFabric) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = anchoredFabric(ctx, canvasFabric(opts.fabricColor, opts.theme), 0, 0);
     ctx.fillRect(0, 0, width, height);

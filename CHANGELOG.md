@@ -10,6 +10,7 @@ move the entries under it.
 
 ### Added
 
+- **The machine you sew on is in your account.** A machine, its needle board and its hoops now save to Yes Cloud in the signed-in account, so the phone and the computer show the same machines. The first device to sign in puts its machines in the account; after that the copy saved last wins. The shared settings file in the server's folder no longer carries them.
 - **Export for a large design**: a design bigger than the hoop is cut into rows and columns of pieces, one machine file each. Open it from **Export ▸ Larger than the hoop** or **File ▸ Export for a large design…**. Choose the rows, the columns and the overlap (1 mm by default: the doubled stitches of each shared seam). Every piece sews its part of the design, then the entry marks, then **the frame line last** — one running stitch around the piece that you line the laser on, along X and Y, for the next hoop. A square with a cross marks the entry point of a piece, and each piece also sews the mark of the piece to its right and of the piece below it, so the next hoop already carries the target of its start point. The file starts at that mark, so you hoop the fabric with the needle on it. The pieces and a sheet with the sew order go into one ZIP.
 - A shape can carry several outlines. **+ Add an outline** stays in the stitch panel after the first one, as **+ Add another outline**, so a shape can have a running outline to steady it and a satin edge on top.
 - **Thickness** adds a thick satin border to a shape. Select a shape and click **Thickness** in the bar above the canvas, or choose **Create ▸ Thickness (satin border)…**. The Outlines & offsets dialog opens with a satin border on the shape's edge, and **Thickness** sets the width. After **Create**, the border is selected; change **Thickness** in its stitch options to make it thicker or thinner.
@@ -18,6 +19,12 @@ move the entries under it.
 
 ### Fixed
 
+- The phone's **Colour** button opens **Thread colours**. Before, it opened the machine and needles dialog.
+- **Open the sample design** opens the sample even when one of your own designs is also called “Mountain badge”. The sample now carries its own mark, and the start screen finds it by that mark instead of by its name.
+- When the server folder answers with a page instead of its file list, the save dialog says that the folder did not send its file list and to save on this computer. Before, it showed a raw parse error.
+- **Export for a large design** shows the design itself in colour in its preview, with the piece squares over it — the bright square is the piece you picked. Before, the preview was a thin grey line drawing of the stitches, so the design was hard to see. A picture made without WebGL (the mockup, the print sheet and this preview) now has no fabric behind the stitches and fits its box exactly, so it matches the design on the canvas.
+- The menus list every tool once: **Shape builder** and **Stitch direction** are in **Tools** only. The cross-stitch grid spacing line is a note now — before, it was a command that did nothing — and a phone shows it too.
+- The phone app checks for updates again. The check no longer uses a function that the WebView of an older Android phone does not have and that made it fail before it asked the server. On Android the dialog now says what happens: the browser downloads the APK, and you open it to update. Before, it said the update had started.
 - A satin that sews one band per outline shows its **Thickness** again. Before, the row appeared only when the object had one path or carried the "one column per outline" flag, so an outline object saved without that flag had no width control at all.
 - A satin's **Thickness** and **Spacing** sliders no longer cover the number field beside them. The row now uses the full panel width, so the slider and the typed value both work.
 - A satin band around a closed outline (letter **Fill + edge**, or a satin outline on a shape) now crosses the band squarely. Sharp corners are cut back instead of shooting out, and a place too narrow for the band is left out instead of a burst of stitches.

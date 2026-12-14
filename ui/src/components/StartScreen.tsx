@@ -136,7 +136,8 @@ export function StartScreen() {
 
   const openSample = () => {
     const s = useStore.getState();
-    const sample = openDesigns(s).find((d) => d.doc.name === "Mountain badge");
+    // the mark, not the name: a user's own design can also be called "Mountain badge"
+    const sample = openDesigns(s).find((d) => d.doc.sample === true);
     if (sample) {
       if (sample.tabId === s.activeTab) s.set({ home: false });
       else s.switchTab(sample.tabId);

@@ -29,7 +29,10 @@ function levelOf(items: MenuItem[]): { commands: Command[]; subs: Sub[] } {
   items.forEach((it, i) => {
     if (it === "-") return;
     if (it.sub) subs.push({ label: it.label, items: it.sub });
-    else if (it.run) commands.push({ id: `${it.label}.${i}`, label: it.label, hint: it.hint, checked: it.checked, disabled: it.disabled, run: it.run });
+    // A checked line without a command (the custom grid spacing) is shown too,
+    // disabled: the phone must say why no grid step is ticked.
+    else if (it.run || (it.disabled && it.checked !== undefined))
+      commands.push({ id: `${it.label}.${i}`, label: it.label, hint: it.hint, checked: it.checked, disabled: it.disabled, run: it.run ?? (() => {}) });
   });
   return { commands, subs };
 }
@@ -119,7 +122,25 @@ export function CommandSheet({
     );
 
   return (
-    <div ref={box} className="msheet cmdsheet" role="dialog" aria-modal="true" aria-label="Commands" tabIndex={-1} onKeyDown={(e) => trapTab(e, box.current)}>
+    <div
+      ref={box}
+      className="msheet cmdsheet"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Commands"
+      tabIndex={-1}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") {
+          // Esc steps back a level, then closes: it never reaches the editor behind
+          e.preventDefault();
+          e.stopPropagation();
+          if (search) onSearch("");
+          else back();
+          return;
+        }
+        trapTab(e, box.current);
+      }}
+    >
       <div className="msheet-head">
         <button className="mbtn" onClick={back} aria-label={menu ? "Back" : "Close"}>
           {menu ? <ChevronLeft size={19} /> : <X size={18} />}
@@ -141,7 +162,6 @@ export function CommandSheet({
             if (menu) onMenu(null);
             onSearch(e.target.value);
           }}
-          onKeyDown={(e) => e.key === "Escape" && (search ? onSearch("") : back())}
         />
         {search ? (
           <button className="mbtn tiny" onClick={() => onSearch("")} aria-label="Clear the search">

@@ -8,7 +8,7 @@
 // Machine): speed and the trim / colour-change times for the estimates, next
 // to Ink/Stitch's defaults (what a new design starts with).
 
-import type { MachineSettings, PlanStats } from "../types";
+import type { DstWriteOptions, ExportOptions, MachineSettings, PlanStats } from "../types";
 import { cutterOf, DEFAULT_CUT_OVER, type Cutter } from "./cuts";
 import { exportFormatInfo } from "./exportPolicy";
 
@@ -99,6 +99,9 @@ export interface SettingsPreset {
  * stitch pystitch writes, and the print preview's estimate defaults
  * (700 spm, 10 s per trim and colour change).
  */
+/** The DST writer's defaults: the trim run, its size, the end marker and padding. */
+export const DST_DEFAULTS = { trimJumps: 3, trimSize: 0.2, terminator: false, pad: false } as const;
+
 export const INKSTITCH_DEFAULTS: MachineValues = {
   trimDistance: 3,
   ties: true,
@@ -107,9 +110,32 @@ export const INKSTITCH_DEFAULTS: MachineValues = {
   spm: 700,
   trimSeconds: 10,
   colorChangeSeconds: 10,
-  dstTrimJumps: 3,
-  dstTrimSize: 0.2,
+  dstTrimJumps: DST_DEFAULTS.trimJumps,
+  dstTrimSize: DST_DEFAULTS.trimSize,
 };
+
+/**
+ * The DST writer settings of a design's machine: the four fields the DST writer
+ * takes, from the design's settings, with the editor's defaults for the ones a
+ * design leaves out. Every DST path (Export, the DST workshop, large designs)
+ * reads them here, so they cannot drift apart.
+ */
+export function dstWriteOptions(m: Pick<MachineSettings, "dstTrimJumps" | "dstTrimSize" | "dstTerminator" | "dstPad">): DstWriteOptions {
+  return {
+    trimJumps: m.dstTrimJumps ?? DST_DEFAULTS.trimJumps,
+    trimSize: m.dstTrimSize ?? DST_DEFAULTS.trimSize,
+    terminator: m.dstTerminator ?? DST_DEFAULTS.terminator,
+    pad: m.dstPad ?? DST_DEFAULTS.pad,
+  };
+}
+
+/** The same settings under the export options' names (the engine's export call). */
+export function dstExportOptions(
+  m: Pick<MachineSettings, "dstTrimJumps" | "dstTrimSize" | "dstTerminator" | "dstPad">,
+): Pick<ExportOptions, "dstTrimJumps" | "dstTrimSize" | "dstTerminator" | "dstPad"> {
+  const w = dstWriteOptions(m);
+  return { dstTrimJumps: w.trimJumps, dstTrimSize: w.trimSize, dstTerminator: w.terminator, dstPad: w.pad };
+}
 
 /** Typical speed of a single-needle machine whose rated speed is unknown. */
 const TYPICAL_SPM = 800;
@@ -133,8 +159,8 @@ export function profileValues(m: MachineProfile): MachineValues {
     colorChangeSeconds: multi ? 4 : 40,
     // Tajima-style commercial heads commonly expect a five-jump trim run; the
     // single-needle machines use the interchange three-jump convention.
-    dstTrimJumps: m.brand === "Commercial" ? 5 : 3,
-    dstTrimSize: 0.2,
+    dstTrimJumps: m.brand === "Commercial" ? 5 : DST_DEFAULTS.trimJumps,
+    dstTrimSize: DST_DEFAULTS.trimSize,
   };
 }
 

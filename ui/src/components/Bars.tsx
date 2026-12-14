@@ -17,7 +17,8 @@ import { fitHoopToDesign, importFile, newDocument } from "../lib/actions";
 import { OptimizeButton } from "./OptimizeMenu";
 import { normAngle, satinBandsPerOutline } from "../lib/geometry";
 import { FABRICS } from "../lib/materials";
-import { hoopCopy, sameHoop, setupOfDesign, useMachineSetups } from "../lib/needleSetup";
+import { hoopCopy, rememberHoop, sameHoop, setupOfDesign, useMachineSetups } from "../lib/needleSetup";
+import { SATIN_SPACING, SATIN_WIDTH } from "../lib/stitchLimits";
 import { useStore } from "../store";
 import { useScrollHint } from "../lib/useScrollHint";
 import type { DesignObject, Fabric, StitchType, Tool } from "../types";
@@ -123,7 +124,12 @@ export function TitleBar() {
             if (e.target.value === "fit") return fitHoopToDesign();
             if (e.target.value === "needles") return setDialog("needles");
             const h = hoops[+e.target.value];
-            if (h) commit((d) => ({ ...d, hoop: hoopCopy(h) }));
+            if (h) {
+              commit((d) => ({ ...d, hoop: hoopCopy(h) }));
+              // the next new design starts in this hoop too, as it does when
+              // the hoop is chosen in Machine, hoop & needles
+              rememberHoop(h);
+            }
           }}
         >
           {hoopIdx < 0 && <option value="custom">{`Custom ${doc.hoop.width} × ${doc.hoop.height} mm`}</option>}
@@ -190,8 +196,7 @@ function ContextBody() {
   const tool = useStore((s) => s.tool);
   // the stitch count follows the plan as it is recomputed
   useStore((s) => s.plan);
-  if (tool === "pen" || tool === "freehand" || tool === "satin") return <ToolOptionsBar tool={tool} />;
-  if (tool === "curve") return <ToolOptionsBar tool="pen" />;
+  if (tool === "pen" || tool === "curve" || tool === "freehand" || tool === "satin") return <ToolOptionsBar tool={tool} />;
   if (tool === "gradient") return <GradientToolBar />;
   if (tool === "node") return <NodeToolBar />;
   if (tool === "builder") return <BuilderToolBar />;
@@ -489,11 +494,18 @@ function StitchOptionsPopover({ o, label, anchor, onClose }: { o: DesignObject; 
                   : "Satin column width — keep under ~8 mm so stitches don't snag. Press [ or ] to nudge the width"
               }
             >
-              <Num value={st.width} onChange={(v) => updateStitch(o.id, { width: v })} unit="mm" step={0.2} min={0.5} max={12} />
+              <Num
+                value={st.width}
+                onChange={(v) => updateStitch(o.id, { width: v })}
+                unit="mm"
+                step={SATIN_WIDTH.step}
+                min={SATIN_WIDTH.min}
+                max={SATIN_WIDTH.max}
+              />
             </Row>
           )}
           <Row label="Spacing" title="Zig-zag spacing — smaller packs stitches tighter for fuller shine; larger is lighter">
-            <Num value={st.spacing} onChange={(v) => updateStitch(o.id, { spacing: v })} unit="mm" step={0.05} min={0.1} />
+            <Num value={st.spacing} onChange={(v) => updateStitch(o.id, { spacing: v })} unit="mm" step={0.05} min={SATIN_SPACING.min} />
           </Row>
           <Row label="Pull compensation" title="Widens the column slightly so thread tension doesn't pull it narrower than drawn">
             <Num value={st.pullComp} onChange={(v) => updateStitch(o.id, { pullComp: v })} unit="mm" step={0.05} />

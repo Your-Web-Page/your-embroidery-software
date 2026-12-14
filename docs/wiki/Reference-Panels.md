@@ -131,7 +131,7 @@ Dialogs are windows over the canvas; <kbd>Esc</kbd> closes them. The most-used o
 | History                 | Edit ▸ History…                                                                                    |
 | Files                   | Opens automatically from Save and Open when Yes's server folder is running                         |
 
-The **Create menu** dialogs — **Monogram library**, **Border & frame**, **Quilting designer**, **Photo stitch**, **In-the-hoop project**, **Lettering & logo styles** and **Fabric presets & compensation** — and the **Batch export**, **Customer mockup**, **Appliqué cutting file**, **Specialty stitching** and **Smart edit** dialogs are walked through in [Create menu and finishing tools](Create.md).
+The **Create menu** dialogs — **Monogram library**, **Border & frame**, **Quilting designer**, **Photo stitch**, **In-the-hoop project**, **Lettering & logo styles** and **Fabric preset & compensation** — and the **Batch export**, **Customer mockup**, **Appliqué cutting file**, **Specialty stitching** and **Smart edit** dialogs are walked through in [Create menu and finishing tools](Create.md).
 
 ### Export dialog
 

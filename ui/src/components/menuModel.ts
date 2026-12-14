@@ -5,12 +5,17 @@
 //   File     the document and files (open, import, auto-digitize, save, export)
 //   Edit     undo, the clipboard, selection, preferences
 //   Object   arranging objects (align, mirror, repeat, group, combine)
+//   Create   ready-made designs (monogram, border, quilting, in-the-hoop)
 //   Path     the geometry of shapes (effects, nodes, conversions, routing)
 //   Stitch   how shapes are sewn (appliqué, gradients, cross stitch, design-wide sewing options)
 //   Threads  colours and palettes
 //   View     what the canvas shows, panels, theme
 //   Tools    the drawing and editing tools
 //   Help
+//
+// A command that shows a panel may also sit where its work starts (Stitch's
+// Troubleshoot, Create's Fabric preset) and in View ▸ Panels: those are routes
+// to one panel, not two commands.
 
 import {
   AlignCenterHorizontal,
@@ -137,6 +142,7 @@ import { dpiOf, pxPerMm, validCalibration } from "../lib/screen";
 import { SPEEDS, speedLabel } from "../lib/stitchout";
 import { lastInOrder, linkMenu } from "./linkMenu";
 import { setPanel, showDesign, showIssues, togglePanels } from "../lib/panelActions";
+import { openSection } from "./ui";
 import { reversePath, sharpen } from "../lib/shapeOps";
 import {
   chartLabel,
@@ -241,6 +247,13 @@ export const ctrlName = isMac ? "⌘" : "Ctrl";
 const clipboardWrite = (text: string | null) => {
   if (text) navigator.clipboard?.writeText(text).catch(() => {});
 };
+
+/** The Design tab's fabric section: the one home of the fabric preset and its compensation. */
+function openFabricSettings() {
+  showDesign();
+  // a panel that is not in view takes the request when its section mounts
+  openSection("design", "Fabric & thread");
+}
 
 async function addReferencePicture() {
   const f = await openFile([{ name: "Pictures", extensions: ["png", "jpg", "jpeg", "webp", "bmp", "gif"] }]);
@@ -588,7 +601,14 @@ export function buildMenus(): Record<string, MenuItem[]> {
           },
         ],
       },
-      { label: "Centre in hoop", icon: Hoop, run: centerInHoop, hint: "Centre the selected objects (or the whole design if nothing is selected) in the hoop" },
+      {
+        label: "Centre in hoop",
+        icon: Hoop,
+        run: centerInHoop,
+        disabled: !s.doc.objects.length,
+        hint: "Centre the selected objects (or the whole design if nothing is selected) in the hoop",
+        disabledHint: "Draw or open a design first",
+      },
       {
         label: "Scale to fit hoop",
         icon: Scaling,
@@ -755,7 +775,6 @@ export function buildMenus(): Record<string, MenuItem[]> {
             hint: "Split overlapping shapes so every piece becomes its own object",
             disabledHint: "Select at least 2 overlapping shapes",
           },
-          tool("builder", "Shape builder", "B", "Drag across overlapping regions to merge them, or hold Alt to delete pieces"),
         ],
       },
     ],
@@ -806,10 +825,10 @@ export function buildMenus(): Record<string, MenuItem[]> {
         hint: "Save a stitching and thread recipe from a finished logo, then apply it to repeat orders",
       },
       {
-        label: "Fabric presets & compensation…",
+        label: "Fabric preset & compensation",
         icon: Ruler,
-        run: () => showDesign(),
-        hint: "Choose knit, towel, cap, leather or another fabric and start new objects from its density, underlay and pull compensation",
+        run: openFabricSettings,
+        hint: "Open Design ▸ Fabric & thread: choose knit, towel, cap, leather or another fabric, and start new objects from its density, underlay and pull compensation",
       },
     ],
     Path: [
@@ -1022,7 +1041,6 @@ export function buildMenus(): Record<string, MenuItem[]> {
           },
         ],
       },
-      tool("guides", "Stitch direction", "D", "Draw guide bars across a satin column or fill to steer its stitch angle"),
       {
         label: "Test swatches…",
         icon: Grid2x2Check,
@@ -1133,7 +1151,7 @@ export function buildMenus(): Record<string, MenuItem[]> {
         hint: "Pre-distort selected shapes for the curved crown of a cap and adjust them for pile",
         disabledHint: "Select the objects to compensate first",
       },
-      { label: "Troubleshoot…", run: () => showIssues(), hint: "Open the Issues tab to review and fix anything that could sew poorly" },
+      { label: "Troubleshoot", run: () => showIssues(), hint: "Open the Issues tab to review and fix anything that could sew poorly" },
     ],
     Threads: [
       {
@@ -1270,7 +1288,14 @@ export function buildMenus(): Record<string, MenuItem[]> {
               { label: "Automatic (5 / 10 mm)", run: () => s.set({ gridStep: 0, showGrid: true }), checked: !s.gridStep },
               ...[1, 2, 2.5, 5, 10].map((g): MenuItem => ({ label: `${g} mm`, run: () => s.set({ gridStep: g, showGrid: true }), checked: s.gridStep === g })),
               ...(s.gridStep && ![1, 2, 2.5, 5, 10].includes(s.gridStep)
-                ? [{ label: `${s.gridStep} mm (cross stitch cells)`, checked: true, run: () => {} } as MenuItem]
+                ? [
+                    {
+                      label: `${s.gridStep} mm (cross stitch cells)`,
+                      checked: true,
+                      disabled: true,
+                      hint: "Set by the cross stitch grid — choose another spacing to change it",
+                    } as MenuItem,
+                  ]
                 : []),
             ],
           },

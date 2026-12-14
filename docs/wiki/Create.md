@@ -1,6 +1,6 @@
 # Create menu and finishing tools
 
-**Create** gathers the commands that build a new piece of the design for you: a monogram, a frame, quilting, an in-the-hoop project, a photo mosaic and reusable logo styles. Most of them preview the result and add ordinary, editable objects in one undo step, so the generator is a starting point rather than a locked effect. **Lettering & logo styles** applies a saved recipe to the current selection, and **Fabric presets & compensation** opens the design's fabric settings without adding anything.
+**Create** gathers the commands that build a new piece of the design for you: a monogram, a frame, quilting, an in-the-hoop project, a photo mosaic and reusable logo styles. Most of them preview the result and add ordinary, editable objects in one undo step, so the generator is a starting point rather than a locked effect. **Lettering & logo styles** applies a saved recipe to the current selection, and **Fabric preset & compensation** opens the design's fabric settings without adding anything.
 
 This page also covers the finishing dialogs that live in **File** and **Stitch**: batch export, customer mockups, appliqué cutting files, specialty textures and device guides, and Smart edit. For every command and shortcut, see [Menu and command reference](Reference-Menus.md).
 
@@ -101,9 +101,9 @@ The dialog shows the project size, the number of objects and the **Operator step
 - Saved colours are matched to the nearest existing spool; a colour the design does not have is added once. When more objects are selected than the style has layers, the saved styles repeat in order.
 - **Rename** and **Delete** manage the saved style. Deleting cannot be undone.
 
-## Fabric presets & compensation…
+## Fabric preset & compensation
 
-**Create ▸ Fabric presets & compensation…** opens **Properties ▸ Design ▸ Fabric & thread** rather than adding anything to the canvas. Choose the fabric the design will sew on — knit, towel, cap, leather and the other presets — and new objects start from its density, underlay and pull compensation. The panel also recommends backing, topping, needle and the smallest reliable text. [Production tools](Production-Tools.md#fabric-and-thread) explains how the fabric changes the stitch settings.
+**Create ▸ Fabric preset & compensation** opens **Properties ▸ Design ▸ Fabric & thread** rather than adding anything to the canvas. Choose the fabric the design will sew on — knit, towel, cap, leather and the other presets — and new objects start from its density, underlay and pull compensation. The panel also recommends backing, topping, needle and the smallest reliable text. [Production tools](Production-Tools.md#fabric-and-thread) explains how the fabric changes the stitch settings.
 
 ## File finishing commands
 

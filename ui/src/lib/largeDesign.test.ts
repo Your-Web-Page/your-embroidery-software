@@ -8,8 +8,9 @@ import {
   countsPerBox,
   coverRuns,
   entryPoint,
-  pieceFileName,
+  boxFileName,
   planBounds,
+  sewArea,
   sewOrderText,
   splitBoxes,
   splitPieces,
@@ -25,6 +26,19 @@ const check = (ok: boolean, msg: string) => {
   }
 };
 const close = (a: number, b: number, eps = 0.005) => Math.abs(a - b) < eps;
+
+// ---- the area a piece must fit ---------------------------------------------
+
+const custom200 = { name: "Custom", width: 200, height: 200 };
+const smallHoop = { name: "100 × 100", width: 100, height: 100 };
+check(sewArea(smallHoop, { width: 200, height: 200 }).width === 100, "a hoop smaller than the machine keeps its size");
+const capped = sewArea(custom200, { width: 100, height: 100 });
+check(capped.width === 100 && capped.height === 100, "a custom hoop bigger than the machine is capped");
+check(capped.name.includes("machine field"), "a capped area says the machine field is the limit");
+const tall = sewArea(custom200, { width: 200, height: 120 });
+check(tall.width === 200 && tall.height === 120, "only the axis the machine cannot reach is capped");
+check(sewArea(custom200).width === 200, "without a machine the hoop is the area");
+check(sewArea(custom200, { width: 0, height: 0 }).width === 200, "the generic machine has no field to cap with");
 
 const opts = (patch: Partial<SplitOptions> = {}): SplitOptions => ({ ...SPLIT_DEFAULTS, rows: 2, cols: 2, overlap: 2, ...patch });
 
@@ -179,9 +193,14 @@ const plan = (records: [number, number, number?][]): PlanData =>
     return [bx - ax, by - ay];
   };
   check(has(pts(left), -h, -h), "a piece sews its own entry mark: the square's corner");
+  check(has(pts(left), 0, 0), "the cross of the mark reaches the entry point itself");
   const neighbour = rel(left, right);
   check(has(pts(left), neighbour[0] - h, neighbour[1] - h), "a piece sews the entry mark of the piece to its right");
+  check(has(pts(left), neighbour[0], neighbour[1]), "and its cross as well");
   check(has(pts(right), -h, -h), "the next piece sews that same square as its own mark");
+  // the cross is short stitches, not one long jump over the mark
+  const arms = pts(left).filter(([x, y]) => Math.abs(y) < 0.01 && x > -4 && x < 4);
+  check(arms.length >= 4, "the cross is sewn in short stitches");
 }
 
 // ---- the piece list, names and counts --------------------------------------
@@ -194,7 +213,7 @@ const plan = (records: [number, number, number?][]): PlanData =>
   const counts = countsPerBox(p, boxes);
   check(counts.reduce((a, b) => a + b, 0) === 2, "the counts add up to the design's stitches");
   const pieces = splitPieces(p, opts());
-  check(pieceFileName("rose", pieces[3]) === "rose_r2c2.dst", "a file name carries its row and column from 1");
+  check(boxFileName("rose", pieces[3].box) === "rose_r2c2.dst", "a file name carries its row and column from 1");
 
   const text = sewOrderText("rose", pieces, opts(), "400 × 240 mm");
   check(text.includes("rose — 4 pieces (2 rows × 2 columns)"), "the sheet says how many pieces");

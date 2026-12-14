@@ -35,6 +35,29 @@ export function fitBox(
   return { scale, ox: inset + pad + (w - box.w * scale) / 2 - box.x * scale, oy: inset + pad + (h - box.h * scale) / 2 - box.y * scale };
 }
 
+/**
+ * The scale and offset that put points inside a `w` × `h` canvas, `margin` px
+ * in and centred: the DST views draw and hit-test through it. One dimension
+ * keeps the points' proportions (the smaller factor wins).
+ */
+export function fitPoints(points: readonly { x: number; y: number }[], w: number, h: number, margin = 14) {
+  if (!points.length) return { sx: 1, sy: 1, ox: 0, oy: 0 };
+  let x0 = Infinity;
+  let y0 = Infinity;
+  let x1 = -Infinity;
+  let y1 = -Infinity;
+  for (const q of points) {
+    x0 = Math.min(x0, q.x);
+    y0 = Math.min(y0, q.y);
+    x1 = Math.max(x1, q.x);
+    y1 = Math.max(y1, q.y);
+  }
+  const sx = (w - margin * 2) / Math.max(1, x1 - x0);
+  const sy = (h - margin * 2) / Math.max(1, y1 - y0);
+  const s = Math.min(sx, sy);
+  return { sx: s, sy: s, ox: margin - x0 * s + (w - margin * 2 - (x1 - x0) * s) / 2, oy: margin - y0 * s + (h - margin * 2 - (y1 - y0) * s) / 2 };
+}
+
 /** Zoom by `k` about the point (mx, my) (px), which stays where it is; the scale within [min, max]. */
 export function zoomAt(v: View, k: number, mx: number, my: number, min = MIN_SCALE, max = MAX_SCALE): View {
   const scale = Math.max(min, Math.min(max, v.scale * k));

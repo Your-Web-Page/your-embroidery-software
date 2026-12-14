@@ -86,8 +86,8 @@ export const engineTypesMatch = {
   threadSource: ok<SameFields<U.ThreadSource, E.ThreadSource>>(),
   transitionCurve: ok<SameUnion<U.TransitionCurve, E.TransitionCurve>>(),
   // the editor's own: reference pictures (never sent to the engine) and the layer groups' names and nesting
-  // the editor's own: reference pictures, layer groups, and the DST needle map (sidecar data, not stitches)
-  stitchDocument: ok<SameFields<U.StitchDocument, E.Document, "references" | "groupNames" | "groupParents" | "needles">>(),
+  // the editor's own: reference pictures, layer groups, the DST needle map and the sample mark (sidecar data, not stitches)
+  stitchDocument: ok<SameFields<U.StitchDocument, E.Document, "references" | "groupNames" | "groupParents" | "needles" | "sample">>(),
   // the editor's own: the object's layer group, the lettering it belongs to, a line made by Auto-route, the digitiser's note
   designObject: ok<SameFields<U.DesignObject, E.Object, "group" | "text" | "routed" | "note">>(),
   pathNode: ok<SameFields<U.PathNode, E.Node>>(),

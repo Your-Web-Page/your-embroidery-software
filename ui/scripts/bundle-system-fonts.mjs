@@ -127,9 +127,7 @@ for (const name of files) {
     skippedBad++;
     continue;
   }
-  const items = faces
-    ? faces.map((face, i) => ({ outName: `${lower.replace(/\.ttc$/, "")}-${i}.ttf`, data: face }))
-    : [{ outName: lower, data: buf }];
+  const items = faces ? faces.map((face, i) => ({ outName: `${lower.replace(/\.ttc$/, "")}-${i}.ttf`, data: face })) : [{ outName: lower, data: buf }];
   for (const item of items) {
     let font;
     try {

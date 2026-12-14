@@ -18,7 +18,7 @@ import { defaultDesignOptions, nodeCount } from "../lib/geometry";
 import { useStore } from "../store";
 import type { DesignObject, DesignOptions } from "../types";
 import { HoopShapeRow, MaterialSection } from "./MaterialPanel";
-import { hoopCopy, sameHoop, setupOfDesign, useMachineSetups } from "../lib/needleSetup";
+import { hoopCopy, rememberHoop, sameHoop, setupOfDesign, useMachineSetups } from "../lib/needleSetup";
 import { fitHoopToDesign } from "../lib/actions";
 import { Num, PatternInput, Row, Section, Toggle, SelectBox, Btn } from "./ui";
 import { formatPattern, parsePattern } from "../lib/patterns";
@@ -55,7 +55,11 @@ export function ScenePanel() {
             value={hoopIdx}
             onChange={(e) => {
               const h = hoops[+e.target.value];
-              if (h) commit((d) => ({ ...d, hoop: hoopCopy(h) }));
+              if (h) {
+                commit((d) => ({ ...d, hoop: hoopCopy(h) }));
+                // the next new design starts in this hoop too, as in the title bar
+                rememberHoop(h);
+              }
             }}
           >
             <option value={-1}>Custom</option>

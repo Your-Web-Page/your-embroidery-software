@@ -24,6 +24,7 @@ Shortcuts are written for Windows and Linux. On macOS, use <kbd>⌘</kbd> instea
 | Save as…                      | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> | Saves a copy under another name                                                                                                                                                        |
 | Yes Cloud…                    | —                                             | Shows your account, saves this design to the server, and opens or deletes saved designs. See [Yes Cloud](Yes-Cloud.md)                                                                 |
 | Export embroidery…            | <kbd>Ctrl</kbd>+<kbd>E</kbd>                  | Opens the Export dialog; the design is written in the format chosen there (DST by default)                                                                                             |
+| Export for a large design…    | —                                             | Cuts a design bigger than the hoop into pieces that fit it: one machine file each, with entry marks and a frame line, and a sheet with the sew order                                   |
 | DST workshop…                 | —                                             | Edits the machine records themselves: trim profiles, stitch-level changes, needles, preflight, playback and file comparison. See [DST workshop](DST-Workshop.md)                       |
 | Batch export formats…         | —                                             | Writes one design in several machine formats at once and saves them together in a ZIP                                                                                                  |
 | Customer mockup…              | —                                             | Places the design on the built-in shirt or a garment photo and saves a PNG                                                                                                             |
@@ -77,7 +78,6 @@ Shortcuts are written for Windows and Linux. On macOS, use <kbd>⌘</kbd> instea
 | Combine shapes ▸ Intersect                                                         | —                                                                                 | Keeps only where all selected shapes overlap                                                          |
 | Combine shapes ▸ Exclude                                                           | —                                                                                 | Keeps the parts that don't overlap, punching holes where they cross                                   |
 | Combine shapes ▸ Divide into regions                                               | —                                                                                 | Explodes the overlaps into separate objects                                                           |
-| Combine shapes ▸ Shape builder                                                     | <kbd>B</kbd>                                                                      | Drag across overlaps to merge them; <kbd>Alt</kbd>+drag deletes pieces                                |
 
 ## Create
 
@@ -90,7 +90,7 @@ Shortcuts are written for Windows and Linux. On macOS, use <kbd>⌘</kbd> instea
 | In-the-hoop project…           | Starts a bag tag, bookmark, key fob, coaster or luggage tag with placement, tack-down, hardware marks and a rim    |
 | Photo stitch…                  | Turns a photograph into a bounded thread mosaic, one editable fill per colour                                      |
 | Lettering & logo styles…       | Saves a finished logo's stitching and threads, then applies the recipe to a later selection                        |
-| Fabric presets & compensation… | Opens the design's fabric settings so new objects start from that fabric's density, underlay and pull compensation |
+| Fabric preset & compensation | Opens Design ▸ Fabric & thread so new objects start from that fabric's density, underlay and pull compensation |
 
 [Create menu and finishing tools](Create.md) walks through every dialog and its settings.
 
@@ -146,7 +146,7 @@ Shortcuts are written for Windows and Linux. On macOS, use <kbd>⌘</kbd> instea
 | Reduce stitch count…                                          | Makes dense fills and satins sparser, with exact before and after counts                                                                                                                              |
 | Fix tiny objects…                                             | Enlarges shapes too small to stitch and removes empty paths                                                                                                                                           |
 | Cap design mode…                                              | Pre-distorts a design for a cap crown and tightens it for pile                                                                                                                                        |
-| Troubleshoot…                                                 | Opens the Issues tab                                                                                                                                                                                  |
+| Troubleshoot                                                  | Opens the Issues tab                                                                                                                                                                                  |
 
 ## Threads
 

@@ -60,6 +60,8 @@ import { displayPlan } from "../lib/threads";
 import { cornerWidgets } from "../lib/shapeOps";
 import { openDroppedFile } from "../lib/actions";
 import { normAngle, objectBoundsCached } from "../lib/geometry";
+import { SATIN_WIDTH } from "../lib/stitchLimits";
+import { overlayOpen } from "../lib/overlay";
 import { freshCopies } from "../lib/copies";
 import { replaceObject } from "../lib/docEdit";
 import { fitView, MAX_SCALE, MIN_SCALE, zoomAt, type View } from "../lib/view";
@@ -71,7 +73,7 @@ import { downSelect, moveTransform, upTransform } from "./gestures/transform";
 import type { CanvasCtx } from "./ctx";
 import { downGradient, moveGradient, upGradient } from "./gestures/gradient";
 import { penState } from "./drag";
-import { cornerWidgetHit, downNode, movePen, nodeInsertTarget, railPair, upPen } from "./gestures/pen";
+import { cornerWidgetAt, downNode, insertTargetAt, movePen, railPair, upPen } from "./gestures/pen";
 import { downDraw, moveDraw, upDraw } from "./gestures/draw";
 import { runStitch } from "./gestures/draw";
 import { downGuides, moveHandles, upHandles } from "./gestures/handles";
@@ -953,7 +955,7 @@ export function Canvas() {
   };
 
   const setSatinWidth = (w: number, at?: Vec2) => {
-    const v = Math.min(15, Math.max(0.3, Math.round(w * 20) / 20));
+    const v = Math.min(SATIN_WIDTH.max, Math.max(SATIN_WIDTH.min, Math.round(w * 20) / 20));
     useStore.getState().setToolOptions("satin", { width: v });
     if (penRef.current) penRef.current.width = v;
     const at2 = at ?? penRef.current?.cursor ?? penRef.current?.nodes.at(-1)?.p;
@@ -975,8 +977,11 @@ export function Canvas() {
         if (canvasRef.current) canvasRef.current.style.cursor = "grab";
       }
       const st = useStore.getState();
-      if (st.dialog || document.querySelector(".backdrop")) return;
-      if (st.tool === "satin" && (e.key === "[" || e.key === "]")) {
+      if (st.dialog || overlayOpen()) return;
+      // Ctrl+[ / Ctrl+] move the object in the stitch order (App's shortcuts):
+      // the angle, width and satin width keys are the plain ones only
+      const mod = e.ctrlKey || e.metaKey || e.altKey;
+      if (!mod && st.tool === "satin" && (e.key === "[" || e.key === "]")) {
         setSatinWidth(st.toolOptions.satin.width + (e.key === "]" ? 1 : -1) * (e.shiftKey ? 0.5 : 0.1));
         e.preventDefault();
         return;
@@ -995,11 +1000,14 @@ export function Canvas() {
         }
         return;
       }
-      if ((e.key === "[" || e.key === "]") && st.tool === "select" && st.selection.length === 1) {
+      if (!mod && (e.key === "[" || e.key === "]") && st.tool === "select" && st.selection.length === 1) {
         const o = st.doc.objects.find((x) => x.id === st.selection[0] && !x.locked);
         const k = (e.key === "]" ? 1 : -1) * (e.shiftKey ? 3 : 1);
         if (o?.stitch.type === "fill") st.updateStitch(o.id, { angle: normAngle(o.stitch.angle + k * 5) });
-        if (o?.stitch.type === "satin" && o.paths.length === 1) st.updateStitch(o.id, { width: Math.max(0.3, +(o.stitch.width + k * 0.2).toFixed(2)) });
+        if (o?.stitch.type === "satin" && o.paths.length === 1)
+          st.updateStitch(o.id, {
+            width: Math.min(SATIN_WIDTH.max, Math.max(SATIN_WIDTH.min, +(o.stitch.width + k * SATIN_WIDTH.step).toFixed(2))),
+          });
         e.preventDefault();
         return;
       }
@@ -1208,7 +1216,7 @@ export function Canvas() {
         return;
       }
       if (s.tool === "node") {
-        const cw = cornerWidgetHit(p, 7 / s.view.scale);
+        const cw = cornerWidgetAt(p, s.view.scale);
         if (cw) {
           iRef.current.insertAt = null;
           iRef.current.tooltip = {
@@ -1218,7 +1226,7 @@ export function Canvas() {
           draw();
           return;
         }
-        const ins = nodeInsertTarget(p, 8 / s.view.scale);
+        const ins = insertTargetAt(p, s.view.scale);
         iRef.current.insertAt = ins?.p ?? null;
         iRef.current.tooltip = ins
           ? { p, text: "Drag to bend the curve · click to add a point · Alt-click a point to delete · double-click: smooth ↔ corner" }

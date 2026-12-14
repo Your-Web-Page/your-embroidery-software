@@ -7,6 +7,7 @@
 
 import { useSyncExternalStore } from "react";
 import { MACHINES, machineById, type Frame, type MachineProfile } from "./machines";
+import { LAST_HOOP_KEY, LAST_MACHINE_KEY, MACHINES_KEY } from "./machineData";
 import { loadJson, safeSetItem } from "./storage";
 import type { Hoop } from "../types";
 
@@ -82,10 +83,11 @@ export const NEEDLE_COLOURS: NeedleThread[] = [
   { color: "#a33b2a", name: "Rust", brand: "", code: "" },
 ];
 
-const KEY = "yes.machines.v1";
+// The stored keys (lib/machineKeys): they belong to the account, so they do not
+// travel in the shared settings file.
+const KEY = MACHINES_KEY;
 /** The machine and hoop a new design starts with. */
-const LAST_KEY = "yes.machines.last";
-const LAST_HOOP_KEY = "yes.hoop.last";
+const LAST_KEY = LAST_MACHINE_KEY;
 
 const clamp = (n: number) => Math.max(1, Math.min(MAX_NEEDLES, Math.round(n)));
 
@@ -156,10 +158,30 @@ function mineList(): MachineSetup[] {
   return cached;
 }
 
+const savedListeners = new Set<() => void>();
+
+function saved() {
+  for (const f of savedListeners) f();
+}
+
 function write(list: MachineSetup[]) {
   cached = list;
   combined = null;
   safeSetItem(KEY, JSON.stringify(list));
+  for (const f of listeners) f();
+  saved();
+}
+
+/** Called after a machine, its board or its hoops are saved (lib/cloudSettings copies them to the account). */
+export function onMachineDataSaved(f: () => void): () => void {
+  savedListeners.add(f);
+  return () => savedListeners.delete(f);
+}
+
+/** Read the stored machines again, after another device changed them. */
+export function reloadMachineData(): void {
+  cached = null;
+  combined = null;
   for (const f of listeners) f();
 }
 
@@ -249,6 +271,7 @@ export const presetIdOf = (profile: string | undefined): string => setupById(pro
 /** Keep this machine for the next new design. */
 export function rememberSetup(id: string) {
   safeSetItem(LAST_KEY, id);
+  saved();
 }
 
 /** The machine the last design was set up on, if it is still here. */
@@ -268,6 +291,7 @@ export function rememberHoop(h: Hoop) {
       ...(h.shape ? { shape: h.shape } : {}),
     }),
   );
+  saved();
 }
 
 /** The hoop the last design was set up in, if it is a real size. */

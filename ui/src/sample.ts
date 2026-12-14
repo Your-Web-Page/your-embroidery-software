@@ -161,7 +161,7 @@ export function sampleDocument(): StitchDocument {
   // sewn as a production badge: what lies under the objects on top is left out (the sky
   // under the ridges, the ridge under the mountains, the mountains under the lake), with
   // the default 0.6 mm overlap, so the fills don't stack into a stiff, heavy patch
-  return { ...emptyDoc(), name: "Mountain badge", threads, objects, options: { ...defaultDesignOptions(), removeOverlaps: true } };
+  return { ...emptyDoc(), name: "Mountain badge", sample: true, threads, objects, options: { ...defaultDesignOptions(), removeOverlaps: true } };
 }
 
 export function loadSample() {

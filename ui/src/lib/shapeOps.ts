@@ -7,7 +7,7 @@
 
 import type { PathNode, SubPath, Vec2 } from "../types";
 import { cubicAt, fitPath, flattenSubPath, segmentOf, splitCubic, type Cubic } from "./bezier";
-import { smoothPath } from "./geometry";
+import { ellipsePath, smoothPath } from "./geometry";
 import { add, dist, dot, len, mul, norm, sub } from "./vec";
 
 const rot = (a: Vec2, ang: number): Vec2 => [a[0] * Math.cos(ang) - a[1] * Math.sin(ang), a[0] * Math.sin(ang) + a[1] * Math.cos(ang)];
@@ -867,6 +867,10 @@ export function shapeToolPath(kind: ShapeKind, b: Box, o: { radius: number; side
       closed: true,
       nodes: [{ p: [b.x, b.y] as Vec2 }, { p: [b.x + b.w, b.y] as Vec2 }, { p: [b.x + b.w, b.y + b.h] as Vec2 }, { p: [b.x, b.y + b.h] as Vec2 }],
     };
+  } else if (kind === "ellipse") {
+    // the same four-curve ellipse the Ellipse tool draws, so both entry points
+    // make the same object
+    base = ellipsePath(b.x + b.w / 2, b.y + b.h / 2, b.w / 2, b.h / 2);
   } else if (kind === "polygon" || kind === "star") {
     base = polygonPath(b, o.sides, kind === "star", o.inner);
   } else {

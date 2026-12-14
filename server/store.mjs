@@ -1,5 +1,6 @@
 // Yes Cloud's data: one SQLite file (Node's own node:sqlite, so nothing to
-// install) holding accounts, their saved designs and the app releases. The
+// install) holding accounts, their saved designs, their machines and hoops and
+// the app releases. The
 // tables are made on first start; a database made by an earlier version keeps
 // its rows.
 //
@@ -65,6 +66,11 @@ CREATE TABLE IF NOT EXISTS releases (
   created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS releases_platform ON releases (platform, created_at);
+CREATE TABLE IF NOT EXISTS account_settings (
+  owner_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  json TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
 `;
 
 export function openDatabase(path) {
@@ -114,6 +120,10 @@ function queries(db) {
     deleteRelease: db.prepare("DELETE FROM releases WHERE id = ?"),
     publishedReleases: db.prepare("SELECT * FROM releases WHERE published = 1 AND platform = ? ORDER BY created_at DESC LIMIT ?"),
     allReleases: db.prepare("SELECT * FROM releases ORDER BY created_at DESC"),
+    accountSettings: db.prepare("SELECT * FROM account_settings WHERE owner_id = ?"),
+    saveAccountSettings: db.prepare(
+      "INSERT INTO account_settings (owner_id, json, updated_at) VALUES (?, ?, ?) ON CONFLICT(owner_id) DO UPDATE SET json = excluded.json, updated_at = excluded.updated_at",
+    ),
   };
   return {
     db,
@@ -185,6 +195,14 @@ function queries(db) {
         return q.release.get(r.id);
       },
       remove: (id) => q.deleteRelease.run(String(id)),
+    },
+    /** The account's own saved values (its machines): one JSON object per account. */
+    settings: {
+      get: (ownerId) => q.accountSettings.get(Number(ownerId)) ?? null,
+      save: (ownerId, json) => {
+        q.saveAccountSettings.run(Number(ownerId), String(json), new Date().toISOString());
+        return q.accountSettings.get(Number(ownerId)) ?? null;
+      },
     },
   };
 }

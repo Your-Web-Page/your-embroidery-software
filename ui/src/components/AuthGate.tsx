@@ -11,6 +11,7 @@ import { setGateOpen, takeDroppedFile } from "../lib/pendingDrop";
 import { cloudChangePassword, cloudLogin, cloudMe, cloudRegister, cloudServerUrl, setCloudServerUrl, signedIn, type CloudUser } from "../lib/cloud";
 import { storedCloudAccountKey } from "../lib/cloudAuth";
 import { cloudAutosaveAfterSignIn, cloudAutosaveForget } from "../lib/cloudSync";
+import { syncMachineSettings } from "../lib/cloudSettings";
 import { hydrateSettings } from "../lib/serverSettings";
 import { clearAutosave, emptyDoc, flushAutosave, loadAutosave, setAutosaveOwner, useStore } from "../store";
 import { isTauri } from "../lib/platform";
@@ -119,12 +120,15 @@ export function AuthGate() {
     }
     let live = true;
     void cloudMe()
-      .then((u) => {
-        if (live && u) {
-          restoreAccount(u);
-          setUser(u);
-          setTimeout(openPendingFiles, 0);
-        }
+      .then(async (u) => {
+        if (!live || !u) return;
+        // This account's machines first: the dialogs then show what the
+        // account keeps, not what the last signed-in account had here.
+        await syncMachineSettings().catch(() => undefined);
+        if (!live) return;
+        restoreAccount(u);
+        setUser(u);
+        setTimeout(openPendingFiles, 0);
       })
       .catch((e) => {
         if (live) setError(errorMessage(e));
@@ -183,6 +187,8 @@ export function AuthGate() {
       // Settings are per account and the editor read the old ones at boot:
       // adopt this account's server settings before the editor opens.
       await hydrateSettings();
+      // The machines and hoops the account keeps in its record on the server.
+      await syncMachineSettings().catch(() => undefined);
       // Taken after the requests: a file dropped while signing in is held too.
       const pending = takeDroppedFile();
       if (pending) {

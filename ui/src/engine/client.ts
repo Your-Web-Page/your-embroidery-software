@@ -18,6 +18,7 @@ import type {
   ThreadListEntry,
 } from "../types";
 import { cutterOf, uncutTrims } from "../lib/cuts";
+import { dstExportOptions } from "../lib/machines";
 import type { EngineOp } from "./worker";
 
 // Promise-based RPC to the engine worker. Plan requests are coalesced so that
@@ -36,14 +37,8 @@ const withCuts =
 /** The document as the engine reads it: reference pictures stay in the UI. */
 const engineJson = (doc: StitchDocument) => JSON.stringify(doc.references ? { ...doc, references: undefined } : doc);
 
-/** Every export carries the design's DST trim profile, including group and batch exports. */
-const withDstProfile = (doc: StitchDocument, opts: ExportOptions): ExportOptions => ({
-  ...opts,
-  dstTrimJumps: doc.machine.dstTrimJumps ?? 3,
-  dstTrimSize: doc.machine.dstTrimSize ?? 0.2,
-  dstTerminator: doc.machine.dstTerminator ?? false,
-  dstPad: doc.machine.dstPad ?? false,
-});
+/** Every export carries the design's DST trim profile, including batch exports. */
+const withDstProfile = (doc: StitchDocument, opts: ExportOptions): ExportOptions => ({ ...opts, ...dstExportOptions(doc.machine) });
 
 /** A region of the Shape Builder: its rings and the objects covering it. */
 export interface ShapeRegion {

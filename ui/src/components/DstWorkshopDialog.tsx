@@ -3,6 +3,7 @@
 // itself — trim profiles, record-level surgery, needles, preflight and QC.
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { fitPoints } from "../lib/view";
 import {
   ArrowLeftRight,
   Copy,
@@ -28,6 +29,7 @@ import {
 import { engine } from "../engine/client";
 import { useStore } from "../store";
 import { setupOfDesign } from "../lib/needleSetup";
+import { dstWriteOptions } from "../lib/machines";
 import type { DstInspection, DstPattern, DstStitch } from "../types";
 import { openFile, saveFile } from "../lib/platform";
 import { zip } from "../lib/zip";
@@ -389,12 +391,7 @@ export function DstWorkshopDialog({ onClose }: { onClose: () => void }) {
     setOtherName(r.name);
     try {
       const prepared = autoTrim ? insertTrimsForLongJumps(pattern, autoJump).pattern : pattern;
-      const current = await engine.writeDst(prepared, {
-        trimJumps: doc.machine.dstTrimJumps ?? 3,
-        trimSize: doc.machine.dstTrimSize ?? 0.2,
-        terminator: doc.machine.dstTerminator ?? false,
-        pad: doc.machine.dstPad ?? false,
-      });
+      const current = await engine.writeDst(prepared, dstWriteOptions(doc.machine));
       setRaw(await engine.readDstRaw(current));
       setInspection((await engine.readDst(current)).inspection);
       setHeaderDirty(false);
@@ -408,12 +405,7 @@ export function DstWorkshopDialog({ onClose }: { onClose: () => void }) {
     setBusy("Writing DST…");
     try {
       const prepared = autoTrim ? insertTrimsForLongJumps(which, autoJump).pattern : which;
-      const bytes = await engine.writeDst(prepared, {
-        trimJumps: doc.machine.dstTrimJumps ?? 3,
-        trimSize: doc.machine.dstTrimSize ?? 0.2,
-        terminator: doc.machine.dstTerminator ?? false,
-        pad: doc.machine.dstPad ?? false,
-      });
+      const bytes = await engine.writeDst(prepared, dstWriteOptions(doc.machine));
       const file = `${baseName(name)}${suffix}.dst`;
       const path = await saveFile(file, bytes, DST_FILTER);
       if (path) {
@@ -443,12 +435,7 @@ export function DstWorkshopDialog({ onClose }: { onClose: () => void }) {
     if (!pattern || !splitPart || guardDraft("exporting both parts")) return;
     setBusy("Writing both parts…");
     try {
-      const opts = {
-        trimJumps: doc.machine.dstTrimJumps ?? 3,
-        trimSize: doc.machine.dstTrimSize ?? 0.2,
-        terminator: doc.machine.dstTerminator ?? false,
-        pad: doc.machine.dstPad ?? false,
-      };
+      const opts = dstWriteOptions(doc.machine);
       const preparedA = autoTrim ? insertTrimsForLongJumps(pattern, autoJump).pattern : pattern;
       const preparedB = autoTrim ? insertTrimsForLongJumps(splitPart, autoJump).pattern : splitPart;
       const a = await engine.writeDst(preparedA, opts);
@@ -1149,31 +1136,13 @@ function useCanvas(draw: (ctx: CanvasRenderingContext2D, w: number, h: number) =
   return ref;
 }
 
-function fit(points: { x: number; y: number }[], w: number, h: number, margin = 14) {
-  if (!points.length) return { sx: 1, sy: 1, ox: 0, oy: 0 };
-  let x0 = Infinity;
-  let y0 = Infinity;
-  let x1 = -Infinity;
-  let y1 = -Infinity;
-  for (const q of points) {
-    x0 = Math.min(x0, q.x);
-    y0 = Math.min(y0, q.y);
-    x1 = Math.max(x1, q.x);
-    y1 = Math.max(y1, q.y);
-  }
-  const sx = (w - margin * 2) / Math.max(1, x1 - x0);
-  const sy = (h - margin * 2) / Math.max(1, y1 - y0);
-  const s = Math.min(sx, sy);
-  return { sx: s, sy: s, ox: margin - x0 * s + (w - margin * 2 - (x1 - x0) * s) / 2, oy: margin - y0 * s + (h - margin * 2 - (y1 - y0) * s) / 2 };
-}
-
 function drawPattern(ctx: CanvasRenderingContext2D, pattern: DstPattern, w: number, h: number, limit?: number, selected?: number | null) {
   ctx.fillStyle = "#fbfaf7";
   ctx.fillRect(0, 0, w, h);
   // Fit jumps and command positions too: a travel outside the sewn outline
   // must stay visible, or playback appears to lose the needle.
   const pts = pattern.stitches.filter((s) => !isEnd(s));
-  const f = fit(pts, w, h);
+  const f = fitPoints(pts, w, h);
   const X = (x: number) => f.ox + x * f.sx;
   const Y = (y: number) => f.oy + y * f.sy;
   const records = pattern.stitches.slice(0, limit ?? pattern.stitches.length);
@@ -1316,7 +1285,7 @@ function CanvasPattern({ pattern, selected, onPick }: { pattern: DstPattern; sel
               const px = e.clientX - rect.left;
               const py = e.clientY - rect.top;
               const pts = pattern.stitches.filter((s) => !isEnd(s));
-              const f = fit(pts, rect.width, rect.height);
+              const f = fitPoints(pts, rect.width, rect.height);
               let best = -1;
               let closest = Infinity;
               pattern.stitches.forEach((s, i) => {

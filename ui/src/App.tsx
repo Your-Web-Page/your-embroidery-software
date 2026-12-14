@@ -15,6 +15,7 @@ import { ContextBar, TitleBar, ToolRail } from "./components/Bars";
 import { Dialogs } from "./components/Dialogs";
 import { Workspace } from "./components/Panels";
 import { isNarrow, togglePanels, useNarrow, watchNarrow } from "./lib/panelActions";
+import { overlayOpen } from "./lib/overlay";
 import { isTauri } from "./lib/platform";
 import { laterVersion } from "./lib/updates";
 import { checkForUpdates } from "./lib/updateCheck";
@@ -62,10 +63,11 @@ function useShortcuts() {
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement)?.closest("input,textarea,select,[contenteditable]")) return;
       const s = useStore.getState();
-      // a dialog is open (the store's, or a panel's own, e.g. font info):
-      // keys don't edit the design behind it. Saving still works, and undo in
-      // the dialogs that edit the design themselves (threads, palette).
-      if (s.dialog || document.querySelector(".backdrop")) {
+      // a dialog, a menu or a phone sheet is open (the store's, or a panel's
+      // own, e.g. font info): keys don't edit the design behind it. Saving
+      // still works, and undo in the dialogs that edit the design themselves
+      // (threads, palette). Menus and sheets close on their own Escape.
+      if (s.dialog || overlayOpen()) {
         const k = e.key.toLowerCase();
         if (!(e.ctrlKey || e.metaKey)) return;
         if (k === "s") {
@@ -374,8 +376,9 @@ export default function App() {
   }, []);
   // A packaged app looks for a newer build shortly after it starts, and again
   // every few hours (a designer leaves Yes open all day); a page in a browser
-  // is already the newest build. Help ▸ Check for updates… does the same on
-  // demand, and a version answered "Later" is not offered again.
+  // is already the newest build the server serves. Help ▸ Check for updates…
+  // does the same on demand, and a version answered "Later" is not offered
+  // again.
   useEffect(() => {
     if (!isTauri) return;
     let cancelled = false;
