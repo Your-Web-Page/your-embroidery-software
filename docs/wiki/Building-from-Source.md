@@ -33,6 +33,8 @@ npm run desktop:build                    # release build and installers
 - the app itself, `yes`
 - the installers, under `bundle/`. On Linux these are `deb/`, `rpm/` and `appimage/`. To build the AppImage, Tauri downloads `linuxdeploy` the first time.
 
+A desktop or Android build leaves the two big font libraries out of the app: `ui/public/fonts/windows` (about 665 MB) and `ui/public/fonts/google` (about 1.4 GB). the build command in `src-tauri/tauri.conf.json` removes both folders from `ui/dist` after the editor is built (`scripts/strip-fonts.mjs`), because the Tauri app puts every file of `ui/dist` inside the executable, and 2 GB of fonts stops the compiler with `memory allocation of 8973620827 bytes failed`. Most Windows fonts may not be shipped to other people, so they stay out of a release. The browser build (`npm run build:web`) and `npm run dev` keep every font. To build for this PC only, keep them: `YES_BUNDLE_FONTS=1 npm run desktop:build`.
+
 `npm run build:web` builds the browser version into `ui/dist`, ready to serve through the Yes server (`server/main.mjs`), which also provides the accounts and saved designs under `/payload`. A plain static host has no sign-in server and cannot open the editor.
 
 > **npm and install scripts:** recent npm versions block install scripts unless you allow them. Yes builds fine without them. npm will mention esbuild, protobufjs and tesseract.js, but their scripts are optional.

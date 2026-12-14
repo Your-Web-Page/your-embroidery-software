@@ -10,7 +10,7 @@ Click the font name in the context bar (**Choose font**) to open the **Fonts** d
 
 - **Embroidery fonts**: **134** pre-digitized fonts from the Ink/Stitch community collection are bundled, and 8 more are an optional download (see below). Every letter was digitized by hand with its own satin columns and underlay, so these give the best results. Each font is designed for a range of sizes (for example 18–37 mm), and Yes warns you if you go outside it. The collection includes right-to-left and multi-colour fonts, and everything works offline.
 - **Outline fonts**: TTF/OTF fonts, stitched by Yes as a fill, a satin edge, a fill with an edge, or a triple-run outline. Nunito, Bebas Neue and Pacifico come bundled.
-- **Google fonts**: the Google Fonts collection, every family saved in `ui/public/fonts/google`, under its own licence.
+- **Google fonts**: the Google Fonts collection, every family saved in `ui/public/fonts/google`, under its own licence. A desktop or Android build leaves this folder (and the Windows font folder) out of the app: see [Building from source](Building-from-Source.md).
 
 ![The Fonts dialog](images/fonts.webp)
 

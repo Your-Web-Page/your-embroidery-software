@@ -16,6 +16,7 @@ move the entries under it.
 
 ### Fixed
 
+- The Windows and Android builds work again. The Tauri app puts every file of `ui/dist` inside the executable, and `ui/dist` had grown to 2 GB of font libraries, so the compiler ran out of memory (`memory allocation of 8973620827 bytes failed`). The desktop and Android builds now leave `fonts/windows` (about 665 MB) and `fonts/google` (about 1.4 GB) out of the app (see [Building from source](docs/wiki/Building-from-Source.md)). The browser build and `npm run dev` keep every font. Most Windows fonts may not be shipped to other people, so they stay out of a release.
 - The server now puts the newest official GitHub Release in the update feed itself. The publish job no longer needs the server's API key, so a key mismatch cannot leave every device without an update. The server downloads the file, which also avoids Cloudflare refusing the 155 MB Windows build and the 603 MB Android APK with HTTP 413. The job waits for the import and checks the public feed before it reports success.
 - The release workflow now uses the server address and key the repository already has: `SERVER_URL` and `API_KEY`, or `YES_SERVER_URL` and `YES_API_KEY`. If they are missing, the publish step fails instead of reporting a release that no device is offered, and the upload step now receives the server address.
 - An update address can no longer put its file outside the update folder with an encoded `..`; the download keeps only its last safe name.
