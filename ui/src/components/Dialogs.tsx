@@ -18,6 +18,7 @@ import { ThreadListDialog } from "./ThreadListDialog";
 import { RebuildShapesDialog } from "./RebuildShapes";
 import { PrintDialog } from "./PrintDialog";
 import { ExportDialog } from "./ExportDialog";
+import { LargeDesignDialog } from "./LargeDesignDialog";
 import { SettingsDialog } from "./SettingsDialog";
 import { ThreadManager } from "./ThreadManager";
 import { NeedleDialog } from "./NeedleDialog";
@@ -271,6 +272,8 @@ export function Dialogs() {
       return <CommandPalette onClose={close} />;
     case "export":
       return <ExportDialog onClose={close} />;
+    case "largeexport":
+      return <LargeDesignDialog onClose={close} />;
     case "digitize":
       return (
         <DigitizeDialog

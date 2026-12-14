@@ -260,6 +260,25 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
             </Btn>
           </section>
 
+          <section className="xp-sec">
+            <h4>Larger than the hoop</h4>
+            <p className="hint">
+              Cut the design into rows and columns of pieces that fit this hoop. Each piece is one file, and it sews a frame line and the entry marks of the
+              next pieces.
+            </p>
+            <Btn
+              size="small"
+              disabled={!hasStitches}
+              onClick={() => {
+                onClose();
+                useStore.getState().setDialog("largeexport");
+              }}
+              title="Export for a large design: split it into pieces that fit the hoop"
+            >
+              Export for a large design…
+            </Btn>
+          </section>
+
           {hasStitches && (
             <section className="xp-sec">
               <OriginChoice />

@@ -53,6 +53,7 @@ export type DialogName =
   | "knockdown"
   | "route"
   | "export"
+  | "largeexport"
   | "digitize"
   | "fonts"
   | "threads"

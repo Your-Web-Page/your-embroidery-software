@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Export for a large design — prototype</title>
+<style>
+  :root {
+    --bg: #f3f3f3; --bg-2: #e9e9e9; --bg-3: #ffffff; --panel: #f9f9f9; --canvas: #e6e6e6;
+    --border: #e0e0e0; --border-control: #858585; --text: #1a1a1a; --muted: #5c5c5c; --faint: #666;
+    --accent: #0067c0; --accent-soft: rgba(0,103,192,.1); --accent-text: #005a9e;
+    --hoop: #107c10; --warning: #d98a1e; --warning-text: #8a5206; --danger: #c42b1c;
+    --fabric-canvas: #f5f3ee; --gold: #c9971b; --coral: #c2542f; --navy: #1f3864;
+    --font: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif; --mono: "Cascadia Mono", ui-monospace, Consolas, monospace;
+    --shadow: 0 8px 28px rgba(0,0,0,.14), 0 2px 6px rgba(0,0,0,.08);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 13px/1.45 var(--font); color: var(--text); background: var(--bg); }
+  header.top { display: flex; align-items: center; gap: 12px; padding: 10px 18px; background: var(--bg-3); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 5; }
+  header.top h1 { font-size: 14px; font-weight: 600; margin: 0; }
+  .tag { font-size: 11px; color: var(--warning-text); background: #fdf4e3; border: 1px solid #f0dcb4; border-radius: 2px; padding: 2px 6px; }
+  main { padding: 18px; display: grid; gap: 14px; }
+  .dialog { background: var(--bg-3); border: 1px solid var(--border); border-radius: 4px; box-shadow: var(--shadow); overflow: hidden; }
+  .dlg-head { display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-bottom: 1px solid var(--border); }
+  .dlg-head h2 { margin: 0; font-size: 14px; font-weight: 600; }
+  .seg { display: inline-flex; border: 1px solid var(--border-control); border-radius: 2px; overflow: hidden; }
+  .seg button { font: inherit; border: 0; background: transparent; padding: 4px 10px; cursor: pointer; color: var(--muted); }
+  .seg button.on { background: var(--accent); color: #fff; }
+  .seg button:disabled { cursor: default; opacity: .55; }
+  .dlg-body { display: grid; grid-template-columns: 300px minmax(0,1fr); }
+  .settings { padding: 12px; border-right: 1px solid var(--border); background: var(--panel); display: grid; gap: 10px; align-content: start; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .row > label { color: var(--muted); }
+  .val { font-variant-numeric: tabular-nums; }
+  .stepper { display: inline-flex; align-items: center; border: 1px solid var(--border-control); border-radius: 2px; background: var(--bg-3); }
+  .stepper button { width: 24px; height: 24px; border: 0; background: transparent; font: inherit; font-size: 15px; cursor: pointer; color: var(--text); }
+  .stepper button:hover { background: var(--bg-2); }
+  .stepper output { min-width: 30px; text-align: center; font-variant-numeric: tabular-nums; }
+  .field { display: inline-flex; align-items: center; gap: 4px; }
+  .field input { width: 74px; height: 24px; font: inherit; text-align: right; color: var(--text); background: var(--bg-3); border: 1px solid var(--border-control); border-radius: 2px; padding: 0 4px; }
+  .field span { color: var(--faint); }
+  .check { display: flex; gap: 8px; align-items: flex-start; }
+  .check input { margin: 2px 0 0; }
+  .check small { display: block; color: var(--faint); }
+  .note { font-size: 12px; color: var(--muted); border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 6px 8px; }
+  .warn { font-size: 12px; color: var(--danger); border-left: 3px solid var(--danger); background: #fdecea; padding: 6px 8px; }
+  .sects { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-top: 4px; }
+  .views { padding: 12px; display: grid; gap: 12px; align-content: start; }
+  .view { border: 1px solid var(--border); border-radius: 2px; background: var(--canvas); }
+  .view .cap { display: flex; justify-content: space-between; gap: 8px; padding: 6px 8px; font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--border); background: var(--panel); }
+  .view svg { display: block; width: 100%; height: auto; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; padding: 8px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--border); background: var(--panel); }
+  .key { display: inline-flex; align-items: center; gap: 6px; }
+  .swatch { width: 16px; height: 0; border-top: 3px solid currentColor; }
+  .swatch.dash { border-top-style: dashed; }
+  .swatch.band { height: 12px; width: 10px; border: 0; background: var(--warning); opacity: .5; }
+  .dlg-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-top: 1px solid var(--border); background: var(--panel); }
+  .btn { font: inherit; height: 28px; padding: 0 12px; border-radius: 2px; border: 1px solid var(--border-control); background: var(--bg-3); color: var(--text); cursor: pointer; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-size: 11px; border: 1px solid var(--border); border-radius: 2px; padding: 2px 6px; background: var(--bg-3); color: var(--muted); cursor: pointer; font-variant-numeric: tabular-nums; }
+  .chip.on { border-color: var(--accent); color: var(--accent-text); background: var(--accent-soft); }
+  .chip.bad { border-color: var(--danger); color: var(--danger); }
+  .split { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 14px; }
+  .card { background: var(--bg-3); border: 1px solid var(--border); border-radius: 4px; padding: 12px 14px; }
+  .card h3 { margin: 0 0 8px; font-size: 13px; font-weight: 600; }
+  ol.steps { margin: 0; padding-left: 18px; display: grid; gap: 7px; }
+  ol.steps li small { display: block; color: var(--faint); }
+  @media (max-width: 980px) { .dlg-body { grid-template-columns: 1fr; } .settings { border-right: 0; border-bottom: 1px solid var(--border); } .split { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Export — large design split</h1>
+  <span class="tag">prototype · nothing is exported</span>
+</header>
+
+<main>
+  <section class="dialog">
+    <div class="dlg-head">
+      <h2>Export</h2>
+      <div class="seg"><button disabled>Standard</button><button class="on">Large design</button></div>
+    </div>
+
+    <div class="dlg-body">
+      <aside class="settings">
+        <div class="sects">This machine</div>
+        <div class="row"><label>Hoop</label><span class="val">400 × 240 mm</span></div>
+        <div class="row"><label>Design</label><span class="val">1100 × 640 mm</span></div>
+
+        <div class="sects">Split</div>
+        <div class="row">
+          <label>Rows</label>
+          <span class="stepper"><button data-step="rows" data-dir="-1" aria-label="One row fewer">−</button><output id="rowsOut">3</output><button data-step="rows" data-dir="1" aria-label="One row more">+</button></span>
+        </div>
+        <div class="row">
+          <label>Columns</label>
+          <span class="stepper"><button data-step="cols" data-dir="-1" aria-label="One column fewer">−</button><output id="colsOut">3</output><button data-step="cols" data-dir="1" aria-label="One column more">+</button></span>
+        </div>
+        <div class="row">
+          <label for="ov">Overlap</label>
+          <span class="field"><input id="ov" type="number" min="0" max="6" step="0.5" value="1" /><span>mm</span></span>
+        </div>
+        <div class="row">
+          <label for="mk">Mark size</label>
+          <span class="field"><input id="mk" type="number" min="4" max="20" step="1" value="8" /><span>mm</span></span>
+        </div>
+        <div class="check"><input id="frame" type="checkbox" checked /><label for="frame">Sew the frame line last<small>One running stitch around each piece. The design first, the frame after it.</small></label></div>
+        <div class="check"><input id="marks" type="checkbox" checked /><label for="marks">Sew the entry marks<small>A square with a cross: the start point of this piece, and of the next pieces.</small></label></div>
+        <div class="note" id="summary"></div>
+        <div id="fitNote"></div>
+        <div class="sects">Pieces</div>
+        <div class="chips" id="chips"></div>
+      </aside>
+
+      <div class="views">
+        <div class="view">
+          <div class="cap"><span>Whole design — click a piece</span><span id="wholeCap"></span></div>
+          <svg id="whole" viewBox="0 0 1100 640" role="img" aria-label="The design with its split lines"></svg>
+        </div>
+        <div class="view">
+          <div class="cap"><span id="pieceCap">Piece 1</span><span id="pieceSize"></span></div>
+          <svg id="piece" role="img" aria-label="The selected piece with its frame line, marks and hoop"></svg>
+          <div class="legend">
+            <span class="key"><i class="swatch" style="color:var(--accent)"></i>frame line, sewn last</span>
+            <span class="key"><i class="swatch band"></i>1 mm of doubled stitches</span>
+            <span class="key"><i class="swatch" style="color:var(--text)"></i>entry mark: square with a cross</span>
+            <span class="key"><i class="swatch dash" style="color:var(--hoop)"></i>your 400 × 240 hoop</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dlg-foot">
+      <span class="val" id="footNote"></span>
+      <span><button class="btn">Cancel</button> <button class="btn primary" id="go">Export the pieces</button></span>
+    </div>
+  </section>
+
+  <section class="split">
+    <div class="card">
+      <h3 id="orderTitle">Sew order for piece 1</h3>
+      <ol class="steps" id="order"></ol>
+    </div>
+    <div class="card">
+      <h3>At the machine</h3>
+      <ol class="steps">
+        <li><b>Hoop the fabric for piece 1.</b> <small>The frame line of the piece must sit inside the hoop.</small></li>
+        <li><b>Move the needle to the frame line with the laser.</b> <small>Run X and Y. The laser must stay on the sewn line.</small></li>
+        <li><b>Put the needle on the entry mark.</b> <small>The square with the cross. That is the start point of the piece.</small></li>
+        <li><b>Sew the file, then unhoop.</b> <small>The frame line and the entry mark of the next piece stay on the fabric.</small></li>
+        <li><b>Move the fabric to the next piece.</b> <small>Put the needle on that entry mark, line the laser on the sewn frame line, and sew.</small></li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<script>
+const W = 1100, H = 640, HOOP_W = 400, HOOP_H = 240;
+const state = { rows: 3, cols: 3, ov: 1, mark: 8, frame: true, marks: true, sel: 0 };
+const $ = (id) => document.getElementById(id);
+const mm = (n) => (Math.round(n * 10) / 10).toFixed(1);
+
+function tiles() {
+  const tw = W / state.cols, th = H / state.rows, o = state.ov / 2, out = [];
+  for (let r = 0; r < state.rows; r++)
+    for (let c = 0; c < state.cols; c++) {
+      const x0 = c * tw, y0 = r * th;
+      const sx0 = x0 - (c > 0 ? o : 0), sy0 = y0 - (r > 0 ? o : 0);
+      const sw = tw + (c > 0 ? o : 0) + (c < state.cols - 1 ? o : 0);
+      const sh = th + (r > 0 ? o : 0) + (r < state.rows - 1 ? o : 0);
+      out.push({ c, r, n: r * state.cols + c, x0, y0, tw, th, sx0, sy0, sw, sh });
+    }
+  return out;
+}
+const entry = (t) => [t.x0 + state.mark / 2 + 3, t.y0 + state.mark / 2 + 3];
+function nexts(t, list) {
+  const out = [];
+  if (t.c < state.cols - 1) out.push(list[t.n + 1]);
+  if (t.r < state.rows - 1) out.push(list[t.n + state.cols]);
+  return out;
+}
+function design() {
+  const petals = [];
+  for (let i = 0; i < 12; i++) {
+    const deg = (i * 360) / 12;
+    petals.push(`<ellipse cx="550" cy="320" rx="46" ry="176" fill="var(--coral)" fill-opacity=".85" transform="rotate(${deg} 550 320)" />`);
+  }
+  return `
+  <g stroke="var(--gold)" stroke-width="16" fill="none" stroke-linecap="round">
+    <circle cx="550" cy="320" r="286" /><circle cx="550" cy="320" r="250" stroke-dasharray="2 22" stroke-width="10" />
+  </g>
+  ${petals.join("")}
+  <circle cx="550" cy="320" r="104" fill="var(--navy)" />
+  <g stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round" opacity=".9">
+    <path d="M550 250 L550 390 M490 320 L610 320" />
+  </g>
+  <g stroke="var(--navy)" stroke-width="12" fill="none" stroke-linecap="round" opacity=".8">
+    <path d="M60 70 H240 V150" /><path d="M1040 70 H860 V150" /><path d="M60 570 H240 V490" /><path d="M1040 570 H860 V490" />
+  </g>`;
+}
+function markArt(x, y, size) {
+  const h = size / 2, lw = Math.max(1, size / 12);
+  return `<g stroke="var(--text)" stroke-width="${lw}" fill="none">
+    <rect x="${x - h}" y="${y - h}" width="${size}" height="${size}" />
+    <path d="M${x - h + size * 0.2} ${y} H${x + h - size * 0.2} M${x} ${y - h + size * 0.2} V${y + h - size * 0.2}" />
+  </g>`;
+}
+
+function renderWhole(list, sel) {
+  let s = `<rect x="0" y="0" width="${W}" height="${H}" fill="var(--fabric-canvas)" />${design()}`;
+  for (const t of list) {
+    const on = t.n === sel.n;
+    s += `<rect x="${t.x0}" y="${t.y0}" width="${t.tw}" height="${t.th}" fill="${on ? "var(--accent-soft)" : "transparent"}" stroke="${on ? "var(--accent)" : "rgba(0,0,0,.35)"}" stroke-width="${on ? 5 : 2}" stroke-dasharray="${on ? "0" : "10 8"}" />`;
+    s += `<text x="${t.x0 + 14}" y="${t.y0 + 36}" font-family="Segoe UI, sans-serif" font-size="26" font-weight="600" fill="${on ? "var(--accent-text)" : "#555"}">${t.n + 1}</text>`;
+    s += `<rect class="hit" data-n="${t.n}" x="${t.x0}" y="${t.y0}" width="${t.tw}" height="${t.th}" fill="transparent" style="cursor:pointer" />`;
+  }
+  $("whole").innerHTML = s;
+  $("whole").querySelectorAll(".hit").forEach((el) => el.addEventListener("click", () => { state.sel = +el.dataset.n; render(); }));
+  $("wholeCap").textContent = `${state.cols} × ${state.rows} = ${list.length} pieces`;
+}
+
+function renderPiece(list, t) {
+  const [ex, ey] = entry(t);
+  const cx = t.sx0 + t.sw / 2, cy = t.sy0 + t.sh / 2;
+  const vw = Math.max(t.sw, HOOP_W) + 90, vh = Math.max(t.sh, HOOP_H) + 90;
+  const vx = cx - vw / 2, vy = cy - vh / 2;
+  const fs = vw / 46, bw = Math.max(1.2, vw / 320), o = state.ov / 2;
+  const fits = t.sw <= HOOP_W + 0.01 && t.sh <= HOOP_H + 0.01;
+  let s = "";
+  for (const q of list) if (q.n !== t.n) s += `<rect x="${q.x0}" y="${q.y0}" width="${q.tw}" height="${q.th}" fill="var(--fabric-canvas)" opacity=".35" stroke="rgba(0,0,0,.18)" stroke-width="${bw}" stroke-dasharray="${bw * 8} ${bw * 6}" />`;
+  s += `<rect x="${t.sx0}" y="${t.sy0}" width="${t.sw}" height="${t.sh}" fill="var(--fabric-canvas)" stroke="rgba(0,0,0,.35)" stroke-width="${bw}" />`;
+  s += `<defs><clipPath id="pieceClip"><rect x="${t.sx0}" y="${t.sy0}" width="${t.sw}" height="${t.sh}" /></clipPath></defs>`;
+  s += `<g clip-path="url(#pieceClip)">${design()}</g>`;
+  if (t.c < state.cols - 1) s += `<rect x="${t.x0 + t.tw - o}" y="${t.sy0}" width="${state.ov}" height="${t.sh}" fill="var(--warning)" opacity=".45" />`;
+  if (t.r < state.rows - 1) s += `<rect x="${t.sx0}" y="${t.y0 + t.th - o}" width="${t.sw}" height="${state.ov}" fill="var(--warning)" opacity=".45" />`;
+  s += `<rect x="${cx - HOOP_W / 2}" y="${cy - HOOP_H / 2}" width="${HOOP_W}" height="${HOOP_H}" fill="none" stroke="var(--hoop)" stroke-width="${bw * 1.6}" stroke-dasharray="${bw * 14} ${bw * 9}" opacity=".9" />`;
+  s += `<text x="${cx - HOOP_W / 2 + fs * 0.4}" y="${cy - HOOP_H / 2 - fs * 0.55}" font-family="Segoe UI, sans-serif" font-size="${fs}" fill="var(--hoop)">hoop 400 × 240</text>`;
+  if (state.frame) s += `<rect x="${t.sx0}" y="${t.sy0}" width="${t.sw}" height="${t.sh}" fill="none" stroke="var(--accent)" stroke-width="${bw * 2.2}" stroke-dasharray="${bw * 16} ${bw * 10}" />`;
+  if (state.marks) {
+    const label = (x, y, text, strong) => {
+      const flip = x > t.sx0 + t.sw - state.mark * 0.8;
+      return `<text x="${flip ? x - state.mark * 0.9 : x + state.mark * 0.9}" y="${y + fs * 0.35}" text-anchor="${flip ? "end" : "start"}" font-family="Segoe UI, sans-serif" font-size="${fs * 0.9}" ${strong ? 'font-weight="600" fill="var(--text)"' : 'fill="var(--muted)"'}>${text}</text>`;
+    };
+    for (const q of nexts(t, list)) {
+      const [qx, qy] = entry(q);
+      s += markArt(qx, qy, state.mark);
+      s += label(qx, qy, `entry of piece ${q.n + 1}`, false);
+    }
+    s += markArt(ex, ey, state.mark);
+    s += label(ex + state.mark * 0.2, ey, `entry of piece ${t.n + 1} — start here`, true);
+  }
+  const svg = $("piece");
+  svg.setAttribute("viewBox", `${vx} ${vy} ${vw} ${vh}`);
+  svg.innerHTML = s;
+  $("pieceCap").textContent = `Piece ${t.n + 1} — row ${t.r + 1}, column ${t.c + 1}`;
+  $("pieceSize").textContent = `${mm(t.sw)} × ${mm(t.sh)} mm · ${fits ? "fits the hoop" : "too big for the hoop"}`;
+  return fits;
+}
+
+function renderSettings(list, t) {
+  const big = list.filter((q) => q.sw > HOOP_W + 0.01 || q.sh > HOOP_H + 0.01);
+  $("rowsOut").textContent = state.rows;
+  $("colsOut").textContent = state.cols;
+  $("summary").textContent = `${list.length} pieces. Each piece is ${mm(t.sw)} × ${mm(t.sh)} mm: its own part plus ${mm(state.ov)} mm of doubled stitches on each shared seam.`;
+  $("fitNote").innerHTML = big.length
+    ? `<div class="warn">${big.length} piece${big.length > 1 ? "s are" : " is"} bigger than your hoop. Add a row or a column.</div>`
+    : `<div class="note">Every piece fits your 400 × 240 mm hoop.</div>`;
+  $("chips").innerHTML = list
+    .map((q) => `<button class="chip ${q.n === t.n ? "on" : ""} ${q.sw > HOOP_W + 0.01 || q.sh > HOOP_H + 0.01 ? "bad" : ""}" data-n="${q.n}">${q.n + 1} · ${mm(q.sw)}×${mm(q.sh)}</button>`)
+    .join("");
+  $("chips").querySelectorAll(".chip").forEach((el) => el.addEventListener("click", () => { state.sel = +el.dataset.n; render(); }));
+  $("footNote").textContent = `${list.length} files, one for each piece, plus a sheet with the sew order.`;
+  $("go").textContent = `Export ${list.length} pieces`;
+
+  const nx = nexts(t, list).map((q) => q.n + 1);
+  const steps = [];
+  steps.push(`<li><b>Design stitches.</b><small>The part of the design inside this piece, plus the ${mm(state.ov)} mm seam band.</small></li>`);
+  steps.push(`<li><b>Trim the threads.</b></li>`);
+  if (state.marks) {
+    steps.push(`<li><b>Entry mark of piece ${t.n + 1}.</b><small>A ${state.mark} mm square with a cross in the top-left corner. The needle starts here.</small></li>`);
+    if (nx.length) steps.push(`<li><b>Entry mark${nx.length > 1 ? "s" : ""} for piece ${nx.join(" and ")}.</b><small>${nx.length > 1 ? "Two marks" : "One mark"} just across the seam: the start point of the next hoop${nx.length > 1 ? "s" : ""}.</small></li>`);
+  }
+  if (state.frame) steps.push(`<li><b>Frame line — last.</b><small>One running stitch around the piece, ${mm(t.sw)} × ${mm(t.sh)} mm. You line the laser on this line for the next hoop.</small></li>`);
+  steps.push(`<li><b>End and unhoop.</b><small>Leave the frame line and the next entry mark on the fabric.</small></li>`);
+  $("order").innerHTML = steps.join("");
+  $("orderTitle").textContent = `Sew order for piece ${t.n + 1}`;
+}
+
+function render() {
+  const list = tiles();
+  if (state.sel >= list.length) state.sel = list.length - 1;
+  const t = list[state.sel];
+  renderWhole(list, t);
+  renderPiece(list, t);
+  renderSettings(list, t);
+}
+
+document.querySelectorAll("[data-step]").forEach((b) =>
+  b.addEventListener("click", () => {
+    const k = b.dataset.step;
+    state[k] = Math.max(1, Math.min(8, state[k] + Number(b.dataset.dir)));
+    render();
+  }),
+);
+$("ov").addEventListener("input", (e) => { state.ov = Math.max(0, Math.min(6, Number(e.target.value) || 0)); render(); });
+$("mk").addEventListener("input", (e) => { state.mark = Math.max(4, Math.min(20, Number(e.target.value) || 8)); render(); });
+$("frame").addEventListener("change", (e) => { state.frame = e.target.checked; render(); });
+$("marks").addEventListener("change", (e) => { state.marks = e.target.checked; render(); });
+$("go").addEventListener("click", () => alert("Prototype: in the app this writes one machine file for each piece."));
+render();
+</script>
+</body>
+</html>

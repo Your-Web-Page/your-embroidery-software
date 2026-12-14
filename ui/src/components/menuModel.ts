@@ -339,6 +339,14 @@ export function buildMenus(): Record<string, MenuItem[]> {
         hint: "Export the design as a stitch file for your machine",
       },
       {
+        label: "Export for a large design…",
+        icon: Grid2x2Check,
+        run: () => s.setDialog("largeexport"),
+        disabled: !s.doc.objects.length,
+        hint: "Cut a design bigger than the hoop into rows and columns of pieces: one file each, with a frame line and entry marks for the next hoop",
+        disabledHint: "Draw or open a design first",
+      },
+      {
         label: "DST workshop…",
         icon: Gauge,
         run: () => s.setDialog("dstworkshop"),
