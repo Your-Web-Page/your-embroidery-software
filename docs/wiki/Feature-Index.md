@@ -1,6 +1,6 @@
 # Feature index
 
-The features in Yes, grouped by what you want to do. Each row links to the page that explains it in full. For every command and its shortcut, see the [menu and command reference](Reference-Menus.md); for every panel and dialog, see the [panel reference](Reference-Panels.md).
+The features in Yes, grouped by what you want to do. Each row links to the page that explains it in full. For every command and its shortcut, see the [menu and command reference](Reference-Menus.md); for every panel and dialog, see the [panel reference](Reference-Panels.md), and for pictures of every surface see the [options gallery](Options-Gallery.md).
 
 ## Start and files
 

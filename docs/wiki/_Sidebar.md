@@ -33,6 +33,7 @@
 - [Stitch settings reference](Reference-Stitch-Settings.md)
 - [Machine and hoop reference](Reference-Machines-and-Hoops.md)
 - [Preferences reference](Reference-Preferences.md)
+- [Options gallery](Options-Gallery.md)
 - [Files and data](Reference-Files-and-Data.md)
 - [Keyboard shortcuts](Keyboard-Shortcuts.md)
 - [Command line](Command-Line.md)

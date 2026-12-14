@@ -45,6 +45,7 @@ Yes's documentation is a single set of Markdown pages in [`wiki/`](wiki/). They 
 | [Panel reference](wiki/Reference-Panels.md)                        | Every panel, tab, bar and dialog, section by section                           |
 | [Stitch settings reference](wiki/Reference-Stitch-Settings.md)     | The settings for each stitch type, method by method                            |
 | [Preferences reference](wiki/Reference-Preferences.md)             | Every preference and where device data is stored                               |
+| [Options gallery](wiki/Options-Gallery.md)                         | A screenshot of every menu, dialog, Preferences tab and phone screen            |
 | [Files and data](wiki/Reference-Files-and-Data.md)                 | Project and machine files, machine-format export, imports, autosave, privacy   |
 | [Yes Cloud](wiki/Yes-Cloud.md)                                     | The auth key, saved designs, server and database deployment                    |
 | [Keyboard shortcuts](wiki/Keyboard-Shortcuts.md)                   | Every shortcut on one page                                                     |
@@ -60,6 +61,6 @@ Yes's documentation is a single set of Markdown pages in [`wiki/`](wiki/). They 
 
 The pages follow [`WRITING_GUIDE.md`](WRITING_GUIDE.md): British English (except _digitize_), sentence case, `▸` for menu paths, and an em dash for asides. New pages are picked up automatically by the in-app guide; their order comes from `ORDER` in [`ui/src/docs/pages.ts`](../ui/src/docs/pages.ts).
 
-When you add or rename a page, update the links in [`wiki/Home.md`](wiki/Home.md), [`wiki/_Sidebar.md`](wiki/_Sidebar.md) and this index; the page also needs an entry in `ORDER`. Pictures live in [`wiki/images/`](wiki/images/) and are written `images/name.webp`.
+When you add or rename a page, update the links in [`wiki/Home.md`](wiki/Home.md), [`wiki/_Sidebar.md`](wiki/_Sidebar.md) and this index; the page also needs an entry in `ORDER`. Pictures live in [`wiki/images/`](wiki/images/) and are written `images/name.webp`, or `images/name.jpg` for screenshots.
 
 Run `npm run docs` to check every relative link and heading anchor, the reading order, and that Home and the sidebar link each page. `npm test` runs it too.

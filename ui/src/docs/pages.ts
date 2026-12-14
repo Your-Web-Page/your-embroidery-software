@@ -34,6 +34,7 @@ const ORDER = [
   "Reference-Stitch-Settings",
   "Reference-Machines-and-Hoops",
   "Reference-Preferences",
+  "Options-Gallery",
   "Reference-Files-and-Data",
   "Yes-Cloud",
   "Keyboard-Shortcuts",
