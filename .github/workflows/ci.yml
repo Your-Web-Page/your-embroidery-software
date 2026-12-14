@@ -513,6 +513,14 @@ jobs:
   release:
     name: GitHub Release
     needs: [changelog, windows, android-ready]
+    # The old single Android job is skipped when SPLIT_ANDROID is "1", and a
+    # job that needs a skipped job is skipped too, even through android-ready.
+    # Name the three results this job needs, so it runs whenever they are good.
+    if: |
+      always() &&
+      needs.changelog.result == 'success' &&
+      needs.windows.result == 'success' &&
+      needs.android-ready.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
