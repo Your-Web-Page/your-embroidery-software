@@ -514,11 +514,24 @@ export function offsetPolyline(pts: Vec2[], d: number): Vec2[] {
   });
 }
 
+/**
+ * Does this satin sew one band per outline? Yes for a centre-line satin (one
+ * path and a width), for `multi` (one column per path), and for three or more
+ * closed outlines: a column has two sides, so more than two closed outlines can
+ * only be a band each (the engine sews them that way, see satin_on).
+ */
+export function satinBandsPerOutline(o: DesignObject): boolean {
+  if (o.stitch.type !== "satin") return false;
+  if (o.stitch.multi || o.paths.length === 1) return true;
+  const usable = o.paths.filter((p) => p.nodes.length >= 2);
+  return usable.length > 2 && usable.every((p) => p.closed);
+}
+
 /** Outline rings of a satin column (for vector preview, hit testing and pins); null for other stitches. */
 export function satinOutlineRings(o: DesignObject): Vec2[][] | null {
   if (o.stitch.type !== "satin") return null;
   const rings: Vec2[][] = [];
-  if (o.paths.length === 1 || o.stitch.multi) {
+  if (satinBandsPerOutline(o)) {
     // centre-line column(s): open ones as a band, closed ones as a ring
     for (const sp of o.paths) {
       const c = flatten(sp, 24);

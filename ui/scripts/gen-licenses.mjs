@@ -138,20 +138,6 @@ function cargoPackages() {
 // Fonts, ported code and data
 
 const read = (p) => fs.readFileSync(p, "utf8");
-const outlineFonts = [
-  ["Nunito", "nunito-OFL.txt", "https://github.com/googlefonts/nunito"],
-  ["Bebas Neue", "bebasneue-OFL.txt", "https://github.com/dharmatype/Bebas-Neue"],
-  ["Pacifico", "pacifico-OFL.txt", "https://github.com/googlefonts/Pacifico"],
-].map(([name, file, url]) => ({
-  name,
-  version: "",
-  license: "OFL-1.1",
-  author: read(path.join(ui, "public", "fonts", file))
-    .split("\n")[0]
-    .trim(),
-  url,
-  files: [{ file, text: addText(read(path.join(ui, "public", "fonts", file))) }],
-}));
 
 async function fetchText(url) {
   try {
@@ -294,7 +280,6 @@ fs.writeFileSync(
     generated: new Date().toISOString().slice(0, 10),
     app: { license: "GPL-3.0-or-later", text: gpl },
     ported,
-    fonts: outlineFonts,
     npm,
     cargo,
     texts,

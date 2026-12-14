@@ -345,14 +345,6 @@ export function buildMenus(): Record<string, MenuItem[]> {
         hint: "Edit the machine records themselves: trim profiles, stitch-level changes, needles, preflight, playback and file comparison",
       },
       {
-        label: "Export each group as ZIP…",
-        icon: FileArchive,
-        run: () => s.setDialog("groupexport"),
-        disabled: !s.doc.objects.length,
-        hint: "One DST per group — each hoop section of a divided design becomes its own file in a ZIP",
-        disabledHint: "Draw or open a design first",
-      },
-      {
         label: "Batch export formats…",
         icon: FileArchive,
         run: () => s.setDialog("batchexport"),

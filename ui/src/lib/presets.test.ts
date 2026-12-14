@@ -33,18 +33,16 @@ check(
   MACHINES.every((m) => m.id === "doc" || m.formats.length > 0),
   "every machine reads a format",
 );
-const jernac = machineById("jernac");
-check(jernac.name === "Jernac" && jernac.needles === 1, "the starter machine is Jernac, with one needle");
-check(jernac.frames.length === 0 && jernac.field.width === 0, "Jernac is checked against its hoops, not a fixed field");
-check(STARTER_HOOP.width === 100 && STARTER_HOOP.height === 100 && STARTER_HOOP.radius === 50, "the starter hoop is round, 100 × 100 mm");
+check(machineById("jernac").id === "doc" && presetById("jernac") === undefined, "no machine is bundled: every machine is one you add");
+const generic = machineById("doc");
+check(generic.frames.length === 0 && generic.field.width === 0, "a design with no machine is checked against its hoop, not a fixed field");
+check(STARTER_HOOP.width === 100 && STARTER_HOOP.height === 100 && STARTER_HOOP.radius === 50, "the hoop a machine you add starts on is round, 100 × 100 mm");
 check(currentPreset({ ...INKSTITCH_DEFAULTS }).preset?.id === "inkstitch", "Ink/Stitch values are recognised");
-const starter = presetById("jernac")!;
-check(starter.values.spm === 800 && starter.values.colorChangeSeconds === 40, "Jernac: 800 spm and a rethread pause at each colour change");
-check(currentPreset({ ...starter.values, profile: starter.id, spm: 600 }).modified, "an edited preset shows as edited");
+check(currentPreset({ ...INKSTITCH_DEFAULTS, profile: "inkstitch", spm: 600 }).modified, "an edited preset shows as edited");
 check(presetById("brother-pr10") === undefined, "the old bundled machine presets are gone");
 
 // frames
-check(pickFrame(jernac, { width: 80, height: 80 }) === undefined, "a machine without frames has no frame to pick");
+check(pickFrame(generic, { width: 80, height: 80 }) === undefined, "a machine without frames has no frame to pick");
 const round = { name: "Ø100", width: 100, height: 100, shape: "oval" };
 check(areaFits(round, 80, 80, (w) => 40 / (w / 2)) && !areaFits(round, 80, 80), "round frames: by the stitches, else by the corners");
 
@@ -67,8 +65,8 @@ check(
   brother.some((c) => c.id === "hand-trims"),
   "a machine that cuts longer jumps only: the hand trims, once",
 );
-check(cutterFor(jernac).kind === "trims", "the starter machine cuts every trim");
-check(profileValues(jernac).spm === 800, "the starter preset uses the Jernac speed");
+check(cutterFor(generic).kind === "trims", "a machine you add cuts every trim");
+check(profileValues(generic).spm === 800, "a single-needle machine starts at 800 stitches/min");
 
 // materials
 check(

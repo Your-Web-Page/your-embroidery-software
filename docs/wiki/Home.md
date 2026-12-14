@@ -40,7 +40,7 @@ Look here when you know what you want to change but not where it lives.
 | [Menu and command reference](Reference-Menus.md)              | Every command in every menu, its shortcut and what it does                                  |
 | [Panel reference](Reference-Panels.md)                        | The title bar, panels, tabs, bars and dialogs, section by section                           |
 | [Stitch settings reference](Reference-Stitch-Settings.md)     | The settings for each fill method, satins, lines, appliqué, cross stitch, 3D and ripple     |
-| [Machine and hoop reference](Reference-Machines-and-Hoops.md) | The Jernac starter, adding machines and hoops, needles, stitch-out settings and hoop shapes |
+| [Machine and hoop reference](Reference-Machines-and-Hoops.md) | Adding machines and hoops, needles, stitch-out settings and hoop shapes |
 | [Preferences reference](Reference-Preferences.md)             | Every setting in Preferences, and what is stored where                                      |
 | [Files and data](Reference-Files-and-Data.md)                 | Project files, machine files, autosave, formats, device data and privacy                    |
 

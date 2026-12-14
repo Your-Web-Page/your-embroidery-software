@@ -16,6 +16,7 @@ import {
   MAX_NEEDLES,
   type MachineSetup,
   hoopCopy,
+  machineSetups,
   newMachineSetup,
   profileOfSetup,
   rememberHoop,
@@ -47,7 +48,10 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
   const selection = useStore((s) => s.selection);
   const commit = useStore((s) => s.commit);
   const setups = useMachineSetups();
-  const [adding, setAdding] = useState(false);
+  // no machine is bundled: a new install adds its first machine here
+  const [adding, setAdding] = useState(() => !machineSetups().some((s) => s.mine));
+  const [renaming, setRenaming] = useState(false);
+  const [renameName, setRenameName] = useState("");
   const [newName, setNewName] = useState("");
   const [newNeedles, setNewNeedles] = useState(6);
   const [hoopsOpen, setHoopsOpen] = useState(false);
@@ -110,6 +114,7 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
   const pickMachine = (id: string) => {
     const next = setupById(id);
     if (!next) return;
+    setRenaming(false);
     const values = next.base === "doc" ? null : profileValues(profileOfSetup(next));
     // a preset without a cutter clears the old one (as the Design tab does)
     commit((d) => ({
@@ -208,16 +213,29 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
     useStore.getState().toast(`${made.name} added — give each needle its colour`, "success");
   };
 
+  const renameMachine = () => {
+    const name = renameName.trim();
+    if (!setup.mine || !name) return;
+    if (name === setup.name) {
+      setRenaming(false);
+      return;
+    }
+    if (setups.some((s) => s.id !== setup.id && s.name.toLowerCase() === name.toLowerCase())) {
+      useStore.getState().toast("A machine with that name is already here — give it another name", "error");
+      return;
+    }
+    saveMachineSetup({ ...setup, name });
+    setRenaming(false);
+    useStore.getState().toast(`“${setup.name}” is now “${name}”`, "success");
+  };
+
   const forgetMachine = () => {
     if (!setup.mine) return;
     if (!confirm(`Forget “${setup.name}” on this device? The design keeps its colours.`)) return;
     removeMachineSetup(setup.id);
-    const starter = setupById("jernac");
-    switchTo(starter?.id ?? "doc");
-    if (starter?.hoops[0]) {
-      commit((d) => ({ ...d, hoop: hoopCopy(starter.hoops[0]) }));
-      rememberHoop(starter.hoops[0]);
-    }
+    // no machine is bundled: the design falls back to the generic profile
+    switchTo("doc");
+    setRenaming(false);
     useStore.getState().toast(`${setup.name} forgotten`, "info");
   };
 
@@ -266,7 +284,10 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
   const needleWord = setup.needles === 1 ? "needle" : "needles";
   const field = profile.field.width > 0 ? `${formatMm(profile.field)} field` : "any field";
   const hoopWord = hoops.length === 1 ? "hoop" : "hoops";
-  const facts = `${setup.needles} ${needleWord} · ${setup.mine ? "your machine" : setup.name} · ${hoops.length} ${hoopWord} · ${field}`;
+  const facts =
+    mine.length === 0
+      ? "No machine yet — add yours below, with its needles and the thread in each."
+      : `${setup.needles} ${needleWord} · ${setup.mine ? "your machine" : setup.name} · ${hoops.length} ${hoopWord} · ${field}`;
 
   return (
     <Dialog
@@ -290,7 +311,8 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
     >
       {fresh && (
         <p className="nd-intro">
-          Choose the machine, its hoop and the thread in each needle. Hoops belong to the machine: add as many as you use. You can change all of it later.
+          {mine.length === 0 ? "Add your machine first: " : "Choose the machine, its hoop and the thread in each needle. "}
+          Hoops belong to the machine, so add as many as you use. You can change all of it later.
         </p>
       )}
       <section className="nd-top" aria-label="Machine and hoop">
@@ -309,18 +331,33 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
                   ))}
                 </optgroup>
               )}
-              <optgroup label="Bundled">
-                {bundled.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.name} ({m.needles})
-                  </option>
-                ))}
-              </optgroup>
+              {bundled.length > 0 && (
+                <optgroup label="Bundled">
+                  {bundled.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.name} ({m.needles})
+                    </option>
+                  ))}
+                </optgroup>
+              )}
               {setup.id === "doc" && <option value="doc">Generic (design hoop)</option>}
             </SelectBox>
             <Btn size="small" icon={<Plus size={13} />} onClick={() => setAdding((v) => !v)} title="Add a machine of your own, with its own hoops and needles">
               Add machine
             </Btn>
+            {setup.mine && (
+              <Btn
+                size="small"
+                onClick={() => {
+                  setRenameName(setup.name);
+                  setRenaming((v) => !v);
+                }}
+                title="Change the name of this machine"
+                aria-expanded={renaming}
+              >
+                Rename
+              </Btn>
+            )}
           </div>
         </div>
         <p className="nd-facts">{facts}</p>
@@ -345,6 +382,27 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
               Add
             </Btn>
             <Btn type="button" size="small" variant="subtle" onClick={() => setAdding(false)}>
+              Cancel
+            </Btn>
+          </form>
+        )}
+
+        {renaming && setup.mine && (
+          <form
+            className="nd-add"
+            onSubmit={(e) => {
+              e.preventDefault();
+              renameMachine();
+            }}
+          >
+            <label className="nd-field">
+              <span>Name</span>
+              <TextInput autoFocus value={renameName} onChange={(e) => setRenameName(e.target.value)} aria-label="Machine name" />
+            </label>
+            <Btn type="submit" variant="primary" size="small" disabled={!renameName.trim()} title="Save the new name on this device">
+              Save
+            </Btn>
+            <Btn type="button" size="small" variant="subtle" onClick={() => setRenaming(false)}>
               Cancel
             </Btn>
           </form>

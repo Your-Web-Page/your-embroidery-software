@@ -130,5 +130,5 @@ export function exportFormatInfo(id: string): ExportFormatInfo {
 /** The machine file name for a base name and a format (the dialog and the writer share it). */
 export const stitchFileName = (base: string, format: string = DEFAULT_EXPORT_FORMAT) => `${base}.${exportFormatInfo(format).ext}`;
 
-/** The DST file name (calibration, lettering batches, group export). */
+/** The DST file name (calibration and lettering batches). */
 export const dstFileName = (base: string) => stitchFileName(base, "dst");

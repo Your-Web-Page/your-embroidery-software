@@ -20,7 +20,6 @@ The features in Yes, grouped by what you want to do. Each row links to the page 
 | [Yes Cloud](Yes-Cloud.md)                                   | Shows your account, saves designs to the server, and opens or deletes saved designs                        |
 | [Export embroidery](Export-and-Print.md)                    | Writes the design in DST, PES, PEC, JEF, EXP, VP3, XXX, U01, TBF or SEW                                    |
 | [DST workshop](DST-Workshop.md)                             | Edits machine records: trim profiles, stitch-level changes, needles, QC and file comparison                |
-| [Export each group as ZIP](Export-and-Print.md)             | Writes one DST per top-level group in one ZIP                                                              |
 | [Batch export formats](Create.md)                           | Writes one design in several machine formats at once                                                       |
 | [Customer mockup](Create.md)                                | Places the design on a shirt or a garment photo and saves a PNG                                            |
 | [Print and PDF](Export-and-Print.md)                        | Makes client and operator job sheets                                                                       |
@@ -205,7 +204,7 @@ The features in Yes, grouped by what you want to do. Each row links to the page 
 | Feature                                                       | What it does                                                                                                                                          |
 | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [Fabric presets](Production-Tools.md)                         | Cotton, polyester, denim, knit, piqué, fleece, towel, organza, silk, canvas, leather, felt and cap                                                    |
-| [Machines and hoops](Reference-Machines-and-Hoops.md)         | One Jernac starter with a round 100 × 100 mm hoop, plus any machines and hoops you add                                                                |
+| [Machines and hoops](Reference-Machines-and-Hoops.md)         | Every machine is one you add, with its own hoops and needles                                                                |
 | [Stitch-out settings](Reference-Machines-and-Hoops.md)        | Tie-in and tie-off, trim distance, thread cutter, and minimum and maximum stitch length                                                               |
 | [Time estimates](Reference-Panels.md)                         | Sewing speed, trim and colour-change times for the estimate, shown with the totals                                                                    |
 | [Machine hoops](Reference-Machines-and-Hoops.md)              | The hoops of the selected machine, with square, rounded or oval corners and their own sizes                                                           |
@@ -234,7 +233,6 @@ The features in Yes, grouped by what you want to do. Each row links to the page 
 | [Origin and end point](Reference-Panels.md)     | Sets where the needle starts, and where the frame moves out on stops             |
 | [Repeats](Reference-Panels.md)                  | Copies the design across and down in one file                                    |
 | [Colour sequence](Reference-Panels.md)          | Shows the threads in the order the machine asks for them                         |
-| [Export each group as ZIP](Export-and-Print.md) | Writes one DST per top-level group in one ZIP                                    |
 | [Batch export formats](Create.md)               | Writes one design in several machine formats at once                             |
 | [Customer mockup](Create.md)                    | Places the design on a shirt or a garment photo and saves a PNG                  |
 | [Print and PDF](Export-and-Print.md)            | Makes client and operator job sheets, pattern pages and information sheets       |

@@ -1,4 +1,4 @@
-// Settings presets: the general ones and the starter machine. The machine
+// Settings presets: the general ones (no machine is bundled). The machine
 // itself, its hoops and its needles are set in Machine, hoop & needles.
 
 import { SETTINGS_PRESETS } from "../lib/machines";

@@ -15,9 +15,9 @@
 // Windows fonts may not be shipped to other people either: see the licence note
 // in ui/scripts/bundle-system-fonts.mjs.
 //
-// The small font folders stay (Ink/Stitch and the three outline fonts beside the
-// folders). `npm run build:web` and `npm --prefix ui run dev` keep every font, so
-// the browser editor does not change.
+// The small font folders stay (Ink/Stitch and Custom). `npm run build:web` and
+// `npm --prefix ui run dev` keep every font, so the browser editor does not
+// change.
 //
 //   YES_BUNDLE_FONTS=1 npx tauri build     keep them: a build for this PC only
 
@@ -40,13 +40,8 @@ for (const id of LEFT_OUT) {
   fs.rmSync(path.join(distFonts, id), { recursive: true, force: true });
 }
 
-// sets.json names the folders the Fonts dialog shows, so it names only the
-// folders that are in the build. A folder that is not there reads as no fonts.
-const setsFile = path.join(distFonts, "sets.json");
-if (fs.existsSync(setsFile)) {
-  const doc = JSON.parse(fs.readFileSync(setsFile, "utf8"));
-  doc.sets = (doc.sets ?? []).filter((set) => !LEFT_OUT.includes(set.id));
-  fs.writeFileSync(setsFile, `${JSON.stringify(doc, null, 1)}\n`);
-}
+// sets.json still names the two folders: the app reads them from its server
+// (lib/fonts.ts fetchFont), so the Fonts dialog shows them and loads them from
+// there.
 
-console.log(`Left the ${LEFT_OUT.join(" and ")} font folders out of ui/dist (YES_BUNDLE_FONTS=1 keeps them).`);
+console.log(`Left the ${LEFT_OUT.join(" and ")} font folders out of ui/dist; the app reads them from its server (YES_BUNDLE_FONTS=1 keeps them).`);

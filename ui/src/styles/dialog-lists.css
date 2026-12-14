@@ -1,5 +1,4 @@
-/* Dialogs that are lists: the undo history, naming several objects, and the
-   files Export each group writes. */
+/* Dialogs that are lists: the undo history and naming several objects. */
 
 .hl {
   list-style: none;
@@ -75,26 +74,4 @@
 
 .rename-list li {
   padding: var(--sp-0-5) 0;
-}
-
-/* File ▸ Export each group: the files the ZIP will hold. */
-.ge-files {
-  margin: 0;
-  padding-left: var(--sp-5);
-  max-height: 42vh;
-  overflow: auto;
-  font-size: var(--fs-sm);
-}
-
-.ge-files li {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--sp-3);
-  padding: var(--sp-1) 0;
-  border-bottom: 1px solid var(--border);
-}
-
-.ge-name {
-  font-variant-numeric: tabular-nums;
-  word-break: break-all;
 }

@@ -12,7 +12,7 @@ import { checkDoc } from "./docCheck";
 import { projectBytes } from "./projectFile";
 import { optimizeSteps, optimizesNothing } from "./prefs";
 import { fit } from "./zoom";
-import { lastHoop, lastSetup, profileOfSetup, sameHoop, setupById } from "./needleSetup";
+import { lastHoop, lastSetup, profileOfSetup, sameHoop } from "./needleSetup";
 
 // every embroidery format the engine reads (crates/yes), extension aliases included
 export const MACHINE_EXT = [
@@ -63,11 +63,11 @@ export function newDocument() {
 
 /**
  * An empty design on a machine and hoop: the machine the last new design was
- * set up with, else the starter Jernac on its round hoop.
+ * set up with, else the design's own hoop until you add a machine.
  */
 export function newDesign() {
   const doc = emptyDoc();
-  const last = lastSetup() ?? setupById("jernac");
+  const last = lastSetup();
   if (!last) return doc;
   const base = profileOfSetup(last);
   const values = last.base === "doc" ? null : profileValues(base);

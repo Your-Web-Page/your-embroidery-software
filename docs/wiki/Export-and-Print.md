@@ -32,12 +32,6 @@ The `.yes` project keeps the exact threads for editing, and the print job sheet 
 
 An imported machine file arrives as editable objects, so you can recolour, resize, combine and re-export it in any of the write formats. A PES or JEF file's colours are read where the format stores them; a DST has none. If you have its companion thread list, **Threads ▸ Thread list ▸ Apply thread list…** reads it — importing is still supported even though Yes does not write one.
 
-### Hoop by hoop: one DST per group
-
-A design bigger than the frame is sewn in several hoopings, one part at a time. Group the objects of each part (**Object ▸ Group**) and name the groups in Layers (_Hoop 1 · top left_, _Hoop 2 · top right_ …). **File ▸ Export each group as ZIP…** then writes one DST per group — `design_Hoop-1-top-left.dst`, `design_Hoop-2-top-right.dst` … — in one ZIP, each with that group's objects.
-
-Any groups work the same way: the dialog makes one file per group at the top of the Layers list, so grouping objects by part, by colourway or by customer does it too; a single group still exports, and objects no group holds go into an `Ungrouped` file so nothing is left out. Each file is a DST of its group, and the dialog lists every file before it writes the ZIP.
-
 ### If the design doesn't fit
 
 **Object ▸ Scale to fit hoop** shrinks the selection (or the whole design, when nothing is selected) in proportion until it fits the frame, centres it, and says the percentage it used. It never makes a design bigger: one that already fits is only centred. Locked and hidden objects stay where they are and out of the measurement. Undo puts it back.
@@ -71,7 +65,10 @@ The **Send to machine** block is always in the Export dialog: the machines Yes f
 
 - **Desktop app**: it opens the connection itself — the machine and the computer running Yes are on the same network.
 - **Android app**: the same, over the phone's Wi-Fi. The phone dials the machine itself, so no bridge and no computer are needed, as long as the phone is on the machine's network.
-- **In the browser**: a web page cannot open a network socket, and a page served from the internet never sees the computers on your network. Start the small bridge on a computer beside the machine with `yes-link serve`, and the page finds it on `http://127.0.0.1:47810`. The bridge does the sending; the page stays where it is. Allow the page's address once if Yes is hosted somewhere: `yes-link serve --allow https://your-yes-site.example`.
+- **In the browser**: a web page cannot open a network socket, and a page served from the internet never sees the computers on your network. Start the small bridge on a computer beside the machine, and the page finds it on `http://127.0.0.1:47810`. The bridge does the sending; the page stays where it is.
+  - **The Java bridge**: download `YesBridge.java` from the Yes release page. It is one file and needs Java 11 or newer, with nothing to install. Open a terminal in the folder that holds it and run `java YesBridge.java serve`. Keep the window open while you send.
+  - **The desktop bridge**: `yes-link serve` does the same job, for a computer that has Yes on it.
+  - If Yes is hosted somewhere, allow the page's address once: add `--allow https://your-yes-site.example` to the command.
 
 Before sending, Yes reads the list the machine holds. If a file with the same name is on it, the dialog says so — _a design named `badge.dst` is already on the machine_ — and the new one goes on under an appended name, `badge_2.dst`, then `badge_3.dst`, and so on, with the dialog reporting the name it used. Nothing on the machine is overwritten.
 

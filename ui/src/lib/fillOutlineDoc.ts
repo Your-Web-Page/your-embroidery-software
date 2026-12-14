@@ -61,9 +61,12 @@ export function withOutlineAdded(d: StitchDocument, ids: string[], stitch?: Stit
       groupNames = { ...groupNames, [g]: nextGroupName({ ...d, groupNames }) };
       objects[i] = { ...objects[i], group: g };
     }
+    // a second outline on an outline is numbered, not "outline outline"
+    const isLine = o.stitch.type === "running" || o.stitch.type === "satin";
+    const nth = objects.filter((x) => x.group === g && (x.stitch.type === "running" || x.stitch.type === "satin")).length;
     const outline: DesignObject = {
       id: uid(),
-      name: `${o.name} outline`,
+      name: isLine ? `${o.name} ${nth + 1}` : `${o.name} outline`,
       thread: o.thread,
       visible: true,
       locked: false,

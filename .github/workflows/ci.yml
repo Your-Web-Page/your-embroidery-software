@@ -7,13 +7,16 @@
 #   android    builds the APK for arm64 phones and signs it   ┘ run at the same time
 #   docker     builds the image and pushes it to ghcr.io
 #   deploy     calls the Dokploy webhook (after docker)
-#   release    creates the GitHub Release and uploads the exe + signed APK
+#   release    creates the GitHub Release and uploads the exe, signed APK and
+#              YesBridge.java (the bridge for a computer that has Java)
 #   publish    after the deploy: the server reads the newest GitHub Release and
 #              stores it, so every device is offered the update on its next start
 #
 # Names: every build has one name, from scripts/release-name.mjs:
 #   Yes-<version>-windows-x64.exe, Yes-<version>-android.apk. It is the same on
-#   the GitHub Release, in the app's download and in the admin panel.
+#   the GitHub Release, in the app's download and in the admin panel. The release
+#   also carries tools/yes-bridge/YesBridge.java, under its own name: Java runs
+#   the file directly, and the class inside it must keep that name.
 #
 # Version rule: scripts/set-version.mjs writes the run's version into the app
 # before it is built, so the build, its file names and its About box agree. The
@@ -486,6 +489,9 @@ jobs:
       GH_REPO: ${{ github.repository }}
       TAG: ${{ needs.changelog.outputs.tag }}
     steps:
+      # the checkout brings the bridge file; every other file comes from a build
+      - uses: actions/checkout@v4
+
       - uses: actions/download-artifact@v4
         with:
           name: release-notes
@@ -501,13 +507,15 @@ jobs:
           name: yes-android
           path: android
 
-      - name: Create the release and upload the exe and APK
+      - name: Create the release and upload the exe, APK and Java bridge
         run: |
           set -euo pipefail
           mkdir -p assets
           # the builds keep the one name they were given when they were built
           cp windows/*.exe assets/
           cp android/*.apk assets/
+          # the bridge keeps its own name: Java runs a file whose name matches its class
+          cp tools/yes-bridge/YesBridge.java assets/
           (cd assets && sha256sum * > SHA256SUMS.txt)
 
           # a full release every time, and the newest one is the one the app reads

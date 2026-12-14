@@ -338,6 +338,42 @@ pub fn offset_closed(pts: &[Point], d: f64) -> Vec<Point> {
     out
 }
 
+/// Offset a closed ring sideways by `d` with every corner's mitre capped at
+/// `limit` times the offset — a sharp corner is cut back towards the vertex
+/// instead of shooting out (one point per input point, so the two sides of an
+/// even band stay paired). Repeats the first point at the end when the input did.
+pub fn offset_closed_capped(pts: &[Point], d: f64, limit: f64) -> Vec<Point> {
+    let mut ring: Vec<Point> = pts.to_vec();
+    let dup = ring.len() > 2 && ring[0].dist(*ring.last().unwrap()) < 1e-9;
+    if dup {
+        ring.pop();
+    }
+    let n = ring.len();
+    if n < 3 {
+        return offset_closed(pts, d);
+    }
+    let cap = d.abs() * limit.max(1.0);
+    let mut out = Vec::with_capacity(n + 1);
+    for i in 0..n {
+        let prev = (ring[i] - ring[(i + n - 1) % n]).unit();
+        let next = (ring[(i + 1) % n] - ring[i]).unit();
+        let (n0, n1) = (prev.perp(), next.perp());
+        let mut m = (n0 + n1).unit();
+        if m.length_sq() < 1e-12 {
+            m = n0;
+        }
+        let cos_half = m.dot(n1).max(1.0 / limit.max(1.0));
+        let reach = d / cos_half;
+        out.push(ring[i] + m * reach.clamp(-cap, cap));
+    }
+    if dup {
+        if let Some(f) = out.first().copied() {
+            out.push(f);
+        }
+    }
+    out
+}
+
 fn offset_polyline_impl(pts: &[Point], d: f64, closed: bool) -> Vec<Point> {
     let n = pts.len();
     if n < 2 {

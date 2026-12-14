@@ -6,7 +6,7 @@ A new design opens that screen first. It starts on the machine you used last, in
 
 ## The machine
 
-Yes starts with one bundled machine: **Jernac**. It has one needle and one round 100 × 100 mm hoop. **Generic (design hoop)** is below it in the list: it has no needle count of its own and checks the design against the hoop you set.
+Yes starts with no machine in the list: every machine is one you add. **Generic (design hoop)** stands in until you add one: it has no needle count of its own and checks the design against the hoop you set.
 
 Add as many machines as you use. Each one keeps:
 
@@ -16,7 +16,9 @@ Add as many machines as you use. Each one keeps:
 
 A machine of your own starts with one round 100 × 100 mm hoop. Add more hoops in the same screen.
 
-To add a machine, choose **Add machine**, give it a name and its needle count, and choose **Add**. It opens on its first hoop. Changing the needles or a thread colour on a listed machine makes your own copy of it, so Jernac itself stays as it comes.
+To add a machine, choose **Add machine**, give it a name and its needle count, and choose **Add**. It opens on its first hoop. Changing the needles or a thread colour on a listed machine makes your own copy of it, so the machine you added stays as it comes.
+
+**Rename** changes the name of one of your own machines: choose it, type the new name and choose **Save**. Two machines cannot share a name.
 
 The facts line under the machine lists its needles, its hoops and its field. **Forget this machine** removes one of your own machines from this device; the designs that used it keep their colours.
 
@@ -71,7 +73,7 @@ Under **Design ▸ Stitch-out**:
 | **Min. stitch**             | Stitches shorter than this are dropped, preventing thread nests and needle breaks                 |
 | **Max. stitch**             | Stitches longer than this are split, preventing snags                                             |
 
-The **Settings preset** row in **Design ▸ Machine** loads the stitch-out values of **Ink/Stitch** or **Jernac**. It does not change the machine or its hoops.
+The **Settings preset** row in **Design ▸ Machine** loads **Ink/Stitch**'s stitch-out values. It does not change the machine or its hoops.
 
 **Time estimates** uses the speed, trim time and colour-change time in its own section. A one-needle machine waits for you to rethread, so its colour-change time is longer.
 

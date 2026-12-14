@@ -2,6 +2,7 @@
 //! browser build; native code adds file dialogs and filesystem access, the
 //! files Yes is opened with, and one window at a time.
 
+use std::io::Read;
 use std::sync::Mutex;
 
 // the APK signing block (its tests run on every platform, its use on Android)
@@ -25,6 +26,27 @@ async fn install_update(app: tauri::AppHandle, url: String) -> Result<String, St
         return Err("An update comes from the app's server over https or from this workshop's network.".into());
     }
     tauri::async_runtime::spawn_blocking(move || updater::install(&url, &app)).await.map_err(|e| format!("the update stopped: {e}"))?
+}
+
+/// Bytes of a font file on the app's server. The build inside the app has only
+/// the small font folders (scripts/strip-fonts.mjs): the Windows and Google
+/// folders are read from the server through this command, so the webview's
+/// cross-origin rules do not apply. Only /fonts/ paths are read.
+#[tauri::command]
+fn get_url(url: String) -> Result<tauri::ipc::Response, String> {
+    if !url.starts_with("https://") && !url.starts_with("http://") {
+        return Err("a font file comes from an http or https address".into());
+    }
+    if !url.contains("/fonts/") {
+        return Err("only a font file is read here".into());
+    }
+    let resp = ureq::get(&url).timeout(std::time::Duration::from_secs(30)).call().map_err(|e| format!("{url}: {e}"))?;
+    if resp.status() != 200 {
+        return Err(format!("{url}: {}", resp.status()));
+    }
+    let mut bytes = Vec::new();
+    resp.into_reader().take(64 * 1024 * 1024).read_to_end(&mut bytes).map_err(|e| format!("{url}: {e}"))?;
+    Ok(tauri::ipc::Response::new(bytes))
 }
 
 /// The file name the update will be saved as, so the editor can say which build.
@@ -131,6 +153,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             startup_files,
             save_file,
+            get_url,
             install_update,
             update_file_name,
             link::machine_scan,

@@ -58,7 +58,7 @@ The optional packs Yes may not redistribute. Each card shows its licence and siz
 - **Fonts**: the embroidery fonts whose licences allow personal use but not redistribution.
 - **Thread charts**: the manufacturer charts that can't be bundled.
 
-Below the packs, **Included with Yes** lists the bundled embroidery fonts, the three outline fonts, the thread charts and the on-device AI tools, each with its licence. **Help ▸ Licences…** shows the same for the app's code.
+Below the packs, **Included with Yes** lists the bundled embroidery fonts, the thread charts and the on-device AI tools, each with its licence. **Help ▸ Licences…** shows the same for the app's code.
 
 ## Files & data
 

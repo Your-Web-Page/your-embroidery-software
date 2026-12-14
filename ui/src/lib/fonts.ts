@@ -4,7 +4,7 @@
 //    (see scripts/bundle-fonts.mjs). Every glyph is pre-digitized (satin
 //    columns with rungs and underlay, running stitch, fills).
 //  • Outline fonts (TTF/OTF): every one comes from the app's own folders,
-//    listed in public/fonts/sets.json (bundled, Windows, custom and Google).
+//    listed in public/fonts/sets.json (Windows, Google and custom).
 //    Nothing is imported, downloaded or read from this computer's installed
 //    fonts. Stitched as fill, satin border or outline.
 
@@ -14,6 +14,8 @@ import { engine } from "../engine/client";
 import { flatten, unionBoxes } from "./geometry";
 import { mapGeometry, markerPaths } from "./textLayout";
 import { fontNameFromFiles, letterOfFile, withDefaultVariant, wrapGlyphLayer } from "./letteringTools";
+import { isTauri } from "./platform";
+import { storedCloudServer } from "./cloudAuth";
 import type { DesignObject, StitchDocument, Vec2 } from "../types";
 
 export type FontKind = "embroidery" | "outline";
@@ -115,26 +117,36 @@ const WINDOWS_FONTS = "/fonts/windows";
 /** The Google fonts saved in the app's folder (scripts/download-google-fonts.mjs). */
 const GOOGLE_FONTS = "/fonts/google";
 
-/** Outline fonts that are always there (the rest of the folder is read from its manifests). */
-export const BUNDLED_OUTLINE: FontEntry[] = [
-  {
-    key: "ttf:/fonts/Nunito-Variable.ttf",
-    name: "Nunito",
-    kind: "outline",
-    source: "bundled",
-    description: "Rounded sans",
-    license: "SIL Open Font License 1.1",
-  },
-  {
-    key: "ttf:/fonts/BebasNeue-Regular.ttf",
-    name: "Bebas Neue",
-    kind: "outline",
-    source: "bundled",
-    description: "Block capitals",
-    license: "SIL Open Font License 1.1",
-  },
-  { key: "ttf:/fonts/Pacifico-Regular.ttf", name: "Pacifico", kind: "outline", source: "bundled", description: "Script", license: "SIL Open Font License 1.1" },
-];
+/**
+ * A font file or a folder's index.json from the app's server, read by the shell
+ * (src-tauri get_url) so the webview's cross-origin rules do not apply.
+ */
+async function serverFont(path: string): Promise<Response | null> {
+  if (!isTauri) return null;
+  try {
+    const { invoke } = await import("@tauri-apps/api/core");
+    const bytes = await invoke<ArrayBuffer>("get_url", { url: `${storedCloudServer()}${path}` });
+    return new Response(bytes);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * A font file or a folder's index.json. A browser reads it from this page's own
+ * address. The desktop and phone builds carry only the small font folders
+ * inside the app (scripts/strip-fonts.mjs), so the Windows and Google folders
+ * come from the app's server instead.
+ */
+export async function fetchFont(path: string): Promise<Response> {
+  const local = await fetch(path).catch(() => null);
+  // a missing file can come back as the editor's page instead of a 404
+  const page = (r: Response | null) => !!r && (r.headers.get("content-type") ?? "").includes("text/html");
+  if (local?.ok && !page(local)) return local;
+  const remote = await serverFont(path);
+  if (remote?.ok) return remote;
+  return local ?? fetch(path);
+}
 
 /** A row of a set's index.json, e.g. public/fonts/windows/index.json. */
 export interface BundledFontRow {
@@ -174,13 +186,11 @@ export async function setOutlineFonts(set: FontSet): Promise<FontEntry[]> {
     const key = `ttf:${set.base}/${row.file}`;
     if (seen.has(key)) continue;
     seen.add(key);
-    const known = BUNDLED_OUTLINE.find((f) => f.key === key);
     out.push({
       key,
       name: row.name,
       kind: "outline",
       source: "bundled",
-      ...(known ? { description: known.description, license: known.license, url: known.url } : {}),
       ...(row.description ? { description: row.description } : {}),
       ...(row.license ? { license: row.license } : {}),
     });
@@ -194,7 +204,7 @@ const manifestP = new Map<string, Promise<BundledFontRow[]>>();
 function setManifest(base: string): Promise<BundledFontRow[]> {
   let p = manifestP.get(base);
   if (!p) {
-    p = fetch(`${base}/index.json`)
+    p = fetchFont(`${base}/index.json`)
       .then((r) => (r.ok ? (r.json() as Promise<{ fonts?: BundledFontRow[] }>) : { fonts: [] }))
       .then((j) => j.fonts ?? [])
       .catch(() => []);
@@ -206,7 +216,7 @@ function setManifest(base: string): Promise<BundledFontRow[]> {
 export const DEFAULT_FONT = "emb:amitaclo";
 
 /** Display names of known fonts (filled in as the index and fonts load). */
-const fontNames = new Map<string, string>(BUNDLED_OUTLINE.map((f) => [f.key, f.name]));
+const fontNames = new Map<string, string>();
 /** Give a font key its display name (for fonts loaded from the app's folder). */
 export function registerFontName(key: string, name: string) {
   fontNames.set(key, name);
@@ -573,7 +583,7 @@ async function fontFileInFolders(name: string): Promise<string | null> {
     const hit = (await setManifest(set.base)).find((f) => (f.file.split("/").pop() ?? f.file) === name);
     if (hit) return `${set.base}/${hit.file}`;
   }
-  googleFilesP ??= fetch(`${GOOGLE_FONTS}/files.json`)
+  googleFilesP ??= fetchFont(`${GOOGLE_FONTS}/files.json`)
     .then((r) => (r.ok ? (r.json() as Promise<{ fonts?: { id: string; file: string }[] }>) : { fonts: [] }))
     .then((j) => j.fonts ?? [])
     .catch(() => []);
@@ -597,7 +607,7 @@ async function loadOutline(key: string): Promise<OutlineFont> {
   else if (key.startsWith("local:")) throw new Error(`Font ${key.slice(6)} is not in the app's fonts folder — pick another font`);
   else throw new Error(`Unknown font ${key}`);
   if (!url) throw new Error(`Font ${key.slice(key.indexOf(":") + 1)} is not in the app's fonts folder`);
-  const r = await fetch(url);
+  const r = await fetchFont(url);
   if (!r.ok) throw new Error(`Font ${url.split("/").pop()} is not in the app's fonts folder`);
   return { kind: "outline", key, font: opentype.parse(await r.arrayBuffer()) };
 }

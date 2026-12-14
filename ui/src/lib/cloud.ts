@@ -5,10 +5,10 @@
 // request.
 
 import { accountsFromHealth } from "./accountGate";
-import { CLOUD_AUTH_KEY, CLOUD_SERVER_KEY } from "./cloudAuth";
+import { CLOUD_AUTH_KEY, CLOUD_SERVER_KEY, DEFAULT_SERVER } from "./cloudAuth";
 import { isTauri } from "./platform";
 
-export const DEFAULT_CLOUD_SERVER = "https://embroidery.yourwebpage.ca";
+export const DEFAULT_CLOUD_SERVER = DEFAULT_SERVER;
 
 /** A 401 means the saved token is no longer valid (or was revoked); the app returns to the sign-in gate. */
 export class CloudAuthError extends Error {

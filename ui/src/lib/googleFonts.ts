@@ -7,7 +7,7 @@
 // allows the browser to read it — and stores it like an imported TTF, so it is
 // in Outline fonts from then on and is kept on this device.
 
-import { registerFontName } from "./fonts";
+import { fetchFont, registerFontName } from "./fonts";
 import type { FontEntry } from "./fonts";
 
 /** Row of public/fonts/google/index.json. */
@@ -34,7 +34,7 @@ const BASE = "/fonts/google";
 let indexP: Promise<GoogleFontIndex> | null = null;
 export function googleFontIndex(): Promise<GoogleFontIndex> {
   if (!indexP) {
-    indexP = fetch(`${BASE}/index.json`)
+    indexP = fetchFont(`${BASE}/index.json`)
       .then((r) => {
         if (!r.ok) throw new Error(`The Google Fonts catalogue is missing (${r.status})`);
         return r.json() as Promise<GoogleFontIndex>;
@@ -50,7 +50,7 @@ export function googleFontIndex(): Promise<GoogleFontIndex> {
 /** The families saved in the app's folder, by id (public/fonts/google/files.json). */
 let savedP: Promise<Map<string, string>> | null = null;
 function savedFiles(): Promise<Map<string, string>> {
-  savedP ??= fetch(`${BASE}/files.json`)
+  savedP ??= fetchFont(`${BASE}/files.json`)
     .then((r) => (r.ok ? (r.json() as Promise<{ fonts?: { id: string; file: string }[] }>) : { fonts: [] }))
     .then((j) => new Map((j.fonts ?? []).map((f) => [f.id, f.file])))
     .catch(() => new Map<string, string>());
@@ -82,5 +82,3 @@ export async function googleFontList(): Promise<FontEntry[]> {
   }
   return out;
 }
-
-

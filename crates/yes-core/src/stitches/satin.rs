@@ -10,7 +10,9 @@
 //! Extension over Ink/Stitch: a single open sub-path is treated as a satin
 //! *centre line* of `width`, so the "satin column" draw tool needs only one stroke.
 
-use crate::geom::{cumulative_lengths, offset_closed, offset_polyline, point_at, polyline_length, project, segment_intersection, stretch, substring, Point};
+use crate::geom::{
+    cumulative_lengths, offset_closed_capped, offset_polyline, point_at, polyline_length, project, segment_intersection, stretch, substring, Point,
+};
 use crate::model::{SatinMethod, SatinParams, SubPath};
 use crate::plan::flags;
 
@@ -18,6 +20,11 @@ use super::running::running_stitch;
 use super::{push, sew_along, Run};
 
 const FLATTEN_TOL: f64 = 0.05;
+
+/// How far a closed centre-line satin's rail may reach out at a corner, as a
+/// share of its offset: past this the corner is chamfered instead of mitred,
+/// so the band keeps its width and no long stitch runs along the corner.
+const BEVEL_LIMIT: f64 = 1.3;
 
 pub struct SatinGeometry {
     /// Corresponding sections (rail0 part, rail1 part).
@@ -97,7 +104,14 @@ pub fn satin_geometry(paths: &[SubPath], p: &SatinParams) -> Option<SatinGeometr
             c.reverse();
         }
         let w = p.width.max(0.1) * 0.5;
-        let (mut r0, mut r1) = if usable[0].closed { (offset_closed(&c, -w), offset_closed(&c, w)) } else { (offset_polyline(&c, -w), offset_polyline(&c, w)) };
+        let closed = usable[0].closed;
+        // a closed outline is chamfered at sharp corners: a mitre would reach out
+        // by up to four half-widths and give long stitches slanting off the band
+        let (mut r0, mut r1) = if closed {
+            (offset_closed_capped(&c, -w, BEVEL_LIMIT), offset_closed_capped(&c, w, BEVEL_LIMIT))
+        } else {
+            (offset_polyline(&c, -w), offset_polyline(&c, w))
+        };
         if p.swap_rails {
             std::mem::swap(&mut r0, &mut r1);
         }
@@ -108,6 +122,9 @@ pub fn satin_geometry(paths: &[SubPath], p: &SatinParams) -> Option<SatinGeometr
             if !cuts.is_empty() {
                 return Some(SatinGeometry { sections: sections_from_cuts(&r0, &c0, &r1, &c1, cuts, false) });
             }
+        }
+        if closed {
+            return Some(SatinGeometry { sections: closed_band_runs(&c, &r0, &r1, p.width.max(0.1)) });
         }
         // every vertex pair is a natural rung
         let sections = (1..c.len()).map(|i| (vec![r0[i - 1], r0[i]], vec![r1[i - 1], r1[i]])).collect();
@@ -238,6 +255,114 @@ fn guide_cuts(guides: &[[[f64; 2]; 2]], r0: &[Point], c0: &[f64], r1: &[Point], 
         }
     }
     cuts
+}
+
+/// The runs of a closed centre-line satin where its band is whole, as rail
+/// slices (one rail point after the other, the two rails paired point by point
+/// as the offsets keep them). A point counts only where the two rails stay on
+/// their own sides of the line and about `width` apart: where they cross — a
+/// counter narrower than the band, a fold at a hairpin — nothing is sewn, as the
+/// stitches there would run straight across the opening instead of the band.
+fn closed_band_runs(c: &[Point], r0: &[Point], r1: &[Point], width: f64) -> Vec<(Vec<Point>, Vec<Point>)> {
+    let n = c.len().min(r0.len()).min(r1.len());
+    if n < 3 {
+        return Vec::new();
+    }
+    let cc = cumulative_lengths(c);
+    let total = *cc.last().unwrap_or(&0.0);
+    if total < 1e-9 {
+        return Vec::new();
+    }
+    let mut ok = vec![false; n];
+    for (i, good) in ok.iter_mut().enumerate() {
+        let pair = r1[i] - r0[i];
+        let len = pair.length();
+        // a pair far off the band's width is a fold: the rails have crossed
+        if len < width * 0.45 || len > width * 1.4 {
+            continue;
+        }
+        let s = cc[i];
+        let behind = point_at(c, &cc, (s - 0.05).max(0.0));
+        let ahead = point_at(c, &cc, (s + 0.05).min(total));
+        let t = (ahead - behind).unit();
+        if pair.unit().dot(t.perp()) <= 0.2 {
+            continue;
+        }
+        // a hairpin: the line turns back on itself within a millimetre, as it does
+        // at the end of a letter's stroke. The band cannot follow it there — the
+        // rails would pivot around the tip and pack a dense knot of stitches — so
+        // the band ends on each side and the fill covers the tip
+        let before = point_at(c, &cc, (s - 0.5).max(0.0));
+        let after = point_at(c, &cc, (s + 0.5).min(total));
+        let (into, out) = (c[i] - before, after - c[i]);
+        *good = into.unit().dot(out.unit()) > -0.85;
+    }
+    // a rung (two points per rail) wherever both ends of the segment are whole,
+    // as an open centre line has them: the two rails are paired point by point
+    // there, so the stitches cross the band squarely
+    let mut sections: Vec<(Vec<Point>, Vec<Point>)> = Vec::new();
+    for i in 1..n {
+        if ok[i] && ok[i - 1] {
+            sections.push((vec![r0[i - 1], r0[i]], vec![r1[i - 1], r1[i]]));
+        }
+    }
+    sections
+}
+
+#[cfg(test)]
+mod closed_band_tests {
+    use super::*;
+    use crate::geom::pt;
+
+    fn ring(pts: &[(f64, f64)]) -> SubPath {
+        SubPath::polyline(&pts.iter().map(|&(x, y)| pt(x, y)).collect::<Vec<_>>(), true)
+    }
+
+    fn sections(sp: &SubPath, width: f64) -> Vec<(Vec<Point>, Vec<Point>)> {
+        let p = SatinParams { width, ..Default::default() };
+        satin_geometry(std::slice::from_ref(sp), &p).map(|g| g.sections).unwrap_or_default()
+    }
+
+    /// Every stitch of a closed outline's band crosses the band: none runs out
+    /// along a corner or across the shape, as a mitred corner's did.
+    #[test]
+    fn closed_band_crosses_the_band_squarely() {
+        let square = ring(&[(0.0, 0.0), (20.0, 0.0), (20.0, 20.0), (0.0, 20.0)]);
+        let s = sections(&square, 2.0);
+        assert!(!s.is_empty(), "a 20 mm square has room for a 2 mm band all round");
+        for (a, b) in &s {
+            assert_eq!(a.len(), b.len());
+            for (p, q) in a.iter().zip(b.iter()) {
+                let d = p.dist(*q);
+                assert!((0.5..=1.45 * 2.0).contains(&d), "a {d:.2} mm stitch in a 2 mm band");
+            }
+        }
+    }
+
+    /// A counter narrower than the band has no room for it: nothing is sewn
+    /// there, rather than a burst of stitches across the opening.
+    #[test]
+    fn closed_band_skips_a_counter_narrower_than_it() {
+        let sliver = ring(&[(0.0, 0.0), (1.0, 0.0), (0.0, 1.0)]);
+        assert!(sections(&sliver, 2.0).is_empty());
+    }
+
+    /// Three closed outlines are three bands, whatever the flags say: a column
+    /// has two rails, so an outline object a file marks as one column would
+    /// otherwise sew two letters together with stitches across them.
+    #[test]
+    fn closed_outlines_are_one_band_each() {
+        let square = |x: f64| ring(&[(x, 0.0), (x + 10.0, 0.0), (x + 10.0, 10.0), (x, 10.0)]);
+        let paths = [square(0.0), square(20.0), square(40.0)];
+        let p = SatinParams { width: 1.5, center_walk: false, ..Default::default() };
+        let runs = satin(&paths, &p, 0.0, 1.0);
+        assert_eq!(runs.len(), 3);
+        for (run, x) in runs.iter().zip([0.0, 20.0, 40.0]) {
+            for (q, _) in run {
+                assert!(q.x > x - 1.0 && q.x < x + 11.0, "a stitch at {} is not on the outline at {x}", q.x);
+            }
+        }
+    }
 }
 
 fn stitch_distance(p0: Point, p1: Point, prev0: Point, prev1: Point) -> f64 {
@@ -670,22 +795,60 @@ pub fn satin(paths: &[SubPath], p: &SatinParams, extra_pull: f64, density: f64) 
 
 /// A satin column on a fabric (its compensation, density and auto underlay rules).
 pub fn satin_on(paths: &[SubPath], p: &SatinParams, fabric: &crate::model::FabricProfile) -> Vec<Run> {
-    let (extra_pull, density) = (fabric.pull_comp, fabric.density_scale);
-    if p.multi && paths.len() > 1 {
+    // one column per outline: asked for (`multi`), or forced by the paths — a
+    // column has two rails, so three or more closed outlines cannot be one and
+    // sewing two of them together would run stitches across the letters
+    let usable: Vec<&SubPath> = paths.iter().filter(|s| s.nodes.len() >= 2).collect();
+    let one_each = usable.len() > 2 && usable.iter().all(|s| s.closed);
+    if (p.multi || one_each) && paths.len() > 1 {
         let single = SatinParams { multi: false, ..p.clone() };
         return paths.iter().flat_map(|sp| satin_on(std::slice::from_ref(sp), &single, fabric)).collect();
     }
     let Some(geo) = satin_geometry(paths, p) else { return vec![] };
+    // a closed outline's band is broken where its rails cross: every whole
+    // stretch becomes its own column, so the frame jumps over the gap instead
+    // of sewing a straight stitch across the letter (single-column satins are
+    // one group, sewn as before)
+    let groups = section_groups(&geo);
+    if groups.len() > 1 {
+        return groups.iter().map(|g| one_column(g, p, fabric)).collect();
+    }
+    vec![one_column(&geo, p, fabric)]
+}
+
+/// The sections of a satin as columns: sections that meet at their ends stay in
+/// one column, a gap between them starts another.
+fn section_groups(geo: &SatinGeometry) -> Vec<SatinGeometry> {
+    let mut out: Vec<SatinGeometry> = Vec::new();
+    for (s0, s1) in &geo.sections {
+        let joins = out.last().and_then(|g| g.sections.last()).is_some_and(|(p0, p1): &(Vec<Point>, Vec<Point>)| {
+            match (p0.last(), p1.last(), s0.first(), s1.first()) {
+                (Some(a0), Some(a1), Some(b0), Some(b1)) => a0.dist(*b0) < 0.5 && a1.dist(*b1) < 0.5,
+                _ => false,
+            }
+        });
+        if joins {
+            out.last_mut().unwrap().sections.push((s0.clone(), s1.clone()));
+        } else {
+            out.push(SatinGeometry { sections: vec![(s0.clone(), s1.clone())] });
+        }
+    }
+    out
+}
+
+/// One column: its underlay, then its cover.
+fn one_column(geo: &SatinGeometry, p: &SatinParams, fabric: &crate::model::FabricProfile) -> Run {
+    let (extra_pull, density) = (fabric.pull_comp, fabric.density_scale);
     let mut run: Run = Vec::new();
-    let back = column_underlay(&geo, p, fabric, &mut run);
+    let back = column_underlay(geo, p, fabric, &mut run);
     let covers = if p.bisatin {
         // two columns half as wide: the first to the far end, the second back
-        let (a, b) = halves(&geo);
+        let (a, b) = halves(geo);
         let (mut ta, mut tb) = (top_layer(&a, p, extra_pull, density), top_layer(&b, p, extra_pull, density));
         if back { &mut ta } else { &mut tb }.reverse();
         vec![ta, tb]
     } else {
-        let mut top = top_layer(&geo, p, extra_pull, density);
+        let mut top = top_layer(geo, p, extra_pull, density);
         // Ink/Stitch plots the cover from the start and sews it backwards
         if back {
             top.reverse();
@@ -695,7 +858,7 @@ pub fn satin_on(paths: &[SubPath], p: &SatinParams, fabric: &crate::model::Fabri
     for q in covers.into_iter().flatten() {
         push(&mut run, q, 0);
     }
-    vec![run]
+    run
 }
 
 /// The column's underlay (auto: by its mean width); true when it ends at the

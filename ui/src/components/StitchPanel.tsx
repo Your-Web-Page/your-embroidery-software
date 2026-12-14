@@ -460,6 +460,10 @@ export function StylePicker({ o }: { o: DesignObject }) {
   const sib = siblingOf(doc, o);
   // the outline of this shape, when it has a fill and an outline: shown, hidden or removed here
   const outlineObj = sib ? (o.stitch.type === "fill" ? sib : isLine ? o : undefined) : undefined;
+  // how many outlines this shape already has (a shape can carry several)
+  const outlines = o.group
+    ? doc.objects.filter((x) => x.id !== o.id && x.group === o.group && (x.stitch.type === "running" || x.stitch.type === "satin")).length
+    : 0;
   /** Does this card style the other half of the pair (an outline on a fill, or a fill on an outline)? */
   const otherHalf = (s: Style) => (LINE_STYLES.includes(s) && o.stitch.type === "fill") || (FILL_STYLES.includes(s) && isLine);
   /** Add the other half with this style, or restyle it when it is already there. */
@@ -600,15 +604,14 @@ export function StylePicker({ o }: { o: DesignObject }) {
       {!closed && <div className="style-group-label">Line</div>}
       <div className="style-grid">{LINE_STYLES.map(card)}</div>
       <div className="style-extra">
-        {!outlineObj && (
-          <button
-            className="link"
-            title="Keep this stitch and add an outline on the same shape — the fill and the outline are grouped, so one click picks both"
-            onClick={() => addOutline()}
-          >
-            + Add an outline
-          </button>
-        )}
+        {/* a shape can have several outlines: a running run to steady it, then a satin edge on top */}
+        <button
+          className="link"
+          title="Add an outline on the same paths and keep the stitch this part has — the parts are grouped, so one click picks them all. Add a running outline first to steady the shape, then a satin edge on top"
+          onClick={() => addOutline()}
+        >
+          {outlines ? "+ Add another outline" : "+ Add an outline"}
+        </button>
         {closed && o.stitch.type !== "fill" && o.stitch.type !== "applique" && (
           <button
             className="link"

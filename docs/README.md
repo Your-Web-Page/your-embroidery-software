@@ -33,7 +33,7 @@ Yes's documentation is a single set of Markdown pages in [`wiki/`](wiki/). They 
 | [Production tools](wiki/Production-Tools.md)                       | Fabric presets, appliqué, knockdown, basting, hidden stitching, optimising, test swatches   |
 | [Export and print](wiki/Export-and-Print.md)                       | Machine-format export, the pre-flight check, job sheets and videos                          |
 | [DST workshop](wiki/DST-Workshop.md)                               | Record-level edits, needles, QC, comparison and writing a repaired DST                      |
-| [Machine and hoop reference](wiki/Reference-Machines-and-Hoops.md) | The Jernac starter, adding machines and hoops, needles, stitch-out settings and hoop shapes |
+| [Machine and hoop reference](wiki/Reference-Machines-and-Hoops.md) | Adding machines and hoops, needles, stitch-out settings and hoop shapes |
 
 ## Reference
 

@@ -15,7 +15,7 @@ import { ConvertMenuButton } from "./ConvertTools";
 import { Circle, CircleCheck, Import, Layers3, Plus } from "lucide-react";
 import { fitHoopToDesign, importFile, newDocument } from "../lib/actions";
 import { OptimizeButton } from "./OptimizeMenu";
-import { normAngle } from "../lib/geometry";
+import { normAngle, satinBandsPerOutline } from "../lib/geometry";
 import { FABRICS } from "../lib/materials";
 import { hoopCopy, sameHoop, setupOfDesign, useMachineSetups } from "../lib/needleSetup";
 import { useStore } from "../store";
@@ -480,11 +480,11 @@ function StitchOptionsPopover({ o, label, anchor, onClose }: { o: DesignObject; 
       )}
       {st.type === "satin" && (
         <>
-          {(o.paths.length === 1 || st.multi) && (
+          {satinBandsPerOutline(o) && (
             <Row
-              label={st.multi ? "Thickness" : "Column width"}
+              label={st.multi || o.paths.length > 1 ? "Thickness" : "Column width"}
               title={
-                st.multi
+                st.multi || o.paths.length > 1
                   ? "Thickness of this satin border — the width of the column. Keep under ~8 mm so stitches don't snag. Press [ or ] to nudge it"
                   : "Satin column width — keep under ~8 mm so stitches don't snag. Press [ or ] to nudge the width"
               }

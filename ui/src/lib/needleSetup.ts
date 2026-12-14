@@ -89,10 +89,9 @@ const LAST_HOOP_KEY = "yes.hoop.last";
 
 const clamp = (n: number) => Math.max(1, Math.min(MAX_NEEDLES, Math.round(n)));
 
-/** One of the bundled machines, as a setup you can thread. */
+/** A machine profile, as a setup you can thread (only the generic one is bundled). */
 function fromProfile(m: MachineProfile): MachineSetup {
-  // Jernac starts in its round 10 × 10 cm hoop; the other profiles use their frames
-  const hoops = m.id === "jernac" ? [hoopCopy(STARTER_HOOP)] : m.frames.map((f) => hoopOfFrame(m, f));
+  const hoops = m.frames.map((f) => hoopOfFrame(m, f));
   return { id: m.id, name: m.name, base: m.id, needles: clamp(m.needles ?? 1), threads: [], hoops };
 }
 

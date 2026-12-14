@@ -22,7 +22,7 @@ Pick the **thread** weight too (No. 75 down to No. 12). Yes then recommends a **
 
 ## Machine and stitch-out
 
-The **Design** tab's _Machine_ section shows the machine, its needles and its hoops, with a button to **Machine, hoop & needles**. Its **Settings preset** loads the stitch values of Ink/Stitch or Jernac. **Stitch-out** sets:
+The **Design** tab's _Machine_ section shows the machine, its needles and its hoops, with a button to **Machine, hoop & needles**. Its **Settings preset** loads Ink/Stitch's stitch values. **Stitch-out** sets:
 
 - tie-in / tie-off and the start and end locks
 - _Trim jumps over_ (the length at which jumps are trimmed, see [Where it trims](#where-it-trims))
@@ -158,8 +158,6 @@ To sew several copies of a patch or badge at once, select the whole design and c
 ## Bigger than the frame
 
 **Object ▸ Scale to fit hoop** shrinks it in proportion until it fits the frame and centres it; it never makes a design bigger, and locked or hidden objects stay where they are.
-
-To sew a design that is too big for one hooping, group its objects into the parts you will sew one at a time (**Object ▸ Group**), then **File ▸ Export each group as ZIP…** writes one DST per group for the machine (one group is enough; loose objects go in an `Ungrouped` file).
 
 ## Cutwork
 

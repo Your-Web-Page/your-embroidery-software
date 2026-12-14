@@ -59,7 +59,6 @@ const files = src("src/lib/exportFiles.ts");
 check(files.includes("engine.exportStitch(doc, format, opts)"), "the export helpers pass the format to the engine");
 check(files.includes("format: string = DEFAULT_EXPORT_FORMAT"), "an unnamed export stays DST");
 check(files.includes("stitchFileName(name, format)"), "the saved file name follows the format");
-check(files.includes("stitchFileBytes(sectionDoc(s.doc, sections[i]), opts)") && files.includes("dstFileName(bases[i])"), "group export stays DST");
 check(!files.includes("threadlist") && !files.includes("targetBytes"), "the export helpers only write design files");
 check(!files.includes("engine.exportDst("), "the whole-design export no longer hard-codes DST");
 
@@ -72,11 +71,6 @@ const worker = src("src/engine/worker.ts");
 check(worker.includes("e.export(s(a, 0), s(a, 1), opt(a, 2))"), "the worker passes the format to wasm export");
 check(worker.includes("e.machineColors(s(a, 0), s(a, 1), opt(a, 2))"), "the worker passes the format to machine colours");
 check(!worker.includes("EXPORT_FORMAT"), "the worker has no hard-coded DST");
-
-const group = src("src/components/GroupExportDialog.tsx");
-check(!group.includes("EXPORT_FORMATS") && !group.includes("SelectBox"), "group export keeps its single shop format");
-check(group.includes("EXPORT_FORMAT_LABEL") && group.includes("exportSections"), "group export writes DST");
-check(!group.includes("thread colours"), "group export does not claim DST keeps thread colours");
 
 const lettering = src("src/components/LetteringTools.tsx");
 check(!lettering.includes("EXPORT_FORMATS") && !lettering.includes("state.formats"), "batch lettering stays DST");

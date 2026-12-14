@@ -66,7 +66,10 @@ export function cutterFor(m: MachineProfile): Cutter {
   return { kind: "trims", over: DEFAULT_CUT_OVER };
 }
 
-/** The starter machine: one needle, with one round 10 × 10 cm hoop set up for it. */
+/**
+ * No machine is bundled: every machine is one you add on this device. The
+ * generic profile is what a design with no machine is checked against.
+ */
 export const MACHINES: MachineProfile[] = [
   {
     id: "doc",
@@ -76,17 +79,6 @@ export const MACHINES: MachineProfile[] = [
     formats: ["pes", "dst", "jef", "exp", "vp3", "xxx"],
     field: { width: 0, height: 0 },
     frames: [],
-  },
-  {
-    id: "jernac",
-    name: "Jernac",
-    brand: "",
-    models: "One needle and a round 100 × 100 mm hoop. Add more hoops or another machine as you need them.",
-    formats: ["pes", "dst", "jef", "exp", "vp3", "xxx"],
-    field: { width: 0, height: 0 },
-    frames: [],
-    needles: 1,
-    speed: { spm: 800, source: "Typical single-needle machine; change it in Design ▸ Machine" },
   },
 ];
 // ---- settings presets -----------------------------------------------------

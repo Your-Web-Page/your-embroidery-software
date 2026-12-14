@@ -9,7 +9,7 @@ import { fabricInfo } from "../lib/materials";
 import { Presets, StitchDefaults, StitchPreview, StylePicker } from "./StitchPanel";
 import { MeanderPicker } from "./MeanderPicker";
 import { GradientSection } from "./GradientPanel";
-import { defaultGuide, normAngle, objectBounds } from "../lib/geometry";
+import { defaultGuide, normAngle, objectBounds, satinBandsPerOutline } from "../lib/geometry";
 import { useStore, type StitchPatch } from "../store";
 import type { DesignObject, StitchParams } from "../types";
 import { Num, PatternInput, Row, Section, Seg, Slider, Toggle, Btn, SelectBox, TextInput } from "./ui";
@@ -639,11 +639,11 @@ function SatinOptions({ e, st }: { e: Edit; st: Extract<StitchParams, { type: "s
           />
         </Row>
       )}
-      {(o.paths.length === 1 || st.multi) && (
+      {satinBandsPerOutline(o) && (
         <Row
-          label={st.multi ? "Thickness" : "Width"}
+          label={st.multi || o.paths.length > 1 ? "Thickness" : "Width"}
           title={
-            st.multi
+            st.multi || o.paths.length > 1
               ? "Thickness of this satin border — the width of the column. Wider covers more fabric."
               : "Width of the satin column — wider than about 7 mm, use Split longer so long stitches don't snag"
           }

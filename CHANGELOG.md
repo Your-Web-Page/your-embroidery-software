@@ -10,12 +10,17 @@ move the entries under it.
 
 ### Added
 
+- A shape can carry several outlines. **+ Add an outline** stays in the stitch panel after the first one, as **+ Add another outline**, so a shape can have a running outline to steady it and a satin edge on top.
 - **Thickness** adds a thick satin border to a shape. Select a shape and click **Thickness** in the bar above the canvas, or choose **Create ▸ Thickness (satin border)…**. The Outlines & offsets dialog opens with a satin border on the shape's edge, and **Thickness** sets the width. After **Create**, the border is selected; change **Thickness** in its stitch options to make it thicker or thinner.
 - A new shape is selected and the Select tool is active when you finish drawing it, so its stitch type and **Thickness** are ready in the bar above the canvas.
 - A satin border with several paths now shows a **Thickness** slider. Before, only a single-path satin could change its width.
 
 ### Fixed
 
+- A satin that sews one band per outline shows its **Thickness** again. Before, the row appeared only when the object had one path or carried the "one column per outline" flag, so an outline object saved without that flag had no width control at all.
+- A satin's **Thickness** and **Spacing** sliders no longer cover the number field beside them. The row now uses the full panel width, so the slider and the typed value both work.
+- A satin band around a closed outline (letter **Fill + edge**, or a satin outline on a shape) now crosses the band squarely. Sharp corners are cut back instead of shooting out, and a place too narrow for the band is left out instead of a burst of stitches.
+- A satin with three or more closed outlines now sews one band on each outline, even when the file does not mark it as one column per outline. Before, it sewed two letters together with stitches up to 40 mm long.
 - The Windows and Android builds work again. The Tauri app puts every file of `ui/dist` inside the executable, and `ui/dist` had grown to 2 GB of font libraries, so the compiler ran out of memory (`memory allocation of 8973620827 bytes failed`). The desktop and Android builds now leave `fonts/windows` (about 665 MB) and `fonts/google` (about 1.4 GB) out of the app (see [Building from source](docs/wiki/Building-from-Source.md)). The browser build and `npm run dev` keep every font. Most Windows fonts may not be shipped to other people, so they stay out of a release.
 - The server now puts the newest official GitHub Release in the update feed itself. The publish job no longer needs the server's API key, so a key mismatch cannot leave every device without an update. The server downloads the file, which also avoids Cloudflare refusing the 155 MB Windows build and the 603 MB Android APK with HTTP 413. The job waits for the import and checks the public feed before it reports success.
 - The release workflow now uses the server address and key the repository already has: `SERVER_URL` and `API_KEY`, or `YES_SERVER_URL` and `YES_API_KEY`. If they are missing, the publish step fails instead of reporting a release that no device is offered, and the upload step now receives the server address.

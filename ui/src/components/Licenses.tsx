@@ -22,13 +22,12 @@ interface ThirdParty {
   /** licence text id (see texts) */
   app: { license: string; text: string };
   ported: Item[];
-  fonts: Item[];
   npm: Item[];
   cargo: Item[];
   texts: Record<string, string>;
 }
 
-type Tab = "app" | "embroidery" | "fonts" | "ported" | "npm" | "cargo";
+type Tab = "app" | "embroidery" | "ported" | "npm" | "cargo";
 
 let dataP: Promise<ThirdParty> | null = null;
 const thirdParty = () => {
@@ -115,7 +114,6 @@ export function LicensesDialog({ onClose }: { onClose: () => void }) {
   const embroidery = useMemo(() => (fonts ? fontItems(fonts) : []), [fonts]);
   const lists: Record<Exclude<Tab, "app">, Item[]> = {
     embroidery,
-    fonts: data?.fonts ?? [],
     ported: data?.ported ?? [],
     npm: data?.npm ?? [],
     cargo: data?.cargo ?? [],
@@ -123,7 +121,6 @@ export function LicensesDialog({ onClose }: { onClose: () => void }) {
   const tabs: [Tab, string][] = [
     ["app", "Your Embroidery Software"],
     ["embroidery", `Embroidery fonts (${embroidery.length})`],
-    ["fonts", `Fonts (${lists.fonts.length})`],
     ["ported", "Ported code"],
     ["npm", `JavaScript (${lists.npm.length})`],
     ["cargo", `Rust (${lists.cargo.length})`],
@@ -191,7 +188,6 @@ export function LicensesDialog({ onClose }: { onClose: () => void }) {
           <p className="hint" style={{ padding: "6px 2px" }}>
             {tab === "embroidery" &&
               "Every Ink/Stitch embroidery font with the licence file shipped by its author. Fonts marked optional download aren't included with Your Embroidery Software; you can download them in Edit ▸ Preferences ▸ Downloads. "}
-            {tab === "fonts" && "Outline fonts bundled for lettering. "}
             {tab === "ported" && "Projects whose code or data Your Embroidery Software's engine is derived from. "}
             {tab === "npm" && "JavaScript packages in the app's user interface. "}
             {tab === "cargo" && "Rust crates compiled into the stitch engine and the desktop app (all platforms). "}
@@ -203,9 +199,7 @@ export function LicensesDialog({ onClose }: { onClose: () => void }) {
                 key={`${i.name}@${i.version}`}
                 item={i}
                 texts={data?.texts ?? {}}
-                loadText={
-                  "fontId" in i ? () => embroideryLicense((i as { fontId: string }).fontId).then((t) => t || "") : undefined
-                }
+                loadText={"fontId" in i ? () => embroideryLicense((i as { fontId: string }).fontId).then((t) => t || "") : undefined}
               />
             ))}
             {!items.length && (

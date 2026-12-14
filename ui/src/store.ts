@@ -74,7 +74,6 @@ export type DialogName =
   | "docs"
   | "updates"
   | "cloud"
-  | "groupexport"
   | "rename"
   | "appliquecut"
   | "specialty"

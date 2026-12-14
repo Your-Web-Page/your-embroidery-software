@@ -78,7 +78,16 @@ export async function createTextAt(p: Vec2, content = "Text", patch: Partial<Tex
     borderThread: thread,
     ...patch,
   };
-  let objs = await generateText(await withPalette(spec));
+  let objs: DesignObject[];
+  try {
+    objs = await generateText(await withPalette(spec));
+  } catch (err) {
+    // the remembered font is not in the app's folders any more (a set removed, or a
+    // font folder that is not in this build): start with the default font
+    if (spec.font === DEFAULT_FONT) throw err;
+    useStore.getState().toast(`${fontLabel(spec.font)} is not in the app's font folders — using ${fontLabel(DEFAULT_FONT)}`);
+    objs = await generateText(await withPalette({ ...spec, font: DEFAULT_FONT, palette: undefined }));
+  }
   if (!objs.length && spec.font !== DEFAULT_FONT) {
     // the remembered font has no glyphs for this text (e.g. a Hebrew-only font)
     useStore.getState().toast(`${fontLabel(spec.font)} doesn't have characters for “${content}” — using ${fontLabel(DEFAULT_FONT)}`);

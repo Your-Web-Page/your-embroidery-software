@@ -29,7 +29,6 @@ import { HistoryDialog } from "./HistoryDialog";
 import { DstWorkshopDialog } from "./DstWorkshopDialog";
 import { DocsDialog } from "./DocsDialog";
 import { UpdatesDialog } from "./UpdatesDialog";
-import { GroupExportDialog } from "./GroupExportDialog";
 import { RenameDialog } from "./RenameDialog";
 import { AppliqueCutDialog } from "./AppliqueCutDialog";
 import { SpecialtyDialog } from "./SpecialtyDialog";
@@ -247,7 +246,7 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
       </p>
       <p className="hint">
         GPL-3.0-or-later. Ink/Stitch © its authors (GPL-3.0). Machine file encoders adapted from Ink/Stitch's pystitch (MIT). Includes the Ink/Stitch
-        embroidery-font collection and the Nunito, Bebas Neue and Pacifico fonts (each under its own licence, mostly SIL OFL 1.1).
+        embroidery-font collection (each font under its own licence).
       </p>
       <Btn
         size="small"
@@ -314,8 +313,6 @@ export function Dialogs() {
       return <DocsDialog onClose={close} />;
     case "updates":
       return <UpdatesDialog onClose={close} />;
-    case "groupexport":
-      return <GroupExportDialog onClose={close} />;
     case "rename":
       return <RenameDialog onClose={close} />;
     case "shortcuts":

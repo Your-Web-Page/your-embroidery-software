@@ -5,6 +5,19 @@
 export const CLOUD_AUTH_KEY = "yes.cloud.auth";
 export const CLOUD_SERVER_KEY = "yes.cloud.server";
 
+/** The app's own server, unless the user signed in to another one. */
+export const DEFAULT_SERVER = "https://embroidery.yourwebpage.ca";
+
+/**
+ * The server this device uses (the one it signed in to, else the default).
+ * The desktop and phone builds read the Windows and Google font folders from
+ * it: the UI inside the app carries only the small folders.
+ */
+export function storedCloudServer(): string {
+  const saved = typeof localStorage === "undefined" ? "" : (localStorage.getItem(CLOUD_SERVER_KEY) || "").trim();
+  return (saved || DEFAULT_SERVER).replace(/\/+$/, "");
+}
+
 export function storedCloudToken(): string | null {
   if (typeof localStorage === "undefined") return null;
   try {

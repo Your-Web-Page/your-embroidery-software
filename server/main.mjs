@@ -494,7 +494,10 @@ async function api(req, res, url) {
 function send(res, file, rel) {
   // the build's hashed files never change under the same name
   const cache = rel.startsWith("/assets/") ? "public, max-age=31536000, immutable" : "no-cache";
-  res.writeHead(200, headers({ "Content-Type": MIME[extname(file).toLowerCase()] || "application/octet-stream", "Cache-Control": cache }));
+  // the desktop and phone apps read the font folders from here: their own
+  // address is the app, not this server, so the browser needs this header
+  const cors = rel.startsWith("/fonts/") ? { "Access-Control-Allow-Origin": "*" } : {};
+  res.writeHead(200, headers({ ...cors, "Content-Type": MIME[extname(file).toLowerCase()] || "application/octet-stream", "Cache-Control": cache }));
   createReadStream(file)
     .on("error", () => res.destroy())
     .pipe(res);

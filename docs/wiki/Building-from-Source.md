@@ -33,7 +33,7 @@ npm run desktop:build                    # release build and installers
 - the app itself, `yes`
 - the installers, under `bundle/`. On Linux these are `deb/`, `rpm/` and `appimage/`. To build the AppImage, Tauri downloads `linuxdeploy` the first time.
 
-A desktop or Android build leaves the two big font libraries out of the app: `ui/public/fonts/windows` (about 665 MB) and `ui/public/fonts/google` (about 1.4 GB). the build command in `src-tauri/tauri.conf.json` removes both folders from `ui/dist` after the editor is built (`scripts/strip-fonts.mjs`), because the Tauri app puts every file of `ui/dist` inside the executable, and 2 GB of fonts stops the compiler with `memory allocation of 8973620827 bytes failed`. Most Windows fonts may not be shipped to other people, so they stay out of a release. The browser build (`npm run build:web`) and `npm run dev` keep every font. To build for this PC only, keep them: `YES_BUNDLE_FONTS=1 npm run desktop:build`.
+A desktop or Android build leaves the two big font libraries out of the app: `ui/public/fonts/windows` (about 665 MB) and `ui/public/fonts/google` (about 1.4 GB). The build command in `src-tauri/tauri.conf.json` removes both folders from `ui/dist` after the editor is built (`scripts/strip-fonts.mjs`), because the Tauri app puts every file of `ui/dist` inside the executable, and 2 GB of fonts stops the compiler with `memory allocation of 8973620827 bytes failed`. `sets.json` still names both folders: the app loads them from its server (the one it signs in to, `https://embroidery.yourwebpage.ca` by default), so the Fonts dialog shows Windows and Google. The shell's `get_url` command (`src-tauri/src/lib.rs`) fetches those files, so the webview's cross-origin rules do not apply; the server also sends `Access-Control-Allow-Origin: *` for `/fonts/`, for a page that reads them from another address. The browser build (`npm run build:web`) and `npm run dev` keep every font in the folder. To build for this PC only, keep them: `YES_BUNDLE_FONTS=1 npm run desktop:build`.
 
 `npm run build:web` builds the browser version into `ui/dist`, ready to serve through the Yes server (`server/main.mjs`), which also provides the accounts and saved designs under `/payload`. A plain static host has no sign-in server and cannot open the editor.
 
@@ -126,11 +126,9 @@ The Windows job in the **CI** workflow builds the portable app and uploads it:
 
 The publish job publishes the same portable `.exe` to the app's own update feed after a versioned release, and the Android APK beside it.
 
-The app's icons are made from `ui/public/icon.svg`. After changing the E mark, regenerate every platform's set:
+The app's icons come from `src-tauri/icons/icon.png`, the desktop mark. `npx tauri icon` keeps the source's tile in the Android foreground layer, so the launcher drew a white ring around it. The Android set in `src-tauri/icons/android` is drawn from `icon.png` instead: the white E alone, on a transparent canvas at 60% size, for `ic_launcher_foreground.png`; `icon.png` itself for `ic_launcher.png`; and the E on a teal disc for `ic_launcher_round.png`. The adaptive background in `values/ic_launcher_background.xml` is `#0F766E`.
 
-```bash
-npx --prefix ui tauri icon ui/public/icon.svg --output src-tauri/icons
-```
+`npx tauri android init` writes the Tauri template's own launcher icon (a cyan and yellow mark) into `src-tauri/gen/android/app/src/main/res`, and it does not read `src-tauri/icons/android`. That folder is generated on every CI run, so the APK showed the template mark in the phone's installer sheet and on the home screen. `scripts/sync-android-icons.mjs` copies the repository's set over the generated one; the build runs it through `beforeBuildCommand` in `src-tauri/tauri.conf.json`, right after `tauri android init` and before Gradle packs the resources. For a hand-made Android build, run `npx tauri android init`, then `node scripts/sync-android-icons.mjs`, then `npx tauri android build`.
 
 ## Tests
 
@@ -198,11 +196,11 @@ The logo is an "E" on a deep-teal tile (`#0f766e`, the app's `APP_COLOR` in `ui/
 blender --background --python assets/logo/yes_logo.py
 cp assets/logo/yes-icon.svg assets/icon.svg
 cp assets/logo/yes-icon.svg ui/public/icon.svg
-cp assets/logo/yes-icon-32.svg ui/public/favicon.svg
+cp assets/logo/yes-icon.svg ui/public/favicon.svg
 npx tauri icon assets/logo/yes-icon-1024.png -o src-tauri/icons
 ```
 
-`ui/public/icon.svg` is the in-app mark (menu bar, sign-in screen). `ui/public/favicon.svg`, which `ui/index.html` loads as the browser tab's icon, is the same mark drawn larger on the tile so it still reads at 16 px.
+`ui/public/icon.svg` is the in-app mark (menu bar, sign-in screen). `ui/public/favicon.svg`, which `ui/index.html` loads as the browser tab's icon, is the same file: the browser tab, the app window, the Android launcher and the desktop all show the same E on the teal tile.
 
 ## The screenshots
 
