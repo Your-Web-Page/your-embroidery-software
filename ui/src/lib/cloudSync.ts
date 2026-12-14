@@ -60,9 +60,10 @@ export const cloudAutosaveMine = (): boolean => !!record && record.owner === clo
 // Starting a launch: another device's design
 
 /**
- * The account's designs are showing (the recovery copy, or the sample): open
- * the one Yes Cloud marks as auto-saved when it is newer than what this device
- * showed. `localEditedAt` is when this device last changed what it restored.
+ * The account's designs are showing (the recovery copy, or the blank start):
+ * open the one Yes Cloud marks as auto-saved when it is newer than what this
+ * device showed. `localEditedAt` is when this device last changed what it
+ * restored.
  */
 export function cloudAutosaveStart(localEditedAt: number): void {
   void (async () => {

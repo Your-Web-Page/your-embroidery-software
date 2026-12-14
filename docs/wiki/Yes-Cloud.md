@@ -17,7 +17,7 @@ The server reads `AUTH_KEY` from its environment or the root `.env`. Type it on 
 AUTH_KEY=replace-with-a-long-random-key
 ```
 
-Use one long random value, for example `openssl rand -base64 36`. Change it and restart the server to lock every device out at the next request. There is no account to create, and no password to reset. The key stays on the server; the editor page does not carry it.
+Use one long random value, for example `openssl rand -base64 36`. Change it and restart the server to lock every device out: the server clears every session when it starts with a new key. A device that is offline or still open is refused at its next request; an editor left open goes to the unlock screen when its window comes back to the front or is reloaded. There is no account to create, and no password to reset. The key stays on the server; the editor page does not carry it.
 
 ## What runs where
 
@@ -67,7 +67,7 @@ Dokploy runs the same image and ends HTTPS for it, so no separate reverse proxy 
 
 A design with reference pictures can be large. The image already accepts 256 MB per upload, and the request is streamed to the media folder, so there is no proxy body-size setting to raise in Dokploy.
 
-`SESSION_SECRET` signs the admin panel's cookie. Changing it only locks the panel: a device's own session is a row in the database, ended when it logs out or the server's data is cleared.
+`SESSION_SECRET` signs the admin panel's cookie. Changing it only locks the panel: a device's own session is a row in the database, ended when it logs out, when `AUTH_KEY` changes, or when the server's data is cleared.
 
 ### First launch
 

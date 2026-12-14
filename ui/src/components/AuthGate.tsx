@@ -80,7 +80,7 @@ function restoreAccount(account: CloudUser): void {
   }
   // Once the editor shows these designs: the server's copy is used when it was
   // saved after this device's last change (lib/cloudSync). Deferred, so the
-  // editor is mounted when a newer one replaces the sample.
+  // editor is mounted when a newer one replaces what it restored.
   const editedAt = restored ? autosaveEditedAt() : 0;
   setTimeout(() => cloudAutosaveAfterSignIn(editedAt), 0);
 }
@@ -158,6 +158,28 @@ export function AuthGate() {
     window.addEventListener("yes-cloud-signed-out", signedOut);
     return () => window.removeEventListener("yes-cloud-signed-out", signedOut);
   }, []);
+
+  // A session the server ended (its auth key changed, or the device signed out
+  // elsewhere) is noticed when this window comes back to the front, when the
+  // network returns, and once a minute while it stays open. A server that does
+  // not answer (offline) keeps the editor open, as at launch.
+  useEffect(() => {
+    if (!user) return;
+    const check = () => {
+      if (document.visibilityState === "hidden") return;
+      void cloudMe().catch(() => undefined);
+    };
+    const timer = setInterval(check, 60_000);
+    window.addEventListener("focus", check);
+    window.addEventListener("online", check);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("focus", check);
+      window.removeEventListener("online", check);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, [user]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();

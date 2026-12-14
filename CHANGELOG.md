@@ -10,6 +10,7 @@ move the entries under it.
 
 ### Added
 
+- **Options gallery:** a picture guide in **Help ▸ Docs** shows every menu, dialog, Preferences tab and phone screen, with what each one controls and a link to its full reference.
 - **The machine you sew on follows you.** A machine, its needle board and its hoops now save to Yes Cloud for the server, so the phone and the computer show the same machines. The first device to unlock puts its machines there; after that the copy saved last wins. The shared settings file in the server's folder no longer carries them.
 - **Export for a large design**: a design bigger than the hoop is cut into rows and columns of pieces, one machine file each. Open it from **Export ▸ Larger than the hoop** or **File ▸ Export for a large design…**. Choose the rows, the columns and the overlap (1 mm by default: the doubled stitches of each shared seam). Every piece sews its part of the design, then the entry marks, then **the frame line last** — one running stitch around the piece that you line the laser on, along X and Y, for the next hoop. A square with a cross marks the entry point of a piece, and each piece also sews the mark of the piece to its right and of the piece below it, so the next hoop already carries the target of its start point. The file starts at that mark, so you hoop the fabric with the needle on it. The pieces and a sheet with the sew order go into one ZIP.
 - A shape can carry several outlines. **+ Add an outline** stays in the stitch panel after the first one, as **+ Add another outline**, so a shape can have a running outline to steady it and a satin edge on top.
@@ -34,8 +35,8 @@ move the entries under it.
 
 ### Fixed
 
+- **An open editor signs out when the auth key changes.** A window or app left open checks its session when it comes back to the front, when the network returns, and once a minute. Before, only a reload or the next launch noticed. The server clears every session when it starts with a new `AUTH_KEY`.
 - The phone's **Colour** button opens **Thread colours**. Before, it opened the machine and needles dialog.
-- **Open the sample design** opens the sample even when one of your own designs is also called “Mountain badge”. The sample now carries its own mark, and the start screen finds it by that mark instead of by its name.
 - When the server folder answers with a page instead of its file list, the save dialog says that the folder did not send its file list and to save on this computer. Before, it showed a raw parse error.
 - **Export for a large design** shows the design itself in colour in its preview, with the piece squares over it — the bright square is the piece you picked. Before, the preview was a thin grey line drawing of the stitches, so the design was hard to see. A picture made without WebGL (the mockup, the print sheet and this preview) now has no fabric behind the stitches and fits its box exactly, so it matches the design on the canvas.
 - The menus list every tool once: **Shape builder** and **Stitch direction** are in **Tools** only. The cross-stitch grid spacing line is a note now — before, it was a command that did nothing — and a phone shows it too.

@@ -60,9 +60,9 @@ This guide is built into the app: **Help ▸ Docs** opens it with a search box t
 
 ## 3. Start your own design
 
-Choose **File ▸ New design** (<kbd>Ctrl</kbd>+<kbd>N</kbd>). The **Machine settings** screen comes first: set the machine, its hoop and the colour in each needle, then choose **Start designing**. It opens on the machine and hoop of your last new design, so the next one starts where the last one did. The empty hoop offers four ways to begin:
+Choose **File ▸ New design** (<kbd>Ctrl</kbd>+<kbd>N</kbd>). The **Machine settings** screen comes first: set the machine, its hoop and the colour in each needle, then choose **Start designing**. It opens on the machine and hoop of your last new design, so the next one starts where the last one did. The empty hoop offers three ways to begin:
 
-![Start a design](images/start.webp)
+![Start a design](images/start.jpg)
 
 - **Auto-digitize**: turn a logo or picture into stitches. See [Auto-digitize](Auto-Digitize.md).
 - **Import**: open an Ink/Stitch SVG, or an embroidery file such as PES, DST, JEF or EXP.

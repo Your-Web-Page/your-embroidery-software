@@ -24,9 +24,9 @@ setFabricDefaults(() => {
 });
 
 // Restore the last session (when autosave is on), every design in its own
-// tab, or open the sample design on first launch. A restored design with
-// changes not in a file stays unsaved. Either way the start screen is first;
-// its table shows these designs and can open them again.
+// tab, or start on a blank hoop. A restored design with changes not in a file
+// stays unsaved. Either way the start screen is first; its table shows these
+// designs and can open them again.
 const restored = useStore.getState().prefs.autosave ? loadAutosave() : null;
 if (restored) useStore.getState().restoreTabs(restored.tabs, restored.active);
 // nothing to restore: the editor opens on a blank hoop, with no design of its own
