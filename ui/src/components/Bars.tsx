@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Button as FluentButton } from "@fluentui/react-components";
 import { ChevronDown, House, Route, SlidersHorizontal, X } from "lucide-react";
 import { Digitize, Fabric as FabricIcon, Hoop, PatchBorder, Spool, StitchFill, StitchRunning, StitchSatin } from "../icons/stitch";
 import { TOOL_ICONS } from "../icons/toolIcons";
@@ -12,7 +11,7 @@ import { ArrangeButtons, openOutline, THICKNESS_PRESET } from "./ArrangeTools";
 import { BuilderToolBar, GuidesToolBar, NodeToolBar, ToolOptionsBar } from "./ToolOptions";
 import { TextBar, useSelectedTextGroup } from "./Lettering";
 import { ConvertMenuButton } from "./ConvertTools";
-import { Circle, CircleCheck, Import, Layers3, Plus } from "lucide-react";
+import { Circle, CircleCheck, FileDown, FilePlus, Import, Layers3 } from "lucide-react";
 import { fitHoopToDesign, importFile, newDocument } from "../lib/actions";
 import { OptimizeButton } from "./OptimizeMenu";
 import { normAngle, satinBandsPerOutline } from "../lib/geometry";
@@ -86,7 +85,7 @@ export function TitleBar() {
       />
       {tabCount < 2 && (
         <button className="icon-btn" title="New design (Ctrl+T)" aria-label="New design" onClick={() => newDocument()}>
-          <Plus size={14} />
+          <FilePlus size={14} />
         </button>
       )}
       <span className={`saved ${saved ? "" : "dirty"}`} title={saved ? "All changes saved" : "Unsaved changes — press Ctrl+S / ⌘S to save"}>
@@ -151,14 +150,15 @@ export function TitleBar() {
       <MachineChip />
       <div className="spacer" />
       <OptimizeButton />
-      <FluentButton
-        appearance="primary"
+      <Btn
+        variant="primary"
         size="small"
+        icon={<FileDown size={14} />}
         onClick={() => setDialog("export")}
         title="Run pre-flight checks and export a stitch file for your embroidery machine"
       >
         Export
-      </FluentButton>
+      </Btn>
     </div>
   );
 }

@@ -253,6 +253,8 @@ export interface State {
   renameTab: (id: string, name: string, oldName?: string) => void;
   /** Reopen the designs an earlier session had (the autosave), in fresh tabs. */
   restoreTabs: (docs: TabSave[], active: string | null) => void;
+  /** A save finished for a tab: its file path, its start-screen row, and no changes left to save. */
+  markTabSaved: (id: string, doc: StitchDocument, filePath: string, recentId: string | null) => void;
   checkpoint: () => void;
   /** A drag that changed nothing: take back its checkpoint (the redo steps and saved state come back). */
   dropCheckpoint: () => void;
@@ -359,6 +361,11 @@ const recentKey = () => `${RECENT_KEY}${autosaveOwner}`;
 // when this device last wrote the recovery copy: an older copy in Yes Cloud must not replace it
 const EDITED_KEY = "yes.autosave.edited.";
 const editedKey = () => `${EDITED_KEY}${autosaveOwner}`;
+/** When this device last wrote the signed-in account's recovery copy (0: never). */
+export function autosaveEditedAt(): number {
+  const at = Number(localStorage.getItem(editedKey()));
+  return Number.isFinite(at) && at > 0 ? at : 0;
+}
 /** The stitch-out player's speed and follow setting, remembered between sessions. */
 const PLAYER_KEY = "yes.player";
 function playerPrefs(): { speed: number; follow: boolean } {
@@ -698,6 +705,19 @@ export const useStore = create<State>((set, get) => ({
     if (!m) return;
     pendingCheckpoint = null;
     set({ tabs, activeTab: tabs[at], ...shownTab(m, get().anim) });
+  },
+  markTabSaved: (id, doc, filePath, recentId) => {
+    const s = get();
+    if (id === s.activeTab) {
+      // a design edited while the file was written keeps its changes unsaved
+      set({ saved: s.doc === doc, filePath, ...(recentId ? { recentId } : {}) });
+      return;
+    }
+    const m = tabMemory.get(id);
+    if (!m) return;
+    tabMemory.set(id, { ...m, saved: m.doc === doc, filePath, recentId: recentId ?? m.recentId });
+    // the recovery copy follows; the design on screen does not change
+    flushAutosave();
   },
   checkpoint: () => {
     const s = get();

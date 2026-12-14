@@ -366,8 +366,7 @@
   .tm-head {
     gap: var(--sp-0-5);
   }
-  /* Fluent's Input sets its own 24 px height, and the wrapper carries the
-     field's class rather than .input */
+  /* the filter fields stay tall enough for a finger on a phone */
   .tm-hex,
   .tm-brand,
   .tm-code,
@@ -426,8 +425,8 @@
     flex-wrap: wrap;
     gap: var(--sp-1-5);
   }
-  .tm-foot .fui-Button,
-  .tm-foot .fui-Input,
+  .tm-foot .btn,
+  .tm-foot .input,
   .tm-foot > .tm-tidy {
     min-height: 40px;
   }

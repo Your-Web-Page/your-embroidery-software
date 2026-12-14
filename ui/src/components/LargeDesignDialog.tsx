@@ -21,6 +21,7 @@ import {
   type SplitOptions,
 } from "../lib/largeDesign";
 import { cleanFileName, dstWriteOptions } from "../lib/machines";
+import { fieldRadius, hoopDistance } from "../lib/materials";
 import { profileOfSetup, setupOfDesign } from "../lib/needleSetup";
 import { saveFile } from "../lib/platform";
 import { renderPicture } from "../lib/planImage";
@@ -48,6 +49,8 @@ interface Picture {
 export function LargeDesignDialog({ onClose }: { onClose: () => void }) {
   const doc = useStore((s) => s.doc);
   const plan = useStore((s) => s.plan);
+  const planning = useStore((s) => s.planning);
+  const planError = useStore((s) => s.planError);
   const toast = useStore((s) => s.toast);
   const hoop = useMemo(designHoop, [doc.hoop]);
   // a custom hoop may be larger than the machine reaches: pieces are split to the smaller area
@@ -63,10 +66,34 @@ export function LargeDesignDialog({ onClose }: { onClose: () => void }) {
   // the piece list shrinks when a row or a column goes: one chosen index serves the card and the preview
   const chosen = boxes.length ? Math.min(sel, boxes.length - 1) : -1;
   const selected = boxes[chosen];
-  const tooBig = (b: SplitBox) => boxWidth(b) > area.width + 0.01 || boxHeight(b) > area.height + 0.01;
+  // A piece's file is larger than its box: it also sews the entry mark of the
+  // piece to its right and the one below, which reach past the frame line. A
+  // file whose stitches leave the sewing area is one the machine refuses.
+  const lastRow = boxes.length ? Math.max(...boxes.map((b) => b.row)) : 0;
+  const lastCol = boxes.length ? Math.max(...boxes.map((b) => b.col)) : 0;
+  // The next piece starts half the overlap before the seam, so its mark lies
+  // (inset + size - overlap) past this piece's edge, not past the seam.
+  const markReach = opts.marks ? Math.max(0, opts.markInset + opts.markSize - opts.overlap) : 0;
+  const fileW = (b: SplitBox) => boxWidth(b) + (b.col < lastCol ? markReach : 0);
+  const fileH = (b: SplitBox) => boxHeight(b) + (b.row < lastRow ? markReach : 0);
+  // A round or oval field holds the piece only if its four corners are inside:
+  // the file is placed in the middle of the frame for that check. A machine
+  // field smaller than the hoop is its own rectangle, so the hoop's shape does
+  // not limit it.
+  const shaped = fieldRadius(hoop) > 0.01 && area.width >= hoop.width - 0.01 && area.height >= hoop.height - 0.01;
+  const inField = (w: number, h: number) => {
+    if (w > area.width + 0.01 || h > area.height + 0.01) return false;
+    if (!shaped) return true;
+    const x0 = (hoop.width - w) / 2;
+    const y0 = (hoop.height - h) / 2;
+    return (
+      hoopDistance(hoop, x0, y0) <= 0 && hoopDistance(hoop, x0 + w, y0) <= 0 && hoopDistance(hoop, x0 + w, y0 + h) <= 0 && hoopDistance(hoop, x0, y0 + h) <= 0
+    );
+  };
+  const tooBig = (b: SplitBox) => !inField(fileW(b), fileH(b));
   const big = boxes.filter(tooBig).length;
   // with no stitches there are no pieces: the dialog says so rather than showing an empty size
-  const largest = boxes.length ? { w: Math.max(...boxes.map(boxWidth)), h: Math.max(...boxes.map(boxHeight)) } : null;
+  const largest = boxes.length ? { w: Math.max(...boxes.map(fileW)), h: Math.max(...boxes.map(fileH)) } : null;
 
   /** The design's stitches as one path, thinned: the preview only needs its shape. */
   const cloud = useMemo(() => {
@@ -161,8 +188,10 @@ export function LargeDesignDialog({ onClose }: { onClose: () => void }) {
     }
   };
 
-  // a piece bigger than the hoop cannot be sewn in it
-  const canExport = !!plan && boxes.length > 0 && big === 0 && !busy;
+  // a piece bigger than the hoop cannot be sewn in it, and a plan still being
+  // worked out (or one that failed) would write the pieces of the design
+  // before this one
+  const canExport = !!plan && boxes.length > 0 && big === 0 && !busy && !planning && !planError;
 
   return (
     <Dialog
@@ -172,12 +201,16 @@ export function LargeDesignDialog({ onClose }: { onClose: () => void }) {
       onClose={onClose}
       footer={
         <>
-          <span className={`xp-verdict ${boxes.length && !big ? "ok" : "warn"}`}>
-            {big
-              ? `${big} piece${big === 1 ? "" : "s"} bigger than the sewing area`
-              : boxes.length
-                ? `${boxes.length} pieces — every piece fits ${area.width} × ${area.height} mm`
-                : "No stitches to split"}
+          <span className={`xp-verdict ${boxes.length && !big && !planning ? "ok" : "warn"}`}>
+            {planning
+              ? "Planning stitches…"
+              : planError
+                ? "The stitches could not be planned"
+                : big
+                  ? `${big} piece${big === 1 ? "" : "s"} bigger than the sewing area`
+                  : boxes.length
+                    ? `${boxes.length} piece${boxes.length === 1 ? "" : "s"} — every piece fits ${area.width} × ${area.height} mm`
+                    : "No stitches to split"}
           </span>
           <div className="spacer" />
           <Btn onClick={onClose}>Cancel</Btn>
@@ -186,14 +219,18 @@ export function LargeDesignDialog({ onClose }: { onClose: () => void }) {
             disabled={!canExport}
             onClick={doExport}
             title={
-              big
-                ? "Some pieces are bigger than the sewing area — add a row or a column"
-                : boxes.length
-                  ? "Write one machine file for each piece, in a ZIP"
-                  : "There are no stitches to split"
+              planning
+                ? "The stitches are being worked out — the pieces follow"
+                : planError
+                  ? "The stitch preview failed — undo the last edit or check Issues"
+                  : big
+                    ? "Some pieces are bigger than the sewing area — add a row or a column"
+                    : boxes.length
+                      ? "Write one machine file for each piece, in a ZIP"
+                      : "There are no stitches to split"
             }
           >
-            {busy || `Export ${boxes.length || ""} pieces`}
+            {busy || (planning ? "Waiting for the stitches…" : `Export ${boxes.length} piece${boxes.length === 1 ? "" : "s"}`)}
           </Btn>
         </>
       }
@@ -257,7 +294,7 @@ export function LargeDesignDialog({ onClose }: { onClose: () => void }) {
                   variant={i === chosen ? "primary" : undefined}
                   className={tooBig(b) ? "danger" : ""}
                   onClick={() => setSel(i)}
-                  title={`Row ${b.row + 1}, column ${b.col + 1} — ${mm(boxWidth(b))} × ${mm(boxHeight(b))} mm`}
+                  title={`Row ${b.row + 1}, column ${b.col + 1} — ${mm(boxWidth(b))} × ${mm(boxHeight(b))} mm${opts.marks ? `, ${mm(fileW(b))} × ${mm(fileH(b))} mm with its marks` : ""}`}
                 >
                   {i + 1} · {mm(boxWidth(b))}×{mm(boxHeight(b))}
                 </Btn>
@@ -266,6 +303,7 @@ export function LargeDesignDialog({ onClose }: { onClose: () => void }) {
             <p className="hint">
               {counts.length ? `${counts.reduce((a, b) => a + b, 0).toLocaleString()} stitches sewn in ${boxes.length} pieces. ` : ""}
               Each piece sews the design, then the marks, then the frame line last.
+              {opts.marks ? " A piece's file is larger than its box: it also carries the next pieces' entry marks." : ""}
             </p>
           </section>
         </div>
@@ -320,9 +358,9 @@ export function LargeDesignDialog({ onClose }: { onClose: () => void }) {
                 <b>{big ? "Pieces bigger than the sewing area" : boxes.length ? "Every piece fits the sewing area" : "No stitches to split yet"}</b>
                 <span>
                   {big
-                    ? `Add a row or a column until each piece is inside ${area.width} × ${area.height} mm.`
+                    ? `Add a row or a column until every piece is inside ${area.width} × ${area.height} mm. A piece's file is larger than its box when it carries the next marks.`
                     : largest
-                      ? `Largest piece: ${mm(largest.w)} × ${mm(largest.h)} mm.`
+                      ? `Largest piece with its marks: ${mm(largest.w)} × ${mm(largest.h)} mm.`
                       : "Draw or open a design first — the split needs stitches to cut."}
                 </span>
               </div>
@@ -342,6 +380,7 @@ export function LargeDesignDialog({ onClose }: { onClose: () => void }) {
                   <b>Piece {chosen + 1}</b>
                   <span>
                     {mm(boxWidth(selected))} × {mm(boxHeight(selected))} mm, {counts[chosen]?.toLocaleString() ?? 0} stitches
+                    {opts.marks ? ` (${mm(fileW(selected))} × ${mm(fileH(selected))} mm with its marks)` : ""}
                     {opts.marks ? `, entry mark at ${mm(entryPoint(selected, opts)[0] - selected.x0)} mm from the left` : ""}
                     {opts.frame ? ", frame line last" : ""}.
                   </span>

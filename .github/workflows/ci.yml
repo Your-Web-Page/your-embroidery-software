@@ -596,37 +596,44 @@ jobs:
           set -euo pipefail
           server=$(node -e 'console.log(process.env.YES_SERVER_URL.replace(/\/+$/, "").replace(/\/payload$/, ""))')
           version=${TAG#v}
-          job=""
           already=0
-          for attempt in $(seq 1 12); do
-            code=$(curl -sS --max-time 30 -o answer.json -w '%{http_code}' -X POST "$server/payload/releases/sync" \
-              -H 'Accept: application/json' || true)
-            case "$code" in
-              200)
-                state=$(node -e 'const a = JSON.parse(require("fs").readFileSync("answer.json", "utf8")); process.stdout.write(a.done && a.ok ? "ready" : "waiting")' 2>/dev/null || echo waiting)
-                if [ "$state" = ready ]; then
-                  echo "The feed already has this release: $(cat answer.json)"
-                  already=1
-                  break
-                fi
-                ;;
-              202)
-                job=$(node -e 'process.stdout.write(String(JSON.parse(require("fs").readFileSync("answer.json", "utf8")).job || ""))' 2>/dev/null || true)
-                if [ -n "$job" ]; then
-                  echo "The server is fetching the release (job $job)."
-                  break
-                fi
-                ;;
-              404) echo "Waiting for the server's sync endpoint (attempt $attempt/12)…" ;;
-              *) echo "  sync answered $code: $(head -c 300 answer.json 2>/dev/null || true); retrying in 10 s" ;;
-            esac
-            sleep 10
-          done
-          if [ -z "$job" ] && [ "$already" != 1 ]; then
-            echo "::error::The server did not accept the sync. The release is on GitHub; run the publish job again when the deployment has finished."
-            exit 1
-          fi
-          if [ -n "$job" ]; then
+          synced=0
+          # The deploy replaces the server process, and a sync job lives in that
+          # process's memory: a status poll can then answer 404. Asking for the
+          # sync again is safe (it answers ready when the version is stored, and
+          # a running newer sync is joined), so retry instead of failing a good
+          # release.
+          for round in $(seq 1 4); do
+            job=""
+            for attempt in $(seq 1 12); do
+              code=$(curl -sS --max-time 30 -o answer.json -w '%{http_code}' -X POST "$server/payload/releases/sync" \
+                -H 'Accept: application/json' || true)
+              case "$code" in
+                200)
+                  state=$(node -e 'const a = JSON.parse(require("fs").readFileSync("answer.json", "utf8")); process.stdout.write(a.done && a.ok ? "ready" : "waiting")' 2>/dev/null || echo waiting)
+                  if [ "$state" = ready ]; then
+                    echo "The feed already has this release: $(cat answer.json)"
+                    already=1
+                    break
+                  fi
+                  ;;
+                202)
+                  job=$(node -e 'process.stdout.write(String(JSON.parse(require("fs").readFileSync("answer.json", "utf8")).job || ""))' 2>/dev/null || true)
+                  if [ -n "$job" ]; then
+                    echo "The server is fetching the release (job $job)."
+                    break
+                  fi
+                  ;;
+                404) echo "Waiting for the server's sync endpoint (attempt $attempt/12)…" ;;
+                *) echo "  sync answered $code: $(head -c 300 answer.json 2>/dev/null || true); retrying in 10 s" ;;
+              esac
+              sleep 10
+            done
+            if [ "$already" = 1 ]; then break; fi
+            if [ -z "$job" ]; then
+              echo "::error::The server did not accept the sync. The release is on GitHub; run the publish job again when the deployment has finished."
+              exit 1
+            fi
             synced=0
             for poll in $(seq 1 120); do
               code=$(curl -sS --max-time 30 -o answer.json -w '%{http_code}' "$server/payload/releases/sync/$job" \
@@ -645,17 +652,24 @@ jobs:
                   fi
                   ;;
                 404)
-                  echo "::error::The server lost the sync (it may have restarted). Run the publish job again."
-                  exit 1
+                  echo "The server restarted while it was fetching the release; asking for the sync again (round $round/4)…"
+                  job=""
+                  break
                   ;;
                 *) echo "  sync still running (HTTP $code); waiting" ;;
               esac
               sleep 5
             done
-            if [ "$synced" != 1 ]; then
+            if [ "$synced" = 1 ]; then break; fi
+            if [ -n "$job" ]; then
               echo "::error::The server did not store the release within 10 minutes. The release is on GitHub; run the publish job again."
               exit 1
             fi
+            sleep 10
+          done
+          if [ "$already" != 1 ] && [ "$synced" != 1 ]; then
+            echo "::error::The server lost the sync on every try. The release is on GitHub; run the publish job again when the deployment has finished."
+            exit 1
           fi
           # The app reads this public feed, so it is the proof that devices
           # will be offered the release, not the sync's own answer.

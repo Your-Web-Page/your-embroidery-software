@@ -1,11 +1,11 @@
 // The start screen: what opens first, like a word processor's start screen.
-// A design can be started, opened from a file or picked from the recent table;
+// A design can be started, opened from a file or picked from the recent list;
 // the designs open in tabs are listed too, so the screen is also the way back
 // to one of them. Recents are snapshots on this device (store.ts), one list per
 // account, so a closed design is still here after a relaunch.
 
 import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, FilePlus2, FolderOpen, ImagePlus, Mountain, Moon, Settings2, Sun, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, FilePlus, FolderOpen, Import, Mountain, Moon, Settings2, Sun, Trash2 } from "lucide-react";
 import { importFile, newDocument, openDocument } from "../lib/actions";
 import { objectBounds, unionBoxes } from "../lib/geometry";
 import { fabricInfo } from "../lib/materials";
@@ -15,6 +15,7 @@ import { loadSample } from "../sample";
 import { dropPlaceholderTab, forgetRecent, openDesigns, useStore, type OpenDesign } from "../store";
 import type { StitchDocument } from "../types";
 import { useWindowTitle, WindowControls } from "./WindowControls";
+import { BrandMark } from "./BrandMark";
 
 interface Row {
   key: string;
@@ -27,6 +28,7 @@ interface Row {
   recentId: string | null;
   box: ReturnType<typeof unionBoxes>;
   colours: string[];
+  fabric: string;
 }
 
 /** Open tabs first (in tab order), then the recents that aren't open. */
@@ -56,6 +58,7 @@ function buildRows(recent: RecentDesign[], open: OpenDesign[]): Row[] {
       recentId: match?.id ?? null,
       box: unionBoxes(tab.doc.objects.map(objectBounds)),
       colours: tab.doc.threads.map((t) => t.color),
+      fabric: fabricInfo(tab.doc.fabric).label,
     });
   }
   for (const entry of recent) {
@@ -71,6 +74,7 @@ function buildRows(recent: RecentDesign[], open: OpenDesign[]): Row[] {
       recentId: entry.id,
       box: unionBoxes(entry.doc.objects.map(objectBounds)),
       colours: entry.doc.threads.map((t) => t.color),
+      fabric: fabricInfo(entry.doc.fabric).label,
     });
   }
   return rows;
@@ -147,12 +151,12 @@ export function StartScreen() {
   return (
     <div className="start-screen">
       <header className={`start-top ${isTauri ? "titlebar" : ""}`} data-tauri-drag-region>
-        <img className="start-mark" src="/icon.svg" alt="" draggable={false} data-tauri-drag-region />
+        <BrandMark className="start-mark" />
         <span className="start-brand" data-tauri-drag-region>
-          Your Embroidery Software
+          Yes
         </span>
         <span className="start-crumb" data-tauri-drag-region>
-          Start
+          Embroidery studio
         </span>
         <span className="start-top-drag" data-tauri-drag-region />
         {canReturn && (
@@ -172,47 +176,49 @@ export function StartScreen() {
           title={theme === "dark" ? "Light theme" : "Dark theme"}
           onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
         >
-          {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
+          {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
         </button>
         <button className="icon-btn" aria-label="Settings" title="Settings" onClick={() => useStore.getState().openSettings()}>
-          <Settings2 size={15} />
+          <Settings2 size={16} />
         </button>
         <WindowControls />
       </header>
 
       <main className="start-main">
-        <section className="start-left" aria-labelledby="start-title">
-          <p className="start-eyebrow">Start</p>
+        <section className="start-hero" aria-labelledby="start-title">
+          <p className="start-kicker">Your next piece</p>
           <h1 className="start-title" id="start-title">
-            Start a new design.
+            Make something
+            <br />
+            you can hold.
           </h1>
-          <p className="start-lede">Draw it, digitize a picture or open a project — then send it to your machine.</p>
+          <p className="start-lede">Draw it, trace a picture, or open a project. Yes turns it into stitches for your machine.</p>
 
           <div className="start-actions">
             <button className="start-action primary" onClick={() => newDocument()}>
               <span className="start-action-icon">
-                <FilePlus2 size={18} />
+                <FilePlus size={19} />
               </span>
               <span className="start-action-text">
                 <b>New design</b>
-                <small>Set the machine, hoop and needles</small>
+                <small>A blank hoop, ready to draw</small>
               </span>
             </button>
             <button className="start-action" onClick={() => void openDocument(true)}>
               <span className="start-action-icon">
-                <FolderOpen size={18} />
+                <FolderOpen size={19} />
               </span>
               <span className="start-action-text">
-                <b>Open design…</b>
-                <small>A .yes project or embroidery file</small>
+                <b>Open design</b>
+                <small>A .yes project or an embroidery file</small>
               </span>
             </button>
             <button className="start-action" onClick={() => void importFile(true)}>
               <span className="start-action-icon">
-                <ImagePlus size={18} />
+                <Import size={19} />
               </span>
               <span className="start-action-text">
-                <b>Import artwork…</b>
+                <b>Import artwork</b>
                 <small>SVG, PNG, JPG and more</small>
               </span>
             </button>
@@ -224,130 +230,90 @@ export function StartScreen() {
               Open the sample design
               <ArrowRight size={13} />
             </button>
-            <p className="start-tip">New here? The sample shows fills, satins and running-stitch details in one design.</p>
+            <p className="start-tip">The sample shows fills, satins and running stitches in one design.</p>
           </div>
         </section>
 
         <section className="start-recent" aria-labelledby="start-recent-title">
           <div className="start-recent-head">
-            <h2 id="start-recent-title">Recent designs</h2>
+            <h2 id="start-recent-title">Recent</h2>
             <span className="start-count">{rows.length ? `${plural(rows.length, "design")} on this device` : "Nothing yet"}</span>
           </div>
 
-          <div className="start-card">
-            {rows.length ? (
-              <div className="start-table-wrap">
-                <table className="start-table" aria-labelledby="start-recent-title">
-                  <thead>
-                    <tr>
-                      <th scope="col">Design</th>
-                      <th scope="col" className="start-col-size">
-                        Size
-                      </th>
-                      <th scope="col" className="start-col-contents">
-                        Contents
-                      </th>
-                      <th scope="col" className="start-col-fabric">
-                        Fabric
-                      </th>
-                      <th scope="col" className="start-col-time">
-                        Last used
-                      </th>
-                      <th scope="col" className="start-col-act">
-                        <span className="sr-only">Actions</span>
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {rows.map((row) => (
-                      <tr key={row.key}>
-                        <td className="start-col-design">
-                          <span className="start-design-cell">
-                            <Palette colours={row.colours} />
-                            <span className="start-design-text">
-                              <button
-                                className="start-design-name"
-                                onClick={() => openRow(row)}
-                                title={[row.name || "Untitled", row.filePath ?? "Not saved to a file"].join("\n")}
-                              >
-                                {row.name || "Untitled"}
-                              </button>
-                              <span className="start-file" title={row.filePath ?? undefined}>
-                                {fileName(row.filePath)}
-                              </span>
-                              <span
-                                className="start-file start-mobile-when"
-                                title={`${row.tabId ? "Open now" : recentWhen(row.savedAt)}${row.dirty ? " · Unsaved changes" : ""}`}
-                              >
-                                {row.tabId ? "Open now" : recentWhen(row.savedAt)}
-                                {row.dirty ? " · Unsaved changes" : ""}
-                              </span>
-                            </span>
-                          </span>
-                        </td>
-                        <td className="start-col-size" title={row.box ? `${row.doc.hoop.width} × ${row.doc.hoop.height} mm hoop` : undefined}>
-                          {row.box ? `${mm(row.box.w)} × ${mm(row.box.h)} mm` : "—"}
-                        </td>
-                        <td className="start-col-contents">
-                          {plural(row.doc.objects.length, "object")} · {plural(row.doc.threads.length, "colour")}
-                        </td>
-                        <td className="start-col-fabric">{fabricInfo(row.doc.fabric).label}</td>
-                        <td className="start-col-time">
-                          {row.tabId ? (
-                            <span className="start-now">
-                              <span className="start-dot" aria-hidden="true" /> Open now
-                            </span>
-                          ) : (
-                            <span className="start-time" title={new Date(row.savedAt).toLocaleString()}>
-                              {recentWhen(row.savedAt)}
-                            </span>
-                          )}
-                          {row.dirty && <span className="start-unsaved">Unsaved changes</span>}
-                        </td>
-                        <td className="start-col-act">
-                          <button
-                            className="btn sm start-open"
-                            onClick={() => openRow(row)}
-                            title={`${row.tabId ? "Show" : "Open"} ${row.name || "Untitled"}`}
-                            aria-label={`${row.tabId ? "Show" : "Open"} ${row.name || "Untitled"}`}
-                          >
-                            {row.tabId ? "Show" : "Open"}
-                          </button>
-                          {!row.tabId && row.recentId && (
-                            <button
-                              className="icon-btn start-remove"
-                              onClick={() => removeRow(row)}
-                              title={
-                                !row.filePath
-                                  ? "Remove from recent designs — this is the only copy"
-                                  : row.dirty
-                                    ? "Remove from recent designs — it has unsaved changes"
-                                    : "Remove from recent designs — the file itself stays"
-                              }
-                              aria-label={`Remove ${row.name || "Untitled"} from recent designs`}
-                            >
-                              <Trash2 size={14} />
-                            </button>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <div className="start-empty">
-                <span className="start-empty-icon">
-                  <FilePlus2 size={20} />
-                </span>
-                <b>No recent designs yet</b>
-                <p>Designs you open, save or close show up here, so you can pick up where you left off.</p>
-              </div>
-            )}
-          </div>
-          <p className="start-note">
-            Recent designs are kept on this device, so they open even after their tab closes. Use Open design… to read the latest file.
-          </p>
+          {rows.length ? (
+            <ul className="start-grid">
+              {rows.map((row) => (
+                <li className="start-tile" key={row.key}>
+                  <button
+                    className="start-tile-main"
+                    onClick={() => openRow(row)}
+                    title={[row.name || "Untitled", row.filePath ?? "Not saved to a file", `${row.fabric} · ${plural(row.doc.threads.length, "colour")}`].join(
+                      "\n",
+                    )}
+                    aria-label={[
+                      `${row.tabId ? "Show" : "Open"} ${row.name || "Untitled"}`,
+                      row.box ? `${mm(row.box.w)} × ${mm(row.box.h)} mm` : "Empty design",
+                      plural(row.doc.objects.length, "object"),
+                      plural(row.doc.threads.length, "colour"),
+                      row.fabric,
+                      row.tabId ? "Open now" : `${fileName(row.filePath)}, ${recentWhen(row.savedAt)}`,
+                      row.dirty ? "Unsaved changes" : "",
+                    ]
+                      .filter(Boolean)
+                      .join(", ")}
+                  >
+                    <Palette colours={row.colours} />
+                    <span className="start-tile-body">
+                      <span className="start-tile-name">{row.name || "Untitled"}</span>
+                      <span className="start-tile-meta">
+                        {row.box ? `${mm(row.box.w)} × ${mm(row.box.h)} mm` : "Empty design"} · {plural(row.doc.objects.length, "object")} ·{" "}
+                        {plural(row.doc.threads.length, "colour")}
+                      </span>
+                      <span className="start-tile-when">
+                        {row.fabric} ·{" "}
+                        {row.tabId ? (
+                          <>
+                            <span className="start-dot" aria-hidden="true" /> Open now
+                          </>
+                        ) : (
+                          recentWhen(row.savedAt)
+                        )}
+                        {row.dirty && <span className="start-unsaved"> · Unsaved changes</span>}
+                      </span>
+                      {row.filePath && <span className="start-tile-file">{fileName(row.filePath)}</span>}
+                    </span>
+                    <span className="start-tile-cta">{row.tabId ? "Show" : "Open"}</span>
+                  </button>
+                  {!row.tabId && row.recentId && (
+                    <button
+                      className="icon-btn start-tile-remove"
+                      onClick={() => removeRow(row)}
+                      title={
+                        !row.filePath
+                          ? "Remove from recent designs — this is the only copy"
+                          : row.dirty
+                            ? "Remove from recent designs — it has unsaved changes"
+                            : "Remove from recent designs — the file itself stays"
+                      }
+                      aria-label={`Remove ${row.name || "Untitled"} from recent designs`}
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="start-empty">
+              <span className="start-empty-icon">
+                <FilePlus size={22} />
+              </span>
+              <b>No designs yet</b>
+              <p>Start one above, or open a saved project. Designs you work on show up here.</p>
+            </div>
+          )}
+
+          <p className="start-note">Recent designs stay on this device, so they open even after their tab closes. Open design reads the latest file.</p>
         </section>
       </main>
     </div>

@@ -365,11 +365,21 @@ export function boxFileName(base: string, box: { row: number; col: number }): st
 /** The sheet that goes in the archive: the order, the marks and what to do at the machine. */
 export function sewOrderText(name: string, pieces: readonly Piece[], opts: SplitOptions, hoop: string): string {
   const lines: string[] = [];
-  lines.push(`${name} — ${pieces.length} pieces (${opts.rows} rows × ${opts.cols} columns)`);
+  if (!pieces.length) return `${name} — no pieces\n`;
+  // the split clamps rows and columns, so the sheet says what was really cut
+  const rows = Math.max(...pieces.map((p) => p.box.row)) + 1;
+  const cols = Math.max(...pieces.map((p) => p.box.col)) + 1;
+  lines.push(
+    `${name} — ${pieces.length} piece${pieces.length === 1 ? "" : "s"} (${rows} ${rows === 1 ? "row" : "rows"} × ${cols} ${cols === 1 ? "column" : "columns"})`,
+  );
   lines.push("");
   lines.push(`Hoop: ${hoop}`);
   lines.push(`Overlap: ${opts.overlap} mm of doubled stitches on each shared seam`);
-  if (opts.marks) lines.push(`Entry mark: a ${opts.markSize} mm square with a cross, ${opts.markInset} mm from the piece's top-left corner`);
+  if (opts.marks)
+    lines.push(
+      `Entry mark: a ${opts.markSize} mm square with a cross, ${opts.markInset} mm from the piece's top-left corner.`,
+      "A piece's file also carries the next pieces' marks, so it reaches past its frame line: split it to fit that larger size.",
+    );
   lines.push("");
   lines.push("Sew in this order:");
   for (const p of pieces) {
@@ -378,13 +388,30 @@ export function sewOrderText(name: string, pieces: readonly Piece[], opts: Split
     lines.push(`  ${p.n + 1}. row ${r}, column ${c} — ${boxFileName(name, p.box)} — ${p.width.toFixed(1)} × ${p.height.toFixed(1)} mm, ${p.count} stitches`);
   }
   lines.push("");
-  lines.push("Each file sews: the design, then the entry marks, then the frame line last.");
+  lines.push(`Each file sews: the design${opts.marks ? ", then the entry marks" : ""}${opts.frame ? ", then the frame line last." : "."}`);
   lines.push("");
   lines.push("At the machine:");
-  lines.push("  1. Hoop the fabric for piece 1. The piece's frame line must sit inside the hoop.");
-  lines.push("  2. Move the needle with the laser along the sewn frame line. Run X and Y: the laser must stay on the line.");
-  lines.push("  3. Put the needle on the entry mark (the square with the cross). That is the start point.");
-  lines.push("  4. Sew the file. The frame line and the next entry marks stay on the fabric.");
-  lines.push("  5. Move the fabric to the next piece, put the needle on its entry mark and align on the sewn frame line again.");
+  lines.push(`  1. Hoop the fabric for piece 1.${opts.frame ? " The piece's frame line must sit inside the hoop." : ""}`);
+  lines.push(
+    opts.frame
+      ? "  2. Move the needle with the laser along the sewn frame line. Run X and Y: the laser must stay on the line."
+      : "  2. Line the fabric up on the hoop's own marks, or on the edge of the design.",
+  );
+  lines.push(
+    opts.marks
+      ? "  3. Put the needle on the entry mark (the square with the cross). That is the start point."
+      : "  3. Put the needle at the file's start point.",
+  );
+  const stays = [opts.frame ? "frame line" : "", opts.marks ? "entry marks" : ""].filter(Boolean).join(" and ");
+  lines.push(`  4. Sew the file.${stays ? ` The ${stays} stay on the fabric.` : ""}`);
+  lines.push(
+    opts.marks && opts.frame
+      ? "  5. Move the fabric to the next piece, put the needle on its entry mark and align on the sewn frame line again."
+      : opts.marks
+        ? "  5. Move the fabric to the next piece and put the needle on its entry mark."
+        : opts.frame
+          ? "  5. Move the fabric to the next piece and align on the sewn frame line again."
+          : "  5. Move the fabric to the next piece and line the fabric up again.",
+  );
   return `${lines.join("\n")}\n`;
 }

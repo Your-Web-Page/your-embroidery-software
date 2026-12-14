@@ -253,7 +253,7 @@ footer { position: fixed; bottom: 0; left: 0; right: 0; text-align: center; font
   body { padding: 0; zoom: var(--zoom, 1); }
   .page { width: ${pw}mm; min-height: ${ph}mm; padding: 12mm; margin: 0 auto 8mm; background: #fff; box-shadow: 0 1mm 4mm rgba(0,0,0,.18); position: relative; break-after: auto; }
   footer { display: none; }
-  .page::after { content: ${JSON.stringify(s.showFooter ? s.footer : "")}; position: absolute; bottom: 5mm; left: 0; right: 0; text-align: center; font-size: 8pt; color: #888; }
+  .page::after { content: ${JSON.stringify(s.showFooter ? s.footer : "").replace(/</g, "\\3c ")}; position: absolute; bottom: 5mm; left: 0; right: 0; text-align: center; font-size: 8pt; color: #888; }
 }
 </style></head><body>${pages.join("\n") || `<section class="page"><p>Choose at least one layout.</p></section>`}${footer}</body></html>`;
 }

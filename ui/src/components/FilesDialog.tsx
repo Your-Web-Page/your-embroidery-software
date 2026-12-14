@@ -6,6 +6,7 @@
 
 import { FileText, MonitorDown } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { openLocalDocument, openStoredDocument } from "../lib/actions";
 import { answerFiles, filesRequest } from "../lib/filesDialog";
 import { pickLocalFile } from "../lib/platform";
 import { readStored, storedFiles, type StoredFile } from "../lib/serverFiles";
@@ -20,7 +21,10 @@ const accepts = (name: string, extensions: string[]) => extensions.some((e) => e
 
 export function FilesDialog() {
   const [request] = useState(() => filesRequest());
-  const extensions = useMemo(() => [...new Set((request?.filters ?? []).flatMap((f) => f.extensions))], [request]);
+  // The Designs drawer opens the folder on its own, with no file to choose:
+  // it lists every file, and a tap opens that design in a tab of its own.
+  const browse = !request;
+  const extensions = useMemo(() => (browse ? ["*"] : [...new Set((request?.filters ?? []).flatMap((f) => f.extensions))]), [browse, request]);
   const suffix = extensions.find((e) => e !== "*") ?? "yes";
   const [files, setFiles] = useState<StoredFile[] | null>(null);
   const [name, setName] = useState(request?.name ?? "");
@@ -49,7 +53,10 @@ export function FilesDialog() {
     setBusy(true);
     setError(null);
     try {
-      answerFiles({ kind: "stored", name: f.name, bytes: await readStored(f.name) });
+      const bytes = await readStored(f.name);
+      if (!browse) return answerFiles({ kind: "stored", name: f.name, bytes });
+      answerFiles(null);
+      await openStoredDocument(f.name, bytes);
     } catch (e) {
       setError((e as Error).message);
       setBusy(false);
@@ -60,6 +67,10 @@ export function FilesDialog() {
 
   /** The other way: a file on this computer, read or written by the browser. */
   const local = async () => {
+    if (browse) {
+      answerFiles(null);
+      return openLocalDocument();
+    }
     if (request?.mode !== "open") return answerFiles({ kind: "local", name: fileName(name) });
     setBusy(true);
     setError(null);
@@ -73,21 +84,14 @@ export function FilesDialog() {
     }
   };
 
-  if (!request)
-    return (
-      <Dialog title="Files" onClose={close}>
-        <p className="hint">Nothing was asked for.</p>
-      </Dialog>
-    );
-
-  const saving = request.mode === "save";
+  const saving = request?.mode === "save";
   const chosen = fileName(name);
   const replaces = !!files?.some((f) => f.name.toLowerCase() === chosen.toLowerCase());
 
   return (
     <Dialog
       wide
-      title={saving ? "Save in Your Embroidery Software's folder" : "Open from Your Embroidery Software's folder"}
+      title={browse ? "The editor's folder" : saving ? "Save in Your Embroidery Software's folder" : "Open from Your Embroidery Software's folder"}
       onClose={close}
       footer={
         <>
@@ -100,7 +104,7 @@ export function FilesDialog() {
             This computer…
           </Btn>
           <div className="spacer" />
-          <Btn onClick={close}>Cancel</Btn>
+          <Btn onClick={close}>{browse ? "Close" : "Cancel"}</Btn>
           {saving && (
             <Btn variant="primary" disabled={busy || !name.trim()} title={`Save ${chosen} in the folder`} onClick={save}>
               {replaces ? "Replace" : "Save"}
@@ -110,9 +114,11 @@ export function FilesDialog() {
       }
     >
       <p className="hint" style={{ marginTop: 0 }}>
-        {saving
-          ? "Saved beside the editor, in the folder given to the container: it is still there after Your Embroidery Software is updated or rebuilt."
-          : "You can also drop a file into that folder from your computer, and open it here."}
+        {browse
+          ? "Every file beside the editor. Open one here, or drop a file into the folder from your computer."
+          : saving
+            ? "Saved beside the editor, in the folder given to the container: it is still there after Your Embroidery Software is updated or rebuilt."
+            : "You can also drop a file into that folder from your computer, and open it here."}
       </p>
       {saving && (
         <label className="field">
@@ -136,7 +142,11 @@ export function FilesDialog() {
       {!files && !error && <p className="hint">Reading the folder…</p>}
       {files?.length === 0 && (
         <p className="hint">
-          {saving ? "Nothing is saved in the folder yet — this file would be the first." : "Nothing in the folder matches this file type."}
+          {saving
+            ? "Nothing is saved in the folder yet — this file would be the first."
+            : browse
+              ? "Nothing is in the folder yet — save a design there, or open one from this computer."
+              : "Nothing in the folder matches this file type."}
         </p>
       )}
       {!!files?.length && (
@@ -148,6 +158,7 @@ export function FilesDialog() {
               disabled={busy}
               title={saving ? `Name the file ${f.name}` : `Open ${f.name}`}
               onClick={() => (saving ? setName(f.name) : void open(f))}
+              aria-label={saving ? `Name the file ${f.name}` : `Open ${f.name}`}
             >
               <FileText size={14} />
               <span className="nm">{f.name}</span>

@@ -99,7 +99,8 @@
   border-radius: var(--r-md);
   background: none;
   color: var(--text);
-  font-size: var(--fs-lg);
+  font-family: var(--display);
+  font-size: var(--fs-xl);
   font-weight: var(--fw-semibold);
   text-align: left;
 }
@@ -277,13 +278,6 @@
   }
 }
 
-@media (max-width: 330px) {
-  /* the narrowest phone gives the design name its room; Export stays in File */
-  .mexport {
-    display: none;
-  }
-}
-
 /* ---------------- body: canvas ---------------- */
 
 .mbody {
@@ -340,6 +334,8 @@
 .mzoom-pct,
 .mzoom-fit {
   /* a thumb target: 44 px, the phone's smallest comfortable one */
+  display: grid;
+  place-items: center;
   min-width: 44px;
   height: 44px;
   padding: 0 var(--sp-1-5);
@@ -558,24 +554,6 @@
   white-space: nowrap;
 }
 
-.mchrome-btn {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--r-md);
-  background: none;
-  color: var(--muted);
-}
-
-.mchrome-btn:hover {
-  background: var(--bg-2);
-  color: var(--text);
-}
-
 .mpanel-body {
   flex: 1 1 auto;
   min-height: 0;
@@ -683,16 +661,18 @@
   }
 }
 
-/* the tools drawer: a side menu from the left edge, over a dimmed canvas */
-.mtools-scrim {
+/* every sheet is modal: a tap on the dimmed app behind it closes it */
+.msheet-scrim {
   position: fixed;
   inset: 0;
   z-index: calc(var(--z-menu) - 1);
   padding: 0;
   border: 0;
-  background: var(--scrim-soft);
+  background: var(--scrim);
   cursor: default;
 }
+
+/* the tools drawer: a side menu from the left edge, over the same dimmed app */
 
 .msheet.mtools {
   top: 0;
@@ -745,7 +725,9 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: var(--fs-lg);
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-semibold);
 }
 
 .msheet-search {
@@ -841,7 +823,8 @@
   background: var(--bg-2);
 }
 
-.mitem.disabled {
+.mitem.disabled,
+.mitem:disabled {
   opacity: 0.45;
 }
 
@@ -900,6 +883,11 @@
   width: 17px;
   color: var(--accent-text);
   font-size: var(--fs-sm);
+}
+
+/* a command's own icon takes the tick's place, in the quieter text colour */
+.mtick.ico {
+  color: var(--muted);
 }
 
 .mitem-glyph {

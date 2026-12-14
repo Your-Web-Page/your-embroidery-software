@@ -39,11 +39,25 @@
   min-width: 0;
 }
 /* the zoom readout: the same width whatever the number, its menu opens upwards */
+.bottombar .btn {
+  height: var(--control-sm);
+  padding: 0 var(--sp-2);
+  border-color: transparent;
+  background: none;
+  color: var(--muted);
+  font-weight: var(--fw-regular);
+}
+.bottombar .btn:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--bg-2);
+  color: var(--text);
+}
 .bottombar .bb-zoom {
   justify-content: flex-end;
   gap: var(--sp-0-5);
   min-width: 60px;
   padding: 0 var(--sp-1-5);
+  color: var(--text);
   font-variant-numeric: tabular-nums;
 }
 .bottombar .bb-zoom svg {
@@ -58,8 +72,8 @@
   .bb-label {
     display: none;
   }
-  /* fluent's smallest button still reserves 64 px: icon-only ones need less */
-  .bottombar > .fui-Button:not(.bb-zoom) {
+  /* icon-only buttons need less room than a named one */
+  .bottombar > .btn:not(.bb-zoom) {
     min-width: 36px;
     padding: 0 var(--sp-2);
   }
@@ -75,14 +89,14 @@
 @container (max-width: 360px) {
   .bottombar > .swatches,
   .bottombar > .vsep,
-  .bottombar > .fui-Button:not(.bb-zoom) {
+  .bottombar > .btn:not(.bb-zoom) {
     display: none;
   }
 }
 /* both panels open at 991 leave 379 px: the stitch count and colour controls
    are worth more than the stitch-out buttons, which still sit in the View menu */
 @container (max-width: 420px) {
-  .bottombar > .fui-Button:not(.bb-zoom) {
+  .bottombar > .btn:not(.bb-zoom) {
     display: none;
   }
 }

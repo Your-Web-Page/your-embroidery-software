@@ -6,17 +6,21 @@
   display: grid;
   place-items: center;
   background: var(--scrim);
-  backdrop-filter: blur(2px);
+  backdrop-filter: blur(3px);
 }
+.backdrop.live {
+  backdrop-filter: none;
+}
+/* a sheet of paper on the desk, stitched under its heading */
 .dialog {
-  width: min(560px, calc(100vw - 32px));
+  width: min(580px, calc(100vw - 32px));
   max-height: calc(100vh - 48px);
   display: flex;
   flex-direction: column;
   background: var(--bg-3);
   border: 1px solid var(--border);
-  border-radius: var(--r-lg);
-  box-shadow: var(--shadow);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-lg);
   overflow: hidden;
 }
 /* the dialog itself takes the focus when it opens (screen readers announce it);
@@ -27,25 +31,41 @@
 .dialog.wide {
   width: min(860px, calc(100vw - 32px));
 }
+.dialog.xwide {
+  width: min(1080px, calc(100vw - 32px));
+}
 .dialog-head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--sp-2-5);
-  padding: var(--sp-4) var(--sp-4-5) var(--sp-2-5);
+  padding: var(--sp-5) var(--sp-5) var(--sp-3);
+  border-bottom: 1px dashed var(--border);
 }
-/* the close button keeps to the dialog's top-right corner, whatever the title
-   (two classes: Fluent's own button styles set margin on one) */
+/* the close button keeps to the dialog's top-right corner, whatever the title */
 .dialog-head .dialog-close {
   flex: none;
   margin-left: auto;
+  width: var(--control-lg);
+  height: var(--control-lg);
+  border-radius: var(--r-full);
+  color: var(--muted);
+}
+.dialog-head .dialog-close:hover {
+  background: var(--bg-2);
+  color: var(--text);
 }
 .dialog-head h2 {
   margin: 0;
-  font-size: var(--fs-2xl);
+  padding-top: var(--sp-0-5);
+  color: var(--text);
+  font-family: var(--display);
+  font-size: var(--fs-3xl);
   font-weight: var(--fw-semibold);
+  line-height: 1.15;
+  letter-spacing: 0.005em;
 }
 .dialog-body {
-  padding: var(--sp-1) var(--sp-4-5) var(--sp-4);
+  padding: var(--sp-4) var(--sp-5) var(--sp-5);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -53,9 +73,9 @@
   display: flex;
   justify-content: flex-end;
   gap: var(--sp-2);
-  padding: var(--sp-3) var(--sp-4-5);
+  padding: var(--sp-3-5) var(--sp-5);
   border-top: 1px solid var(--border);
-  background: var(--bg);
+  background: var(--panel);
 }
 /* a dialog with settings beside a preview (border, quilting, in-the-hoop) */
 .dialog-split {
@@ -766,7 +786,7 @@ textarea.input {
   gap: var(--sp-1);
   margin-top: var(--sp-1);
 }
-.dst-menu-nudge .fui-Button {
+.dst-menu-nudge .btn {
   width: 100%;
   min-width: 0;
 }
@@ -804,7 +824,6 @@ textarea.input {
   padding-bottom: var(--sp-2);
   border-bottom: 1px solid var(--border);
 }
-.dst-studio-picker .fui-Select,
 .dst-studio-picker select {
   flex: 1;
   min-width: 160px;

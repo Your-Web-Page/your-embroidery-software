@@ -4,7 +4,7 @@
 .side-panel {
   position: relative;
   display: grid;
-  grid-template-rows: 32px minmax(0, 1fr);
+  grid-template-rows: 40px minmax(0, 1fr);
   min-width: 0;
   min-height: 0;
   background: var(--panel);
@@ -17,10 +17,10 @@
   border-left: 1px solid var(--border);
 }
 .side-panel.inspector {
-  grid-template-rows: 32px auto minmax(0, 1fr);
+  grid-template-rows: 40px auto minmax(0, 1fr);
 }
 .side-panel.inspector.ai-mode {
-  grid-template-rows: 32px minmax(0, 1fr);
+  grid-template-rows: 40px minmax(0, 1fr);
 }
 .side-stack {
   position: relative;
@@ -37,31 +37,43 @@
 }
 .ptabs {
   display: flex;
-  align-items: stretch;
-  height: 32px;
-  padding-right: var(--sp-1-5);
+  align-items: center;
+  gap: var(--sp-1);
+  height: 40px;
+  padding: 0 var(--sp-2);
   border-bottom: 1px solid var(--border);
-  background: var(--bg);
+  background: var(--panel);
   /* never paint a tab or an action past the panel's edge */
   overflow: hidden;
 }
-/* the tablist owns only tabs; the panel's actions sit beside it */
+/* the tablist is a segmented track; the panel's actions sit beside it */
 .ptabs-list {
   display: flex;
-  align-items: stretch;
+  align-items: center;
+  gap: var(--sp-0-5);
+  height: 32px;
   min-width: 0;
-  overflow: hidden;
+  padding: var(--sp-0-5);
+  border-radius: var(--r-md);
+  background: var(--bg-2);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+.ptabs-list::-webkit-scrollbar {
+  display: none;
 }
 .ptabs-actions {
   display: flex;
   align-items: center;
+  gap: var(--sp-0-5);
   flex: none;
   margin-left: auto;
 }
 .ptabs .icon-btn {
   align-self: center;
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   color: var(--muted);
 }
 .ptabs .icon-btn:hover {
@@ -74,26 +86,28 @@
 .ptab {
   display: inline-flex;
   align-items: center;
-  height: 32px;
-  padding: 0 var(--sp-3);
+  flex: none;
+  height: 28px;
+  padding: 0 var(--sp-2-5);
   border: 0;
-  border-bottom: 2px solid transparent;
+  border-radius: var(--r-sm);
   background: none;
   color: var(--muted);
-  font-size: var(--fs-md);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
   transition:
     color var(--dur-fast) var(--ease),
     background var(--dur-fast) var(--ease);
 }
 .ptab:hover {
   color: var(--text);
-  background: var(--bg-2);
+  background: color-mix(in srgb, var(--bg-3) 55%, transparent);
 }
 .ptab.on {
-  border-bottom-color: var(--accent);
-  background: var(--panel);
+  background: var(--bg-3);
   color: var(--text);
   font-weight: var(--fw-semibold);
+  box-shadow: var(--shadow-sm);
 }
 .ptab .count {
   margin-left: var(--sp-1);
@@ -185,7 +199,7 @@ body.resizing-y * {
   top: 50%;
   display: grid;
   place-items: center;
-  width: 16px;
+  width: 26px;
   height: 44px;
   margin-top: -22px;
   padding: 0;
@@ -218,16 +232,20 @@ body.resizing-y * {
   display: flex;
   align-items: center;
   gap: var(--sp-1-5);
-  height: 24px;
+  height: var(--control-md);
   margin: var(--sp-2) var(--sp-2-5) var(--sp-1-5);
-  padding: 0 var(--sp-1) 0 var(--sp-2);
-  border: 1px solid var(--border-control);
-  border-radius: var(--r-sm);
+  padding: 0 var(--sp-1) 0 var(--sp-2-5);
+  border: 1px solid var(--border);
+  border-radius: var(--r-full);
   background: var(--bg-3);
   color: var(--faint);
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
 }
 .insp-search:focus-within {
   border-color: var(--select);
+  box-shadow: 0 0 0 3px var(--accent-soft);
   color: var(--muted);
 }
 .insp-search input {
@@ -265,7 +283,7 @@ body.resizing-y * {
 }
 .insp {
   display: grid;
-  grid-template-columns: 36px minmax(0, 1fr);
+  grid-template-columns: 40px minmax(0, 1fr);
   min-height: 0;
   border-top: 1px solid var(--border);
 }
@@ -276,19 +294,22 @@ body.resizing-y * {
   gap: var(--sp-0-5);
   padding: var(--sp-1-5) 0;
   border-right: 1px solid var(--border);
-  background: var(--bg);
+  background: var(--panel);
   overflow-y: auto;
-  scrollbar-width: thin;
+  scrollbar-width: none;
+}
+.sec-rail::-webkit-scrollbar {
+  display: none;
 }
 .sec-tab {
   display: grid;
   place-items: center;
   flex: none;
-  width: 28px;
-  height: 26px;
+  width: 30px;
+  height: 30px;
   padding: 0;
   border: 0;
-  border-radius: var(--r-sm);
+  border-radius: var(--r-md);
   background: none;
   color: var(--muted);
   transition:
@@ -469,7 +490,7 @@ input[type="checkbox"] {
 }
 
 .props {
-  padding: var(--sp-2-5) var(--sp-3) var(--sp-4-5);
+  padding: var(--sp-2-5) var(--sp-3) var(--sp-5);
 }
 .props-head {
   display: flex;
@@ -549,10 +570,10 @@ input[type="checkbox"] {
 }
 .row {
   display: grid;
-  grid-template-columns: 92px minmax(0, 1fr);
+  grid-template-columns: 100px minmax(0, 1fr);
   align-items: center;
   gap: var(--sp-2);
-  min-height: 30px;
+  min-height: 32px;
 }
 .row label {
   color: var(--muted);
@@ -577,8 +598,8 @@ input[type="checkbox"] {
 .row.row-seg .seg::-webkit-scrollbar {
   display: none;
 }
-/* a row with a slider takes the whole width: the slider (at least 120 px wide in
-   Fluent) and its number field did not fit beside the label and overlapped */
+/* a row with a slider takes the whole width: the slider and its number field
+   do not fit beside the label */
 .row:has(.slider-row) {
   grid-template-columns: minmax(0, 1fr);
   gap: var(--sp-0-5);
@@ -649,12 +670,15 @@ input[type="checkbox"] {
 .num {
   display: flex;
   align-items: center;
-  height: 22px;
-  border: 1px solid var(--border-control);
+  height: 26px;
+  border: 1px solid var(--border);
   border-radius: var(--r-sm);
   background: var(--bg-3);
-  padding: 0 var(--sp-1);
+  padding: 0 var(--sp-1-5);
   min-width: 0;
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
 }
 .num input {
   width: 100%;
@@ -670,6 +694,7 @@ input[type="checkbox"] {
 }
 .num:focus-within {
   border-color: var(--select);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 .num .unit {
   margin-left: var(--sp-1);
@@ -685,9 +710,8 @@ input[type="checkbox"] {
   gap: var(--sp-2);
   align-items: center;
 }
-/* the slider keeps to its grid cell: Fluent gives it a 120 px minimum width,
-   which pushed it under the number field in a narrow panel */
-.slider-row .fui-Slider,
+/* the slider keeps to its grid cell, beside the number field */
+.slider-row .range-slider,
 .slider-row > div:first-child {
   min-width: 0;
   width: 100%;
@@ -699,34 +723,14 @@ input[type="checkbox"] {
   width: 100%;
   accent-color: var(--select);
 }
-.toggle {
-  position: relative;
-  /* a switch keeps its size in a crowded row */
-  flex: none;
-  width: 30px;
-  height: 17px;
-  border-radius: var(--r-full);
-  border: 0;
-  background: var(--border-strong);
-  padding: 0;
-  transition: background var(--dur-base);
+/* switches keep their size in a crowded row (components.css draws them) */
+.row .switch {
+  justify-self: start;
 }
-.toggle::after {
-  content: "";
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 13px;
-  height: 13px;
-  border-radius: 50%;
-  background: var(--on-solid);
-  transition: left var(--dur-base);
-}
-.toggle.on {
-  background: var(--select);
-}
-.toggle.on::after {
-  left: 15px;
+/* two actions in one row wrap instead of clipping at the panel edge */
+.row .dz-inline {
+  flex-wrap: wrap;
+  row-gap: var(--sp-1);
 }
 .thread-pick {
   display: flex;

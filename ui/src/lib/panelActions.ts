@@ -9,6 +9,13 @@ export const NARROW_PX = 860;
 export const NARROW_QUERY = `(max-width: ${NARROW_PX}px)`;
 export const isNarrow = () => window.matchMedia(NARROW_QUERY).matches;
 
+/** At or below this width the desktop keeps its canvas: the side panels start
+ *  hidden and their edge tabs bring them back. Only one panel is open at a
+ *  time, so the canvas stays usable even with a panel showing. */
+export const COMPACT_PANELS_PX = 1080;
+export const COMPACT_PANELS_QUERY = `(max-width: ${COMPACT_PANELS_PX}px)`;
+export const compactPanels = () => window.matchMedia(COMPACT_PANELS_QUERY).matches;
+
 /** `isNarrow()`, re-rendering when the window crosses the breakpoint. */
 export function useNarrow() {
   return useSyncExternalStore(watchNarrow, isNarrow, () => false);
@@ -41,7 +48,14 @@ export function watchNarrow(onChange: () => void) {
  * menu, a panel's × and the handles that open a closed panel.
  */
 export function setPanel(panel: "outline" | "inspector", open: boolean) {
-  useStore.getState().setLayout(panel === "outline" ? { showOutline: open } : { showInspector: open });
+  const s = useStore.getState();
+  // A compact window has room for one docked column, not two: opening one
+  // closes the other, so the canvas is not squeezed between them.
+  if (open && compactPanels()) {
+    s.setLayout(panel === "outline" ? { showOutline: true, showInspector: false } : { showOutline: false, showInspector: true });
+    return;
+  }
+  s.setLayout(panel === "outline" ? { showOutline: open } : { showInspector: open });
 }
 
 /** Issue markers are drawn on the canvas while the Issues tab is in view (the desktop's Layers panel or the phone's Issues sheet). */
@@ -55,10 +69,16 @@ export function togglePanels() {
   if (showOutline || showInspector) {
     hidden = { showOutline, showInspector };
     s.setLayout({ showOutline: false, showInspector: false });
-  } else {
-    s.setLayout(hidden ?? { showOutline: true, showInspector: true });
-    hidden = null;
+    return;
   }
+  const restore = hidden ?? { showOutline: true, showInspector: true };
+  // Compact: reopen one column, the one that was in view, or Layers.
+  if (compactPanels()) {
+    s.setLayout(restore.showInspector && !restore.showOutline ? { showOutline: false, showInspector: true } : { showOutline: true, showInspector: false });
+  } else {
+    s.setLayout(restore);
+  }
+  hidden = null;
 }
 
 export function showIssues() {

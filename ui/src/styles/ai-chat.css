@@ -73,7 +73,7 @@
   display: grid;
   gap: var(--sp-1-5);
 }
-.ai-prompts .fui-Button {
+.ai-prompts .btn {
   justify-content: flex-start;
   text-align: left;
   height: auto;

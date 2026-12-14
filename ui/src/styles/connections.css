@@ -90,14 +90,14 @@
    middle of each side, the corners — so the 3 × 3 picker is the picture. */
 .pin-anchors {
   display: grid;
-  grid-template-columns: repeat(3, 18px);
-  gap: 2px;
+  grid-template-columns: repeat(3, 22px);
+  gap: var(--sp-0-5);
 }
 .pin-anchor {
   display: grid;
   place-items: center;
-  width: 18px;
-  height: 18px;
+  width: 22px;
+  height: 22px;
   padding: 0;
   border: 1px solid var(--border);
   border-radius: var(--r-sm);
@@ -123,4 +123,19 @@
 .pin-anchor:disabled {
   opacity: 0.5;
   cursor: default;
+}
+/* a finger needs a larger place to tap */
+@media (max-width: 700px) {
+  .pin-anchors {
+    grid-template-columns: repeat(3, 30px);
+    gap: var(--sp-1);
+  }
+  .pin-anchor {
+    width: 30px;
+    height: 30px;
+  }
+  .pin-anchor span {
+    width: 6px;
+    height: 6px;
+  }
 }

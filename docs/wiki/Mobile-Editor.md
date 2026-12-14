@@ -8,7 +8,7 @@ The app switches to this workspace when the window is 860 px wide or less, and b
 
 ```
 ┌──────────────────────────────────────────┐
-│ ☰  design name ⌄  Docs  ↶  ↷  Save Export │
+│ ☰  design name ⌄      ↶  ↷  Save  Export │
 ├──────────────────────────────────────────┤
 │ tool options, scrolling sideways         │
 ├──────────────────────────────────────────┤
@@ -24,7 +24,7 @@ The app switches to this workspace when the window is 860 px wide or less, and b
 
 | Part            | What it holds                                                                                     |
 | --------------- | ------------------------------------------------------------------------------------------------- |
-| **Top bar**     | Menu, the design's name (opens Designs), Docs, undo and redo, Save and Export                     |
+| **Top bar**     | Menu, the design's name (opens Designs), undo and redo, Save and Export                           |
 | **Options bar** | The desktop's context bar: the tool's or the selection's settings, scrolling sideways             |
 | **Tools**       | The button beside the zoom pill, showing the tool in hand: opens the tools drawer                 |
 | **Canvas menu** | Beside it: the three view modes and Finished piece                                                |
@@ -35,7 +35,7 @@ The app switches to this workspace when the window is 860 px wide or less, and b
 ## The top bar
 
 - **Menu** (☰) opens every menu the desktop's menu bar has — File, Edit, Object, Create, Path, Stitch, Threads, View, Tools and Help — with the same commands, check marks and disabled states. It also holds the actions the desktop keeps around its canvas: the stitch-out player and its video, Follow the needle, the player's start and end, playback speed, the Optimise steps, screen calibration and the panels. Type in **Search every command** to find one by name or by the menu it lives in.
-- **Docs** (the book) opens the guide without leaving the design: the same pages as **Help ▸ Docs**, with a search, the page list, Back and links that stay in the reader. It opens on the page, not with the keyboard up, so the guide is readable straight away.
+- **Docs**: the guide is **☰ Menu ▸ Help ▸ Docs**, the same pages as the desktop's **Help ▸ Docs**, with a search, the page list, Back and links that stay in the reader. It opens on the page, not with the keyboard up, so the guide is readable straight away.
 - **The design's name** opens **Designs**, and its caret shows it is a menu. There are the designs open in this session, and **New design**, **Rename**, **Save**, **Close this design**, **Files** and **Yes Cloud**. A dot beside the name means the design has changes that are not in a file yet. **New design** opens a blank design and its **Machine, hoop & needles** screen first.
 - **Undo** and **Redo** are one tap each; hold either one to step through several changes without lifting your finger.
 - **Save** writes the design to a file, and is dimmed when everything is saved.
@@ -54,7 +54,7 @@ Every command has one home, and the phone's **Menu** shows the same ten menus as
 | **Path**    | Join, break and close paths; convert a path to satin, fill or running; path effects; simplify; node actions; cutwork segmentation                                                                                                                                                                                                                                                                                                             |
 | **Stitch**  | Appliqué and its cutting file; specialty textures and device guides; gradients, cross stitch and knockdowns; basting; test swatches and fabric calibration; **Optimise stitch order**, **What Optimise may change** and **AI optimise…**; hidden stitching; Smart edit and cleanup; Troubleshoot                                                                                                                                              |
 | **Threads** | **Thread colours** (its crosshair selects a thread's objects); select the active thread's objects; fit the design to My threads and revert it; match a chart; merge similar colours; remove unused colours                                                                                                                                                                                                                                    |
-| **View**    | The three view modes and the finished piece; **Show** (jumps, pins, underlay, grid, fabric, grid spacing and the **density map**); **Stitch colours** and **Only the active colour**; snapping; the zoom menu, including **Calibrate the screen…**; the **stitch-out player**, **Record stitch-out video**, **Follow the needle**, **Playback speed**, **Stitch-out: to the start** and **to the end**; the panels; the theme; shortcut hints |
+| **View**    | The three view modes and the finished piece; **Show** (jumps, pins, underlay, grid, fabric, grid spacing and the **density map**); **Stitch colours** and **Only the active colour**; snapping; the zoom menu, including **Calibrate the screen…**; the **stitch-out player**, **Record stitch-out video**, **Follow the needle**, **Playback speed**, **Stitch-out: to the start** and **to the end**; the panels (dimmed on a phone: its panels open from the task bar); the theme; shortcut hints |
 | **Tools**   | All 16 drawing and editing tools, with their desktop shortcuts                                                                                                                                                                                                                                                                                                                                                                                |
 | **Help**    | The guide; the command palette; the shortcut sheet; the Ink/Stitch reference; optional downloads; licences; About                                                                                                                                                                                                                                                                                                                             |
 
@@ -87,16 +87,16 @@ The drawer groups the tools into one row per kind of work. A single-tool row pic
 | **Shapes**     | Shape (rectangles, polygons, stars and more) and Ellipse |
 | **Lettering**  | Stitched text, straight or on a curve                    |
 | **Gradient**   | Colour gradients, shading and density blends             |
-| **More tools** | Measure, Direction, Split, Builder and Cut               |
+| **More tools** | Measure, Direction and Builder                           |
 
-The **More tools** row holds the five tools a design needs less often: **Measure** (distance and angle), **Direction** (guides that steer a satin's stitch angle), **Split** (cut a fill into satin columns), **Builder** (combine overlapping shapes) and **Cut** (cut a path at a point or a fill in two). Once you pick one, its name stands at the start of the options bar.
+The **More tools** row holds the three tools a design needs less often: **Measure** (distance and angle), **Direction** (guides that steer a satin's stitch angle) and **Builder** (combine overlapping shapes). Once you pick one, its name stands at the start of the options bar.
 
 At the foot of the drawer:
 
 - **Import** opens SVG artwork, an embroidery file or a picture.
 - **Auto-digitize** turns a picture into stitches.
 
-The drawer scrolls when the window is short; its ends fade instead of showing a scrollbar. The foot stays put, so **Import** and **Auto-digitize** are always one tap away. Picking a tool closes the drawer and returns you to the canvas. **Colour** on the task bar opens **Machine, hoop & needles**; once the design has parts, **Thread colours…** is in that screen's footer.
+The drawer scrolls when the window is short; its ends fade instead of showing a scrollbar. The foot stays put, so **Import** and **Auto-digitize** are always one tap away. Picking a tool closes the drawer and returns you to the canvas. **Colour** on the task bar opens **Thread colours**.
 
 ## Panels and the task bar
 
@@ -106,7 +106,7 @@ The task bar at the bottom holds the panels, as a studio app keeps its panels wi
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Layers**     | Every object in stitch order, with **Layers** and **Issues** tabs; the badge counts the objects and the Issues tab counts what needs checking. The **•••** on a row (or a press-and-hold) opens its actions: group, select same, show only this, lock and delete |
 | **Properties** | The selection's settings, or the whole design, with **Object** and **Design** tabs                                                                                                                                                                               |
-| **Colour**     | Opens **Machine, hoop & needles**: the machine, its hoops and the colour in each needle; once the design has parts, **Thread colours…** is in its footer                                                                                                         |
+| **Colour**     | Opens **Thread colours**: the thread in each colour block, with its brand spool and the tools that match colours                                                                                                                              |
 | **History**    | Every change since the design opened; tap a step to go back to it                                                                                                                                                                                                |
 | **AI**         | The AI assistant: ask about the design, or where any tool, setting or command lives on this phone and on the desktop                                                                                                                                             |
 
@@ -159,8 +159,8 @@ While the **Issues** tab is open, its markers appear on the canvas, exactly as o
 | What sews on top of what                             | **Layers**                                                                                                                                   |
 | Group, lock, delete or show only a layer             | **Layers**, then **•••** on its row (or press and hold it)                                                                                   |
 | A sewing problem                                     | **Layers ▸ Issues**                                                                                                                          |
-| A thread colour or a spool                           | **Colour** on the task bar, then **Thread colours…** in its footer                                                                           |
-| The machine, hoop or needles                         | **Colour** on the task bar                                                                                                                   |
+| A thread colour or a spool                           | **Colour** on the task bar                                                                                                                   |
+| The machine, hoop or needles                         | **Threads ▸ Machine, hoop & needles…** in **☰ Menu**                                                                                         |
 | An earlier version of the design                     | **History**                                                                                                                                  |
 | Preferences, export, files or the guide              | **Menu**                                                                                                                                     |
 | A drawing tool                                       | The **Tools** button beside the zoom pill                                                                                                    |

@@ -34,7 +34,17 @@ else useStore.setState({ doc: emptyDoc(), saved: true, recentId: null, past: [],
 useStore.setState({ home: true });
 // leaving: the last edits go into the autosave (it waits 600 ms after an edit)
 window.addEventListener("pagehide", () => void flushAutosave());
-window.addEventListener("beforeunload", () => void flushAutosave());
+// A reload or a closed tab loses unsaved designs when the autosave is off: ask
+// first, the way the desktop app asks when its window closes.
+window.addEventListener("beforeunload", (e) => {
+  const kept = flushAutosave();
+  if (isTauri) return;
+  // with autosave on, a design too big for the recovery copy is lost too
+  if (!kept && tabsWithChanges(useStore.getState()).length) {
+    e.preventDefault();
+    e.returnValue = "";
+  }
+});
 // Desktop: closing the window. With autosave on the design comes back at the
 // next start; without it, unsaved changes are asked about first.
 if (isTauri)

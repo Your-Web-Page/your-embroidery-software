@@ -1,18 +1,7 @@
-import {
-  Button as FluentButton,
-  Checkbox as FluentCheckbox,
-  Input as FluentInput,
-  Select as FluentSelect,
-  Slider as FluentSlider,
-  Switch as FluentSwitch,
-  Textarea as FluentTextarea,
-  type CheckboxProps,
-  type InputProps,
-  type SelectProps,
-  type SliderProps,
-  type TextareaProps,
-} from "@fluentui/react-components";
-import { ChevronRight, GripHorizontal, GripVertical, X } from "lucide-react";
+import * as CheckboxPrimitive from "@radix-ui/react-checkbox";
+import * as SliderPrimitive from "@radix-ui/react-slider";
+import * as SwitchPrimitive from "@radix-ui/react-switch";
+import { Check, ChevronRight, GripHorizontal, GripVertical, X } from "lucide-react";
 import {
   createContext,
   useContext,
@@ -21,10 +10,13 @@ import {
   useRef,
   useState,
   type ButtonHTMLAttributes,
+  type InputHTMLAttributes,
   type ReactElement,
   type ReactNode,
   type Ref,
   type RefObject,
+  type SelectHTMLAttributes,
+  type TextareaHTMLAttributes,
 } from "react";
 import { openExternal } from "../lib/platform";
 import { useScrollHint } from "../lib/useScrollHint";
@@ -91,12 +83,14 @@ export function useModalFocus<T extends HTMLElement>(ref: RefObject<T | null>) {
   }, [ref]);
 }
 
-/** Fluent 2 Button wrapper that preserves compact editor sizing and `.btn` class hooks. */
+/** A button: the one shape every action in the editor uses. */
 export function Btn({
   variant = "secondary",
   size = "medium",
   className = "",
   icon,
+  type = "button",
+  children,
   ...props
 }: Omit<ButtonHTMLAttributes<HTMLButtonElement>, "type"> & {
   type?: "button" | "submit" | "reset";
@@ -104,37 +98,189 @@ export function Btn({
   size?: "small" | "medium" | "large";
   icon?: ReactElement;
 }) {
-  return <FluentButton appearance={variant} size={size === "small" ? "small" : "medium"} icon={icon} className={className} {...props} />;
+  const look = variant === "primary" ? " primary" : variant === "subtle" ? " ghost" : variant === "transparent" ? " bare" : "";
+  const scale = size === "small" ? " sm" : size === "large" ? " lg" : "";
+  return (
+    <button type={type} className={`btn${look}${scale}${className ? ` ${className}` : ""}`} {...props}>
+      {icon && (
+        <span className="btn-ico" aria-hidden="true">
+          {icon}
+        </span>
+      )}
+      {children}
+    </button>
+  );
 }
 
-/** Fluent 2 Select wrapper. */
-export function SelectBox({ size = "small", ...props }: SelectProps) {
+/** A native select with the editor's field look. */
+export function SelectBox({
+  className = "",
+  size: _size,
+  onChange,
+  ...props
+}: Omit<SelectHTMLAttributes<HTMLSelectElement>, "size" | "onChange"> & {
+  size?: "small" | "medium" | "large";
+  /** Takes the native event and the new value (old Fluent handlers read the latter). */
+  onChange?: (event: React.ChangeEvent<HTMLSelectElement>, data: { value: string }) => void;
+}) {
   const row = useRowLabel();
-  return <FluentSelect size={size} {...props} aria-label={props["aria-label"] ?? row} />;
+  return (
+    <select
+      className={`select${className ? ` ${className}` : ""}`}
+      {...props}
+      aria-label={props["aria-label"] ?? row}
+      onChange={onChange ? (event) => onChange(event, { value: event.currentTarget.value }) : undefined}
+    />
+  );
 }
 
-/** Fluent 2 Input wrapper. */
-export function TextInput({ size = "small", ref, ...props }: InputProps & { ref?: Ref<HTMLInputElement> }) {
+/** A native text field with the editor's field look. */
+export function TextInput({
+  className = "",
+  size: _size,
+  ref,
+  onChange,
+  ...props
+}: Omit<InputHTMLAttributes<HTMLInputElement>, "size" | "onChange"> & {
+  size?: "small" | "medium" | "large";
+  ref?: Ref<HTMLInputElement>;
+  /** Takes the native event and the new value (old Fluent handlers read the latter). */
+  onChange?: (event: React.ChangeEvent<HTMLInputElement>, data: { value: string }) => void;
+}) {
   const row = useRowLabel();
-  return <FluentInput ref={ref} size={size} {...props} aria-label={props["aria-label"] ?? row} />;
+  return (
+    <input
+      ref={ref}
+      className={`input${className ? ` ${className}` : ""}`}
+      {...props}
+      aria-label={props["aria-label"] ?? row}
+      onChange={onChange ? (event) => onChange(event, { value: event.currentTarget.value }) : undefined}
+    />
+  );
 }
 
-/** Fluent 2 Textarea wrapper. */
-export function TextArea({ size = "small", ...props }: TextareaProps) {
+/** A native text area with the editor's field look. */
+export function TextArea({
+  className = "",
+  size: _size,
+  onChange,
+  ...props
+}: Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "size" | "onChange"> & {
+  size?: "small" | "medium" | "large";
+  /** Takes the native event and the new value (old Fluent handlers read the latter). */
+  onChange?: (event: React.ChangeEvent<HTMLTextAreaElement>, data: { value: string }) => void;
+}) {
   const row = useRowLabel();
-  return <FluentTextarea size={size} {...props} aria-label={props["aria-label"] ?? row} />;
+  return (
+    <textarea
+      className={`input area${className ? ` ${className}` : ""}`}
+      {...props}
+      aria-label={props["aria-label"] ?? row}
+      onChange={onChange ? (event) => onChange(event, { value: event.currentTarget.value }) : undefined}
+    />
+  );
 }
 
-/** Fluent 2 Checkbox wrapper. */
-export function CheckBox({ size = "medium", ...props }: CheckboxProps) {
+/** A Radix checkbox, with an optional visible label. */
+export function CheckBox({
+  checked,
+  defaultChecked,
+  onChange,
+  label,
+  title,
+  disabled,
+  id,
+  className = "",
+  ...props
+}: {
+  checked?: boolean;
+  defaultChecked?: boolean;
+  /** The old Fluent-shaped change handler: the data holds the new value. */
+  onChange?: (event: Event, data: { checked: boolean | "indeterminate" }) => void;
+  label?: ReactNode;
+  title?: string;
+  disabled?: boolean;
+  id?: string;
+  className?: string;
+  "aria-label"?: string;
+}) {
   const row = useRowLabel();
-  return <FluentCheckbox size={size} {...props} aria-label={props["aria-label"] ?? row} />;
+  const box = (
+    <CheckboxPrimitive.Root
+      id={id}
+      className={`check-box${className ? ` ${className}` : ""}`}
+      checked={checked}
+      defaultChecked={defaultChecked}
+      disabled={disabled}
+      title={title}
+      aria-label={props["aria-label"] ?? (label ? undefined : row)}
+      onCheckedChange={(value) => onChange?.(new Event("change"), { checked: value })}
+    >
+      <CheckboxPrimitive.Indicator className="check-mark">
+        <Check size={11} strokeWidth={3} />
+      </CheckboxPrimitive.Indicator>
+    </CheckboxPrimitive.Root>
+  );
+  if (!label) return box;
+  return (
+    <label className="check-row" title={title}>
+      {box}
+      <span>{label}</span>
+    </label>
+  );
 }
 
-/** Fluent 2 Slider wrapper. */
-export function RangeSlider({ size = "small", ...props }: SliderProps) {
+/** A Radix slider, for a control that does not need a number field. */
+export function RangeSlider({
+  value,
+  min = 0,
+  max = 100,
+  step = 1,
+  onChange,
+  onPointerDown,
+  onPointerUp,
+  onKeyDown,
+  onKeyUp,
+  "aria-label": label,
+  disabled,
+  className = "",
+  size: _size,
+}: {
+  value: number;
+  min?: number;
+  max?: number;
+  step?: number;
+  onChange?: (event: Event, data: { value: number }) => void;
+  onPointerDown?: React.PointerEventHandler<HTMLDivElement>;
+  onPointerUp?: React.PointerEventHandler<HTMLDivElement>;
+  onKeyDown?: React.KeyboardEventHandler<HTMLDivElement>;
+  onKeyUp?: React.KeyboardEventHandler<HTMLDivElement>;
+  "aria-label"?: string;
+  disabled?: boolean;
+  className?: string;
+  size?: "small" | "medium" | "large";
+}) {
   const row = useRowLabel();
-  return <FluentSlider size={size} {...props} aria-label={props["aria-label"] ?? row} />;
+  return (
+    <SliderPrimitive.Root
+      className={`range-slider${className ? ` ${className}` : ""}`}
+      min={min}
+      max={max}
+      step={step}
+      value={[Math.min(max, Math.max(min, value))]}
+      disabled={disabled}
+      onPointerDown={onPointerDown}
+      onPointerUp={onPointerUp}
+      onKeyDown={onKeyDown}
+      onKeyUp={onKeyUp}
+      onValueChange={([next]) => onChange?.(new Event("input"), { value: next ?? value })}
+    >
+      <SliderPrimitive.Track className="range-track">
+        <SliderPrimitive.Range className="range-fill" />
+      </SliderPrimitive.Track>
+      <SliderPrimitive.Thumb className="range-thumb" aria-label={label ?? row} />
+    </SliderPrimitive.Root>
+  );
 }
 
 export function Num({
@@ -247,26 +393,27 @@ export function Slider({
   const [live, setLive] = useState<number | null>(null);
   return (
     <div className="slider-row">
-      <FluentSlider
-        size="small"
-        aria-label={row}
+      <SliderPrimitive.Root
+        className="range-slider"
         min={min}
         max={max}
         step={step}
-        value={live ?? value}
-        onChange={(_, data) => {
-          setLive(data.value);
-          onLive?.(data.value);
+        value={[Math.min(max, Math.max(min, live ?? value))]}
+        onValueChange={([next]) => {
+          if (next == null) return;
+          setLive(next);
+          onLive?.(next);
         }}
-        onPointerUp={() => {
-          if (live != null) onChange(live);
+        onValueCommit={([next]) => {
+          if (next != null && next !== value) onChange(next);
           setLive(null);
         }}
-        onKeyUp={() => {
-          if (live != null) onChange(live);
-          setLive(null);
-        }}
-      />
+      >
+        <SliderPrimitive.Track className="range-track">
+          <SliderPrimitive.Range className="range-fill" />
+        </SliderPrimitive.Track>
+        <SliderPrimitive.Thumb className="range-thumb" aria-label={row} />
+      </SliderPrimitive.Root>
       <Num value={live ?? value} onChange={onChange} unit={unit} step={step} digits={digits} />
     </div>
   );
@@ -326,10 +473,9 @@ export function Seg<T extends string | number | boolean>({
       aria-label={label ?? row}
     >
       {options.map(([id, text, title]) => (
-        <FluentButton
+        <button
           key={String(id)}
-          size="small"
-          appearance={value === id ? "primary" : "subtle"}
+          type="button"
           className={value === id ? "on" : ""}
           title={title}
           aria-pressed={value === id}
@@ -337,15 +483,19 @@ export function Seg<T extends string | number | boolean>({
           onClick={() => onChange(id)}
         >
           {text}
-        </FluentButton>
+        </button>
       ))}
     </div>
   );
 }
 
-export function Toggle({ on, onChange, title }: { on: boolean; onChange: (v: boolean) => void; title?: string }) {
+export function Toggle({ on, onChange, title, disabled }: { on: boolean; onChange: (v: boolean) => void; title?: string; disabled?: boolean }) {
   const row = useRowLabel();
-  return <FluentSwitch checked={on} title={title} aria-label={row} onChange={(_, data) => onChange(data.checked)} />;
+  return (
+    <SwitchPrimitive.Root className="switch" checked={on} title={title} aria-label={row} disabled={disabled} onCheckedChange={onChange}>
+      <SwitchPrimitive.Thumb className="switch-thumb" />
+    </SwitchPrimitive.Root>
+  );
 }
 
 /** A labelled setting; `mark` sits after the label (e.g. the set-by-hand marker, components/HandEdits). */
@@ -525,15 +675,9 @@ export function Dialog({
       >
         <div className="dialog-head" {...mv.grip} title="Drag to move · double-click to return to the centre">
           <h2>{title}</h2>
-          <FluentButton
-            appearance="subtle"
-            size="small"
-            className="dialog-close"
-            onClick={onClose}
-            title="Close (Esc)"
-            aria-label="Close"
-            icon={<X size={16} />}
-          />
+          <button type="button" className="icon-btn dialog-close" onClick={onClose} title="Close (Esc)" aria-label="Close">
+            <X size={17} />
+          </button>
         </div>
         <div className="dialog-body" ref={attachBody} tabIndex={0}>
           {children}

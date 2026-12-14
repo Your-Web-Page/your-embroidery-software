@@ -10,11 +10,11 @@
   display: flex;
   flex-direction: column;
   gap: var(--sp-2);
-  padding: var(--sp-2-5);
+  padding: var(--sp-3);
   background: var(--bg-3);
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow-lg);
 }
 
 /* a small icon button in a row or a header (layers, colour lists); .mini-x
@@ -117,22 +117,129 @@
   font-weight: var(--fw-regular);
 }
 
-/* Fluent 2 compact editor overrides */
-.fui-Button {
-  min-width: 0;
+/* ---------------- controls on Radix primitives ---------------- */
+/* a checkbox: a stitched tick in a paper square */
+.check-row {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  cursor: pointer;
 }
-.fui-Select,
-.fui-Input,
-.fui-Textarea {
+.check-box {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid var(--border-control);
+  border-radius: var(--r-xs);
+  background: var(--bg-3);
+  color: var(--accent-fg);
+  transition:
+    background var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
+}
+.check-box:hover {
+  border-color: var(--select);
+}
+.check-box[data-state="checked"] {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.check-box[data-state="indeterminate"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.check-box:focus-visible {
+  outline: 2px solid var(--select);
+  outline-offset: 1px;
+}
+.check-mark {
+  display: grid;
+  place-items: center;
+}
+
+/* a switch: a small toggle in the row */
+.switch {
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-full);
+  background: var(--border-strong);
+  transition: background var(--dur-fast) var(--ease);
+}
+.switch[data-state="checked"] {
+  background: var(--accent);
+}
+.switch-thumb {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--on-solid);
+  box-shadow: var(--shadow-sm);
+  transform: translateX(2px);
+  transition: transform var(--dur-fast) var(--ease);
+}
+.switch[data-state="checked"] .switch-thumb {
+  background: var(--accent-fg);
+  transform: translateX(16px);
+}
+.switch:disabled {
+  opacity: var(--disabled);
+}
+
+/* a slider: a thread line with a round wooden bead */
+.range-slider {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  height: 20px;
+  touch-action: none;
+  user-select: none;
+}
+.range-track {
+  position: relative;
+  flex: 1;
+  height: 4px;
+  overflow: hidden;
+  border-radius: var(--r-full);
+  background: var(--border-strong);
+}
+.range-fill {
+  position: absolute;
+  height: 100%;
+  background: var(--accent);
+}
+.range-thumb {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: var(--bg-3);
+  box-shadow: var(--shadow-sm);
+}
+.range-thumb:hover {
+  background: var(--accent-soft);
+}
+.range-thumb:focus-visible {
+  outline: 2px solid var(--select);
+  outline-offset: 2px;
+}
+
+/* compact editor fields keep their width inside any row */
+.select,
+.input {
   min-width: 0;
   max-width: 100%;
-}
-.fui-Select__select {
-  appearance: none;
-  -webkit-appearance: none;
-  min-width: 0;
-  width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }

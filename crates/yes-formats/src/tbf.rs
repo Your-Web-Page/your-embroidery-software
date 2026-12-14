@@ -56,10 +56,13 @@ pub(crate) fn write(p: &Pattern, opts: &WriteOptions) -> Result<Vec<u8>, Error> 
     out.str(&format!("LA:{:<16}\r", label(&e.name)));
     out.str(&format!("ST:{:>7}\r", e.recs.len()));
     out.str(&format!("CO:{:>3}\r", e.count(Cmd::ColorChange)));
-    out.str(&format!("+X:{:>5}\r", max_x.abs()));
-    out.str(&format!("-X:{:>5}\r", min_x.abs()));
-    out.str(&format!("+Y:{:>5}\r", max_y.abs()));
-    out.str(&format!("-Y:{:>5}\r", min_y.abs()));
+    // The four extents are distances from the origin, not absolute bounds: a
+    // design wholly left of the origin has -X but +X is zero (the same rule as
+    // the DST header; some machines reject a positive +X there).
+    out.str(&format!("+X:{:>5}\r", max_x.max(0)));
+    out.str(&format!("-X:{:>5}\r", min_x.min(0).abs()));
+    out.str(&format!("+Y:{:>5}\r", max_y.max(0)));
+    out.str(&format!("-Y:{:>5}\r", min_y.min(0).abs()));
     let (ax, ay) = e.recs.last().map_or((0, 0), |r| (r.x, -r.y));
     out.str(&format!("AX:{}{:>5}\r", if ax >= 0 { '+' } else { '-' }, ax.abs()));
     out.str(&format!("AY:{}{:>5}\r", if ay >= 0 { '+' } else { '-' }, ay.abs()));

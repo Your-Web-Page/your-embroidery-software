@@ -18,30 +18,42 @@
   /* the canvas' own width drives what its floating chips can share */
   container-type: inline-size;
 }
+/* the tool dock: grouped tools on a paper strip */
 .toolrail {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--sp-0-5);
-  padding: var(--sp-1-5) 0;
+  padding: var(--sp-2) 0;
   border-right: 1px solid var(--border);
-  background: var(--bg);
+  background: var(--panel);
   overflow-y: auto;
+  scrollbar-width: none;
+}
+.toolrail::-webkit-scrollbar {
+  display: none;
 }
 .toolrail .icon-btn {
-  width: 30px;
-  height: 28px;
+  width: 36px;
+  height: 34px;
+  border-radius: var(--r-md);
+  color: var(--muted);
+}
+.toolrail .icon-btn:hover {
+  background: var(--bg-2);
+  color: var(--text);
 }
 .toolrail .icon-btn.on {
-  background: var(--accent-soft);
-  color: var(--accent-text);
-  box-shadow: inset 3px 0 0 var(--accent);
+  background: var(--accent);
+  color: var(--accent-fg);
+  box-shadow: var(--shadow-sm);
 }
 .toolrail .grp-sep {
   width: 22px;
-  height: 1px;
-  background: var(--border);
+  height: 0;
   margin: var(--sp-1-5) 0;
+  border-top: 1px dashed var(--border-strong);
+  background: none;
 }
 .center {
   display: grid;
@@ -58,44 +70,53 @@
   display: block;
   touch-action: none;
 }
+/* the view switches: a floating pill over the top-right of the canvas */
 .viewmodes {
   align-items: center;
   position: absolute;
-  top: 34px;
-  right: 12px;
+  top: var(--sp-3);
+  right: var(--sp-3);
   display: flex;
   gap: var(--sp-0-5);
   padding: var(--sp-1);
-  border-radius: var(--r-md);
+  border-radius: var(--r-full);
   background: var(--bg-3);
   border: 1px solid var(--border);
   box-shadow: var(--shadow-md);
 }
+.viewmodes .icon-btn {
+  border-radius: var(--r-full);
+}
 .viewmodes .icon-btn.on {
   background: var(--accent);
+  color: var(--accent-fg);
 }
 /* the canvas' own status reads as a chip, so it stays legible over stitches
    and the grid instead of looking like stray text */
 .planning {
   position: absolute;
-  top: 34px;
-  left: 34px;
+  top: var(--sp-3);
+  left: var(--sp-3);
   display: flex;
   align-items: center;
   gap: var(--sp-1-5);
-  padding: var(--sp-1) var(--sp-2);
+  padding: var(--sp-1) var(--sp-2-5);
   border: 1px solid var(--border);
-  border-radius: var(--r-md);
+  border-radius: var(--r-full);
   background: var(--bg-3);
   box-shadow: var(--shadow-sm);
   font-size: var(--fs-xs);
   color: var(--muted);
 }
+.planning.error {
+  border-color: var(--danger);
+  color: var(--danger-text);
+}
 /* the stage is too narrow for the status beside the view switches: put it below */
 @container (max-width: 320px) {
   .planning {
-    top: 76px;
-    left: 12px;
+    top: 62px;
+    left: var(--sp-2);
   }
 }
 .dot-pulse {
@@ -116,6 +137,7 @@
 .mstage:has(> .empty-hint) > .viewmodes {
   display: none;
 }
+/* the first canvas: a short invitation and four ways in, on paper cards */
 .empty-hint {
   position: absolute;
   left: 50%;
@@ -123,7 +145,7 @@
   transform: translate(-50%, -50%);
   /* never wider than the canvas it sits in: a narrow window with the panels
      open would otherwise lay the cards across the Layers and Properties panels */
-  width: min(calc(100% - var(--sp-6)), 660px);
+  width: min(calc(100% - var(--sp-6)), 620px);
   /* the narrowest desktop stage (861 px with both panels open) is shorter than
      four stacked cards: scroll rather than run them under the bottom bars */
   max-height: calc(100% - var(--sp-4));
@@ -133,59 +155,64 @@
   color: var(--muted);
   pointer-events: none;
 }
+.empty-hint .empty-title {
+  color: var(--text);
+  font-family: var(--display);
+  font-size: var(--fs-3xl);
+  font-weight: var(--fw-semibold);
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+}
+.empty-hint .empty-lede {
+  max-width: 48ch;
+  margin: var(--sp-1-5) auto 0;
+  color: var(--muted);
+  font-size: var(--fs-md);
+  line-height: 1.55;
+}
 .empty-hint .cards {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: var(--sp-2-5);
-  margin-top: var(--sp-3-5);
+  gap: var(--sp-2);
+  margin-top: var(--sp-5);
   pointer-events: auto;
 }
 .empty-hint .card {
-  /* four across at full width, two as the canvas narrows (the card grows to the
-     row, up to 150 px); the 96 px basis keeps two per row down to the 249 px
-     stage a desktop has with both panels open at the 861 px breakpoint (the
-     hint's scrollbar leaves 215 px for the cards) */
-  flex: 1 1 96px;
-  max-width: 150px;
+  /* four across at full width, two as the canvas narrows */
+  flex: 1 1 108px;
+  max-width: 152px;
   min-width: 0;
   padding: var(--sp-3-5) var(--sp-3);
-  border: 1px solid var(--border);
+  border: 1px dashed var(--border-strong);
   border-radius: var(--r-lg);
-  background: var(--bg-3);
+  background: color-mix(in srgb, var(--bg-3) 78%, transparent);
   color: var(--text);
   text-align: left;
   font-size: var(--fs-sm);
-  line-height: 1.35;
+  line-height: 1.4;
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
 }
-/* a wider stage can keep the cards larger and still hold two per row: 124 px
-   turns the 379 px stage's unbalanced 3 + 1 into an even 2 × 2 */
 @container (min-width: 340px) {
   .empty-hint .card {
-    flex-basis: 124px;
+    flex-basis: 128px;
   }
 }
-
 .empty-hint .card:hover {
   border-color: var(--accent);
+  background: var(--bg-3);
+  box-shadow: var(--shadow-sm);
+}
+.empty-hint .card svg {
+  color: var(--accent-text);
 }
 .empty-hint .card b {
   display: block;
   margin: var(--sp-1-5) 0 var(--sp-0-5);
-  font-size: var(--fs-md);
-}
-/* the start screen's heading and its one line of instructions: a heading above
-   body text, not two lines of the same quiet grey */
-.empty-hint .empty-title {
-  color: var(--text);
-  font-size: var(--fs-2xl);
+  font-family: var(--display);
+  font-size: var(--fs-lg);
   font-weight: var(--fw-semibold);
-  line-height: 1.3;
-}
-.empty-hint .empty-lede {
-  max-width: 46ch;
-  margin: var(--sp-1-5) auto 0;
-  color: var(--muted);
-  font-size: var(--fs-md);
-  line-height: 1.5;
 }

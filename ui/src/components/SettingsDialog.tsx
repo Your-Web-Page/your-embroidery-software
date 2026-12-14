@@ -7,7 +7,7 @@ import { Digitize, Spool } from "../icons/stitch";
 import { useEffect, useState, type ReactNode } from "react";
 import { aiLabel, aiSetup, type AiSetup } from "../lib/ai";
 import { EXPORT_FORMATS, EXPORT_FORMAT_NOTE } from "../lib/exportPolicy";
-import { ACCENTS, APP_COLOR, DEFAULT_PREFS } from "../lib/prefs";
+import { ACCENTS, DEFAULT_PREFS } from "../lib/prefs";
 import { loadMatchOptions, saveMatchOptions, useMyThreads } from "../lib/threads";
 import { MATCH_PRESETS } from "../lib/threadMatch";
 import { DEFAULT_TOOL_OPTIONS, useStore } from "../store";
@@ -87,7 +87,7 @@ function Appearance() {
           />
         </Row>
       </Section>
-      <Section title="Highlight colour" hint="Selections, active tools, buttons and handles. The default is Windows Blue.">
+      <Section title="Highlight colour" hint="Selections, active tools, buttons and handles. The default is Rust.">
         <div className="st-accents">
           {ACCENTS.map((a) => (
             <button
@@ -98,7 +98,7 @@ function Appearance() {
               onClick={() => setPrefs({ accent: a.color })}
             >
               <i />
-              <span>{a.color === APP_COLOR ? "Windows Blue" : a.label}</span>
+              <span>{a.label}</span>
             </button>
           ))}
           <label className={`st-custom ${custom ? "on" : ""}`} title="Choose a custom highlight colour">

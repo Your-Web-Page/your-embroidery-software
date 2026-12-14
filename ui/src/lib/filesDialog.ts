@@ -36,6 +36,16 @@ export function askFiles(req: FilesRequest): Promise<FilesAnswer | null> {
   });
 }
 
+/**
+ * Open the folder to look at its files (the Designs drawer), with no file to
+ * choose. An earlier request that was never answered must not turn the folder
+ * into an open or save dialog.
+ */
+export function browseStoredFiles(): void {
+  answerFiles(null);
+  useStore.getState().setDialog("files");
+}
+
 /** The dialog's answer: it closes and the caller goes on. */
 export function answerFiles(a: FilesAnswer | null): void {
   const done = answer;

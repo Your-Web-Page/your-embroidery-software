@@ -21,7 +21,7 @@ The AI assistant is given this page, every other page of this guide in reading o
 | Stitch-out        | **Animate** and **Video** in the bottom bar                       | The player from **View**; **Record** and **Follow** in its header           |
 | Panels' size      | Docked; shown or hidden from **View ▸ Panels**                    | One floating panel at a time, opened from the task bar                      |
 | Dialogs           | Movable windows                                                   | Full-screen sheets                                                          |
-| Help and guide    | **Help ▸ Docs** (<kbd>F1</kbd>)                                   | The **Docs** book, or **☰ Menu ▸ Help ▸ Docs**                             |
+| Help and guide    | **Help ▸ Docs** (<kbd>F1</kbd>)                                   | **☰ Menu ▸ Help ▸ Docs**                                                    |
 | AI assistant      | The **AI** tab in the Properties panel                            | **AI** on the task bar                                                      |
 | Hints line        | Under the canvas                                                  | Not shown                                                                   |
 
@@ -44,9 +44,9 @@ From top to bottom:
 
 From top to bottom:
 
-1. **Top bar**: **☰ Menu**, the design's name (it opens **Designs**), the **Docs** book, **Undo**, **Redo**, **Save** and **Export**. At 330 px or narrower, **Export** leaves the top bar for **File** and the command sheet so the name keeps its room.
+1. **Top bar**: **☰ Menu**, the design's name (it opens **Designs**), **Undo**, **Redo**, **Save** and **Export**. At 330 px or narrower, **Export** leaves the top bar for **File** and the command sheet so the name keeps its room.
 2. **Options bar**: the same context bar the desktop shows under the design tabs. With a selection, **Delete** is pinned at its right end.
-3. **Zoom pill** (the bottom right of the canvas): the **Tools** button shows the tool in hand and opens the tools drawer; **−**, the zoom readout, **+** and **Fit** change the zoom; and **⋯** opens the **Canvas menu** with **Vector view**, **Stitch view**, **Realistic view** and **Finished piece**. The drawer holds one row per kind of work; **Draw** and **Shapes** open their own lists, and **More tools** holds **Measure**, **Direction** and **Builder**. **Import** and **Auto-digitize** sit at the foot of the drawer. **Colour** on the task bar opens **Machine, hoop & needles**; once the design has parts, its footer opens **Thread colours**. **New design** opens this screen first, to set the machine and hoop.
+3. **Zoom pill** (the bottom right of the canvas): the **Tools** button shows the tool in hand and opens the tools drawer; **−**, the zoom readout, **+** and **Fit** change the zoom; and **⋯** opens the **Canvas menu** with **Vector view**, **Stitch view**, **Realistic view** and **Finished piece**. The drawer holds one row per kind of work; **Draw** and **Shapes** open their own lists, and **More tools** holds **Measure**, **Direction** and **Builder**. **Import** and **Auto-digitize** sit at the foot of the drawer. **Colour** on the task bar opens **Thread colours**. **New design** opens this screen first, to set the machine and hoop.
 4. **Canvas**: the hoop, rulers and design, with the zoom pill and its tool button at the bottom, and the **size readout** beside them.
 5. **Task bar**: **Layers**, **Properties**, **Colour**, **History** and **AI**. One panel opens at a time, floats over the canvas, has a chevron to grow it and a × to close it; an open panel is replaced by the next task-bar button.
 6. **☰ Menu**: the command sheet. It opens on the ten menus; a menu or submenu opens in place; **Search every command** finds a command by its name, its menu or its hint.
@@ -161,7 +161,7 @@ The desktop's Properties panel also has an **AI** tab. On a phone the AI is its 
 - **Print**: **File ▸ Print / PDF…** on the desktop. On a phone the same command is in the command sheet and the sheet fills the screen.
 - **Preferences**: **Edit ▸ Preferences…** on the desktop; the same command in the phone's command sheet. The tabs are **Appearance**, **Editing**, **Export**, **Threads**, **Digitizer**, **Downloads**, **Files & data** and **Keyboard** in both.
 - **Dialogs**: Export, Print, Thread colours, History, Files, Yes Cloud, Digitizer, Machine, hoop & needles, Screen calibration, Licences and About open from the same commands in both. Dialogs are windows on the desktop; on a phone they fill the screen.
-- **Docs**: **Help ▸ Docs** (<kbd>F1</kbd>) on the desktop; the **Docs** book in the phone's top bar, or **☰ Menu ▸ Help ▸ Docs**. The guide is the same, with a search, a page list, links that stay in the reader and Back; on a phone it opens without raising the keyboard.
+- **Docs**: **Help ▸ Docs** (<kbd>F1</kbd>) on the desktop, and **☰ Menu ▸ Help ▸ Docs** on a phone. The guide is the same, with a search, a page list, links that stay in the reader and Back; on a phone it opens without raising the keyboard.
 - **Command palette**: <kbd>Ctrl</kbd>+<kbd>K</kbd> or the menu bar's magnifier on the desktop. On a phone the command sheet's **Search every command** does the same job.
 - **Shortcuts**: **Help ▸ Keyboard shortcuts**; the phone sheet has the same page. A hardware keyboard uses the shortcuts in either shell.
 
@@ -170,7 +170,7 @@ The desktop's Properties panel also has an **AI** tab. On a phone the AI is its 
 Ask in this order:
 
 1. **Desktop**: the command palette (<kbd>Ctrl</kbd>+<kbd>K</kbd>) for a command, the menu bar for its menu, the side panels for a setting, the bottom bar for the player and the thread tools.
-2. **Phone**: **☰ Menu** and its **Search every command** for a command, the task bar for Layers, Properties, Colour, History and AI, the **Tools** button beside the zoom pill for a tool, the **Canvas menu** beside it for a view, **Delete** in the options bar for a selection, the **Docs** book for the guide, the zoom pill for zoom, and the player for playback.
+2. **Phone**: **☰ Menu** and its **Search every command** for a command, the task bar for Layers, Properties, Colour, History and AI, the **Tools** button beside the zoom pill for a tool, the **Canvas menu** beside it for a view, **Delete** in the options bar for a selection, **☰ Menu ▸ Help ▸ Docs** for the guide, the zoom pill for zoom, and the player for playback.
 3. **Either**: **Help ▸ Docs** for the full page, or ask the AI assistant; it answers with the labels and routes above.
 
 The [panel reference](Reference-Panels.md) gives every section and button in the desktop panels; [the mobile editor](Mobile-Editor.md) gives the phone's screen at a glance; [menu and command reference](Reference-Menus.md) gives every command.

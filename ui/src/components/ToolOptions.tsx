@@ -114,7 +114,14 @@ export function ToolOptionsBar({ tool }: { tool: DrawTool }) {
         )}
         <label className="ctx-field ctx-slider" title="Stroke smoothing — higher values steady hand wobble and produce cleaner curves">
           Smoothing
-          <RangeSlider min={0} max={1} step={0.05} value={opts.freehand.smoothing} onChange={(_, d) => set("freehand", { smoothing: d.value })} />
+          <RangeSlider
+            aria-label="Freehand smoothing"
+            min={0}
+            max={1}
+            step={0.05}
+            value={opts.freehand.smoothing}
+            onChange={(_, d) => set("freehand", { smoothing: d.value })}
+          />
           <span className="ctx-val">{Math.round(opts.freehand.smoothing * 100)}%</span>
         </label>
         <label className="ctx-field" title="Sharp-corner angle — turns sharper than this stay corners instead of rounding out">

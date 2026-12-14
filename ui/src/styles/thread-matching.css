@@ -492,13 +492,6 @@
   flex: none;
   width: 96px;
 }
-/* the filter is a fluent select: give it the same 28 px as the search beside it */
-.layers-tools .fui-Select {
-  min-height: var(--control-lg);
-}
-.layers-tools .fui-Select__select {
-  height: var(--control-lg);
-}
 .layers-search {
   flex: 1;
   min-width: 0;

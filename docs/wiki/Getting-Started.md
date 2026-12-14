@@ -50,7 +50,7 @@ Try this:
 
 Made a mess? <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes it, **Edit ▸ History…** lists every step so you can go back to any of them, and **File ▸ Load sample design** brings the badge back.
 
-This guide is built into the app: **Help ▸ Docs** opens it with a search box that reads every page. On a phone, the **Docs** book in the top bar opens the same guide.
+This guide is built into the app: **Help ▸ Docs** opens it with a search box that reads every page. On a phone, **☰ Menu ▸ Help ▸ Docs** opens the same guide.
 
 ## 3. Start your own design
 

@@ -15,6 +15,7 @@ body,
 body {
   font-family: var(--font);
   font-size: var(--fs-md);
+  line-height: 1.4;
   color: var(--text);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
@@ -45,6 +46,11 @@ input[type="range"]:focus-visible {
   outline-offset: 1px;
 }
 
+::selection {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
 /* reduced motion: nothing slides, fades or pulses (state changes are instant) */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -67,9 +73,9 @@ body {
   /* the window sets the width: a long bar scrolls or clips inside it rather
      than widening the whole grid past the window */
   grid-template-columns: minmax(0, 1fr);
-  /* menu, title bar, design tabs (their own height, 0 with one design), context
-     bar (its own height), workspace (the rest), shortcut hints */
-  grid-template-rows: 32px 42px auto auto minmax(0, 1fr) auto;
+  /* menu, document bar, design tabs (their own height, 0 with one design),
+     context bar (its own height), workspace (the rest), shortcut hints */
+  grid-template-rows: 34px 54px auto auto minmax(0, 1fr) auto;
   height: 100%;
   background: var(--bg);
 }

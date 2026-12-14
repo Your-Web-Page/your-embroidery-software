@@ -81,6 +81,13 @@ fn handle(mut stream: TcpStream, allow: &[String]) -> std::io::Result<()> {
         Incoming::Closed => return Ok(()),
     };
 
+    // The bridge listens on 127.0.0.1 only; a page reached as another name
+    // (DNS rebinding) must not use it. A browser sends the address it dialled
+    // as Host, and a same-origin request carries no Origin to check.
+    if !host_allowed(&request.headers, allow) {
+        return write_json(&mut stream, 403, &[], None, &json!({ "error": "the bridge only answers its own address" }));
+    }
+
     let origin = header(&request.headers, "origin").map(str::to_string);
     let cors = cors_lines(origin.as_deref(), &request.headers);
     if let Some(origin) = origin.as_deref() {
@@ -445,6 +452,27 @@ fn origin_allowed(origin: &str, allow: &[String]) -> bool {
     allow.iter().any(|allowed| allowed.trim().trim_end_matches('/') == origin)
 }
 
+/// The Host header names the address the page dialled. Only this computer, or
+/// a host the bridge was started for, may be named: a page at evil.com that
+/// resolves to 127.0.0.1 sends its own name here.
+fn host_allowed(headers: &[(String, String)], allow: &[String]) -> bool {
+    let Some(host) = header(headers, "host") else {
+        return true; // HTTP/1.0 without a Host header: not a browser
+    };
+    let host = host.trim();
+    let name =
+        if let Some(rest) = host.strip_prefix('[') { rest.split(']').next().unwrap_or(rest) } else { host.rsplit_once(':').map(|(h, _)| h).unwrap_or(host) };
+    if matches!(name, "localhost" | "127.0.0.1" | "::1") {
+        return true;
+    }
+    allow.iter().any(|allowed| {
+        let allowed = allowed.trim().trim_end_matches('/');
+        let rest = allowed.strip_prefix("http://").or_else(|| allowed.strip_prefix("https://")).unwrap_or(allowed);
+        let authority = rest.split('/').next().unwrap_or(rest);
+        authority.eq_ignore_ascii_case(host)
+    })
+}
+
 fn query_value(query: &str, name: &str) -> Option<String> {
     query.split('&').find_map(|pair| {
         let (key, value) = pair.split_once('=')?;
@@ -495,6 +523,17 @@ mod tests {
         assert!(origin_allowed("https://127.0.0.1:8443", &[]));
         assert!(origin_allowed("tauri://localhost", &[]));
         assert!(!origin_allowed("https://example.com", &[]));
+    }
+
+    #[test]
+    fn a_page_reached_by_another_name_may_not_use_the_bridge() {
+        let host = |value: &str| vec![("host".to_string(), value.to_string())];
+        assert!(host_allowed(&host("127.0.0.1:8787"), &[]));
+        assert!(host_allowed(&host("localhost:8787"), &[]));
+        assert!(host_allowed(&host("[::1]:8787"), &[]));
+        assert!(!host_allowed(&host("evil.example:8787"), &[]));
+        let allow = vec!["https://yes.example.com".to_string()];
+        assert!(host_allowed(&host("yes.example.com"), &allow));
     }
 
     #[test]

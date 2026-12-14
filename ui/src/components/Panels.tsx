@@ -69,7 +69,7 @@ export function Workspace({ rail, center }: { rail: ReactNode; center: ReactNode
   const mainRef = useRef<HTMLDivElement>(null);
   const { showOutline, showInspector, outlineSide } = layout;
   const stacked = outlineSide === "right";
-  const cols = ["44px"];
+  const cols = ["56px"];
   if (!stacked && showOutline) cols.push("var(--outline-w)");
   cols.push("minmax(0, 1fr)");
   if (stacked ? showOutline || showInspector : showInspector) cols.push("var(--inspector-w)");

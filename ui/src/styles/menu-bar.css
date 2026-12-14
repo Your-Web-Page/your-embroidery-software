@@ -1,42 +1,46 @@
 /* ---------------- menu bar ---------------- */
+/* The studio header: the mark, four menus, the document tools and the window
+   controls. File, Edit and View stay out; every other menu lives under More. */
 .menubar {
   display: flex;
   align-items: center;
-  gap: var(--sp-0-5);
-  padding: 0 0 0 var(--sp-3);
+  gap: var(--sp-1);
+  min-height: 34px;
+  padding: 0 var(--sp-2) 0 var(--sp-4);
   border-bottom: 1px solid var(--border);
   background: var(--bg);
   min-width: 0;
   user-select: none;
 }
-/* desktop: the menu bar is the window's title bar */
 .app-mark {
-  width: 16px;
-  height: 16px;
-  margin-right: var(--sp-1-5);
+  width: 22px;
+  height: 22px;
   flex: none;
+  color: var(--text);
+}
+.brand-word {
+  padding: 0 var(--sp-2) 0 var(--sp-1);
+  color: var(--text);
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-bold);
+  letter-spacing: 0.01em;
+}
+.menus {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-0-5);
+  min-width: 0;
 }
 .title-drag {
   flex: 1;
   align-self: stretch;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 40px;
-  padding: 0 var(--sp-3);
-  overflow: hidden;
-}
-.title-app {
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-semibold);
-  color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  min-width: var(--sp-6);
 }
 .menubar.inactive .menu-btn,
 .menubar.inactive .icon-btn,
-.menubar.inactive .app-mark {
+.menubar.inactive .app-mark,
+.menubar.inactive .brand-word {
   opacity: 0.55;
 }
 .win-controls {
@@ -48,7 +52,7 @@
 .win-btn {
   display: grid;
   place-items: center;
-  width: 46px;
+  width: 44px;
   height: 100%;
   padding: 0;
   border: 0;
@@ -57,10 +61,10 @@
   color: var(--text);
 }
 .win-btn:hover {
-  background: color-mix(in srgb, var(--text) 10%, transparent);
+  background: color-mix(in srgb, var(--text) 9%, transparent);
 }
 .win-btn:active {
-  background: color-mix(in srgb, var(--text) 16%, transparent);
+  background: color-mix(in srgb, var(--text) 15%, transparent);
 }
 .win-btn.close:hover {
   background: var(--win-close);
@@ -74,15 +78,25 @@
   color: var(--muted);
 }
 .menubar .menu-btn {
-  background: none;
+  height: var(--control-sm);
+  padding: 0 var(--sp-2-5);
   border: 0;
-  padding: var(--sp-1) var(--sp-2-5);
-  border-radius: var(--r-sm);
+  border-radius: var(--r-full);
+  background: none;
+  color: var(--muted);
   font-size: var(--fs-md);
+  font-weight: var(--fw-medium);
+  transition:
+    background var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
 }
-.menubar .menu-btn:hover,
-.menubar .menu-btn.open {
+.menubar .menu-btn:hover {
   background: var(--bg-2);
+  color: var(--text);
+}
+.menubar .menu-btn.open {
+  background: var(--accent-soft);
+  color: var(--accent-text);
 }
 .menubar .sep {
   width: 1px;
@@ -93,30 +107,33 @@
 .menubar .icon-btn {
   width: 28px;
   height: 28px;
+  color: var(--muted);
+}
+.menubar .icon-btn:hover:not(:disabled) {
+  color: var(--text);
 }
 .menu {
   position: fixed;
   z-index: var(--z-menu);
-  min-width: 230px;
+  min-width: 238px;
   /* a menu taller than the window scrolls, rather than opening at its top edge */
   max-height: calc(100vh - 8px);
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: var(--sp-1);
+  padding: var(--sp-1-5);
   background: var(--bg-3);
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
-  box-shadow: var(--shadow);
-  backdrop-filter: blur(20px);
+  box-shadow: var(--shadow-lg);
 }
 .menu-item {
   display: flex;
   align-items: center;
   gap: var(--sp-2);
   width: 100%;
-  padding: var(--sp-1-5) var(--sp-2);
+  padding: var(--sp-1-5) var(--sp-2-5);
   border: 0;
-  border-radius: var(--r-sm);
+  border-radius: var(--r-md);
   background: none;
   text-align: left;
   font-size: var(--fs-md);
@@ -145,7 +162,7 @@
   margin-left: var(--sp-1-5);
 }
 .menu-sub {
-  min-width: 200px;
+  min-width: 210px;
 }
 .menu-item:hover:not(:disabled) .kbd {
   color: inherit;
@@ -177,9 +194,11 @@
 /* a heading over a group of items, and a closing remark (a menu of toggles that stays open) */
 .menu-label {
   padding: var(--sp-1-5) var(--sp-2) var(--sp-0-5);
-  color: var(--muted);
+  color: var(--faint);
   font-size: var(--fs-xs);
   font-weight: var(--fw-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 .menu-note {
   margin: var(--sp-1) var(--sp-2) var(--sp-0-5);
@@ -188,5 +207,16 @@
   line-height: 1.4;
 }
 .optimize-menu {
-  width: 240px;
+  width: 250px;
+}
+
+@media (max-width: 1100px) {
+  .brand-word {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  .menubar .title-drag {
+    display: none;
+  }
 }

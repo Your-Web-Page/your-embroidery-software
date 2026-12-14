@@ -1,10 +1,13 @@
 // The open designs, files and the cloud account: one drawer from the design's
 // name in the top bar.
-import { FolderOpen, House, Pencil, Plus, Save, X } from "lucide-react";
-import { useState } from "react";
+import { Cloud, FilePlus, FolderOpen, House, Pencil, Save, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { newDocument, saveDocument } from "../../lib/actions";
+import { browseStoredFiles } from "../../lib/filesDialog";
 import { useScrollHint } from "../../lib/useScrollHint";
 import { tabName, useStore } from "../../store";
+import { trapTab, useModalFocus } from "../ui";
+import { Mark } from "./Mark";
 
 export function DocumentsSheet({ onClose }: { onClose: () => void }) {
   const tabs = useStore((s) => s.tabs);
@@ -15,6 +18,15 @@ export function DocumentsSheet({ onClose }: { onClose: () => void }) {
   const [renameTarget, setRenameTarget] = useState(active);
   const [draft, setDraft] = useState("");
   const attach = useScrollHint<HTMLDivElement>();
+  const box = useRef<HTMLDivElement>(null);
+  useModalFocus(box);
+  // when the rename field closes, the keyboard focus stays in the sheet (not
+  // on the page behind it), so Escape can close it and Tab keeps its place
+  const wasRenaming = useRef(false);
+  useEffect(() => {
+    if (wasRenaming.current && !renaming) box.current?.focus({ preventScroll: true });
+    wasRenaming.current = renaming;
+  }, [renaming]);
   const st = useStore.getState();
   const beginRename = () => {
     setRenameTarget(active);
@@ -30,10 +42,26 @@ export function DocumentsSheet({ onClose }: { onClose: () => void }) {
     setTimeout(then, 0);
   };
   return (
-    <div className="msheet" role="dialog" aria-modal="true" aria-label="Designs">
+    <div
+      ref={box}
+      className="msheet"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Designs"
+      tabIndex={-1}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          e.stopPropagation();
+          onClose();
+          return;
+        }
+        trapTab(e, box.current);
+      }}
+    >
       <div className="msheet-head">
-        <button className="mchrome-btn" onClick={onClose} aria-label="Close">
-          <X size={19} />
+        <button className="mbtn" onClick={onClose} aria-label="Close">
+          <X size={18} />
         </button>
         <b className="msheet-title">Designs</b>
         <span className="mstat">{tabs.length} open</span>
@@ -44,15 +72,14 @@ export function DocumentsSheet({ onClose }: { onClose: () => void }) {
           <button
             key={id}
             className={`mitem${id === active ? " on" : ""}`}
+            aria-current={id === active ? "true" : undefined}
             onClick={() => {
               st.switchTab(id);
               onClose();
             }}
             title="Show this design"
           >
-            <span className="mtick" aria-hidden>
-              {id === active ? "●" : "·"}
-            </span>
+            <Mark checked={id === active} />
             <span className="mitem-label">
               <span className="mitem-name">{tabName(st, id)}</span>
               {id === active && <small>Shown now</small>}
@@ -71,14 +98,18 @@ export function DocumentsSheet({ onClose }: { onClose: () => void }) {
             }}
             title="Start a blank design — choose the machine and hoop first"
           >
-            <Plus size={15} /> New design
+            <FilePlus size={15} /> New design
           </button>
           {!renaming && (
             <button className="mchip" onClick={beginRename} title="Rename this design">
               <Pencil size={15} /> Rename
             </button>
           )}
-          <button className="mchip" onClick={() => leave(() => void saveDocument())} title="Save this design to a file">
+          <button
+            className="mchip"
+            onClick={() => leave(() => void saveDocument(saved))}
+            title={saved ? "Save a copy of this design under another name" : "Save this design to a file"}
+          >
             <Save size={15} /> {saved ? "Save a copy" : "Save"}
           </button>
           <button
@@ -91,7 +122,7 @@ export function DocumentsSheet({ onClose }: { onClose: () => void }) {
               if (tabs.length < 2) onClose();
             }}
           >
-            Close this design
+            <X size={15} /> Close this design
           </button>
         </div>
         {renaming && (
@@ -103,7 +134,11 @@ export function DocumentsSheet({ onClose }: { onClose: () => void }) {
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter") commitRename();
-                if (e.key === "Escape") setRenaming(false);
+                if (e.key === "Escape") {
+                  // cancel the rename, not the whole sheet
+                  e.stopPropagation();
+                  setRenaming(false);
+                }
               }}
               aria-label="Design name"
             />
@@ -116,19 +151,15 @@ export function DocumentsSheet({ onClose }: { onClose: () => void }) {
           </div>
         )}
         <div className="msheet-sep" />
-        <button
-          className="mitem"
-          onClick={() => leave(() => useStore.getState().setDialog("files"))}
-          title="Open and save designs in this device's folder, or the server's"
-        >
+        <button className="mitem" onClick={() => leave(() => browseStoredFiles())} title="Every file in the editor's folder — tap one to open it">
           <FolderOpen size={18} />
           <span className="mitem-label">
             <span className="mitem-name">Files</span>
-            <small>This device, and the server's folder when it has one</small>
+            <small>The editor's folder — open a design from it</small>
           </span>
         </button>
         <button className="mitem" onClick={() => leave(() => useStore.getState().setDialog("cloud"))} title="Sign in to keep designs on your server">
-          <CloudGlyph />
+          <Cloud size={18} />
           <span className="mitem-label">
             <span className="mitem-name">Yes Cloud</span>
             <small>Sign in to keep designs on your server</small>
@@ -136,23 +167,5 @@ export function DocumentsSheet({ onClose }: { onClose: () => void }) {
         </button>
       </div>
     </div>
-  );
-}
-
-function CloudGlyph() {
-  return (
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      <path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 10a4 4 0 0 1-.5 8z" />
-    </svg>
   );
 }

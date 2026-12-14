@@ -55,21 +55,37 @@ function stashed(owner: string): Record<string, string> | null {
  * One account's settings in this browser. The account that was signed in
  * before keeps its own copy (put aside here), and the one signing in gets its
  * copy back: switching accounts loses nothing and shows nothing of the other's.
+ *
+ * Returns whether the settings in place belong to this account already. A
+ * browser that never held this account's settings keeps the ones it has:
+ * without a folder copy (the desktop app, an offline page) a wipe would leave
+ * the editor on defaults at every start.
  */
-function swapSettings(owner: string | null): void {
+function swapSettings(owner: string | null): boolean {
   // Signed out: the sign-in screen keeps the look the editor had.
-  if (!owner) return;
+  if (!owner) return false;
   const held = localStorage.getItem(OWNER_KEY);
+  if (held === owner) return true;
   const now = snapshot();
-  if (held && held !== owner) stash(held, now);
+  // Put the signed-out account's settings aside before another account's come back.
+  if (held) stash(held, now);
+  const back = stashed(owner);
+  if (!back) {
+    // Another account's settings must not stay; one that was signed out here
+    // keeps its own to come back to.
+    if (held) for (const key of Object.keys(now)) localStorage.removeItem(key);
+    localStorage.setItem(OWNER_KEY, owner);
+    return false;
+  }
   for (const key of Object.keys(now)) localStorage.removeItem(key);
-  for (const [key, value] of Object.entries(stashed(owner) ?? {})) {
+  for (const [key, value] of Object.entries(back)) {
     try {
       localStorage.setItem(key, value);
     } catch {
       // a full or blocked storage: the folder's file follows below
     }
   }
+  return true;
 }
 
 let timer: ReturnType<typeof setTimeout> | undefined;
@@ -93,9 +109,9 @@ function snapshot(): Record<string, string> {
  */
 export async function hydrateSettings(): Promise<void> {
   const owner = storedCloudAccountKey();
-  // this account's own settings first, then the folder's copy over them
-  swapSettings(owner);
   if (!owner) return;
+  // this account's own settings first, then the folder's copy over them
+  const own = swapSettings(owner);
   if (!(await serverAvailable())) return;
   let saved: Record<string, string> | null = null;
   try {
@@ -106,7 +122,7 @@ export async function hydrateSettings(): Promise<void> {
   if (!saved) {
     // Seed a new account's file only from settings this browser already held
     // for that account; never copy the previous account's local settings up.
-    if (localStorage.getItem(OWNER_KEY) === owner) await push();
+    if (own) await push();
     localStorage.setItem(OWNER_KEY, owner);
     stash(owner, snapshot());
     return;

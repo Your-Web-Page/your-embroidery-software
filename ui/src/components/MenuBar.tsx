@@ -8,6 +8,7 @@ import { isTauri } from "../lib/platform";
 import { useStore } from "../store";
 import { buildMenus, mod, type MenuItem } from "./menuModel";
 import { useWindowFocused, useWindowTitle, WindowControls } from "./WindowControls";
+import { BrandMark } from "./BrandMark";
 
 export function MenuBar() {
   const [open, setOpen] = useState<string | null>(null);
@@ -52,8 +53,12 @@ export function MenuBar() {
   // Escape is the menu bar's own (see the keyboard handling below)
   useDismiss(!!open, () => setOpen(null), [".menu", ".menu-btn"], { escape: false });
 
-  const menus = buildMenus();
-  const names = Object.keys(menus);
+  const all = buildMenus();
+  // A short bar: the everyday menus stay out, the rest live under More.
+  const primary = ["File", "Edit", "View"].filter((n) => all[n]);
+  const extra = Object.keys(all).filter((n) => !primary.includes(n));
+  const names = extra.length ? [...primary, "More"] : primary;
+  const menus: Record<string, MenuItem[]> = extra.length ? { ...all, More: extra.map((n) => ({ label: n, sub: all[n] })) } : all;
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const showMenu = (name: string, el: HTMLElement) => {
     const r = el.getBoundingClientRect();
@@ -107,7 +112,10 @@ export function MenuBar() {
 
   return (
     <div className={`menubar ${isTauri ? "titlebar" : ""} ${focused ? "" : "inactive"}`} ref={ref} data-tauri-drag-region>
-      <img className="app-mark" src="/icon.svg" alt="" draggable={false} data-tauri-drag-region />
+      <BrandMark className="app-mark" />
+      <span className="brand-word" data-tauri-drag-region>
+        Yes
+      </span>
       <div className="menus" role="menubar" aria-label="Main menu">
         {names.map((name, i) => (
           <button
@@ -175,11 +183,6 @@ export function MenuBar() {
         <Redo2 size={15} />
       </button>
       {/* the free space moves the window (desktop); double-click maximises */}
-      <div className="title-drag" data-tauri-drag-region>
-        <span className="title-app" data-tauri-drag-region>
-          Your Embroidery Software
-        </span>
-      </div>
       <button
         className="icon-btn"
         aria-label="Command palette"
@@ -188,6 +191,7 @@ export function MenuBar() {
       >
         <Search size={15} />
       </button>
+      <div className="title-drag" data-tauri-drag-region />
       <WindowControls />
       {open && menus[open] && <Menu key={open} id={`menu-${open}`} items={menus[open]} x={pos.x} y={pos.y} onClose={() => closeMenu(true)} />}
     </div>

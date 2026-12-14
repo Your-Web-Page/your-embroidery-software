@@ -5,7 +5,8 @@
 import { useMemo, useState } from "react";
 import { useStore } from "../store";
 import { batchArchiveName, buildBatchArchive, estimateBatchBytes, formatBytes } from "../lib/batchExport";
-import { DEFAULT_EXPORT_FORMAT, EXPORT_FORMATS } from "../lib/exportPolicy";
+import { DEFAULT_EXPORT_FORMAT, EXPORT_FORMATS, stitchFileName } from "../lib/exportPolicy";
+import { cleanFileName } from "../lib/machines";
 import { saveFile } from "../lib/platform";
 import { Btn, Dialog } from "./ui";
 
@@ -22,6 +23,8 @@ export function BatchExportDialog({ onClose }: { onClose: () => void }) {
   const chosen = useMemo(() => new Set(formats), [formats]);
   const estimate = estimateBatchBytes(plan?.stats ?? null, formats.length);
   const archive = batchArchiveName(doc.name || "design");
+  // the same name the archive holds: buildBatchFiles cleans the name the same way
+  const fileBase = cleanFileName(doc.name || "design") || "design";
 
   const toggle = (id: string) => {
     setDone(null);
@@ -150,10 +153,7 @@ export function BatchExportDialog({ onClose }: { onClose: () => void }) {
           </span>
         </div>
         <p className="hint" style={{ margin: "6px 0 0" }}>
-          File names:{" "}
-          {formats.length
-            ? formats.map((id) => `${(doc.name || "design").replace(/[\\/:*?"<>|]/g, "-")}.${EXPORT_FORMATS.find((f) => f.id === id)?.ext ?? id}`).join(", ")
-            : "none chosen"}
+          File names: {formats.length ? formats.map((id) => stitchFileName(fileBase, id)).join(", ") : "none chosen"}
         </p>
       </div>
 

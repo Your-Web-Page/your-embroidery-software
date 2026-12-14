@@ -107,14 +107,14 @@ export function PanelDeck({ panel, onClose }: { panel: PanelName; onClose: () =>
           <b className="mpanel-title">{TITLES[panel]}</b>
         )}
         <button
-          className="mchrome-btn"
+          className="mbtn"
           onClick={() => setTall((v) => !v)}
           aria-label={tall ? "Shrink the panel" : "Grow the panel"}
           title={tall ? "Shrink the panel to the bottom of the screen" : "Grow the panel over half the canvas"}
         >
           {tall ? <ChevronDown size={18} /> : <ChevronUp size={18} />}
         </button>
-        <button className="mchrome-btn" onClick={onClose} aria-label="Close the panel" title="Close the panel">
+        <button className="mbtn" onClick={onClose} aria-label="Close the panel" title="Close the panel">
           <X size={18} />
         </button>
       </header>

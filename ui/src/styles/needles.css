@@ -33,8 +33,7 @@
   gap: var(--sp-2);
   min-width: 0;
 }
-.nd-control > select,
-.nd-control > .fui-Select {
+.nd-control > select {
   flex: 1 1 180px;
   min-width: 0;
 }
@@ -213,7 +212,7 @@
   align-items: center;
   gap: var(--sp-1);
 }
-.nd-card-actions > .fui-Button {
+.nd-card-actions > .btn {
   flex: 1;
   min-width: 0;
 }
@@ -332,13 +331,12 @@
     padding-left: 0;
     margin-left: 0;
   }
-  .nd-control > select,
-  .nd-control > .fui-Select {
+  .nd-control > select {
     flex-basis: 100%;
   }
-  .nd-control > .fui-Button,
-  .nd-hoop-panel .fui-Button,
-  .nd-add .fui-Button {
+  .nd-control > .btn,
+  .nd-hoop-panel .btn,
+  .nd-add .btn {
     min-height: 44px;
   }
   .nd-board {
@@ -356,7 +354,7 @@
     grid-template-columns: minmax(0, 1fr);
     gap: var(--sp-1);
   }
-  .nd-card-actions > .fui-Button,
+  .nd-card-actions > .btn,
   .nd-parts {
     min-height: 44px;
   }
@@ -369,8 +367,7 @@
   .nd-part {
     min-height: 44px;
   }
-  .nd-parts-list li select,
-  .nd-parts-list li .fui-Select {
+  .nd-parts-list li select {
     min-height: 44px;
   }
   .nd-board-head {
@@ -387,7 +384,7 @@
   .nd-foot > .spacer {
     display: none;
   }
-  .nd-foot .fui-Button {
+  .nd-foot .btn {
     width: 100%;
     min-height: 44px;
   }

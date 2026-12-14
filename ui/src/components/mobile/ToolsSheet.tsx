@@ -11,6 +11,7 @@ import { importFile } from "../../lib/actions";
 import { useScrollHint } from "../../lib/useScrollHint";
 import { useStore } from "../../store";
 import type { Tool } from "../../types";
+import { Mark } from "./Mark";
 import { TOOL_GROUPS, TOOL_INFO } from "./tools";
 
 export function ToolsSheet({ group, onGroup, onClose }: { group: string | null; onGroup: (next: string | null) => void; onClose: () => void }) {
@@ -74,83 +75,66 @@ export function ToolsSheet({ group, onGroup, onClose }: { group: string | null; 
   };
 
   return (
-    <>
-      <button className="mtools-scrim" tabIndex={-1} aria-label="Close the tools" onClick={onClose} />
-      <div ref={sheet} className="msheet mtools" role="dialog" aria-modal="true" aria-label={here ? here.label : "Tools"}>
-        <div className="msheet-head">
-          <button className="mbtn" onClick={() => (here ? onGroup(null) : onClose())} aria-label={here ? "Back to every tool" : "Close"}>
-            {here ? <ChevronLeft size={19} /> : <X size={18} />}
-          </button>
-          <b className="msheet-title">{here ? here.label : "Tools"}</b>
-          <span className="mstat">{here ? `${here.tools.length} tools` : `${TOOL_GROUPS.length} kinds`}</span>
-        </div>
-        <div className="msheet-scroll" ref={attach} role={here ? "radiogroup" : undefined} aria-label={here ? here.label : undefined}>
-          {here
-            ? here.tools.map((t, i) => {
-                const Icon = TOOL_ICONS[t];
-                const on = tool === t;
-                return (
-                  <ToolRow
-                    key={t}
-                    buttonRef={i === 0 ? first : undefined}
-                    icon={<Icon size={19} />}
-                    label={TOOL_INFO[t].label}
-                    hint={TOOL_INFO[t].hint}
-                    on={on}
-                    role="radio"
-                    checked={on}
-                    onClick={() => pick(t)}
-                    right={
-                      on ? (
-                        <span className="mtick" aria-hidden>
-                          ✓
-                        </span>
-                      ) : undefined
-                    }
-                  />
-                );
-              })
-            : TOOL_GROUPS.map((g, i) => {
-                const active = g.tools.includes(tool);
-                const multi = g.tools.length > 1;
-                const Icon = TOOL_ICONS[active ? tool : g.tools[0]];
-                return (
-                  <ToolRow
-                    key={g.id}
-                    buttonRef={i === 0 ? first : undefined}
-                    icon={<Icon size={19} />}
-                    label={g.label}
-                    hint={active && multi ? `${TOOL_INFO[tool].label} in hand` : g.hint}
-                    on={active}
-                    current={active}
-                    onClick={() => (multi ? onGroup(g.id) : pick(g.tools[0]))}
-                    right={
-                      multi ? (
-                        <ChevronRight size={15} className="mitem-glyph" />
-                      ) : active ? (
-                        <span className="mtick" aria-hidden>
-                          ✓
-                        </span>
-                      ) : undefined
-                    }
-                  />
-                );
-              })}
-        </div>
-        <div className="msheet-foot">
-          <button className="mchip" onClick={() => open(() => void importFile())} title="Import SVG artwork, an embroidery file or a picture">
-            <Import size={15} /> Import
-          </button>
-          <button
-            className="mchip"
-            onClick={() => open(() => useStore.getState().setDialog("digitize"))}
-            title="Auto-digitize a picture into embroidery stitches"
-          >
-            <Digitize size={16} /> Auto-digitize
-          </button>
-        </div>
+    <div ref={sheet} className="msheet mtools" role="dialog" aria-modal="true" aria-label={here ? here.label : "Tools"}>
+      <div className="msheet-head">
+        <button className="mbtn" onClick={() => (here ? onGroup(null) : onClose())} aria-label={here ? "Back to every tool" : "Close"}>
+          {here ? <ChevronLeft size={19} /> : <X size={18} />}
+        </button>
+        <b className="msheet-title">{here ? here.label : "Tools"}</b>
+        <span className="mstat">{here ? `${here.tools.length} tools` : `${TOOL_GROUPS.length} kinds`}</span>
       </div>
-    </>
+      <div className="msheet-scroll" ref={attach} role={here ? "radiogroup" : undefined} aria-label={here ? here.label : undefined}>
+        {here
+          ? here.tools.map((t, i) => {
+              const Icon = TOOL_ICONS[t];
+              const on = tool === t;
+              return (
+                <ToolRow
+                  key={t}
+                  buttonRef={i === 0 ? first : undefined}
+                  icon={<Icon size={19} />}
+                  label={TOOL_INFO[t].label}
+                  hint={TOOL_INFO[t].hint}
+                  on={on}
+                  role="radio"
+                  checked={on}
+                  onClick={() => pick(t)}
+                  right={on ? <Mark checked /> : undefined}
+                />
+              );
+            })
+          : TOOL_GROUPS.map((g, i) => {
+              const active = g.tools.includes(tool);
+              const multi = g.tools.length > 1;
+              const Icon = TOOL_ICONS[active ? tool : g.tools[0]];
+              return (
+                <ToolRow
+                  key={g.id}
+                  buttonRef={i === 0 ? first : undefined}
+                  icon={<Icon size={19} />}
+                  label={g.label}
+                  hint={active && multi ? `${TOOL_INFO[tool].label} in hand` : g.hint}
+                  on={active}
+                  current={active}
+                  onClick={() => (multi ? onGroup(g.id) : pick(g.tools[0]))}
+                  right={multi ? <ChevronRight size={15} className="mitem-glyph" /> : active ? <Mark checked /> : undefined}
+                />
+              );
+            })}
+      </div>
+      <div className="msheet-foot">
+        <button className="mchip" onClick={() => open(() => void importFile())} title="Import SVG artwork, an embroidery file or a picture">
+          <Import size={15} /> Import
+        </button>
+        <button
+          className="mchip"
+          onClick={() => open(() => useStore.getState().setDialog("digitize"))}
+          title="Auto-digitize a picture into embroidery stitches"
+        >
+          <Digitize size={16} /> Auto-digitize
+        </button>
+      </div>
+    </div>
   );
 }
 

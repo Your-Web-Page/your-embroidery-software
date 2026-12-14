@@ -52,8 +52,8 @@ export const optimizeSteps = (p: Pick<Prefs, "optimize">, fabric?: Fabric): Opti
 /** Do these steps leave the order as it is (only the scope is ticked)? */
 export const optimizesNothing = (s: OptimizeSteps) => !s.colors && !s.travel && !s.centerOut && !s.foamLast && !s.ends && !s.links && !s.outlines;
 
-/** The app colour (Windows 11 Fluent 2 blue). */
-export const APP_COLOR = "#0067c0";
+/** The app colour (rust thread). */
+export const APP_COLOR = "#b03e1b";
 
 export const DEFAULT_PREFS: Prefs = {
   accent: APP_COLOR,
@@ -67,14 +67,14 @@ export const DEFAULT_PREFS: Prefs = {
 };
 
 export const ACCENTS: { color: string; label: string }[] = [
-  { color: APP_COLOR, label: "Windows Blue" },
-  { color: "#7c3aed", label: "Violet" },
+  { color: APP_COLOR, label: "Rust" },
+  { color: "#3f51b5", label: "Indigo" },
+  { color: "#8a3d68", label: "Plum" },
+  { color: "#a16207", label: "Ochre" },
+  { color: "#1f6f6b", label: "Teal" },
+  { color: "#4f6b3a", label: "Moss" },
   { color: "#b3203a", label: "Crimson" },
-  { color: "#d9480f", label: "Orange" },
-  { color: "#0f8a7e", label: "Teal" },
-  { color: "#2b8a3e", label: "Green" },
-  { color: "#c2255c", label: "Raspberry" },
-  { color: "#495057", label: "Graphite" },
+  { color: "#4a4a45", label: "Graphite" },
 ];
 
 const KEY = "yes.prefs";
@@ -126,5 +126,9 @@ export function applyAccent(accent: string, theme: "light" | "dark") {
     s.setProperty("--accent-soft", `rgba(${r}, ${g}, ${b}, 0.1)`);
     s.setProperty("--select", accent);
   }
-  s.setProperty("--accent-fg", "#ffffff");
+  // A light accent cannot carry white text: pick the readable ink instead.
+  const [lr, lg, lb] = rgb(getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || accent);
+  const luminance = (0.2126 * lr + 0.7152 * lg + 0.0722 * lb) / 255;
+  s.setProperty("--accent-fg", luminance > 0.55 ? "#241d16" : "#fffaf3");
+  s.setProperty("--accent-text", theme === "dark" ? mix(accent, "#f6eee1", 0.32) : mix(accent, "#241d16", 0.22));
 }

@@ -336,12 +336,6 @@
   .layers-tools .select {
     height: 34px;
   }
-  .layers-tools .fui-Select {
-    min-height: 34px;
-  }
-  .layers-tools .fui-Select__select {
-    height: 34px;
-  }
   /* a row of segment buttons scrolls inside its row instead of pushing the
      panel sideways */
   .row .seg {
@@ -356,7 +350,7 @@
   .row .seg::-webkit-scrollbar {
     display: none;
   }
-  .titlebar .fui-Button {
+  .titlebar .btn {
     min-height: 34px;
   }
 
@@ -545,7 +539,7 @@
 }
 
 /* three accent swatches and their names do not fit a phone's dialog: two, so
-   "Windows Blue" stays on one line and every button keeps one height */
+   every name stays on one line and every button keeps one height */
 @media (max-width: 430px) {
   .st-accents {
     grid-template-columns: repeat(2, minmax(0, 1fr));

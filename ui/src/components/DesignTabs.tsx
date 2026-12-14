@@ -1,7 +1,7 @@
 // The open designs as tabs: click one to show it (it comes back with its own
 // undo history), double-click its name to rename it, × closes it. Ctrl+T opens
 // a design and Ctrl+W closes the shown one.
-import { Plus, X } from "lucide-react";
+import { FilePlus, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { tabDirty, tabName, useStore } from "../store";
 import { newDocument } from "../lib/actions";
@@ -119,7 +119,7 @@ export function DesignTabs() {
         ))}
       </div>
       <button className="dt-new" onClick={() => newDocument()} title="New design (Ctrl+T)" aria-label="New design">
-        <Plus size={13} />
+        <FilePlus size={13} />
       </button>
     </div>
   );

@@ -18,7 +18,7 @@
 // desktop shell (menu bar, rails, docked panels,
 // bottom bar) is not mounted on a phone; dialogs are the desktop's own, full
 // screen.
-import { ChevronDown, History, Layers, Menu, Redo2, Save, Share2, SlidersHorizontal, Sparkles, Trash2, Undo2 } from "lucide-react";
+import { ChevronDown, FileDown, History, Layers, Menu, Redo2, Save, SlidersHorizontal, Sparkles, Trash2, Undo2 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Spool } from "../../icons/stitch";
 import { saveDocument } from "../../lib/actions";
@@ -136,6 +136,7 @@ export function MobileShell({ canvas }: { canvas: ReactNode }) {
           <button
             className="mbtn"
             aria-label="Menu"
+            aria-haspopup="dialog"
             aria-expanded={sheet === "commands"}
             onClick={() => toggleSheet("commands")}
             title="Menu — every command, searchable"
@@ -145,6 +146,7 @@ export function MobileShell({ canvas }: { canvas: ReactNode }) {
           <button
             className="mname"
             aria-label={`Designs — ${doc.name || "Untitled"}`}
+            aria-haspopup="dialog"
             aria-expanded={sheet === "designs"}
             onClick={() => toggleSheet("designs")}
             title={doc.name ? `${doc.name} — open Designs to switch, rename, save or close` : "Untitled — open Designs"}
@@ -162,10 +164,9 @@ export function MobileShell({ canvas }: { canvas: ReactNode }) {
           </button>
           <button
             className="mbtn"
-            disabled={saved}
             onClick={() => void saveDocument()}
             aria-label="Save"
-            title={saved ? "Everything is saved" : "Save this design to a file"}
+            title={saved ? "Save this design again" : "Save this design to a file"}
           >
             <Save size={18} />
           </button>
@@ -175,7 +176,7 @@ export function MobileShell({ canvas }: { canvas: ReactNode }) {
             aria-label="Export"
             title="Export the design as a stitch file for your machine"
           >
-            <Share2 size={16} />
+            <FileDown size={16} />
             <span>Export</span>
           </button>
         </div>
@@ -252,6 +253,7 @@ export function MobileShell({ canvas }: { canvas: ReactNode }) {
         <TaskButton panel="ai" icon={<Sparkles size={20} />} label="AI" active={panel === "ai"} onClick={() => setPanel((p) => (p === "ai" ? null : "ai"))} />
       </nav>
 
+      {sheet !== null && <button className="msheet-scrim" tabIndex={-1} aria-label="Close" onClick={close} />}
       {sheet === "commands" && <CommandSheet entries={entries} menu={menu} search={search} onMenu={setMenu} onSearch={setSearch} onClose={close} />}
       {sheet === "designs" && <DocumentsSheet onClose={() => setSheet(null)} />}
       {sheet === "tools" && <ToolsSheet group={toolsGroup} onGroup={setToolsGroup} onClose={close} />}

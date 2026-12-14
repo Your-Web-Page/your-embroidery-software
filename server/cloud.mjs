@@ -30,7 +30,7 @@
 // Accounts and designs are in the SQLite database (store.mjs); design and
 // installer files are in MEDIA_DIR, like the design files in the server's folder.
 
-import { createHash, randomBytes, scrypt as scryptCallback, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomBytes, scrypt as scryptCallback, timingSafeEqual } from "node:crypto";
 import { createReadStream, createWriteStream } from "node:fs";
 import { mkdir, readFile, rename, stat, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -309,8 +309,12 @@ export function createCloud({ store, dataDir, mediaDir, secret, apiKey = "" }) {
   let syncRunning = null;
   // wrong passwords, per account, until the lock runs out; in memory only, so a restart clears them
   const strikes = new Map();
-  /** A cookie that proves the admin panel's sign-in, without a session row per page load. */
-  const adminCookie = createHash("sha256").update(`admin-panel:${secret}`).digest("hex");
+  /**
+   * The admin panel's cookie signature: tied to the account's password hash, so
+   * a password change ends every panel session and one account's signature
+   * cannot be paired with another account's address.
+   */
+  const adminSignature = (user) => createHmac("sha256", secret).update(`admin-panel:${user.email}:${user.hash}`).digest("hex");
 
   const locked = (id) => {
     const strike = strikes.get(id);
@@ -402,8 +406,11 @@ export function createCloud({ store, dataDir, mediaDir, secret, apiKey = "" }) {
     const user = store.users.byEmail(email);
     const lockedUntil = user ? locked(user.id) : null;
     if (lockedUntil) throw new HttpError(423, "Too many wrong passwords. Try again in a few minutes.");
-    // an identical answer and a hash for an unknown account: the reply says nothing about who has an account
-    const matches = user && (await passwordMatches(user, password));
+    // The same scrypt work for an unknown address and a known one, so the time
+    // taken does not say who has an account.
+    let matches = false;
+    if (user) matches = await passwordMatches(user, password);
+    else await hashPassword(password);
     const ok = user && matches;
     if (!ok) {
       if (user) strikeFailed(user.id);
@@ -762,7 +769,11 @@ export function createCloud({ store, dataDir, mediaDir, secret, apiKey = "" }) {
   function pruneImports() {
     const now = Date.now();
     for (const [id, job] of importJobs) if (now - job.startedAt > IMPORT_TTL) importJobs.delete(id);
-    for (const [id, job] of syncJobs) if (now - job.startedAt > IMPORT_TTL) syncJobs.delete(id);
+    for (const [id, job] of syncJobs)
+      if (job.status !== "downloading" && now - job.startedAt > IMPORT_TTL) {
+        syncJobs.delete(id);
+        if (syncRunning?.id === id) syncRunning = null;
+      }
   }
 
   async function runImport(job, { platform, version, url, notes, published }) {
@@ -915,16 +926,34 @@ export function createCloud({ store, dataDir, mediaDir, secret, apiKey = "" }) {
    */
   async function syncRelease(req, res) {
     if (syncRunning) return sendJson(res, 202, { job: syncRunning.id, version: syncRunning.version, message: syncRunning.message });
-    const latest = await newestGithubRelease();
-    const missing = [];
-    for (const asset of latest.assets) if (!(await releaseIsStored(asset.platform, latest.version))) missing.push(asset);
-    if (!missing.length) return sendJson(res, 200, { done: true, ok: true, version: latest.version, message: `${latest.version} is already published.` });
+    // Claim the sync before the first await: two calls at once must not both
+    // start a download into the same files.
     const id = randomBytes(8).toString("hex");
-    const job = { id, version: latest.version, status: "downloading", message: `Fetching ${latest.version} from GitHub…`, startedAt: Date.now() };
+    const job = { id, version: "", status: "downloading", message: "Checking GitHub for the newest release…", startedAt: Date.now() };
     syncRunning = job;
     syncJobs.set(id, job);
-    void runSync(job, latest, missing);
-    sendJson(res, 202, { job: id, version: latest.version, message: job.message });
+    try {
+      const latest = await newestGithubRelease();
+      job.version = latest.version;
+      job.message = `Fetching ${latest.version} from GitHub…`;
+      const missing = [];
+      for (const asset of latest.assets) if (!(await releaseIsStored(asset.platform, latest.version))) missing.push(asset);
+      if (!missing.length) {
+        job.status = "done";
+        job.message = `${latest.version} is already published.`;
+        job.finishedAt = Date.now();
+        syncRunning = null;
+        return sendJson(res, 200, { done: true, ok: true, version: latest.version, message: job.message });
+      }
+      void runSync(job, latest, missing);
+      return sendJson(res, 202, { job: id, version: latest.version, message: job.message });
+    } catch (e) {
+      job.status = "error";
+      job.message = e instanceof HttpError ? e.message : "The server could not read the newest release.";
+      job.finishedAt = Date.now();
+      syncRunning = null;
+      throw e;
+    }
   }
 
   function syncStatus(req, res, id) {
@@ -1100,7 +1129,7 @@ button.sm{padding:3px 8px;font-size:12px}.danger{color:#b91c1c;border-color:#fec
 .notice{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;padding:8px 12px;border-radius:8px;margin:12px 0;font-size:13px}
 .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:12px}
 .grid label{font-size:12px;color:#6b7280;display:flex;flex-direction:column;gap:4px}.grid .wide{grid-column:1 / -1}.grid button{grid-column:1 / -1;background:#0f766e;color:#fff;border:0;padding:8px;font-size:14px}
-</style></head><body><main><form class="out" method="post" action="/payload/admin/logout"><span>${esc(bearer(req.headers))}</span><button class="sm">Sign out</button></form>
+</style></head><body><main><form class="out" method="post" action="/payload/admin/logout"><span>${esc(cookieEmail(req)?.email ?? "Signed in")}</span><button class="sm">Sign out</button></form>
 <h1>Yes Cloud</h1><p class="top">Accounts, their saved designs and the app's releases. <a href="/">Open Yes</a></p>
 ${notice ? `<div class="notice">${esc(notice)}</div>` : ""}
 <h2>Accounts</h2><table><tr><th>Email</th><th>Name</th><th>Role</th><th>Created</th><th>Designs</th><th></th></tr>${userRows}</table>
@@ -1115,19 +1144,22 @@ ${notice ? `<div class="notice">${esc(notice)}</div>` : ""}
    * only counts if that account is still an administrator (a demoted one loses
    * the panel at once).
    */
-  const adminCookieHeader = (email, secure) =>
-    `yes_admin=${adminCookie}.${Buffer.from(email).toString("base64url")}; Path=/payload; HttpOnly; SameSite=Lax; Max-Age=${365 * 24 * 60 * 60}${secure ? "; Secure" : ""}`;
+  const adminCookieHeader = (user, secure) =>
+    `yes_admin=${adminSignature(user)}.${Buffer.from(user.email).toString("base64url")}; Path=/payload; HttpOnly; SameSite=Lax; Max-Age=${365 * 24 * 60 * 60}${secure ? "; Secure" : ""}`;
 
-  /** The signed-in administrator's email from the panel's cookie, or null. */
+  /** The signed-in administrator from the panel's cookie, or null. */
   function cookieEmail(req) {
     const value = String(req.headers.cookie || "")
       .split(/;\s*/)
       .find((c) => c.startsWith("yes_admin="))
       ?.slice("yes_admin=".length);
     const [signature, encoded] = (value || "").split(".");
-    if (signature !== adminCookie || !encoded) return null;
+    if (!signature || !encoded) return null;
     const user = store.users.byEmail(Buffer.from(encoded, "base64url").toString("utf8"));
-    return user?.role === "admin" ? user : null;
+    if (!user || user.role !== "admin") return null;
+    const sent = Buffer.from(signature, "hex");
+    const wanted = Buffer.from(adminSignature(user), "hex");
+    return sent.length === wanted.length && timingSafeEqual(sent, wanted) ? user : null;
   }
 
   async function adminRoute(req, res, parts, secure) {
@@ -1152,7 +1184,7 @@ ${notice ? `<div class="notice">${esc(notice)}</div>` : ""}
         return adminLoginPage(res, "That email and password are not an administrator's.");
       }
       strikes.delete(user.id);
-      res.writeHead(303, { "Set-Cookie": adminCookieHeader(user.email, secure), Location: "/payload/admin" });
+      res.writeHead(303, { "Set-Cookie": adminCookieHeader(user, secure), Location: "/payload/admin" });
       return res.end();
     }
     // everything below needs the cookie; a form post with no cookie gets the form back
@@ -1188,8 +1220,7 @@ ${notice ? `<div class="notice">${esc(notice)}</div>` : ""}
       if (!user) return back("There is no such account.");
       if (user.role === "admin" && role === "user" && store.users.list().filter((u) => u.role === "admin").length <= 1)
         return back("That is the last administrator.");
-      if (user.role === "admin" && role === "user" && store.users.byEmail(cookieEmail(req))?.id === user.id)
-        return back("An administrator cannot make themselves a designer.");
+      if (user.role === "admin" && role === "user" && cookieEmail(req)?.id === user.id) return back("An administrator cannot make themselves a designer.");
       store.users.update({ ...user, role });
       return back(`${user.email} is now a${role === "admin" ? "n administrator" : " designer"}.`);
     }

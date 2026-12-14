@@ -49,15 +49,19 @@ export function pickLocalFile(filters: FileFilter[]): Promise<OpenedFile | null>
   });
 }
 
+/** A file from this computer: the shell's own dialog, or the browser's file input. */
+export async function pickComputerFile(filters: FileFilter[]): Promise<OpenedFile | null> {
+  if (!isTauri) return pickLocalFile(filters);
+  const { open } = await import("@tauri-apps/plugin-dialog");
+  const { readFile } = await import("@tauri-apps/plugin-fs");
+  const path = await open({ multiple: false, directory: false, filters });
+  if (!path || Array.isArray(path)) return null;
+  const bytes = await readFile(path);
+  return { name: path.split(/[\\/]/).pop() ?? path, path, bytes };
+}
+
 export async function openFile(filters: FileFilter[]): Promise<OpenedFile | null> {
-  if (isTauri) {
-    const { open } = await import("@tauri-apps/plugin-dialog");
-    const { readFile } = await import("@tauri-apps/plugin-fs");
-    const path = await open({ multiple: false, directory: false, filters });
-    if (!path || Array.isArray(path)) return null;
-    const bytes = await readFile(path);
-    return { name: path.split(/[\\/]/).pop() ?? path, path, bytes };
-  }
+  if (isTauri) return pickComputerFile(filters);
   if (await serverAvailable()) {
     const a = await askFiles({ mode: "open", name: "", filters });
     if (!a?.bytes) return null;

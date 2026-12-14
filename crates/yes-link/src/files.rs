@@ -22,6 +22,13 @@ const IO_TIMEOUT: Duration = Duration::from_secs(10);
 /// transfer must not become endless memory.
 const MAX_READ: u64 = 32 * 1024 * 1024;
 
+/// A machine's file list is a few hundred names; an endless listing must not
+/// become endless memory either.
+const MAX_LIST: u64 = 2 * 1024 * 1024;
+
+/// One line of a machine's answer; a line that never ends must not grow memory.
+const MAX_LINE: u64 = 8192;
+
 /// FTP's own port, and the one a machine's file service listens on.
 pub const DEFAULT_PORT: u16 = 21;
 
@@ -62,7 +69,7 @@ pub fn list(target: &FtpTarget) -> Result<Vec<MachineFile>, String> {
         return Err(e);
     }
     let dir = directory(&target.path);
-    let mut data = match ftp.passive(target) {
+    let data = match ftp.passive(target) {
         Ok(data) => data,
         Err(e) => {
             ftp.quit();
@@ -75,13 +82,17 @@ pub fn list(target: &FtpTarget) -> Result<Vec<MachineFile>, String> {
         return Err(format!("the machine would not list {dir} ({code}: {})", text.trim()));
     }
     let mut raw = Vec::new();
-    let read = data.read_to_end(&mut raw);
-    drop(data);
+    let mut limited = data.take(MAX_LIST + 1);
+    let read = limited.read_to_end(&mut raw);
+    drop(limited);
     let (code, text) = ftp.reply()?;
     ftp.quit();
     read.map_err(|e| format!("the machine stopped sending its file list: {e}"))?;
     if code >= 400 {
         return Err(format!("the machine broke off the listing ({code}: {})", text.trim()));
+    }
+    if raw.len() as u64 > MAX_LIST {
+        return Err("the machine's file list is too long".into());
     }
     Ok(parse_listing(&String::from_utf8_lossy(&raw)))
 }
@@ -253,7 +264,13 @@ impl Ftp {
     fn reply(&mut self) -> Result<(u16, String), String> {
         let mut text = String::new();
         let mut code = 0u16;
+        let mut lines = 0usize;
         loop {
+            lines += 1;
+            // a machine that never ends its multi-line answer must not grow the string without bound
+            if lines > 64 || text.len() > 8192 {
+                return Err("the machine's answer is too long".into());
+            }
             let line = self.line()?;
             if line.len() < 3 {
                 return Err(format!("the machine said something that is not an answer: {line}"));
@@ -277,9 +294,12 @@ impl Ftp {
 
     fn line(&mut self) -> Result<String, String> {
         let mut line = String::new();
-        let read = self.reader.read_line(&mut line).map_err(|e| format!("the machine did not answer: {e}"))?;
+        let read = (&mut self.reader).take(MAX_LINE + 1).read_line(&mut line).map_err(|e| format!("the machine did not answer: {e}"))?;
         if read == 0 {
             return Err("the machine closed the connection".into());
+        }
+        if line.len() as u64 > MAX_LINE {
+            return Err("the machine's answer is too long".into());
         }
         Ok(line.trim_end_matches(['\r', '\n']).to_string())
     }

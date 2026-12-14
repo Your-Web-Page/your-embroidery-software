@@ -5,7 +5,7 @@ import { dropPlaceholderTab, emptyDoc, rememberSavedDesign, useStore } from "../
 import type { DesignObject, Hoop, StitchDocument } from "../types";
 import { objectBounds, transformObject, translateMat, unionBoxes, uid } from "./geometry";
 import { fitObjects } from "./fitHoop";
-import { dec, isTauri, openFile, saveFile } from "./platform";
+import { dec, isTauri, openFile, pickComputerFile, saveFile } from "./platform";
 import { pendingThreadList, THREAD_LIST_EXT } from "./threadList";
 import { freshCopies } from "./copies";
 import { checkDoc } from "./docCheck";
@@ -152,15 +152,40 @@ export async function openDocumentBytes(name: string, bytes: Uint8Array): Promis
   return handleBytes(name, null, bytes, "open");
 }
 
+/**
+ * Open a file from the container's folder: it gets a tab of its own, and a Yes
+ * project saves back to that file (the folder dialog lists files, not merges).
+ */
+export async function openStoredDocument(name: string, bytes: Uint8Array): Promise<boolean> {
+  return handleBytes(name, name, bytes, "openNew");
+}
+
+const OPEN_FILTERS: Parameters<typeof openFile>[0] = [
+  { name: "All supported", extensions: ["yes", "svg", ...MACHINE_EXT, ...IMAGE_EXT] },
+  { name: "Yes project", extensions: ["yes"] },
+  { name: "SVG artwork", extensions: ["svg"] },
+  { name: "Embroidery files", extensions: MACHINE_EXT },
+];
+
 /** `asNew` opens even a machine or SVG file in a tab of its own (the start screen's Open design). */
 export async function openDocument(asNew = false) {
-  const f = await pickFile([
-    { name: "All supported", extensions: ["yes", "svg", ...MACHINE_EXT, ...IMAGE_EXT] },
-    { name: "Yes project", extensions: ["yes"] },
-    { name: "SVG artwork", extensions: ["svg"] },
-    { name: "Embroidery files", extensions: MACHINE_EXT },
-  ]);
+  const f = await pickFile(OPEN_FILTERS);
   if (f) await handleBytes(f.name, f.path, f.bytes, asNew ? "openNew" : "open");
+}
+
+/**
+ * Open a file from this computer, in a tab of its own. The folder dialog's
+ * "This computer…" needs it: openDocument would ask the folder dialog again on
+ * a served page.
+ */
+export async function openLocalDocument(): Promise<void> {
+  try {
+    const f = await pickComputerFile(OPEN_FILTERS);
+    // a desktop file keeps its path, so Save writes back to it
+    if (f) await handleBytes(f.name, f.path, f.bytes, "openNew");
+  } catch (e) {
+    useStore.getState().toast(`Could not open the file: ${(e as Error)?.message ?? e}`, "error");
+  }
 }
 
 /** The file picker; a file that can't be read says so. */
@@ -195,8 +220,8 @@ export async function openLaunchFiles() {
     const [path, ...rest] = await invoke<string[]>("startup_files");
     if (!path) return;
     const s = useStore.getState();
-    // a restored design with unsaved changes is asked about at launch too
-    if (!confirmDiscard()) return;
+    // the design is replaced only after the user agreed, once the file has loaded
+    // (handleBytes asks, so a broken file leaves the design as it was)
     const name = path.split(/[\\/]/).pop() ?? path;
     let bytes: Uint8Array;
     try {
@@ -225,6 +250,10 @@ export async function openLaunchedFile(file: File) {
 export async function saveDocument(saveAs = false): Promise<boolean> {
   const s = useStore.getState();
   const doc = s.doc;
+  // the tab that asked for the save: the user can switch tabs while a slow
+  // folder or cloud write runs, and the path belongs to this design, not the shown one
+  const tab = s.activeTab;
+  const recent = s.recentId;
   const bytes = projectBytes(doc);
   let path: string | null;
   try {
@@ -237,8 +266,8 @@ export async function saveDocument(saveAs = false): Promise<boolean> {
   // saved is what was written: edits made while the file was written stay unsaved
   // (what path is: a file on the desktop, or in the container's folder — lib/platform
   // saves straight back to it, and a plain browser asks again either way)
-  const recentId = rememberSavedDesign(doc, path, useStore.getState().recentId);
-  useStore.getState().set({ saved: useStore.getState().doc === doc, filePath: path, ...(recentId ? { recentId } : {}) });
+  const recentId = rememberSavedDesign(doc, path, recent);
+  useStore.getState().markTabSaved(tab, doc, path, recentId);
   s.toast("Saved", "success");
   return true;
 }

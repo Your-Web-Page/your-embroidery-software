@@ -141,7 +141,7 @@ import { DEFAULT_LAYOUT } from "../lib/layout";
 import { dpiOf, pxPerMm, validCalibration } from "../lib/screen";
 import { SPEEDS, speedLabel } from "../lib/stitchout";
 import { lastInOrder, linkMenu } from "./linkMenu";
-import { setPanel, showDesign, showIssues, togglePanels } from "../lib/panelActions";
+import { isNarrow, setPanel, showDesign, showIssues, togglePanels } from "../lib/panelActions";
 import { openSection } from "./ui";
 import { reversePath, sharpen } from "../lib/shapeOps";
 import {
@@ -305,6 +305,56 @@ export function buildMenus(): Record<string, MenuItem[]> {
     s.setTool("gradient");
     s.toast(toast);
   };
+
+  // View ▸ Panels moves the desktop's docked panels. A phone has no docked
+  // panels: its panels open from the task bar, one at a time, so those lines
+  // are listed and dimmed there instead of doing nothing when tapped.
+  const panelItems: MenuItem[] = [
+    toggle("Layers panel", s.layout.showOutline, () => setPanel("outline", !s.layout.showOutline), undefined, "Show or hide the Layers & Issues panel"),
+    toggle(
+      "Properties panel",
+      s.layout.showInspector,
+      () => setPanel("inspector", !s.layout.showInspector),
+      undefined,
+      "Show or hide the Selection & Design settings panel",
+    ),
+    {
+      label: s.layout.showOutline || s.layout.showInspector ? "Hide panels" : "Show panels",
+      kbd: `${mod}\\`,
+      run: togglePanels,
+      hint: "Toggle both side panels for more canvas space",
+    },
+    "-",
+    {
+      label: "Issues",
+      run: () => showIssues(),
+      checked: s.layout.showOutline && s.outlineTab === "issues",
+      hint: "Open the Issues tab to review stitch warnings",
+    },
+    {
+      label: "Design settings",
+      run: () => showDesign(),
+      checked: s.layout.showInspector && s.inspectorTab === "design",
+      hint: "Open the Design tab for hoop, fabric and machine settings",
+    },
+    "-",
+    {
+      label: "Layers on the left",
+      run: () => s.setLayout({ outlineSide: "left" }),
+      checked: s.layout.outlineSide === "left",
+      hint: "Place Layers on the left of the canvas and Properties on the right",
+    },
+    {
+      label: "Layers above properties",
+      run: () => s.setLayout({ outlineSide: "right" }),
+      checked: s.layout.outlineSide === "right",
+      hint: "Stack both panels on the right side",
+    },
+    { label: "Reset panel layout", run: () => s.setLayout({ ...DEFAULT_LAYOUT }), hint: "Restore default panel widths and positions" },
+  ];
+  const panels: MenuItem[] = isNarrow()
+    ? panelItems.map((it) => (it === "-" ? it : { ...it, disabled: true, disabledHint: "On a phone the panels open from the task bar, one at a time" }))
+    : panelItems;
 
   return {
     File: [
@@ -1405,52 +1455,7 @@ export function buildMenus(): Record<string, MenuItem[]> {
         hint: "Open the player with the whole design sewn and the needle at the end",
       },
       "-",
-      {
-        label: "Panels",
-        sub: [
-          toggle("Layers panel", s.layout.showOutline, () => setPanel("outline", !s.layout.showOutline), undefined, "Show or hide the Layers & Issues panel"),
-          toggle(
-            "Properties panel",
-            s.layout.showInspector,
-            () => setPanel("inspector", !s.layout.showInspector),
-            undefined,
-            "Show or hide the Selection & Design settings panel",
-          ),
-          {
-            label: s.layout.showOutline || s.layout.showInspector ? "Hide panels" : "Show panels",
-            kbd: `${mod}\\`,
-            run: togglePanels,
-            hint: "Toggle both side panels for more canvas space",
-          },
-          "-",
-          {
-            label: "Issues",
-            run: () => showIssues(),
-            checked: s.layout.showOutline && s.outlineTab === "issues",
-            hint: "Open the Issues tab to review stitch warnings",
-          },
-          {
-            label: "Design settings",
-            run: () => showDesign(),
-            checked: s.layout.showInspector && s.inspectorTab === "design",
-            hint: "Open the Design tab for hoop, fabric and machine settings",
-          },
-          "-",
-          {
-            label: "Layers on the left",
-            run: () => s.setLayout({ outlineSide: "left" }),
-            checked: s.layout.outlineSide === "left",
-            hint: "Place Layers on the left of the canvas and Properties on the right",
-          },
-          {
-            label: "Layers above properties",
-            run: () => s.setLayout({ outlineSide: "right" }),
-            checked: s.layout.outlineSide === "right",
-            hint: "Stack both panels on the right side",
-          },
-          { label: "Reset panel layout", run: () => s.setLayout({ ...DEFAULT_LAYOUT }), hint: "Restore default panel widths and positions" },
-        ],
-      },
+      { label: "Panels", sub: panels },
       {
         label: "Theme",
         sub: [

@@ -13,7 +13,7 @@ import { storedCloudAccountKey } from "../lib/cloudAuth";
 import { cloudAutosaveAfterSignIn, cloudAutosaveForget } from "../lib/cloudSync";
 import { syncMachineSettings } from "../lib/cloudSettings";
 import { hydrateSettings } from "../lib/serverSettings";
-import { clearAutosave, emptyDoc, flushAutosave, loadAutosave, setAutosaveOwner, useStore } from "../store";
+import { autosaveEditedAt, clearAutosave, emptyDoc, flushAutosave, loadAutosave, setAutosaveOwner, useStore } from "../store";
 import { isTauri } from "../lib/platform";
 import { WindowControls } from "./WindowControls";
 
@@ -84,18 +84,9 @@ function restoreAccount(account: CloudUser): void {
   // Once the editor shows these designs: the account's Yes Cloud has the latest
   // from another computer when it was saved after this device's last change
   // (lib/cloudSync). Deferred, so the editor is mounted when a newer one replaces the sample.
-  setTimeout(() => cloudAutosaveAfterSignIn(restored ? autosaveEditedAt() : 0), 0);
-}
-
-/** When this device last changed the designs it restores: the recovery copy's write time. */
-function autosaveEditedAt(): number {
-  for (let i = 0; i < localStorage.length; i++) {
-    const key = localStorage.key(i);
-    if (!key?.startsWith("yes.autosave.edited.")) continue;
-    const at = Number(localStorage.getItem(key));
-    if (Number.isFinite(at) && at > 0) return at;
-  }
-  return 0;
+  // the account's own copy time, read while this account owns the autosave
+  const editedAt = restored ? autosaveEditedAt() : 0;
+  setTimeout(() => cloudAutosaveAfterSignIn(editedAt), 0);
 }
 
 export function AuthGate() {

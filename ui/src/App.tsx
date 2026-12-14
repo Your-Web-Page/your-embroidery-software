@@ -6,15 +6,14 @@ import { TextEditorOverlay } from "./components/Lettering";
 import { StartScreen } from "./components/StartScreen";
 import { Mountain, PenTool, Scissors, Type, Upload } from "lucide-react";
 import { Digitize } from "./icons/stitch";
-import { FluentProvider } from "@fluentui/react-components";
-import { useEffect, useMemo } from "react";
+import { useEffect } from "react";
 import { Canvas } from "./canvas/Canvas";
 import { BottomBar } from "./components/BottomBar";
 import { StitchOutPanel, seek, stepBlock, stepStitch } from "./components/StitchOut";
 import { ContextBar, TitleBar, ToolRail } from "./components/Bars";
 import { Dialogs } from "./components/Dialogs";
 import { Workspace } from "./components/Panels";
-import { isNarrow, togglePanels, useNarrow, watchNarrow } from "./lib/panelActions";
+import { COMPACT_PANELS_QUERY, togglePanels, useNarrow } from "./lib/panelActions";
 import { overlayOpen } from "./lib/overlay";
 import { isTauri } from "./lib/platform";
 import { laterVersion } from "./lib/updates";
@@ -29,7 +28,6 @@ import { useStore } from "./store";
 import { nodeToolKey } from "./lib/nodeActions";
 import { referenceKey } from "./lib/references";
 import { applyAccent } from "./lib/prefs";
-import { applyFluentTheme, getFluentTheme } from "./lib/fluentTheme";
 import { StatusHints } from "./components/StatusHints";
 import { TooltipHost } from "./components/TooltipHost";
 import type { Tool } from "./types";
@@ -350,19 +348,24 @@ export default function App() {
   const home = useStore((s) => s.home);
   useShortcuts();
   const accent = useStore((s) => s.prefs.accent);
-  const fluentTheme = useMemo(() => getFluentTheme(theme, accent), [theme, accent]);
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     applyAccent(accent, theme);
-    applyFluentTheme(theme, accent);
   }, [theme, accent]);
-  // A phone or a small tablet: the canvas keeps the width and the side panels
-  // open over it. The widths chosen on a wide window come back when it widens.
+  // A phone has its own shell, and a compact desktop window needs the canvas
+  // more than two docked columns. Hide the panels there; the edge tabs bring
+  // them back. The widths chosen on a wide window return when it widens.
   useEffect(() => {
     let wide: Partial<Layout> | null = null;
-    const narrow = () => {
+    const compact = window.matchMedia(COMPACT_PANELS_QUERY);
+    // A resize inside the same side must not close a panel just opened by hand:
+    // only a crossing does anything.
+    let last = !compact.matches;
+    const fit = () => {
+      if (compact.matches === last) return;
+      last = compact.matches;
       const st = useStore.getState();
-      if (!isNarrow()) {
+      if (!compact.matches) {
         if (wide) st.setLayout(wide);
         wide = null;
         return;
@@ -371,8 +374,13 @@ export default function App() {
       wide = { showOutline: st.layout.showOutline, showInspector: st.layout.showInspector };
       st.setLayout({ showOutline: false, showInspector: false }, false);
     };
-    narrow();
-    return watchNarrow(narrow);
+    fit();
+    compact.addEventListener("change", fit);
+    window.addEventListener("resize", fit);
+    return () => {
+      compact.removeEventListener("change", fit);
+      window.removeEventListener("resize", fit);
+    };
   }, []);
   // A packaged app looks for a newer build shortly after it starts, and again
   // every few hours (a designer leaves Yes open all day); a page in a browser
@@ -414,7 +422,7 @@ export default function App() {
     </div>
   );
   return (
-    <FluentProvider theme={fluentTheme} style={{ height: "100%" }}>
+    <>
       {home ? (
         <div className="app start-app">
           <StartScreen />
@@ -458,6 +466,6 @@ export default function App() {
           <TooltipHost />
         </div>
       )}
-    </FluentProvider>
+    </>
   );
 }

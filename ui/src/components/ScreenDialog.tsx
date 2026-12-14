@@ -85,7 +85,7 @@ export function ScreenDialog({ onClose }: { onClose: () => void }) {
         </div>
         <label className="screen-cal-stretch">
           <span>Stretch</span>
-          <RangeSlider min={MIN_PX} max={MAX_PX} step={0.005} value={px} onChange={(_, d) => setPx(d.value)} />
+          <RangeSlider aria-label="Ruler stretch" min={MIN_PX} max={MAX_PX} step={0.005} value={px} onChange={(_, d) => setPx(d.value)} />
           <Btn variant="subtle" size="small" onClick={() => setPx((v) => Math.max(MIN_PX, v - 0.005))} title="Shrink the ruler a little">
             −
           </Btn>
