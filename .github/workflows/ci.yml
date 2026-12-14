@@ -510,20 +510,22 @@ jobs:
       - name: Create the release and upload the exe, APK and Java bridge
         run: |
           set -euo pipefail
-          mkdir -p assets
+          # a folder of its own: `assets/` holds the tracked icons and logo
+          rm -rf upload
+          mkdir -p upload
           # the builds keep the one name they were given when they were built
-          cp windows/*.exe assets/
-          cp android/*.apk assets/
+          cp windows/*.exe upload/
+          cp android/*.apk upload/
           # the bridge keeps its own name: Java runs a file whose name matches its class
-          cp tools/yes-bridge/YesBridge.java assets/
-          (cd assets && sha256sum * > SHA256SUMS.txt)
+          cp tools/yes-bridge/YesBridge.java upload/
+          (cd upload && sha256sum * > SHA256SUMS.txt)
 
           # a full release every time, and the newest one is the one the app reads
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" assets/* --clobber
+            gh release upload "$TAG" upload/* --clobber
             gh release edit "$TAG" --prerelease=false --latest
           else
-            gh release create "$TAG" assets/* \
+            gh release create "$TAG" upload/* \
               --title "Yes $TAG" \
               --notes-file release-notes/notes.md \
               --target "$GITHUB_SHA" \
