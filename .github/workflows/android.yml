@@ -39,12 +39,14 @@ jobs:
     strategy:
       matrix:
         include:
-          # abi: the APK's name and folder (the phone's CPU type)
+          # abi: the APK's name in this job (the phone's CPU type)
           # target: the Rust target, for rustup
           # tauri: the short name tauri's --target takes: aarch64, armv7, i686, x86_64
+          # flavor: Gradle's folder and file name for the CPU type
           - abi: arm64-v8a
             target: aarch64-linux-android
             tauri: aarch64
+            flavor: arm64
     # even with one CPU type the runner stopped once, so keep the heavy
     # compilers small: two jobs, no Gradle daemon, 3 GB for Gradle
     env:
@@ -173,11 +175,18 @@ jobs:
       - name: Keep the APK of this CPU type
         env:
           ABI: ${{ matrix.abi }}
+          FLAVOR: ${{ matrix.flavor }}
         run: |
           set -euo pipefail
-          file=$(find src-tauri/gen/android -name "*${ABI}*release*.apk" ! -name '*unsigned*' | head -n 1)
+          # Gradle names the APK after its flavor, not after the ABI: the
+          # arm64-v8a build writes app-arm64-release-unsigned.apk into
+          # app/build/outputs/apk/arm64/release. Find it by that folder first.
+          file=$(find src-tauri/gen/android -path "*/outputs/apk/${FLAVOR}/release/*.apk" | head -n 1)
           if [ -z "$file" ]; then
-            file=$(find src-tauri/gen/android -name "*-${ABI}-release*.apk" | head -n 1)
+            file=$(find src-tauri/gen/android -name "*-${FLAVOR}-release*.apk" | head -n 1)
+          fi
+          if [ -z "$file" ]; then
+            file=$(find src-tauri/gen/android -name "*${ABI}*release*.apk" | head -n 1)
           fi
           if [ -z "$file" ]; then
             echo "The build left no APK for $ABI. The files it made:" >&2
@@ -257,11 +266,15 @@ jobs:
 
           name=$(node scripts/release-name.mjs android)
           mkdir -p target/signed
+          # an aligned APK loads faster on the phone, and signing keeps the
+          # alignment, so it is done first
+          "$build_tools/zipalign" -f -p 4 "$apk" target/signed/aligned.apk
           "$build_tools/apksigner" sign \
             --ks "$keystore" --ks-key-alias "$KEY_ALIAS" \
             --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD \
-            --out "target/signed/$name" "$@"
+            --out "target/signed/$name" target/signed/aligned.apk
           "$build_tools/apksigner" verify --verbose "target/signed/$name"
+          rm -f target/signed/aligned.apk target/signed/*.idsig
           ls -la target/signed
 
       - uses: actions/upload-artifact@v4
