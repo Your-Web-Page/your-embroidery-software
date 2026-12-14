@@ -4,8 +4,8 @@
 #              src-tauri/tauri.conf.json, or the next patch number when that
 #              tag is taken. Every run makes a full release, never a pre-release
 #   windows    builds Yes.exe (unsigned)                      ┐
-#   android    builds the APK and signs it                    ├ run at the same time
-#   docker     builds the image and pushes it to ghcr.io      ┘
+#   android    builds the APK for arm64 phones and signs it   ┘ run at the same time
+#   docker     builds the image and pushes it to ghcr.io
 #   deploy     calls the Dokploy webhook (after docker)
 #   release    creates the GitHub Release and uploads the exe + signed APK
 #   publish    after the deploy: the server reads the newest GitHub Release and
@@ -209,19 +209,24 @@ jobs:
           path: ${{ steps.stage.outputs.path }}
 
   # ------------------------------------------------------------------ android
-  # DELETE-ME: the old single Android job. It is skipped because the
-  # android-build job below builds the APK, one job per CPU type, in
-  # android.yml. Delete this job and the android-build job to go back.
+  # One job per CPU type, each on its own GitHub-hosted runner. Only arm64-v8a
+  # is built: every phone from 2016 on has an ARM 64-bit CPU (Galaxy S22+,
+  # S23 Ultra, Pixel 6 and newer). The Rust target is aarch64-linux-android.
+  #
+  # The runner stops itself ("The runner has received a shutdown signal") when
+  # too many heavy processes run at once: rustc, Gradle and the Kotlin compiler
+  # each ask for 2+ GB, and the runner has 16 GB. Two jobs at a time, no Gradle
+  # daemon and 3 GB for Gradle fit.
+  #
+  # Gradle names the APK after its flavor, not after the ABI: this build writes
+  # app-arm64-release-unsigned.apk into app/build/outputs/apk/arm64/release.
+  # The signing step gives it the one name the release expects:
+  # Yes-<version>-android.apk.
   android:
-    name: Android app (signed APK, one runner)
-    if: vars.SPLIT_ANDROID != '1'
+    name: Android app (signed APK)
     needs: [changelog]
     runs-on: ubuntu-latest
     timeout-minutes: 90
-    # The runner stops itself ("The runner has received a shutdown signal")
-    # when too many heavy processes run at once: rustc, Gradle and the Kotlin
-    # compiler each ask for 2+ GB, and the runner has 16 GB. Two jobs at a time
-    # is slower but fits.
     env:
       CARGO_BUILD_JOBS: "2"
       CARGO_INCREMENTAL: "0"
@@ -277,14 +282,11 @@ jobs:
             exit 1
           fi
 
-      - name: Rust (stable, with the WebAssembly and Android targets)
+      - name: Rust (stable, with the WebAssembly and the Android target)
         run: |
           rustup toolchain install stable --profile minimal \
             --target wasm32-unknown-unknown \
-            --target aarch64-linux-android \
-            --target armv7-linux-androideabi \
-            --target i686-linux-android \
-            --target x86_64-linux-android
+            --target aarch64-linux-android
           rustup default stable
 
       # no cache for target/: the app itself is built from scratch each run
@@ -306,9 +308,9 @@ jobs:
 
       - name: Generate the Android project
         # The model files are big (about 95 MB of ONNX). aapt2 copies them again
-        # for every CPU type, and Gradle parses them a second time, which needs
-        # memory the runner does not have. The APK is built without them; the
-        # app downloads a model the first time it is used.
+        # for the APK, and Gradle parses them a second time, which needs memory
+        # the runner does not have. The APK is built without them; the app
+        # downloads a model the first time it is used.
         env:
           YES_SKIP_MODELS: "1"
         run: |
@@ -329,12 +331,14 @@ jobs:
           fi
           grep -n 'android.permission.INTERNET' "$manifest"
 
-      # a release build (unsigned); Maven Central sometimes answers 429, so
-      # two more attempts a minute apart
+      # A release build (unsigned; it is release unless --debug is given, and
+      # the command has no --release flag). --target takes aarch64 / armv7 /
+      # i686 / x86_64, not the ABI or the Rust target name. Maven Central
+      # sometimes answers 429, so two more attempts a minute apart.
       - name: Build the release APK
         run: |
           for attempt in 1 2 3; do
-            if npx tauri android build --apk --ci; then exit 0; fi
+            if npx tauri android build --apk --ci --target aarch64 --split-per-abi; then exit 0; fi
             if [ "$attempt" = 3 ]; then exit 1; fi
             echo "attempt $attempt failed; trying again in 60 seconds"
             sleep 60
@@ -358,9 +362,11 @@ jobs:
           done
           export KEY_PASSWORD="${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
 
-          unsigned=$(find src-tauri/gen/android -name '*release-unsigned.apk' | head -n 1)
+          unsigned=$(find src-tauri/gen/android/app/build/outputs/apk/arm64/release -name '*.apk' | head -n 1)
           if [ -z "$unsigned" ]; then
-            echo "::error::The build left no release APK."; exit 1
+            echo "::error::The build left no release APK. The files it made:" >&2
+            find src-tauri/gen/android -name '*.apk' >&2 || true
+            exit 1
           fi
 
           build_tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
@@ -370,6 +376,8 @@ jobs:
 
           name=$(node scripts/release-name.mjs android)
           mkdir -p target/signed
+          # an aligned APK loads faster on the phone, and signing keeps the
+          # alignment, so it is done first
           "$build_tools/zipalign" -f -p 4 "$unsigned" target/signed/aligned.apk
           "$build_tools/apksigner" sign \
             --ks "$keystore" --ks-key-alias "$KEY_ALIAS" \
@@ -383,25 +391,6 @@ jobs:
           name: yes-android
           if-no-files-found: error
           path: target/signed/*.apk
-
-  # ------------------------------------------------------------- android-build
-  # One job per CPU type (arm64-v8a, armeabi-v7a, x86_64, x86), each on its own
-  # GitHub-hosted runner. The single job above made all four Rust builds on one
-  # runner, and the runner stopped itself while they ran out of memory.
-  # A reusable workflow always runs unless its caller skips it, so this job is
-  # skipped when SPLIT_ANDROID is not "1": nothing changes until you set it.
-  android-build:
-    name: Android (a job per CPU type)
-    if: vars.SPLIT_ANDROID == '1'
-    needs: [changelog]
-    uses: ./.github/workflows/android.yml
-    with:
-      version: ${{ needs.changelog.outputs.version }}
-    secrets:
-      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
 
   # ------------------------------------------------------------------- docker
   docker:
@@ -485,42 +474,9 @@ jobs:
           esac
 
   # ------------------------------------------------------------------ release
-  # A job that a skipped job needs is always skipped, so a small job says
-  # whether the Android APK was built, and the release needs that answer.
-  android-ready:
-    name: Android build finished
-    needs: [android, android-build]
-    if: always()
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: The Android APK was built
-        env:
-          ONE_RUNNER: ${{ needs.android.result }}
-          PER_CPU: ${{ needs.android-build.result }}
-        run: |
-          echo "one runner: $ONE_RUNNER, a job per CPU type: $PER_CPU"
-          for result in "$ONE_RUNNER" "$PER_CPU"; do
-            case "$result" in
-              success) exit 0 ;;
-              skipped) continue ;;
-              *) echo "::error::The Android build did not finish ($result)."; exit 1 ;;
-            esac
-          done
-          echo "::error::No Android build ran. Set the repository variable SPLIT_ANDROID to 1 (a job per CPU type) or delete it (one runner)."
-          exit 1
-
   release:
     name: GitHub Release
-    needs: [changelog, windows, android-ready]
-    # The old single Android job is skipped when SPLIT_ANDROID is "1", and a
-    # job that needs a skipped job is skipped too, even through android-ready.
-    # Name the three results this job needs, so it runs whenever they are good.
-    if: |
-      always() &&
-      needs.changelog.result == 'success' &&
-      needs.windows.result == 'success' &&
-      needs.android-ready.result == 'success'
+    needs: [changelog, windows, android]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
