@@ -8,21 +8,22 @@
 //  · The layout is remembered and can be reset.
 
 import { ChevronsCollapseHorizontal as PanelLeftClose, ChevronsCollapseHorizontal as PanelRightClose, LayoutSideContentLeft as PanelLeftOpen, LayoutSideContentRight as PanelRightOpen, Magnifier as Search, Xmark as X } from "@gravity-ui/icons";
+import { Button, Chip, InputGroup, Kbd, Surface, Tabs } from "@heroui/react";
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import { clamp, DEFAULT_LAYOUT, LIMITS, type Layout } from "../lib/layout";
 import { useStore } from "../store";
 import { PropertiesPanel, ScenePanel } from "./Dock";
 import { IssuesPanel, useIssueCount } from "./IssuesPanel";
 import { PanelBoundary } from "./PanelBoundary";
-import { FoldAllGroups, LayersPanel, SewingDetailsToggle } from "./LayersPanel";
+import { LayersPanel } from "./LayersPanel";
 import { ElementInfoSection } from "./ElementInfo";
 import { useScrollHint } from "../lib/useScrollHint";
 import { setPanel } from "../lib/panelActions";
 import { overlayOpen } from "../lib/overlay";
-import { followPointer, SectionScope, Btn, TextInput } from "./ui";
+import { followPointer, SectionScope } from "./ui";
 
-function Mini({ className = "", variant = "transparent", ...props }: ComponentProps<typeof Btn>) {
-  return <Btn variant={variant} size="small" iconOnly className={`size-7 min-w-7 shrink-0 p-0 ${className}`} {...props} />;
+function Mini({ className = "", ...props }: ComponentProps<typeof Button>) {
+  return <Button variant="ghost" size="sm" isIconOnly className={`size-7 min-w-7 p-0${className ? ` ${className}` : ""}`} {...props} />;
 }
 
 const isMac = typeof navigator !== "undefined" && navigator.platform.toLowerCase().includes("mac");
@@ -36,7 +37,7 @@ export function Workspace({ rail, center }: { rail: ReactNode; center: ReactNode
   const mainRef = useRef<HTMLDivElement>(null);
   const { showOutline, showInspector, outlineSide } = layout;
   const stacked = outlineSide === "right";
-  const cols = ["56px"];
+  const cols = ["48px"];
   if (!stacked && showOutline) cols.push("var(--outline-w)");
   cols.push("minmax(0, 1fr)");
   if (stacked ? showOutline || showInspector : showInspector) cols.push("var(--inspector-w)");
@@ -49,7 +50,7 @@ export function Workspace({ rail, center }: { rail: ReactNode; center: ReactNode
   const both = showOutline && showInspector;
   return (
     <div
-      className={`grid min-h-0 gap-2${stacked ? " min-h-0" : ""}`}
+      className={`grid min-h-0 gap-0${stacked ? " min-h-0" : ""}`}
       ref={mainRef}
       style={style}
       id="design-workspace"
@@ -61,7 +62,7 @@ export function Workspace({ rail, center }: { rail: ReactNode; center: ReactNode
     >
       {rail}
       {!stacked && showOutline && <OutlinePanel side="left" mainRef={mainRef} />}
-      <div className="relative grid min-h-0 min-w-0 overflow-hidden rounded-[var(--r-xl)] border border-[var(--border)] bg-[var(--canvas)]">
+      <div className="relative grid min-h-0 min-w-0 overflow-hidden bg-background-secondary">
         {center}
         {!showOutline && (
           <PanelEdge side={stacked ? "right" : "left"} label="Show layers" onOpen={() => setPanel("outline", true)} offset={stacked && showInspector} />
@@ -69,12 +70,12 @@ export function Workspace({ rail, center }: { rail: ReactNode; center: ReactNode
         {!showInspector && <PanelEdge side="right" label="Show properties" onOpen={() => setPanel("inspector", true)} />}
       </div>
       {stacked && (showOutline || showInspector) && (
-        <div data-side-stack className={`relative grid min-h-0 min-w-0 overflow-hidden rounded-[var(--r-xl)] border border-[var(--border)] bg-[var(--panel)] ${both ? "grid-rows-[var(--split)_6px_minmax(0,1fr)]" : "grid-rows-[minmax(0,1fr)]"}`}>
+        <Surface data-side-stack className={`relative grid min-h-0 min-w-0 overflow-hidden border-l border-border ${both ? "grid-rows-[var(--split)_6px_minmax(0,1fr)]" : "grid-rows-[minmax(0,1fr)]"}`}>
           <WidthSash prop="inspectorW" edge="left" mainRef={mainRef} />
           {showOutline && <OutlinePanel side="right" mainRef={mainRef} />}
           {both && <SplitSash mainRef={mainRef} />}
           {showInspector && <Inspector mainRef={mainRef} stacked />}
-        </div>
+        </Surface>
       )}
       {!stacked && showInspector && <Inspector mainRef={mainRef} />}
     </div>
@@ -219,77 +220,21 @@ function Sash({
 function PanelEdge({ side, label, onOpen, offset }: { side: "left" | "right"; label: string; onOpen: () => void; offset?: boolean }) {
   const Icon = side === "left" ? PanelLeftOpen : PanelRightOpen;
   return (
-    <Btn
+    <Button
       variant="secondary"
-      size="small"
-      iconOnly
-      className={`absolute top-1/2 z-10 size-8 -translate-y-1/2 p-0${side === "left" ? " left-0" : " right-0"}${offset ? " hidden" : ""}`}
-      title={`${label} (${isMac ? "⌘" : "Ctrl+"}\\ toggles all panels)`}
+      size="sm"
+      isIconOnly
+      className={`absolute top-1/2 z-10 -translate-y-1/2${side === "left" ? " left-0" : " right-0"}${offset ? " hidden" : ""}`}
+      data-tip={`${label} (${isMac ? "⌘" : "Ctrl+"}\\ toggles all panels)`}
       aria-label={label}
-      onClick={onOpen}
+      onPress={onOpen}
     >
       <Icon width={14} height={14} />
-    </Btn>
+    </Button>
   );
 }
 
 /* ---------------- panels ---------------- */
-
-function PanelTabs<T extends string>({
-  tabs,
-  value,
-  onChange,
-  actions,
-  label,
-  idPrefix,
-}: {
-  tabs: { id: T; label: ReactNode; title?: string }[];
-  value: T;
-  onChange: (v: T) => void;
-  actions?: ReactNode;
-  /** Names the tab list for screen readers. */
-  label: string;
-  /** Every tab and panel gets its DOM id from this (`<idPrefix>-<id>-tab`). */
-  idPrefix: string;
-}) {
-  const move = (i: number) => {
-    const t = tabs[(i + tabs.length) % tabs.length];
-    onChange(t.id);
-    // the tab button exists before the re-render, so it can take the focus now
-    document.getElementById(`${idPrefix}-${t.id}-tab`)?.focus();
-  };
-  return (
-    <div className="flex h-12 items-center gap-1 overflow-hidden border-b border-[var(--border)] bg-[var(--panel)] px-2.5">
-      <div className="flex h-8 min-w-0 items-center gap-0.5 overflow-x-auto overflow-y-hidden rounded-[var(--r-md)] bg-[var(--bg-2)] p-0.5 [scrollbar-width:none]" role="tablist" aria-label={label}>
-        {tabs.map((t, i) => (
-          <Btn
-            key={t.id}
-            id={`${idPrefix}-${t.id}-tab`}
-            role="tab"
-            aria-selected={value === t.id}
-            aria-controls={value === t.id ? `${idPrefix}-${t.id}-panel` : undefined}
-            tabIndex={value === t.id ? 0 : -1}
-            variant={value === t.id ? "secondary" : "transparent"}
-            size="small"
-            title={t.title}
-            onClick={() => onChange(t.id)}
-            onKeyDown={(e) => {
-              if (e.key === "ArrowRight") move(i + 1);
-              else if (e.key === "ArrowLeft") move(i - 1);
-              else if (e.key === "Home") move(0);
-              else if (e.key === "End") move(tabs.length - 1);
-              else return;
-              e.preventDefault();
-            }}
-          >
-            {t.label}
-          </Btn>
-        ))}
-      </div>
-      {actions ? <div className="ml-auto flex flex-none items-center gap-0.5">{actions}</div> : null}
-    </div>
-  );
-}
 
 function OutlinePanel({ side, mainRef }: { side: "left" | "right"; mainRef: MainRef }) {
   const tab = useStore((s) => s.outlineTab);
@@ -298,39 +243,51 @@ function OutlinePanel({ side, mainRef }: { side: "left" | "right"; mainRef: Main
   const count = useStore((s) => s.doc.objects.length);
   const attachBody = useScrollHint<HTMLDivElement>();
   return (
-    <section className={`relative grid min-h-0 min-w-0 grid-rows-[48px_minmax(0,1fr)] overflow-hidden rounded-[var(--r-xl)] border border-[var(--border)] bg-[var(--panel)] ${side === "left" ? "border-r-[var(--border)]" : ""}`} aria-label="Layers and issues">
-      <PanelTabs
-        label="Layers and issues"
-        idPrefix="outline"
-        value={tab}
-        onChange={(v) => set({ outlineTab: v })}
-        tabs={[
-          {
-            id: "layers",
-            label: <>Layers{count > 0 && <span className="ml-1 text-[length:var(--fs-xs)] tabular-nums text-[var(--faint)]">{count}</span>}</>,
-            title: "Every object in stitch order — the bottom of the list sews first, the top sews last and lies on top",
-          },
-          {
-            id: "issues",
-            label: <>Issues{issues > 0 && <span className="ml-1 rounded-[var(--r-full)] bg-[var(--warning-bright)] px-1 text-[length:var(--fs-xs)] font-bold text-[var(--on-warning)]">{issues}</span>}</>,
-            title: "Checks for potential sewing problems — warning markers appear on the canvas while this tab is open",
-          },
-        ]}
-        actions={
-          <>
-            {tab === "layers" && <FoldAllGroups />}
-            {tab === "layers" && <SewingDetailsToggle />}
-            <Mini aria-label="Hide layers panel" title="Hide the Layers panel" onClick={() => setPanel("outline", false)}>
+    <section
+      className={`relative grid min-h-0 min-w-0 grid-rows-[minmax(0,1fr)] overflow-hidden bg-surface ${side === "left" ? "border-r border-border" : "border-b border-border"}`}
+      aria-label="Layers and issues"
+    >
+      <Tabs
+        className="grid min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)] gap-0"
+        selectedKey={tab}
+        onSelectionChange={(k) => set({ outlineTab: String(k) as "layers" | "issues" })}
+      >
+        <div className="flex min-h-11 items-center gap-1.5 border-b border-border bg-surface px-2.5 py-1.5">
+          <Tabs.ListContainer className="min-w-0 flex-1">
+            <Tabs.List aria-label="Layers and issues">
+              <Tabs.Tab id="layers" className="gap-1 px-2.5 text-xs" data-tip="Every object in stitch order — the bottom of the list sews first, the top sews last and lies on top">
+                <Tabs.Indicator />
+                <span>Layers</span>
+                {count > 0 && <span className="text-xs tabular-nums text-muted">{count}</span>}
+              </Tabs.Tab>
+              <Tabs.Tab id="issues" className="gap-1 px-2.5 text-xs" data-tip="Checks for potential sewing problems — warning markers appear on the canvas while this tab is open">
+                <Tabs.Indicator />
+                <span>Issues</span>
+                {issues > 0 && (
+                  <Chip size="sm" color="warning" className="h-4 min-w-4 px-1 text-[length:var(--fs-2xs)] leading-none">
+                    {issues}
+                  </Chip>
+                )}
+              </Tabs.Tab>
+            </Tabs.List>
+          </Tabs.ListContainer>
+          <div className="ml-auto flex shrink-0 items-center">
+            <Mini aria-label="Hide layers panel" data-tip="Hide the Layers panel" onPress={() => setPanel("outline", false)}>
               <PanelLeftClose width={14} height={14} />
             </Mini>
-          </>
-        }
-      />
-      <div className="min-h-0 overflow-y-auto focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--select)]" ref={attachBody} id={`outline-${tab}-panel`} role="tabpanel" aria-labelledby={`outline-${tab}-tab`} tabIndex={0}>
-        <PanelBoundary key={tab} label={tab === "layers" ? "Layers list" : "Issues list"}>
-          {tab === "layers" ? <LayersPanel /> : <IssuesPanel />}
-        </PanelBoundary>
-      </div>
+          </div>
+        </div>
+        <Tabs.Panel id="layers" ref={attachBody} className="mt-0 min-h-0 overflow-y-auto p-0 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus">
+          <PanelBoundary label="Layers list">
+            <LayersPanel />
+          </PanelBoundary>
+        </Tabs.Panel>
+        <Tabs.Panel id="issues" ref={attachBody} className="mt-0 min-h-0 overflow-y-auto p-0 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus">
+          <PanelBoundary label="Issues list">
+            <IssuesPanel />
+          </PanelBoundary>
+        </Tabs.Panel>
+      </Tabs>
       {side === "left" && <WidthSash prop="outlineW" edge="right" mainRef={mainRef} />}
     </section>
   );
@@ -347,8 +304,6 @@ function Inspector({ mainRef, stacked }: { mainRef: MainRef; stacked?: boolean }
   const bodyRef = useRef<HTMLDivElement>(null);
   const attachBody = useScrollHint<HTMLDivElement>(bodyRef);
 
-  // the tabs follow the selection; an object already selected when the panel
-  // opens (an import, or back from the start screen) opens on its settings
   const had = useRef(false);
   useEffect(() => {
     if (nSel > 0 !== had.current) {
@@ -357,7 +312,6 @@ function Inspector({ mainRef, stacked }: { mainRef: MainRef; stacked?: boolean }
     had.current = nSel > 0;
   }, [nSel, set]);
 
-  // Ctrl+F: search the properties
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "f" && !useStore.getState().dialog && !overlayOpen()) {
@@ -371,80 +325,101 @@ function Inspector({ mainRef, stacked }: { mainRef: MainRef; stacked?: boolean }
   }, []);
 
   const sections = useSections(bodyRef, query, tab);
-  const otherTab = tab === "selection" ? "Design" : "Selection";
   return (
-    <section className="relative grid min-h-0 min-w-0 grid-rows-[48px_auto_minmax(0,1fr)] overflow-hidden rounded-[var(--r-xl)] border border-[var(--border)] bg-[var(--panel)]" aria-label="Properties">
-      <PanelTabs
-        label="Properties"
-        idPrefix="inspector"
-        value={tab}
-        onChange={(v) => set({ inspectorTab: v })}
-        tabs={[
-          { id: "selection", label: <>Selection{nSel > 1 && <span className="ml-1 text-[length:var(--fs-xs)] tabular-nums text-[var(--faint)]">{nSel}</span>}</>, title: "Settings for the currently selected objects" },
-          { id: "design", label: "Design", title: "Hoop, fabric, machine and stitch-out settings — saved with the design" },
-        ]}
-        actions={
-          <Mini aria-label="Hide properties panel" title="Hide the Properties panel" onClick={() => setPanel("inspector", false)}>
-            <PanelRightClose width={14} height={14} />
-          </Mini>
-        }
-      />
-      <>
-        <div className="mx-2.5 mb-2 mt-2.5 flex h-9 items-center gap-1.5 rounded-[var(--r-md)] border border-[var(--border-control)] bg-[var(--bg-3)] px-1.5 pl-2.5 text-[var(--faint)] focus-within:border-[var(--select)] focus-within:shadow-[0_0_0_3px_var(--select-soft)]">
-          <Search width={13} height={13} aria-hidden />
-          <TextInput
-            ref={searchRef}
-            type="search"
-            placeholder="Search properties…"
-            aria-label="Search properties"
-            className="h-8 min-w-0 flex-1"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Escape") {
-                setQuery("");
-                e.currentTarget.blur();
-              }
-            }}
-          />
-          {query ? (
-            <Mini aria-label="Clear search" title="Clear search (Esc)" onClick={() => setQuery("")}>
-              <X width={13} height={13} />
+    <section className={`relative grid min-h-0 min-w-0 grid-rows-[minmax(0,1fr)] overflow-hidden bg-surface ${stacked ? "" : "border-l border-border"}`} aria-label="Properties">
+      <Tabs
+        className="grid min-h-0 min-w-0 grid-rows-[auto_auto_minmax(0,1fr)] gap-0"
+        selectedKey={tab}
+        onSelectionChange={(k) => set({ inspectorTab: String(k) as "selection" | "design" })}
+      >
+        <div className="flex min-h-11 items-center gap-1.5 border-b border-border bg-surface px-2.5 py-1.5">
+          <Tabs.ListContainer className="min-w-0 flex-1">
+            <Tabs.List aria-label="Properties">
+              <Tabs.Tab id="selection" className="gap-1 px-2.5 text-xs" data-tip="Settings for the currently selected objects">
+                <Tabs.Indicator />
+                <span>Selection</span>
+                {nSel > 1 && <span className="text-xs tabular-nums text-muted">{nSel}</span>}
+              </Tabs.Tab>
+              <Tabs.Tab id="design" className="gap-1 px-2.5 text-xs" data-tip="Hoop, fabric, machine and stitch-out settings — saved with the design">
+                <Tabs.Indicator />
+                <span>Design</span>
+              </Tabs.Tab>
+            </Tabs.List>
+          </Tabs.ListContainer>
+          <div className="ml-auto flex shrink-0 items-center">
+            <Mini aria-label="Hide properties panel" data-tip="Hide the Properties panel" onPress={() => setPanel("inspector", false)}>
+              <PanelRightClose width={14} height={14} />
             </Mini>
-          ) : (
-            <kbd className="inline-flex h-5 items-center rounded-[var(--r-xs)] bg-[var(--bg-2)] px-1.5 text-[length:var(--fs-2xs)] font-medium">{isMac ? "⌘F" : "Ctrl+F"}</kbd>
-          )}
+          </div>
         </div>
-        <div
-          className={`min-h-0 overflow-x-hidden overflow-y-auto bg-[var(--panel)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--select)] [&_[data-row]]:mt-1.5 [&_[data-row]]:min-h-9 [&_[data-section]]:py-2.5 [&_[data-section]>div:first-child]:min-h-9 [&_dl]:gap-y-1.5`}
+        <div className="px-2.5 pt-2.5 pb-1.5">
+          <InputGroup fullWidth>
+            <InputGroup.Prefix>
+              <Search width={13} height={13} aria-hidden />
+            </InputGroup.Prefix>
+            <InputGroup.Input
+              ref={searchRef}
+              type="search"
+              placeholder="Search properties…"
+              aria-label="Search properties"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") {
+                  setQuery("");
+                  e.currentTarget.blur();
+                }
+              }}
+            />
+            <InputGroup.Suffix>
+              {query ? (
+                <Mini aria-label="Clear search" data-tip="Clear search (Esc)" onPress={() => setQuery("")}>
+                  <X width={13} height={13} />
+                </Mini>
+              ) : (
+                <Kbd>{isMac ? "⌘F" : "Ctrl+F"}</Kbd>
+              )}
+            </InputGroup.Suffix>
+          </InputGroup>
+        </div>
+        <Tabs.Panel
+          id="selection"
           ref={attachBody}
-          id={`inspector-${tab}-panel`}
-          role="tabpanel"
-          aria-labelledby={`inspector-${tab}-tab`}
-          tabIndex={0}
+          className="mt-0 min-h-0 overflow-x-hidden overflow-y-auto bg-surface p-0 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus [&_[data-row]]:mt-1.5 [&_[data-section]]:py-2"
         >
-          <SectionScope.Provider value={{ scope: tab, query }}>
-            {tab === "selection" ? (
-              <PropertiesPanel />
-            ) : (
-              <>
-                <ScenePanel />
-                <div className="px-3 pb-5 pt-0" style={{ paddingTop: "0"}}>
-                  <ElementInfoSection ids={[]} title="Design info" />
-                </div>
-              </>
-            )}
+          <SectionScope.Provider value={{ scope: "selection", query }}>
+            <PropertiesPanel />
           </SectionScope.Provider>
           {query && sections.none && (
-            <div className="p-3 text-[length:var(--fs-sm)] leading-normal text-[var(--muted)]">
-              No property in {tab === "selection" ? "Selection" : "Design"} matches “{query}”.{" "}
-              <Btn variant="subtle" size="small" style={{ marginTop: "var(--sp-1-5)"}} onClick={() => set({ inspectorTab: tab === "selection" ? "design" : "selection" })}>
-                Check {otherTab} tab
-              </Btn>
+            <div className="flex flex-col items-start gap-1.5 p-3 text-sm leading-normal text-muted">
+              <span>No property in Selection matches “{query}”.</span>
+              <Button variant="ghost" size="sm" onPress={() => set({ inspectorTab: "design" })}>
+                Check Design tab
+              </Button>
             </div>
           )}
-        </div>
-      </>
+        </Tabs.Panel>
+        <Tabs.Panel
+          id="design"
+          ref={attachBody}
+          className="mt-0 min-h-0 overflow-x-hidden overflow-y-auto bg-surface p-0 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus [&_[data-row]]:mt-1.5 [&_[data-section]]:py-2"
+        >
+          <SectionScope.Provider value={{ scope: "design", query }}>
+            <ScenePanel />
+            <div className="px-3 pb-5 pt-0">
+              <ElementInfoSection ids={[]} title="Design info" />
+            </div>
+          </SectionScope.Provider>
+          {query && sections.none && (
+            <div className="flex flex-col items-start gap-1.5 p-3 text-sm leading-normal text-muted">
+              <span>No property in Design matches “{query}”.</span>
+              <Button variant="ghost" size="sm" onPress={() => set({ inspectorTab: "selection" })}>
+                Check Selection tab
+              </Button>
+            </div>
+          )}
+        </Tabs.Panel>
+      </Tabs>
       {!stacked && <WidthSash prop="inspectorW" edge="left" mainRef={mainRef} />}
     </section>
   );

@@ -1,43 +1,41 @@
 # Auto-digitize a picture
 
-Auto-digitize turns a logo, illustration or drawing into fills, satin columns and lines. Open it with **File ▸ Auto-digitize picture…**, or drop a PNG or JPG onto the window. You can also use **File ▸ Import artwork or embroidery…** and pick a picture.
+Turn a logo, drawing or photo into editable stitches. Open **File ▸ Auto-digitize picture…**, choose a picture or drop one on the canvas, then adjust the preview until the stitches look right.
 
-![The Auto-digitize image dialog with a stitched preview](images/digitize.jpg)
+![The Auto-digitize dialog with a cactus picture](images/digitize.jpg)
 
-## 1. Choose the picture
+## Choose a picture
 
-Use **Choose image…**, **Paste** or **Camera…** at the bottom left. The preview on the right shows the result as it will be stitched.
+In the dialog, click the picture button to open a PNG, JPG, WebP, BMP or GIF file from your computer, paste a picture from the clipboard, or take a photo with your device's camera. Under **Placement**, choose whether the result is added to the current design, centred in the hoop, or replaces the current design.
 
-## 2. Pick the output and a preset
+The picture is traced as you change settings. The panel on the right has tabs for each group of controls:
 
-At the top of the **Style** tab choose an output:
+- **Style**: output type, preset, the general look and the size.
+- **Colours**: the palette and the background colour. Click a colour in the preview to change its role: **Auto**, **Fill**, **Line** or **Omit**.
+- **Shapes**: tracing and clean-up settings for the regions.
+- **Lines**: satin strokes, line art and outlines. Choose the smallest and largest width that should become lines, and how the lines are stitched.
+- **Stitches**: fill method, density and stitch direction. Fill methods include **Tatami**, **Flow**, **Curved**, **Contour**, **Spiral**, **Sunburst**, **Circular**, **Meander**, **Maze** and **Stipple**.
+- **Crosses**: cell size, the kind of cross and the coverage for cross stitch.
+- **AI**: on-device tools to select objects and find text. **Object selection**, **Edge detection**, **Line drawing** and **Text recognition** run on your computer and never upload the picture.
 
-- **Shapes**: traced shapes as fills, satin columns and running lines. This is best for logos, badges and flat artwork.
-- **Zig-zag photo**: a photo made from zig-zag stitches.
-- **Cross stitch**: the picture on a cross-stitch grid.
+Use **Reset** on a tab to return its settings to defaults, or the reset button at the bottom to restore every digitizer setting. A logo preset is available for crisp logo artwork.
 
-Then choose a preset: **Logo**, **Illustration**, **Line art**, **Photo** or **Pixel art**. The **Look** controls adjust **Outlines**, **Detail**, **Background** and **Border**. **Size** controls the finished size.
+## Add the result
 
-## 3. Adjust the tabs
+When the trace is ready, click **Add to design** (or the replace button when **Replace current design** is chosen). The new objects arrive as ordinary fills, satins and lines, with their colours and needles ready. Run **Stitch ▸ Reduce stitch count…** later if the result is denser than you need.
 
-The other tabs under the output buttons give you control over each part:
-
-- **Colours**: choose which colours become fills, lines or are left out.
-- **Shapes**: adjust how areas are traced and filled.
-- **Lines**: set how outlines and thin details are stitched.
-- **Stitches**: change density, underlay, stitch angles and satin width.
-- **AI**: use the on-device AI options included with the app. Nothing is sent to the internet.
-
-Switch the preview tabs **Original**, **Regions**, **Shapes**, **Stitches**, **Realistic** and **Stitch** to see each stage.
-
-## 4. Add it to the design
-
-Click **Add to design** to place the result in the current design. **Add to design (centred)** puts it in the hoop centre. **Cancel** closes the dialog without adding anything.
-
-![The digitized cactus in Realistic view](images/digitize-result.jpg)
-
-After adding, the result is ordinary objects. You can select any part, change its stitch type, edit nodes, change colours or remove it. Run **Issues** to check the new design.
+![A digitized cactus in the realistic view](images/digitize-result.jpg)
 
 ## Cross stitch from a picture
 
-For cross stitch use **File ▸ Cross stitch from a picture…** or choose **Cross stitch** as the output in the Auto-digitize dialog. Choose the fabric count, colours and size, then add the chart to your design. Each cross is sewn as its own stitch.
+Use **File ▸ Cross stitch from a picture…**, or choose the cross-stitch output in the dialog, to turn a picture into cross stitches. Open the **Crosses** tab to set the **Cell size**, the stitch symbol and the **Coverage**. The preview updates on a grid so you can judge how many stitches the picture needs.
+
+![Cross stitch digitized from the cactus picture](images/digitize-cross.jpg)
+
+To turn a drawn shape into cross stitch instead, select a fill and use **Stitch ▸ Cross stitch shapes…**. See [Speciality stitching and finishing](Speciality-stitching.md).
+
+## Related tools
+
+- A picture already on the canvas as a reference can be sent to the digitizer from its bar with **Auto-digitize**.
+- On a phone or tablet, open **Auto-digitize** from the footer of the Tools drawer or from the Menu sheet.
+- **Design ▸ Fabric** determines the starting pull compensation for the result. See [Threads, fabric and needles](Threads-Fabric-and-Needles.md).

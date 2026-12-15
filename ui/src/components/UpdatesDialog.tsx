@@ -5,6 +5,7 @@
 // file itself, with progress, and the user opens it.
 
 import { Check } from "@gravity-ui/icons";
+import { ProgressBar } from "@heroui/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { formatSize, laterVersion, platformLabel, platformOf, rememberLater, type AppRelease, type UpdateCheck } from "../lib/updates";
 import { checkForUpdates, downloadRelease } from "../lib/updateCheck";
@@ -183,24 +184,28 @@ export function UpdatesDialog({ onClose }: { onClose: () => void }) {
           {release.notes && <p className="whitespace-pre-wrap">{release.notes}</p>}
           <p className={HINT}>{installHint(platform)}</p>
           {job && (
-            <div className="my-[var(--sp-1)] flex items-center gap-[var(--sp-2)]">
-              <div
-                className="h-2 flex-1 overflow-hidden rounded-[var(--r-full)] border border-[var(--border)] bg-[var(--bg-2)]"
-                role="progressbar"
+            <div className="my-2 flex flex-col gap-1">
+              <ProgressBar
                 aria-label={`Downloading version ${release.version}`}
-                aria-valuenow={pct}
-                aria-valuemin={0}
-                aria-valuemax={100}
+                value={pct}
+                minValue={0}
+                maxValue={100}
+                className="w-full"
               >
-                <i className="block h-full rounded-[inherit] bg-[var(--accent)] transition-[width]" style={{ width: `${pct}%`}} />
-              </div>
-              <span className="min-w-[calc(var(--sp-unit)*28)] flex-none text-right text-[length:var(--fs-sm)] tabular-nums text-[var(--muted)]">
-                {job.stage === "install"
-                  ? "Starting the installer…"
-                  : job.total
-                    ? `${progressSize(job.done)} of ${progressSize(job.total)}`
-                    : progressSize(job.done)}
-              </span>
+                <div className="flex items-center justify-between text-xs text-muted">
+                  <span>
+                    {job.stage === "install"
+                      ? "Starting the installer…"
+                      : job.total
+                        ? `${progressSize(job.done)} of ${progressSize(job.total)}`
+                        : progressSize(job.done)}
+                  </span>
+                  <ProgressBar.Output className="tabular-nums" />
+                </div>
+                <ProgressBar.Track>
+                  <ProgressBar.Fill />
+                </ProgressBar.Track>
+              </ProgressBar>
             </div>
           )}
           {downloaded && (

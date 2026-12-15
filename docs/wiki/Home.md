@@ -15,14 +15,19 @@ Your Embroidery Software turns shapes, lettering and pictures into machine embro
 | Page | What it covers |
 | --- | --- |
 | [Getting started](Getting-Started.md) | Start a design, add artwork, preview it and export it |
-| [Workspace tour](Workspace.md) | The canvas, panels, top bar, tool rail, bottom bar and Preferences |
-| [Tools and editing](Tools-and-editing.md) | Every drawing and editing tool, stitch types and object settings |
+| [Workspace tour](Workspace.md) | The canvas, panels, bars, tools, themes and Preferences |
+| [Tools and editing](Tools-and-editing.md) | Every drawing and editing tool, shapes, stitch styles and object settings |
 | [Auto-digitize a picture](Auto-Digitize.md) | Turn a picture into fills, satins, lines or cross stitch |
 | [Lettering](Lettering.md) | Add stitched text, choose fonts and shape words along a curve |
-| [Threads, fabric and needles](Threads-Fabric-and-Needles.md) | Hoops, fabric presets, pull compensation, needles and colours |
-| [Preview and export](Preview-and-Export.md) | View modes, stitch-out animation, stitch files and printed job sheets |
+| [Shaping and effects](Shaping-and-effects.md) | Shape effects, outlines and offsets, convert, auto-route and repeat patterns |
+| [Borders, quilting and project templates](Project-templates.md) | Borders, quilting, in-the-hoop projects, photo stitch and saved styles |
+| [Speciality stitching and finishing](Speciality-stitching.md) | Appliqué, textures, knockdown, cross stitch, swatches, calibration and Smart edit |
+| [Threads, fabric and needles](Threads-Fabric-and-Needles.md) | Hoops, fabric presets, pull compensation, needles, colours and Optimise |
+| [Preview and export](Preview-and-Export.md) | View modes, density map, stitch-out player, stitch files, large designs and printed job sheets |
+| [Files, history and mockups](Files-history-and-mockup.md) | History and compare, the editor's folder, Yes Cloud, DST workshop, rebuild, mockup and reference pictures |
 | [Phone and tablet](Phone-and-Tablet.md) | Use the touch workspace on a small screen |
-| [Desktop and phone reference](Reference-Desktop-and-Phone.md) | Where each common task lives in both workspaces |
+| [Desktop and phone reference](Reference-Desktop-and-Phone.md) | Where each common task and extra tool lives in both workspaces |
+| [App, updates and help](App-and-help.md) | The in-app guide, updates, licences and About |
 | [Keyboard shortcuts](Shortcuts.md) | The shortcuts and mouse gestures on one page |
 | [Troubleshooting](FAQ.md) | Common questions, sewing warnings and fixes |
 

@@ -97,7 +97,7 @@ export function BatchSection({ group, spec }: { group: string; spec: TextSpec })
         label="Separator"
         title="How entries in the list are separated. When using a character other than New line, type \n inside an entry to insert a line break"
       >
-        <SelectBox style={{ width: "100%"}} value={state.separator} onChange={(e) => patch({ separator: e.target.value })}>
+        <SelectBox value={state.separator} onChange={(e) => patch({ separator: e.target.value })}>
           {SEPARATORS.map(([v, l]) => (
             <option key={v} value={v}>
               {l}
@@ -397,7 +397,7 @@ export function FontInfoDialog({ fontKey, onClose }: { fontKey: string; onClose:
                 </span>
               </Row>
               <Row label="Default direction" title="Stitching direction used by default unless a lettering selects another">
-                <SelectBox style={{ width: "100%"}} value={str(info.default_variant, "ltr")} onChange={(e) => set("default_variant", e.target.value)}>
+                <SelectBox value={str(info.default_variant, "ltr")} onChange={(e) => set("default_variant", e.target.value)}>
                   {(font?.variants ?? ["ltr"]).map((v) => (
                     <option key={v} value={v}>
                       {VARIANT_LABELS[v]?.arrow} {VARIANT_LABELS[v]?.name ?? v}

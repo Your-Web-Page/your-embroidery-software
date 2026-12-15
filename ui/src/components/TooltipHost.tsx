@@ -190,8 +190,8 @@ export function TooltipHost() {
     <div
       ref={boxRef}
       role="tooltip"
-      className={`pointer-events-none fixed z-[calc(var(--z-toast)_+_1)] max-w-[calc(var(--sp-unit)*77.5)] whitespace-pre-line rounded-[var(--r-md)] bg-[var(--inverse)] px-[var(--sp-2-5)] py-[var(--sp-1-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--inverse-fg)] shadow-[var(--shadow-md),0_0_0_1px_var(--inverse-edge)] transition-[opacity,transform] duration-[var(--dur-fast)] ease-[var(--ease)] motion-reduce:transform-none motion-reduce:transition-none ${
-        pos.ready ? "translate-y-0 opacity-100" : "translate-y-[var(--sp-0-5)] opacity-0"
+      className={`tooltip pointer-events-none fixed z-(--z-index-toast) whitespace-pre-line text-overlay-foreground transition-opacity duration-150 motion-reduce:transition-none ${
+        pos.ready ? "opacity-100" : "opacity-0"
       }`}
       style={{ left: pos.left, top: pos.top }}
     >

@@ -1,12 +1,12 @@
 /* ==========================================================================
-   Design tokens.
+   Derived design aliases & domain canvas tokens.
 
-   The HeroUI theme values live in global.css (imported just before this file).
-   The aliases below map the app's role names to HeroUI's semantic variables,
-   so editing global.css changes colours, radius, spacing and font everywhere.
+   All UI theme tokens live in global.css (imported just before this file).
+   Everything below derives directly from HeroUI's global.css variables so
+   editing global.css updates the entire UI uniformly.
    ========================================================================== */
 
-/* ---- colour: app roles on top of the HeroUI theme ---- */
+/* ---- colour: app roles derived from HeroUI global tokens ---- */
 :root {
   /* pages, panels and sheets */
   --bg: var(--background);
@@ -86,29 +86,27 @@
 
 /* ---- type, space, shape, motion, layers ---- */
 :root {
-  --font-geist: "Geist", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font: var(--font-sans, var(--font-geist));
-  --display: var(--font);
-  --mono: "Cascadia Mono", "Cascadia Code", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --font-mono: var(--mono);
-  /* type ramp */
-  --fs-3xs: 9px;
-  --fs-2xs: 10px;
-  --fs-xs: 11px;
-  --fs-sm: 12px;
-  --fs-md: 13px;
-  --fs-lg: 15px;
-  --fs-xl: 18px;
-  --fs-2xl: 22px;
-  --fs-3xl: 30px;
-  --fs-4xl: 44px;
-  --fs-5xl: 58px;
+  --font: var(--font-sans);
+  --display: var(--font-sans);
+  --mono: var(--font-mono);
+  /* type ramp derived from global.css --text-* tokens */
+  --fs-3xs: 0.5625rem;
+  --fs-2xs: 0.625rem;
+  --fs-xs: var(--text-xs);
+  --fs-sm: var(--text-sm);
+  --fs-md: var(--text-base);
+  --fs-lg: var(--text-lg);
+  --fs-xl: var(--text-xl);
+  --fs-2xl: var(--text-2xl);
+  --fs-3xl: var(--text-3xl);
+  --fs-4xl: var(--text-4xl);
+  --fs-5xl: var(--text-5xl);
   --fw-regular: 400;
   --fw-medium: 500;
   --fw-semibold: 600;
   --fw-bold: 700;
   --fw-semi: var(--fw-semibold);
-  /* space: the 4 px grid with 2 px half-steps, following HeroUI's spacing scale */
+  /* space: derived from global.css --spacing */
   --sp-unit: var(--spacing, 0.25rem);
   --sp-0-5: calc(var(--sp-unit) * 0.5);
   --sp-1: var(--sp-unit);
@@ -124,16 +122,16 @@
   --sp-8: calc(var(--sp-unit) * 8);
   --sp-10: calc(var(--sp-unit) * 10);
   --sp-12: calc(var(--sp-unit) * 12);
-  /* corners follow HeroUI's --radius and --field-radius */
-  --r-2xs: calc(var(--radius) * 0.25);
-  --r-xs: calc(var(--radius) * 0.5);
-  --r-sm: calc(var(--radius) * 0.75);
+  /* corners follow HeroUI's --radius-* and --field-radius */
+  --r-2xs: var(--radius-xs, calc(var(--radius) * 0.25));
+  --r-xs: var(--radius-sm, calc(var(--radius) * 0.5));
+  --r-sm: var(--radius-md, calc(var(--radius) * 0.75));
   --r-md: var(--field-radius, var(--radius));
-  --r-lg: calc(var(--radius) * 1.5);
-  --r-xl: calc(var(--radius) * 2);
-  --r-2xl: calc(var(--radius) * 3);
-  --r-3xl: calc(var(--radius) * 4);
-  --r-4xl: calc(var(--radius) * 5);
+  --r-lg: var(--radius-lg, var(--radius));
+  --r-xl: var(--radius-xl, calc(var(--radius) * 1.5));
+  --r-2xl: var(--radius-2xl, calc(var(--radius) * 2));
+  --r-3xl: var(--radius-3xl, calc(var(--radius) * 3));
+  --r-4xl: var(--radius-4xl, calc(var(--radius) * 4));
   --r-full: 9999px;
   /* line heights */
   --lh-tightest: 1.03;
@@ -156,10 +154,10 @@
   --track-caps: 0.05em;
   --track-caps-wide: 0.06em;
   --track-display: 0.14em;
-  /* control heights */
-  --control-sm: 28px;
-  --control-md: 32px;
-  --control-lg: 38px;
+  /* control heights derived from --spacing */
+  --control-sm: calc(var(--sp-unit) * 8);
+  --control-md: calc(var(--sp-unit) * 9);
+  --control-lg: calc(var(--sp-unit) * 10);
   /* motion */
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --dur-instant: 90ms;
@@ -168,16 +166,16 @@
   --dur-slow: 420ms;
   --dur-slide: 300ms;
   --delay-intent: 250ms;
-  /* layers */
+  /* layers aligned with HeroUI overlay/toast stacking */
   --z-bar: 15;
   --z-drop: 20;
   --z-float: 30;
-  --z-dialog: 40;
-  --z-menu: 50;
-  --z-popover: 60;
-  --z-picker: 80;
-  --z-toast: 90;
-  --disabled: 0.45;
+  --z-dialog: var(--z-index-overlay, 100000);
+  --z-menu: var(--z-index-overlay, 100000);
+  --z-popover: var(--z-index-overlay, 100000);
+  --z-picker: var(--z-index-overlay, 100000);
+  --z-toast: var(--z-index-toast, 100001);
+  --disabled: var(--disabled-opacity, 0.5);
   /* marks on solid fills */
   --on-solid: var(--snow);
   --on-warning: var(--warning-foreground);
@@ -313,26 +311,12 @@
   --canvas-tip: rgba(30, 30, 30, 0.88);
 }
 
-/* ---- framework bindings: Tailwind/HeroUI utilities read these tokens ---- */
+/* ---- framework bindings: Tailwind/HeroUI utilities read global.css tokens ---- */
 :root {
-  --font-mono: var(--mono);
-  --font-display: var(--display);
-  --default-font-family: var(--font);
-  --default-mono-font-family: var(--mono);
   --font-weight-normal: var(--fw-regular);
   --font-weight-medium: var(--fw-medium);
   --font-weight-semibold: var(--fw-semibold);
   --font-weight-bold: var(--fw-bold);
-  --text-xs: var(--fs-xs);
-  --text-sm: var(--fs-sm);
-  --text-base: var(--fs-md);
-  --text-lg: var(--fs-lg);
-  --text-xl: var(--fs-xl);
-  --text-2xl: var(--fs-2xl);
-  --text-3xl: var(--fs-3xl);
-  --text-4xl: var(--fs-4xl);
-  --text-5xl: var(--fs-5xl);
-  /* line heights paired with Tailwind text-* and leading-* utilities */
   --text-xs--line-height: var(--lh-ui);
   --text-sm--line-height: var(--lh-normal);
   --text-base--line-height: var(--lh-relaxed);

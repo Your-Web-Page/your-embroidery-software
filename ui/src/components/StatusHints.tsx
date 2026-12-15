@@ -303,7 +303,7 @@ export function StatusHints() {
   const nav = s.dialog || held ? [] : NAV;
   const n = s.selection.length;
   return (
-    <div className="col-start-1 row-start-6 flex min-h-[calc(var(--sp-unit)*6.5)] items-center justify-between gap-3 px-2 text-[length:var(--fs-xs)] text-[var(--faint)]" aria-label="Shortcuts">
+    <div className="col-start-1 row-start-6 flex min-h-[calc(var(--sp-unit)*6.5)] items-center justify-between gap-3 border-t border-border bg-surface-secondary px-3 text-[length:var(--fs-xs)] text-[var(--faint)]" aria-label="Shortcuts">
       <div className="flex min-w-0 items-center gap-3 overflow-hidden whitespace-nowrap">
         {held && withMod.length > 0 && (
           <span className="bg-[var(--accent-soft)] px-1.5 font-semibold text-[var(--accent-text)]">{held}</span>

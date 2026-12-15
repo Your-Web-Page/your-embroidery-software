@@ -7,7 +7,7 @@ import { useState } from "react";
 import { parsePalette, paletteCode, paletteProblem, patchTartan, swatchCss, syncTartan, tartanColors, tartanMirrored, type TartanStripe } from "../lib/tartan";
 import { useStore } from "../store";
 import type { TartanParams } from "../types";
-import { Num, Row, Section, Seg, Slider, Toggle, SelectBox, Btn, TextInput } from "./ui";
+import { ColorInput, Num, Row, Section, Seg, Slider, Toggle, SelectBox, Btn, TextInput } from "./ui";
 
 export function TartanSection({ t }: { t: TartanParams }) {
   const set = (patch: Partial<TartanParams>) => {
@@ -59,11 +59,11 @@ export function TartanSection({ t }: { t: TartanParams }) {
       <div className="flex flex-col">
         {stripes.map((s, i) => (
           <div key={i} className="flex min-w-0 flex-wrap items-center gap-1.5" style={{ marginBottom: "var(--sp-1)"}}>
-            <input
-              type="color"
+            <ColorInput
               value={s.color}
               title="Stripe colour"
-              onChange={(e) => setStripes(stripes.map((x, k) => (k === i ? { ...x, color: e.target.value } : x)))}
+              aria-label={`Stripe ${i + 1} colour`}
+              onChange={(hex) => setStripes(stripes.map((x, k) => (k === i ? { ...x, color: hex } : x)))}
             />
             <span title="Width of this stripe in millimetres">
               <Num

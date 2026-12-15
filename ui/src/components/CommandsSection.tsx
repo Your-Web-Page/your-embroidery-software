@@ -28,8 +28,9 @@ export function OwnValue({
 }) {
   return (
     <Row label={label} title={title}>
-      <span className="flex min-w-0 items-center gap-1.5">
+      <span className="flex w-full min-w-0 items-center gap-1.5">
         <span
+          className="min-w-0 flex-1"
           style={{ opacity: value == null ? 0.55 : 1}}
           title={
             value == null
@@ -43,6 +44,7 @@ export function OwnValue({
           <Btn
             variant="subtle"
             size="small"
+            className="shrink-0"
             title="Clear this override and use the design default from Design ▸ Stitch-out"
             onClick={() => onChange(undefined)}
           >
@@ -94,7 +96,7 @@ export function CommandsSection({ objects }: { objects: DesignObject[] }) {
                 : "Where the machine stops: after the last object sewn is finished and tied off, it moves to this point of the selection — drag the E pin on the canvas for anywhere else"
             }
           >
-            <span className="flex min-w-0 items-center gap-1.5">
+            <span className="flex w-full min-w-0 flex-wrap items-center gap-1.5">
               <AnchorGrid
                 label={k === "start" ? "Start point" : "End point"}
                 value={target?.[k]}

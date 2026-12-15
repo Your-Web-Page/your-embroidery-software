@@ -3,6 +3,7 @@
 // itself — trim profiles, record-level surgery, needles, preflight and QC.
 
 import { ArrowDownToLine as Download, ArrowRightArrowLeft as ArrowLeftRight, ArrowRotateLeft as RotateCcw, ArrowRotateRight as RotateCw, ArrowUturnCcwLeft as Undo2, ArrowUturnCwRight as Redo2, ArrowsExpandHorizontal as FlipHorizontal2, ArrowsExpandVertical as FlipVertical2, CodeCompare as GitCompareArrows, Copy, Ellipsis as MoreHorizontal, FileArrowDown as FileDown, FolderOpen, House as Home, MathUnionShape as Merge, Play, Scissors, Speedometer as Gauge, Square, TrashBin as Trash2 } from "@gravity-ui/icons";
+import { Popover } from "@heroui/react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { fitPoints } from "../lib/view";
 import { cssToken } from "../lib/cssToken";
@@ -1345,46 +1346,23 @@ const RECORD_KINDS: [DstRecordKind, string][] = [
  *  rarely used actions away, so the controls never overflow the panel. */
 function ActionMenu({ label, children }: { label: string; children: ReactNode }) {
   const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const away = (e: PointerEvent) => {
-      if (!ref.current?.contains(e.target as Node)) setOpen(false);
-    };
-    const esc = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      // Close the menu first: the dialog has its own Escape listener.
-      e.stopImmediatePropagation();
-      e.preventDefault();
-      setOpen(false);
-    };
-    window.addEventListener("pointerdown", away);
-    window.addEventListener("keydown", esc, true);
-    return () => {
-      window.removeEventListener("pointerdown", away);
-      window.removeEventListener("keydown", esc, true);
-    };
-  }, [open]);
   return (
-    <div className={`relative${open ? " [&>button]:bg-[var(--accent-soft)] [&>button]:text-[var(--accent-text)]" : ""}`} ref={ref}>
-      <Btn size="small" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-haspopup="menu" title={label}>
+    <Popover isOpen={open} onOpenChange={setOpen}>
+      <Btn size="small" variant={open ? "primary" : "secondary"} title={label}>
         <MoreHorizontal width={14} height={14} /> Actions
       </Btn>
-      {open ? (
-        <div
-          className="absolute right-0 top-[calc(100%+4px)] z-[5] max-h-[62vh] w-[min(304px,calc(100vw-64px))] overflow-auto rounded-[var(--r-md)] border border-[var(--border)] bg-[var(--overlay)] p-[var(--sp-1-5)] text-[var(--overlay-foreground)] shadow-[var(--shadow-md)] max-[400px]:left-0 max-[400px]:right-auto max-[400px]:w-[min(304px,calc(100vw-32px))]"
-          role="menu"
+      <Popover.Content placement="bottom end">
+        <Popover.Dialog
+          className="max-h-[62vh] w-72 overflow-auto p-1.5"
           aria-label={label}
           onClick={(e) => {
-            // Insert items and record actions close the menu; the insert-side
-            // switch and the nudge buttons stay available for repeated use.
             if ((e.target as HTMLElement).closest("[data-close-menu]")) setOpen(false);
           }}
         >
           {children}
-        </div>
-      ) : null}
-    </div>
+        </Popover.Dialog>
+      </Popover.Content>
+    </Popover>
   );
 }
 

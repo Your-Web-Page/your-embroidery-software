@@ -1,41 +1,64 @@
 # Troubleshooting
 
-Use **Issues** and the **Density map** to find sewing problems before you export. The **Issues** tab lists each warning and shows a marker on the canvas; click a warning to jump to it.
+Common questions, what the Issues tab checks, and fixes you can try before you sew.
 
-![The Issues tab with sewing warnings](images/issues.jpg)
+![The Issues tab listing sewing warnings](images/issues.jpg)
 
-## The design has too many stitches or a warning about dense stitches
+## The Issues tab
 
-Some fabrics and thread weights need different settings. Open **Properties ▸ Design**, choose the correct **Fabric** and **Thread** weight, and check **Pull comp.**. Then open **Optimise** in the top bar and run the available steps. In **Properties ▸ Selection**, reduce the fill density or underlay on the object named in the warning. The bottom bar shows the new stitch count and estimated time.
+Open the **Issues** tab beside **Layers**. It lists sewing problems with a short reason and a fix button where one exists. The badge shows how many issues there are, and markers appear on the canvas while the tab is open. Click **Stitch ▸ Troubleshoot** or **View ▸ Panels ▸ Issues** to bring it forward.
 
-## The design does not fit the hoop
+Issues include:
 
-Check the hoop in **Properties ▸ Design** or the hoop selector in the top bar. Use **Fit to design** to size the hoop around the objects, or change to a larger hoop in **Machine settings…**. If the design is bigger than any hoop, use **File ▸ Export for a large design…** to split it into pieces. The **Export** dialog also warns when the design is outside the hoop.
+- **Outside the hoop** or **Outside the field**: an object sticks out of the sewing area. Move it inside, scale it, fit the hoop to the design, or use **Export for a large design…**.
+- **Satin too wide** or **Satin too narrow**: wide satin stitches can snag and loop; narrow ones may not cover. Split the column, reduce its width, or switch to a fill.
+- **Very small fill**: fills under about 2.5 mm look lumpy. Use satin or running stitch instead, or enlarge the shape.
+- **Long stitches**: stitches over the limit may snag. The fix splits them, or lower the machine's **Max. stitch**.
+- **Needle holes pile up** and **Many short stitches**: the needle hits the same spot or sews dense short stitches that tear fabric. Reduce stitch count, loosen the density, or thin the underlay.
+- **Lettering too small for the thread**: fine details fill in. Increase the cap height or choose a bolder font.
+- **Produces no stitches**: a shape is too small or invalid for its stitch type. Enlarge it or change the stitch type.
+- **Line runs over itself**, **Line on top of another line**: two lines overlap. Remove the extra line or reroute it.
+- **3D foam goes last** and **Layered 3D satin too narrow**: foam stitches are sewn too early or too narrow for the stack.
+- **Sewn-through connection shows**: a connection you set to sew across is not covered by stitching on top. Change the connection to a trim or jump in **Layers** or the context bar.
+- **Very large design**: the design has a very high stitch count. Consider **Stitch ▸ Reduce stitch count…** and **Stitch ▸ Remove hidden stitching**.
 
-## Jump threads cross the design
+## Questions and fixes
 
-Jump stitches are the threads between objects. Turn on **View ▸ Show ▸ Jump stitches** to see them, and click a jump to choose **Trim**, **Jump** or **Sew**. Use **Optimise** to reorder or route stitches and remove hidden jumps. The **Finished piece** view (`4`) hides jumps and basting so you can see the final result.
+**The design does not fit the hoop.**  
+Choose **Object ▸ Scale to fit hoop** or **Object ▸ Centre in hoop**, pick a larger hoop in **Properties ▸ Design ▸ Hoop**, or use **Fit to design** to make a custom hoop around the design. For designs larger than any hoop, use **File ▸ Export for a large design…**.
 
-## My text is too small or breaks thread
+**The fabric puckers or the design pulls in.**  
+Choose the right **Fabric** preset, use underlay, raise **Pull comp.**, and calibrate the fabric with a sewn swatch. Use **Stitch ▸ Basting** for stretchy or hard-to-hoop fabric, and let **Stitch ▸ Remove hidden stitching** cut bulk under overlapping objects. For towels, fleece and faux fur, turn on **Knockdown**.
 
-Choose a finer thread weight or a sturdier font, and make the letters larger. Check the **Smallest text** advice in **Properties ▸ Design** for the fabric and thread weight in use. A **Satin edge** and suitable underlay help thin letters hold their shape.
+**Stitches are too dense, stiff or heavy.**  
+Open **Stitch ▸ Reduce stitch count…** to preview and apply a lighter fill or satin, or loosen **Density** and **Underlay** in **Properties ▸ Selection**. **Stitch ▸ Test swatches…** helps you compare settings on scrap fabric.
 
-## The exported file has a colour warning
+**Thread breaks or the needle breaks.**  
+Check **Min. stitch** and **Max. stitch** in **Properties ▸ Design ▸ Stitch-out**, reduce dense piles with **Reduce stitch count**, and leave **Avoid holes** on. Fix any **Needle holes pile up** or **Many short stitches** issues first.
 
-DST files do not store thread colours. The **Export** dialog lists the colour order so you can load the same colours on the machine in the same order. To keep colours in the file, use a format that stores them, or use the needle colours set in **Machine settings**.
+**The colours on the machine are wrong.**  
+A DST file has no colour data. Load the threads in the order shown in the Export dialog's colour sequence, and set each colour's needle in **Machine settings ▸ Colours**.
 
-## A setting changed and I want it back
+**I lost a change or saved over a design.**  
+Open **Edit ▸ History…** to go back to an earlier step or compare it with **Now**. With **Autosave** on, a recovery copy is kept while you work; **Preferences ▸ Files & data** explains how to clear it. Undo history has a limit, so save often.
 
-Use **Undo** (`Ctrl+Z`) or open **History** to go back to an earlier step. To reset tool defaults, open **Preferences ▸ Editing** and use the reset button under **Drawing tools**. To reset digitizer defaults, use **Preferences ▸ Digitizer**.
+**Lettering will not edit as text any more.**  
+Mirroring, skewing or non-uniformly scaling turns text into shapes. Press **Undo** to bring back editable text, or keep using the result as shapes.
 
-## Where are my designs saved?
+**I cannot move or delete an object.**  
+It is locked. Unlock it with the lock button in **Layers** or **Object ▸ Unlock all**. Hidden objects are not stitched or exported; use **Object ▸ Show all** to bring them back.
 
-**Save** (`Ctrl+S`) stores the design as a `.yes` project file on your computer. The start screen lists recent designs and open tabs. **Files…** in the File menu browses the app's folder. **Yes Cloud…** saves a copy to your server account when one is set up. Exporting a stitch file writes a separate file for the machine; it is not the same as saving the editable project.
+**The 100% view is not real size.**  
+Calibrate the screen with **View ▸ Calibrate the screen…** and a real ruler, so **Actual size (100%)** matches millimetres.
 
-## The screen ruler is not accurate
+**A jump stitch is left between parts.**  
+Turn on **View ▸ Show ▸ Jump stitches** and click the jump to choose **Trim**, **Jump** or **Sew**. Lower **Trim jumps over** in **Properties ▸ Design ▸ Stitch-out**, or use **Path ▸ Route** to join lines and add hidden travel under satin columns. Check **Thread cutter** to match the machine's own cutter.
 
-Open **Preferences ▸ Editing** and use **Actual size** under **Screen** to calibrate the display. Calibration makes 100% zoom match real millimetres on that screen.
+**Yes Cloud will not open my designs.**  
+If the editor is not unlocked on this device, the Yes Cloud dialog offers **Unlock again** and an **Open the admin panel** link. The server address is set on the unlock screen. Your workspace stays open while you unlock.
 
-## Help and the manual
+**The update check fails.**  
+**Help ▸ Check for updates…** looks for builds on the Yes Cloud server the app uses. Check the server address on the unlock screen, then try again.
 
-Press `F1` or open **Help ▸ Docs** to read this guide inside the app. On a phone, use `☰ Menu ▸ Help ▸ Docs`. Press `?` for the keyboard shortcuts, or `Ctrl+K` to search every command by name.
+**I cannot find a command.**  
+Press `Ctrl+K` and type part of its name, or press `?` to search every shortcut. The [Desktop and phone reference](Reference-Desktop-and-Phone.md) lists every menu.

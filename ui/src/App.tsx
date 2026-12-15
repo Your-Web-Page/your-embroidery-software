@@ -1,4 +1,5 @@
 import { ArrowUpFromSquare as Upload, Pencil as PenTool, Scissors, Text as Type } from "@gravity-ui/icons";
+import { Alert, Button, Card, Separator, Spinner, Toast, Toolbar, toast as heroToast } from "@heroui/react";
 import { copyProperties, groupSelection, pasteProperties, ungroupSelection } from "./lib/arrange";
 import { hideSelection, lockSelection, orderSelection, showAll, unlockAll } from "./lib/arrange";
 import { DensityLegend } from "./components/DensityPanel";
@@ -6,7 +7,7 @@ import { is2D, removeNodes, selectedGradient } from "./lib/gradient";
 import { TextEditorOverlay } from "./components/Lettering";
 import { StartScreen } from "./components/StartScreen";
 import { Digitize } from "./icons/stitch";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { applyTheme, watchSystemTheme } from "./lib/theme";
 import { Canvas } from "./canvas/Canvas";
 import { BottomBar } from "./components/BottomBar";
@@ -28,7 +29,6 @@ import { useStore } from "./store";
 import { nodeToolKey } from "./lib/nodeActions";
 import { referenceKey } from "./lib/references";
 import { StatusHints } from "./components/StatusHints";
-import { Btn } from "./components/ui";
 import { TooltipHost } from "./components/TooltipHost";
 import type { Tool } from "./types";
 import type { Layout } from "./lib/layout";
@@ -241,44 +241,41 @@ export function ViewModes() {
   const set = useStore((s) => s.setViewMode);
   const finished = useStore((s) => s.finished);
   return (
-    <div
-      className="absolute top-3.5 right-3.5 flex items-center gap-1 rounded-[var(--r-full)] border border-[var(--border)] bg-[var(--bg-3)] p-1 text-[var(--text)] shadow-[var(--shadow-sm)]"
-      role="group"
+    <Toolbar
+      isAttached
       aria-label="View mode"
+      className="absolute top-3.5 right-3.5 gap-1"
     >
       {VIEW_MODE_OPTIONS.map(({ id, number, label, icon: Icon, hint }) => (
-        <Btn
+        <Button
           key={id}
-          variant={mode === id ? "primary" : "subtle"}
-          size="small"
-          iconOnly
+          variant={mode === id ? "primary" : "ghost"}
+          size="sm"
+          isIconOnly
           aria-label={label}
           aria-pressed={mode === id}
-          title={`${label} (${number}) — ${hint}`}
-          onClick={() => set(id)}
+          data-tip={`${label} (${number}) — ${hint}`}
+          onPress={() => set(id)}
         >
           <Icon width={15} height={15} />
-        </Btn>
+        </Button>
       ))}
-      <span className="h-4 w-px bg-[var(--border)]" />
-      <Btn
-        variant={finished ? "primary" : "subtle"}
-        size="small"
-        iconOnly
+      <Separator orientation="vertical" />
+      <Button
+        variant={finished ? "primary" : "ghost"}
+        size="sm"
+        isIconOnly
         aria-label="Finished piece"
-        title={finishedPieceTitle(mode)}
+        data-tip={finishedPieceTitle(mode)}
         aria-pressed={finished}
-        disabled={mode === "vector"}
-        onClick={() => useStore.getState().set({ finished: !finished })}
+        isDisabled={mode === "vector"}
+        onPress={() => useStore.getState().set({ finished: !finished })}
       >
         <Scissors width={15} height={15} />
-      </Btn>
-    </div>
+      </Button>
+    </Toolbar>
   );
 }
-
-const emptyCard =
-  "flex h-auto min-h-28 min-w-0 flex-[1_1_132px] flex-col items-start justify-start gap-1.5 whitespace-normal rounded-[var(--r-xl)] p-3 text-left text-[length:var(--fs-sm)] shadow-[var(--shadow-sm)] max-w-[calc(var(--sp-unit)*41)] max-[860px]:flex-[1_1_140px]";
 
 export function EmptyHint() {
   const n = useStore((s) => s.doc.objects.length);
@@ -288,35 +285,61 @@ export function EmptyHint() {
   const narrow = useNarrow();
   if (n || !picking) return null;
   return (
-    <div className="pointer-events-none absolute top-1/2 left-1/2 max-h-[calc(100%-16px)] w-[min(calc(100%-24px),660px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto text-center text-[var(--muted)] [scrollbar-width:thin]">
-      <div className="text-[length:var(--fs-3xl)] leading-[var(--lh-tight)] font-bold tracking-[var(--track-tight)] text-[var(--text)] [font-family:var(--display)]">
-        Start a design
-      </div>
+    <div className="pointer-events-none absolute top-1/2 left-1/2 max-h-[calc(100%-1rem)] w-[min(calc(100%-1.5rem),42rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto text-center text-muted">
+      <div className="font-sans text-3xl font-bold tracking-tight text-foreground">Start a design</div>
       {/* a phone hides the canvas tools menu while this hint is up, so it starts from the cards */}
-      <div className="mx-auto mt-1.5 max-w-[48ch] text-[length:var(--fs-md)] leading-[var(--lh-loose)] text-[var(--muted)]">
+      <div className="mx-auto mt-1.5 max-w-[48ch] text-base leading-relaxed text-muted">
         {narrow
           ? "Start from a picture, an embroidery file or a drawing — or drop a file here."
           : "Draw with the tools on the left, or drop an SVG, image or embroidery file here."}
       </div>
-      <div className="pointer-events-auto mt-6 flex flex-wrap justify-center gap-2.5">
+      <div className="pointer-events-auto mt-6 grid grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] gap-2.5">
         {narrow && (
-          <Btn variant="secondary" className={emptyCard} onClick={() => useStore.getState().setTool("pen")}>
-            <PenTool width={18} height={18} />
-            <b>Draw</b>Sketch a path with the pen — the other tools are then in the Tools drawer at the bottom of the canvas.
-          </Btn>
+          <Card className="text-left">
+            <Button
+              variant="ghost"
+              className="flex h-full w-full flex-col items-start justify-start gap-1.5 whitespace-normal p-3 text-left"
+              onPress={() => useStore.getState().setTool("pen")}
+            >
+              <PenTool width={18} height={18} />
+              <span className="font-semibold text-foreground">Draw</span>
+              <span className="text-xs text-muted">Sketch a path with the pen — other tools live in the drawer below.</span>
+            </Button>
+          </Card>
         )}
-        <Btn variant="secondary" className={emptyCard} onClick={() => setDialog("digitize")}>
-          <Digitize width={18} height={18} />
-          <b>Auto-digitize</b>Turn a logo or picture into stitches.
-        </Btn>
-        <Btn variant="secondary" className={emptyCard} onClick={() => void importFile()}>
-          <Upload width={18} height={18} />
-          <b>Import</b>Open an SVG or embroidery file (PES, DST, JEF, EXP, VP3…).
-        </Btn>
-        <Btn variant="secondary" className={emptyCard} onClick={() => useStore.getState().setTool("text")}>
-          <Type width={18} height={18} />
-          <b>Lettering</b>Add text with stitched embroidery fonts or regular fonts, straight or curved.
-        </Btn>
+        <Card className="text-left">
+          <Button
+            variant="ghost"
+            className="flex h-full w-full flex-col items-start justify-start gap-1.5 whitespace-normal p-3 text-left"
+            onPress={() => setDialog("digitize")}
+          >
+            <Digitize width={18} height={18} />
+            <span className="font-semibold text-foreground">Auto-digitize</span>
+            <span className="text-xs text-muted">Turn a logo or picture into stitches.</span>
+          </Button>
+        </Card>
+        <Card className="text-left">
+          <Button
+            variant="ghost"
+            className="flex h-full w-full flex-col items-start justify-start gap-1.5 whitespace-normal p-3 text-left"
+            onPress={() => void importFile()}
+          >
+            <Upload width={18} height={18} />
+            <span className="font-semibold text-foreground">Import</span>
+            <span className="text-xs text-muted">Open an SVG or embroidery file (PES, DST, JEF, EXP, VP3…).</span>
+          </Button>
+        </Card>
+        <Card className="text-left">
+          <Button
+            variant="ghost"
+            className="flex h-full w-full flex-col items-start justify-start gap-1.5 whitespace-normal p-3 text-left"
+            onPress={() => useStore.getState().setTool("text")}
+          >
+            <Type width={18} height={18} />
+            <span className="font-semibold text-foreground">Lettering</span>
+            <span className="text-xs text-muted">Add text with stitched embroidery fonts or regular fonts, straight or curved.</span>
+          </Button>
+        </Card>
       </div>
     </div>
   );
@@ -327,49 +350,41 @@ export function PlanningIndicator() {
   const err = useStore((s) => s.planError);
   if (err)
     return (
-      <div
-        className="absolute top-3.5 left-3.5 flex items-center gap-2 rounded-[var(--r-lg)] border border-[var(--danger)] bg-[var(--bg-3)] px-2.5 py-1.5 text-[length:var(--fs-xs)] text-[var(--danger-text)] shadow-[var(--shadow-sm)]"
-        role="alert"
-        title="The stitch preview may be out of date — undo your last edit or check the Issues tab"
-      >
-        Could not update stitches: {err}
+      <div className="absolute top-3.5 left-3.5 max-w-md">
+        <Alert status="danger" data-tip="The stitch preview may be out of date — undo your last edit or check the Issues tab">
+          <Alert.Indicator />
+          <Alert.Content>
+            <Alert.Description className="text-xs">Could not update stitches: {err}</Alert.Description>
+          </Alert.Content>
+        </Alert>
       </div>
     );
   if (!planning) return null;
   return (
-    <div
-      className="absolute top-3.5 left-3.5 flex items-center gap-2 rounded-[var(--r-lg)] border border-[var(--border)] bg-[var(--bg-3)] px-2.5 py-1.5 text-[length:var(--fs-xs)] text-[var(--muted)] shadow-[var(--shadow-sm)]"
-      role="status"
-      aria-live="polite"
-    >
-      <span className="size-[calc(var(--sp-unit)*1.75)] animate-pulse rounded-[var(--r-full)] bg-[var(--accent)]" /> Generating stitches…
+    <div className="absolute top-3.5 left-3.5">
+      <Alert status="default" role="status" aria-live="polite" className="items-center py-2">
+        <Spinner size="sm" />
+        <Alert.Content>
+          <Alert.Description className="text-xs">Generating stitches…</Alert.Description>
+        </Alert.Content>
+      </Alert>
     </div>
   );
 }
 
 export function Toasts() {
   const toasts = useStore((s) => s.toasts);
-  return (
-    <div
-      className="pointer-events-none fixed bottom-[calc(var(--sp-unit)*24)] left-1/2 z-[90] flex max-w-[calc(100vw-16px)] -translate-x-1/2 flex-col items-center gap-1.5 max-[860px]:bottom-auto max-[860px]:top-[calc(var(--sp-unit)*32)]"
-      aria-live="polite"
-    >
-      {toasts.map((t) => (
-        <div
-          key={t.id}
-          className={`rounded-[var(--r-lg)] border px-3.5 py-2 text-[length:var(--fs-md)] shadow-[var(--shadow)] ${
-            t.kind === "error"
-              ? "border-[var(--danger)] bg-[var(--danger)] text-[var(--danger-foreground)]"
-              : t.kind === "success"
-                ? "border-[var(--success)] bg-[var(--success)] text-[var(--success-foreground)]"
-                : "border-[var(--border)] bg-[var(--inverse)] text-[var(--inverse-fg)]"
-          }`}
-        >
-          {t.text}
-        </div>
-      ))}
-    </div>
-  );
+  const seen = useRef(new Set<number>());
+  useEffect(() => {
+    for (const t of toasts) {
+      if (seen.current.has(t.id)) continue;
+      seen.current.add(t.id);
+      if (t.kind === "error") heroToast.danger(t.text, { timeout: 6000 });
+      else if (t.kind === "success") heroToast.success(t.text, { timeout: 3500 });
+      else heroToast.info(t.text, { timeout: 3500 });
+    }
+  }, [toasts]);
+  return <Toast.Provider placement="bottom" />;
 }
 
 export default function App() {
@@ -476,7 +491,7 @@ export default function App() {
           <TooltipHost />
         </div>
       ) : (
-        <div className="grid h-dvh w-full min-h-0 grid-cols-[minmax(0,1fr)] grid-rows-[44px_58px_auto_auto_minmax(0,1fr)_auto] overflow-hidden bg-[var(--bg)] px-3 pt-2.5 pb-1">
+        <div className="grid h-dvh w-full min-h-0 grid-cols-[minmax(0,1fr)] grid-rows-[44px_auto_auto_auto_minmax(0,1fr)_auto] overflow-hidden bg-[var(--bg)]">
           <MenuBar />
           <TitleBar />
           {showTabs && (

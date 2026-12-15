@@ -5,6 +5,7 @@
 // result previews on the canvas, Apply commits one undo step.
 
 import { ArrowRightArrowLeft as ArrowRightLeft, Boxes3, ChartLine, CheckDouble, ChevronDown, Link, PencilToLine, Route, Shapes4, Sparkles, SquareLineHorizontal } from "@gravity-ui/icons";
+import { Dropdown, Label } from "@heroui/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useStore } from "../store";
 import type { DesignObject, SubPath, Vec2 } from "../types";
@@ -12,7 +13,7 @@ import type { IconType } from "../icons/iconTypes";
 import { flattenSubPath } from "../lib/bezier";
 import { patternSatin, SATIN_PATTERNS, type SatinPattern, type ZigzagPattern } from "../lib/convert";
 import { applies, applyPlan, DEFAULT_CONVERT, planConversion, UNDERLAYS, type ConvertId, type ConvertOptions, type ConvertPlan } from "../lib/convertActions";
-import { Dialog, Num, placeNear, Row, Seg, Slider, Toggle, useDismiss, Btn } from "./ui";
+import { Dialog, Num, Row, Seg, Slider, Toggle, Btn } from "./ui";
 import { safeSetItem, storedItem } from "../lib/storage";
 import { defaultSatin } from "../lib/geometry";
 
@@ -513,47 +514,29 @@ export function ConvertDialog({ onClose }: { onClose: () => void }) {
 
 /** Context bar: the conversions that apply to the selection. */
 export function ConvertMenuButton({ objects }: { objects: DesignObject[] }) {
-  const [at, setAt] = useState<{ x: number; y: number } | null>(null);
   const items = CONVERSIONS.filter((c) => applies(c.id, objects));
-  useDismiss(!!at, () => setAt(null), ["[data-convert-menu]", "[data-convert-btn]"]);
   if (!items.length) return null;
   return (
-    <>
+    <Dropdown>
       <Btn
-        data-convert-btn
         variant="subtle"
         size="small"
         title="Convert the selection — fill ↔ satin, centre lines, editable rails, patterned satins or repair"
-        onClick={(e) => {
-          const r = e.currentTarget.getBoundingClientRect();
-          const h = Math.min(items.length * 34 + 16, window.innerHeight - 8);
-          const p = placeNear(r, 236, { height: h, margin: 4 });
-          setAt(at ? null : { x: p.left, y: p.top });
-        }}
       >
         <ArrowRightLeft width={13} height={13} /> Convert <ChevronDown width={11} height={11} />
       </Btn>
-      {at && (
-        <div data-convert-menu className="fixed z-[var(--z-menu)] min-w-[calc(var(--sp-unit)*59.5)] max-h-[calc(100vh-8px)] overflow-y-auto overscroll-contain rounded-[var(--r-lg)] border border-[var(--border)] bg-[var(--overlay)] p-[var(--sp-1-5)] text-[var(--overlay-foreground)] shadow-[var(--shadow-lg)]" style={{ left: at.x, top: at.y}}>
+      <Dropdown.Popover placement="bottom start">
+        <Dropdown.Menu
+          aria-label="Convert selection"
+          onAction={(key) => openConvert(String(key) as ConvertId)}
+        >
           {items.map((c) => (
-            <Btn
-              key={c.id}
-              role="menuitem"
-              variant="transparent"
-              size="small"
-              className="h-auto w-full justify-start gap-2 px-2 py-1.5"
-              title={c.title}
-              onClick={() => {
-                setAt(null);
-                openConvert(c.id);
-              }}
-            >
-              <span className="inline-flex w-[calc(var(--sp-unit)*3.75)] shrink-0 justify-center" />
-              {c.menu}
-            </Btn>
+            <Dropdown.Item key={c.id} id={c.id} textValue={c.menu} data-tip={c.title}>
+              <Label>{c.menu}</Label>
+            </Dropdown.Item>
           ))}
-        </div>
-      )}
-    </>
+        </Dropdown.Menu>
+      </Dropdown.Popover>
+    </Dropdown>
   );
 }

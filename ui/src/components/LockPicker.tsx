@@ -1,8 +1,8 @@
 // Lock stitch styles with small previews drawn from the same shapes
 // the engine uses (crates/yes/src/locks.rs).
 
+import { ToggleButton, ToggleButtonGroup } from "@heroui/react";
 import type { LockStyle } from "../types";
-import { Btn } from "./ui";
 
 export const LOCKS: { id: LockStyle; label: string; d: string; hint: string }[] = [
   {
@@ -72,24 +72,30 @@ function Preview({ d }: { d: string }) {
 
 export function LockPicker({ value, onChange }: { value: LockStyle; onChange: (v: LockStyle) => void }) {
   return (
-    <div className="flex flex-wrap gap-1" role="radiogroup" aria-label="Lock stitch style">
+    <ToggleButtonGroup
+      className="flex flex-wrap gap-1"
+      aria-label="Lock stitch style"
+      selectionMode="single"
+      disallowEmptySelection
+      selectedKeys={[value]}
+      onSelectionChange={(keys) => {
+        const next = [...keys][0];
+        if (next != null) onChange(String(next) as LockStyle);
+      }}
+    >
       {LOCKS.map((l) => (
-        <Btn
+        <ToggleButton
           key={l.id}
-          type="button"
-          variant={value === l.id ? "primary" : "secondary"}
-          size="small"
-          iconOnly
+          id={l.id}
+          size="sm"
+          isIconOnly
           className="size-9 p-0"
-          title={`${l.label} — ${l.hint}`}
+          data-tip={`${l.label} — ${l.hint}`}
           aria-label={l.label}
-          aria-checked={value === l.id}
-          role="radio"
-          onClick={() => onChange(l.id)}
         >
           <Preview d={l.d} />
-        </Btn>
+        </ToggleButton>
       ))}
-    </div>
+    </ToggleButtonGroup>
   );
 }

@@ -8,6 +8,7 @@ import { TestSwatchesDialog } from "./TestSwatches";
 import { LicensesDialog } from "./Licenses";
 import { OutlineDialog, RepeatDialog } from "./ArrangeTools";
 import { ConvertDialog } from "./ConvertTools";
+import { Kbd, Table } from "@heroui/react";
 import { useMemo, useState } from "react";
 import { CommandPalette } from "./CommandPalette";
 import { pending } from "../lib/actions";
@@ -195,33 +196,41 @@ export function ShortcutsDialog({ onClose }: { onClose: () => void }) {
   return (
     <Dialog wide title="Keyboard shortcuts" onClose={onClose}>
       <TextInput
-        style={{ width: "100%", marginBottom: "var(--sp-2-5)"}}
+        className="mb-2.5"
         placeholder="Filter shortcuts…"
         value={q}
         autoFocus
         onChange={(e) => setQ(e.target.value)}
         aria-label="Filter shortcuts"
       />
-      <div className="grid gap-[var(--sp-3-5)]">
+      <div className="grid gap-3.5">
         {groups.map((g) => (
           <section key={g.group}>
-            <h4 className="m-0 mb-[var(--sp-1)] text-[length:var(--fs-xs)] font-semibold uppercase tracking-[var(--track-label)] text-[var(--muted)]">{g.group}</h4>
-            <table className="w-full border-collapse text-[length:var(--fs-md)]">
-              <tbody>
-                {g.rows.map(([k, v]) => (
-                  <tr key={k + v}>
-                    <td className="w-[1%] whitespace-nowrap border-b border-[var(--border)] py-[var(--sp-1)] pr-[var(--sp-4)] align-top">
-                      <kbd className="rounded-[var(--r-xs)] border border-b-2 border-[var(--border)] bg-[var(--bg-3)] px-[var(--sp-1)] py-px font-mono text-[length:var(--fs-2xs)] text-[var(--muted)]">{k}</kbd>
-                    </td>
-                    <td className="border-b border-[var(--border)] py-[var(--sp-1)] align-top">{v}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <h4 className="m-0 mb-1 text-xs font-semibold uppercase tracking-wider text-muted">{g.group}</h4>
+            <Table aria-label={g.group} variant="secondary">
+              <Table.ScrollContainer>
+                <Table.Content>
+                  <Table.Header className="sr-only">
+                    <Table.Column isRowHeader>Shortcut</Table.Column>
+                    <Table.Column>Action</Table.Column>
+                  </Table.Header>
+                  <Table.Body>
+                    {g.rows.map(([k, v]) => (
+                      <Table.Row key={k + v}>
+                        <Table.Cell className="w-[1%] whitespace-nowrap align-top">
+                          <Kbd>{k}</Kbd>
+                        </Table.Cell>
+                        <Table.Cell className="align-top">{v}</Table.Cell>
+                      </Table.Row>
+                    ))}
+                  </Table.Body>
+                </Table.Content>
+              </Table.ScrollContainer>
+            </Table>
           </section>
         ))}
         {!groups.length && (
-          <div className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]" style={{ display: "flex", alignItems: "center", gap: "var(--sp-2)"}}>
+          <div className="flex items-center gap-2 px-0.5 py-2.5 text-sm text-muted">
             <span>No shortcut matches “{q.trim()}”.</span>
             <Btn variant="subtle" size="small" onClick={() => setQ("")}>
               Clear search

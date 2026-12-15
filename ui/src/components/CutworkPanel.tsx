@@ -5,7 +5,7 @@ import { useState } from "react";
 import { CUTWORK_SECTORS, cutworkSegmentation, type CutworkSector } from "../lib/cutwork";
 import { useStore } from "../store";
 import type { DesignObject } from "../types";
-import { Num, Row, Section, Toggle, Btn } from "./ui";
+import { ColorInput, Num, Row, Section, Toggle, Btn } from "./ui";
 import { loadMerged, safeSetItem } from "../lib/storage";
 
 const KEY = "yes.cutwork";
@@ -78,12 +78,11 @@ export function CutworkSection({ o }: { o: DesignObject }) {
             }
           >
             <span className="flex min-w-0 flex-wrap items-center gap-x-[var(--sp-1-5)] gap-y-[var(--sp-1)]" style={off ? { opacity: 0.45 } : undefined}>
-              <input
-                type="color"
+              <ColorInput
                 value={s.color}
                 aria-label={`Needle ${i + 1} colour`}
                 title="Colour assigned to this needle — machines use colour changes to pause so you can swap cutwork knives"
-                onChange={(e) => setSector(i, { color: e.target.value })}
+                onChange={(hex) => setSector(i, { color: hex })}
               />
               <span title="Start angle (0–180°) of this knife's cutting range">
                 <Num value={s.start} step={1} min={0} max={180} digits={0} unit="°" onChange={(v) => setSector(i, { start: Math.round(v) })} />

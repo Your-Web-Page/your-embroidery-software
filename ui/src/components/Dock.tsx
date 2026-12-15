@@ -49,7 +49,6 @@ export function ScenePanel() {
       <Section title="Hoop">
         <Row label="Preset" title="Choose a standard embroidery hoop size, or enter custom dimensions below">
           <SelectBox
-            style={{ width: "100%" }}
             value={hoopIdx}
             onChange={(e) => {
               const h = hoops[+e.target.value];
@@ -91,7 +90,7 @@ export function ScenePanel() {
         <HoopShapeRow />
         <Row
           label="Custom size"
-          className="!grid-cols-[minmax(0,1fr)] !gap-1.5"
+          className="row-seg"
           title="Any frame: type its width and height above, or fit a hoop round the whole design"
         >
           <div className="flex min-w-0 flex-wrap items-center gap-1.5">
@@ -143,7 +142,7 @@ function DesignOptionsSection() {
   return (
     <Section title="Stitch processing">
       <Row label="Basting" title="Long stitches sewn first to hold fabric and stabiliser together (floating, hard-to-hoop items)">
-        <SelectBox style={{ width: "100%" }} value={o.basting} onChange={(e) => set({ basting: e.target.value as DesignOptions["basting"] })}>
+        <SelectBox value={o.basting} onChange={(e) => set({ basting: e.target.value as DesignOptions["basting"] })}>
           <option value="none">None</option>
           <option value="box">Box around the design</option>
           <option value="contour">Following the design</option>
@@ -182,7 +181,7 @@ function KnockdownRow({ o, set }: { o: DesignOptions; set: (p: Partial<DesignOpt
   const on = !!o.knockdown;
   return (
     <Row label="Knockdown" title="A light mesh sewn first under the whole design to flatten pile fabrics like towels, fleece and faux fur">
-      <span className="flex min-w-0 items-center gap-1.5">
+      <span className="flex w-full min-w-0 flex-wrap items-center gap-1.5">
         <Toggle on={on} onChange={(v) => set(v ? { knockdown: true, knockdownColor: o.knockdownColor || fabricColor } : { knockdown: false })} />
         {on && (
           <span className="whitespace-nowrap text-[length:var(--fs-sm)] tabular-nums text-[var(--muted)]">
@@ -192,6 +191,7 @@ function KnockdownRow({ o, set }: { o: DesignOptions; set: (p: Partial<DesignOpt
         <Btn
           variant="subtle"
           size="small"
+          className="ml-auto"
           title="Open knockdown stitch settings for the whole design or selected objects"
           onClick={() => openKnockdown("design")}
         >
@@ -217,7 +217,7 @@ function MultiProperties({ objects }: { objects: DesignObject[] }) {
         if (!pair) return null;
         return (
           <Section title="Ripple guide">
-            <p className="mx-0.5 my-1 text-[length:var(--fs-sm)] leading-normal text-[var(--muted)]" style={{ margin: "var(--sp-0-5) 0 var(--sp-1-5)" }}>
+            <p className="mx-0.5 mt-0.5 mb-1.5 text-sm leading-normal text-muted">
               Copies of “{pair.ripple.name}” will follow “{pair.guide.name}”
               {pair.guide.stitch.type === "satin" && pair.guide.paths.length >= 2 ? ", fitted between its rails" : ""}. The guide object is absorbed into the
               ripple.
@@ -241,7 +241,7 @@ function MultiProperties({ objects }: { objects: DesignObject[] }) {
         if (!pair) return null;
         return (
           <Section title="Stitch pattern" defaultOpen={false}>
-            <p className="mx-0.5 my-1 text-[length:var(--fs-sm)] leading-normal text-[var(--muted)]" style={{ margin: "var(--sp-0-5) 0 var(--sp-1-5)" }}>
+            <p className="mx-0.5 mt-0.5 mb-1.5 text-sm leading-normal text-muted">
               Apply over “{pair.target.name}”: lines add a needle drop wherever stitches cross them, and closed shapes omit needle drops inside them.
             </p>
             <Btn
@@ -314,7 +314,7 @@ function MultiStitchOptions({ objects }: { objects: DesignObject[] }) {
             key={type}
             title={`Stitch options · ${TYPE_LABEL[type] ?? type}${groups.size > 1 || objs.length !== objects.length ? ` (${objs.length})` : ""}`}
           >
-            <p className="mx-0.5 my-1 text-[length:var(--fs-sm)] leading-normal text-[var(--muted)]" style={{ margin: "var(--sp-0-5) 0 var(--sp-1-5)" }}>
+            <p className="mx-0.5 mt-0.5 mb-1.5 text-sm leading-normal text-muted">
               {objs.length > 1 ? `Changes apply to all ${objs.length}.` : "Changes apply to this one only."}
               {differ.length > 0 &&
                 ` They differ in ${differ.slice(0, 5).map(settingLabel).join(", ")}${differ.length > 5 ? ` and ${differ.length - 5} more` : ""}: the values shown are the first one's.`}
@@ -347,7 +347,7 @@ export function PropertiesPanel() {
   if (!sel.length)
     return (
       <div className="px-3 pb-5 pt-2.5">
-        <div className="px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-normal text-[var(--muted)]" style={{ padding: "var(--sp-2-5) var(--sp-0-5)" }}>
+        <div className="px-0.5 py-2.5 text-sm leading-normal text-muted">
           Select an object to see its stitch and transform settings. Hoop, fabric and machine settings are under Design.
         </div>
       </div>
@@ -427,18 +427,22 @@ function CloneInfo({ o }: { o: DesignObject }) {
   const setLink = (patch: Partial<typeof link>) => useStore.getState().updateObject(o.id, { clone: { ...link, ...patch } });
   return (
     <>
-      <p className="mx-0.5 my-1 text-[length:var(--fs-sm)] leading-normal text-[var(--muted)]" style={{ margin: "var(--sp-0-5) 0 var(--sp-1-5)" }}>
+      <p className="mx-0.5 mt-0.5 mb-1.5 text-sm leading-normal text-muted">
         Follows “{src?.name ?? "?"}”: its shape and stitch settings, moved, turned and scaled with this clone. Edit the original to update all its clones.
       </p>
       {fill && (
         <Row label="Own angle" title="Keep a custom fill angle on this clone instead of rotating the original's angle with it">
-          <span className="flex min-w-0 items-center gap-1.5">
+          <span className="flex w-full min-w-0 items-center gap-1.5">
             <Toggle on={link.angle != null} onChange={(on) => setLink({ angle: on ? fill.angle : undefined })} />
-            {link.angle != null && <Num value={link.angle} step={5} min={-180} max={180} digits={0} unit="°" onChange={(v) => setLink({ angle: v })} />}
+            {link.angle != null && (
+              <span className="min-w-0 flex-1">
+                <Num value={link.angle} step={5} min={-180} max={180} digits={0} unit="°" onChange={(v) => setLink({ angle: v })} />
+              </span>
+            )}
           </span>
         </Row>
       )}
-      <div className="flex min-w-0 items-center gap-1.5" style={{ marginTop: "var(--sp-1-5)" }}>
+      <div className="mt-1.5 flex min-w-0 items-center gap-1.5">
         {src && (
           <Btn size="small" title="Select the original object that this clone follows" onClick={() => useStore.getState().select([src.id])}>
             Select original
@@ -487,7 +491,7 @@ function PatternList({ o }: { o: DesignObject }) {
               label="Interval"
               title="Which crossings get a needle drop, in turn — e.g. “2” for every second crossing or “2 1” for a repeating rhythm — plus how many crossings to skip first"
             >
-              <span className="flex min-w-0 items-center gap-1.5">
+              <span className="flex w-full min-w-0 items-center gap-1.5">
                 <PatternInput
                   value={p.interval}
                   placeholder="1"
@@ -495,7 +499,7 @@ function PatternList({ o }: { o: DesignObject }) {
                   format={(v) => (v?.length ? formatPattern(v) : "")}
                   onChange={(v) => set(k, { interval: v })}
                 />
-                <span title="Number of crossings to skip before starting the interval">
+                <span className="min-w-0 flex-1" title="Number of crossings to skip before starting the interval">
                   <Num
                     label="Crossings to skip first"
                     value={p.offset}

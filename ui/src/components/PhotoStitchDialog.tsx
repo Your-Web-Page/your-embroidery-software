@@ -125,6 +125,11 @@ export function PhotoStitchDialog({ onClose }: { onClose: () => void }) {
     onClose();
   };
 
+  // the canvas is one pixel per cell: scale it up so the grid is easy to see
+  const previewZoom = result ? Math.max(1, Math.floor(240 / Math.max(result.cols, result.rows))) : 1;
+  // list only the palette colours that cells actually use
+  const usedPalette = result ? result.palette.filter((_, i) => result.cells.some((c) => c.color === i)) : [];
+
   return (
     <Dialog
       title="Photo stitch"
@@ -160,7 +165,7 @@ export function PhotoStitchDialog({ onClose }: { onClose: () => void }) {
         </>
       }
     >
-      <p className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]" style={{ marginTop: "0"}}>
+      <p className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]" style={{ marginTop: "0" }}>
         A photo stitch is a small colour grid sewn with tatami fills. It keeps the picture's proportions and is limited to about 1,400 cells so every colour
         stays a fast, editable fill object rather than thousands of tiny shapes.
       </p>
@@ -174,18 +179,18 @@ export function PhotoStitchDialog({ onClose }: { onClose: () => void }) {
             borderRadius: "var(--r-xl)",
             padding: "calc(var(--sp-unit) * 6)",
             textAlign: "center",
-         }}
+          }}
         >
           <div>
-            <ImageIcon width={34} height={34} strokeWidth={1.4} style={{ opacity: 0.55}} />
-            <p style={{ margin: "var(--sp-2) 0 var(--sp-2-5)"}}>Choose a photograph, logo or drawing.</p>
+            <ImageIcon width={34} height={34} strokeWidth={1.4} style={{ opacity: 0.55 }} />
+            <p style={{ margin: "var(--sp-2) 0 var(--sp-2-5)" }}>Choose a photograph, logo or drawing.</p>
             <Btn variant="primary" onClick={pick}>
               <ImageUp width={14} height={14} /> Open a picture…
             </Btn>
           </div>
         </div>
       ) : (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(270px, 1fr))", gap: "calc(var(--sp-unit) * 4.5)", alignItems: "start"}}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(270px, 1fr))", gap: "calc(var(--sp-unit) * 4.5)", alignItems: "start" }}>
           <div>
             <div
               style={{
@@ -198,18 +203,28 @@ export function PhotoStitchDialog({ onClose }: { onClose: () => void }) {
                 borderRadius: "var(--r-lg)",
                 overflow: "hidden",
                 padding: "var(--sp-3)",
-             }}
+              }}
             >
               {error ? (
-                <div style={{ color: "var(--danger)", padding: "var(--sp-3)", textAlign: "center", maxWidth: "calc(var(--sp-unit) * 90)"}}>{error}</div>
+                <div style={{ color: "var(--danger)", padding: "var(--sp-3)", textAlign: "center", maxWidth: "calc(var(--sp-unit) * 90)" }}>{error}</div>
               ) : result ? (
                 <canvas
                   ref={canvas}
                   aria-label="Quantised photo stitch preview"
-                  style={{ display: "block", maxWidth: "100%", maxHeight: "calc(var(--sp-unit) * 75)", imageRendering: "pixelated", border: "1px solid var(--border)"}}
+                  style={{
+                    display: "block",
+                    width: result ? `${result.cols * previewZoom}px` : undefined,
+                    height: result ? `${result.rows * previewZoom}px` : undefined,
+                    maxWidth: "100%",
+                    imageRendering: "pixelated",
+                    border: "1px solid var(--border)",
+                  }}
                 />
               ) : (
-                <div className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]" style={{ display: "flex", gap: "var(--sp-2)", alignItems: "center"}}>
+                <div
+                  className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]"
+                  style={{ display: "flex", gap: "var(--sp-2)", alignItems: "center" }}
+                >
                   {busy && <Loader2 width={16} height={16} className="animate-spin" />} {busy ? "Reading the picture…" : "No preview yet"}
                 </div>
               )}
@@ -223,14 +238,18 @@ export function PhotoStitchDialog({ onClose }: { onClose: () => void }) {
                     border: "1px solid var(--border)",
                     borderRadius: "var(--r-md)",
                     padding: "calc(var(--sp-unit) * 0.75) calc(var(--sp-unit) * 1.75)",
-                 }}
+                  }}
                 >
                   <Loader2 width={13} height={13} className="animate-spin" />
                 </div>
               )}
             </div>
-            <div style={{ display: "flex", alignItems: "center", gap: "var(--sp-2)", marginTop: "var(--sp-2)"}}>
-              <span className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1}} title={image.name}>
+            <div style={{ display: "flex", alignItems: "center", gap: "var(--sp-2)", marginTop: "var(--sp-2)" }}>
+              <span
+                className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]"
+                style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1 }}
+                title={image.name}
+              >
                 {image.name}
               </span>
               <Btn size="small" onClick={pick} title="Choose another picture">
@@ -238,12 +257,15 @@ export function PhotoStitchDialog({ onClose }: { onClose: () => void }) {
               </Btn>
             </div>
             {result && (
-              <div style={{ marginTop: "var(--sp-2-5)"}}>
-                <div className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]" style={{ marginBottom: "calc(var(--sp-unit) * 1.25)"}}>
+              <div style={{ marginTop: "var(--sp-2-5)" }}>
+                <div
+                  className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]"
+                  style={{ marginBottom: "calc(var(--sp-unit) * 1.25)" }}
+                >
                   Stitch colours {result.skipped ? `· ${result.skipped} background cell${result.skipped === 1 ? "" : "s"} left unstitched` : ""}
                 </div>
-                <div style={{ display: "flex", gap: "calc(var(--sp-unit) * 1.75)", flexWrap: "wrap"}}>
-                  {result.palette.map((p, i) => (
+                <div style={{ display: "flex", gap: "calc(var(--sp-unit) * 1.75)", flexWrap: "wrap" }}>
+                  {usedPalette.map((p, i) => (
                     <span
                       key={`${p.color}-${i}`}
                       title={`${p.name} · ${p.color.toUpperCase()}`}
@@ -255,7 +277,7 @@ export function PhotoStitchDialog({ onClose }: { onClose: () => void }) {
                         border: "1px solid var(--border)",
                         borderRadius: "var(--r-full)",
                         padding: "var(--sp-0-5) var(--sp-2) var(--sp-0-5) calc(var(--sp-unit) * 0.75)",
-                     }}
+                      }}
                     >
                       <span
                         style={{
@@ -264,7 +286,7 @@ export function PhotoStitchDialog({ onClose }: { onClose: () => void }) {
                           borderRadius: "var(--r-full)",
                           background: p.color,
                           border: "1px solid color-mix(in srgb, var(--text) 25%, transparent)",
-                       }}
+                        }}
                       />
                       {p.name}
                     </span>

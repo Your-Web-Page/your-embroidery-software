@@ -2,6 +2,7 @@
 // how it behaves.
 
 import { ArrowsExpandHorizontal as MoveHorizontal, ChevronDown, CircleDashed, CircleMinus, Cubes3Overlap, Link as Link2, MathIntersectionShape, MathUnionShape as Combine, NodesUp, ObjectsAlignCenterHorizontal as AlignHorizontalJustifyCenter, ObjectsAlignCenterVertical as AlignVerticalJustifyCenter, Pencil as PenTool, PencilToLine as PenLine, Pulse, Scissors, Shapes3 as Shapes, Sliders, SquareLineHorizontal, TrashBin as Trash2, VectorSquare as Spline } from "@gravity-ui/icons";
+import { Label, Separator } from "@heroui/react";
 import { useState } from "react";
 import { GradientTool, StitchAngle, StitchLength, StitchSatin } from "../icons/stitch";
 import { alignSelected, breakNodes, deleteNodes, joinSelected, nodeType, segmentType, toggleClosedSelected } from "../lib/nodeActions";
@@ -23,18 +24,17 @@ const isMac = typeof navigator !== "undefined" && navigator.platform.toLowerCase
 const modName = isMac ? "⌘" : "Ctrl";
 const altName = isMac ? "⌥" : "Alt";
 
-const barClass = "flex min-h-11 w-max min-w-full flex-[1_0_auto] items-center gap-2.5 overflow-visible px-3.5 text-[length:var(--fs-md)] text-[var(--muted)]";
+const barClass = "flex min-h-11 w-max min-w-full flex-[1_0_auto] items-center gap-2.5 overflow-visible px-3.5 text-sm text-muted";
 const nameClass =
-  "flex min-w-0 max-w-[calc(var(--sp-unit)*55)] items-center gap-2 text-xs font-semibold text-[var(--text)] max-[480px]:max-w-[calc(var(--sp-unit)*30)] [&>svg]:shrink-0 [&>svg]:text-[var(--accent-text)]";
-const helpClass = "min-w-0 flex-1 truncate text-xs text-[var(--muted)] [font-family:var(--font)]";
-const fieldClass =
-  "inline-flex h-8 items-center gap-1.5 border border-[var(--border-control)] bg-[var(--bg-3)] px-2.5 text-[var(--muted)] focus-within:border-[var(--select)] focus-within:shadow-[0_0_0_3px_var(--select-soft)] [&>svg]:shrink-0 [&>svg]:text-[var(--muted)]";
+  "flex min-w-0 max-w-56 items-center gap-2 text-xs font-semibold text-foreground max-[480px]:max-w-32 [&>svg]:shrink-0 [&>svg]:text-accent";
+const helpClass = "min-w-0 flex-1 truncate text-xs text-muted";
+const fieldClass = "inline-flex items-center gap-1.5 text-xs text-muted [&>svg]:shrink-0";
 const groupClass = "inline-flex items-center gap-[inherit] whitespace-nowrap";
-const labelClass = "ml-1 text-xs text-[var(--muted)]";
+const labelClass = "ml-1 text-xs text-muted";
 const titleClass =
-  "inline-flex flex-none items-center gap-1.5 font-semibold text-[var(--text)] whitespace-nowrap [&>svg]:shrink-0 [&>svg]:text-[var(--muted)]";
-const sepClass = "h-5 w-px bg-[var(--border)]";
-const valClass = "min-w-8 text-right text-[var(--text)] tabular-nums";
+  "inline-flex flex-none items-center gap-1.5 font-semibold text-foreground whitespace-nowrap [&>svg]:shrink-0 [&>svg]:text-muted";
+const sepClass = "h-5 w-px bg-border";
+const valClass = "min-w-8 text-right text-foreground tabular-nums";
 
 function HelpLine({ text }: { text: string }) {
   return (
@@ -63,11 +63,12 @@ export function ToolOptionsBar({ tool }: { tool: DrawTool }) {
           ]}
           onChange={(v) => set("pen", { stitch: v })}
         />
-        <label className={fieldClass} title="Running stitch length — shorter follows tight curves better, longer sews faster">
+        <div className={fieldClass} data-tip="Running stitch length — shorter follows tight curves better, longer sews faster">
           <StitchLength width={13} height={13} />
-          <span className="sr-only">Stitch length</span>
-          <Num value={opts.pen.length} unit="mm" step={0.1} min={0.5} max={8} onChange={(v) => set("pen", { length: v })} />
-        </label>
+          <div className="w-24">
+            <Num label="Stitch length" value={opts.pen.length} unit="mm" step={0.1} min={0.5} max={8} onChange={(v) => set("pen", { length: v })} />
+          </div>
+        </div>
         <span className={groupClass}>
           <span className={labelClass}>Closed shapes</span>
           <Seg
@@ -107,16 +108,17 @@ export function ToolOptionsBar({ tool }: { tool: DrawTool }) {
           onChange={(v) => set("freehand", { output: v })}
         />
         {opts.freehand.output === "satin" && (
-          <label className={fieldClass} title="Satin column width — keep under ~8 mm so stitches don't snag">
+          <div className={fieldClass} data-tip="Satin column width — keep under ~8 mm so stitches don't snag">
             <MoveHorizontal width={13} height={13} />
-            <span className="sr-only">Column width</span>
-            <Num value={opts.freehand.width} unit="mm" step={0.1} min={0.5} max={12} onChange={(v) => set("freehand", { width: v })} />
-          </label>
+            <div className="w-24">
+              <Num label="Column width" value={opts.freehand.width} unit="mm" step={0.1} min={0.5} max={12} onChange={(v) => set("freehand", { width: v })} />
+            </div>
+          </div>
         )}
-        <label className={fieldClass} title="Stroke smoothing — higher values steady hand wobble and produce cleaner curves">
-          Smoothing
+        <div className={fieldClass} data-tip="Stroke smoothing — higher values steady hand wobble and produce cleaner curves">
+          <Label>Smoothing</Label>
           <RangeSlider
-            className="w-[calc(var(--sp-unit)*22.5)]"
+            className="w-24"
             aria-label="Freehand smoothing"
             min={0}
             max={1}
@@ -125,11 +127,13 @@ export function ToolOptionsBar({ tool }: { tool: DrawTool }) {
             onChange={(_, d) => set("freehand", { smoothing: d.value })}
           />
           <span className={valClass}>{Math.round(opts.freehand.smoothing * 100)}%</span>
-        </label>
-        <label className={fieldClass} title="Sharp-corner angle — turns sharper than this stay corners instead of rounding out">
-          Corners
-          <Num value={opts.freehand.corners ?? 65} unit="°" step={5} min={10} max={170} digits={0} onChange={(v) => set("freehand", { corners: v })} />
-        </label>
+        </div>
+        <div className={fieldClass} data-tip="Sharp-corner angle — turns sharper than this stay corners instead of rounding out">
+          <Label>Corners</Label>
+          <div className="w-20">
+            <Num label="Corners" value={opts.freehand.corners ?? 65} unit="°" step={5} min={10} max={170} digits={0} onChange={(v) => set("freehand", { corners: v })} />
+          </div>
+        </div>
         <CheckBox
           label="Straight lines"
           title="Turn nearly straight parts of your sketch into crisp straight lines"
@@ -157,11 +161,12 @@ export function ToolOptionsBar({ tool }: { tool: DrawTool }) {
         <StitchSatin width={14} height={14} />
         <span className="truncate">Satin column</span>
       </span>
-      <label className={fieldClass} title="Width for the next point you place (adjust on the fly with scroll wheel or [ ])">
+      <div className={fieldClass} data-tip="Width for the next point you place (adjust on the fly with scroll wheel or [ ])">
         <MoveHorizontal width={13} height={13} />
-        <span className="sr-only">Width of the next point</span>
-        <Num value={opts.satin.width} unit="mm" step={0.1} min={0.3} max={15} onChange={(v) => set("satin", { width: v })} />
-      </label>
+        <div className="w-24">
+          <Num label="Width of the next point" value={opts.satin.width} unit="mm" step={0.1} min={0.3} max={15} onChange={(v) => set("satin", { width: v })} />
+        </div>
+      </div>
       <Seg
         label="New satins"
         value={!!opts.satin.twoSides}
@@ -270,9 +275,9 @@ export function ShapeToolBar() {
         </Btn>
       </span>
       {counted && (
-        <label
+        <div
           className={fieldClass}
-          title={
+          data-tip={
             o.kind === "star"
               ? "Number of star points"
               : o.kind === "gear"
@@ -282,20 +287,26 @@ export function ShapeToolBar() {
                   : "Number of polygon sides"
           }
         >
-          {o.kind === "star" ? "Points" : o.kind === "gear" ? "Teeth" : o.kind === "flower" ? "Petals" : "Sides"}
-          <Num value={o.sides} min={3} max={40} step={1} digits={0} onChange={(v) => up({ sides: Math.round(v) })} />
-        </label>
+          <Label>{o.kind === "star" ? "Points" : o.kind === "gear" ? "Teeth" : o.kind === "flower" ? "Petals" : "Sides"}</Label>
+          <div className="w-16">
+            <Num value={o.sides} min={3} max={40} step={1} digits={0} onChange={(v) => up({ sides: Math.round(v) })} />
+          </div>
+        </div>
       )}
       {o.kind === "star" && (
-        <label className={fieldClass} title="How deep the star's valleys dip inwards — smaller values make sharper spikes">
-          Inner
-          <Num value={Math.round(o.inner * 100)} min={5} max={95} step={5} digits={0} unit="%" onChange={(v) => up({ inner: v / 100 })} />
-        </label>
+        <div className={fieldClass} data-tip="How deep the star's valleys dip inwards — smaller values make sharper spikes">
+          <Label>Inner</Label>
+          <div className="w-20">
+            <Num value={Math.round(o.inner * 100)} min={5} max={95} step={5} digits={0} unit="%" onChange={(v) => up({ inner: v / 100 })} />
+          </div>
+        </div>
       )}
-      <label className={fieldClass} title="Corner rounding radius — 0 mm leaves crisp sharp corners">
-        Corners
-        <Num value={o.radius} min={0} max={50} step={0.5} unit="mm" onChange={(v) => up({ radius: Math.max(0, v) })} />
-      </label>
+      <div className={fieldClass} data-tip="Corner rounding radius — 0 mm leaves crisp sharp corners">
+        <Label>Corners</Label>
+        <div className="w-24">
+          <Num value={o.radius} min={0} max={50} step={0.5} unit="mm" onChange={(v) => up({ radius: Math.max(0, v) })} />
+        </div>
+      </div>
       <HelpLine text="Drag to draw · Hold Shift for a square or regular shape · The new shape is selected when you release · Round corners later with Edit nodes (A) or Path ▸ Effects" />
       {picking && <ShapePickerDialog value={o.kind} onPick={(kind) => up({ kind })} onClose={() => setPicking(false)} />}
     </div>
@@ -439,25 +450,29 @@ function RampToolBar({ modeSeg }: { modeSeg: React.ReactNode }) {
         <span className="truncate">Gradient</span>
       </span>
       {modeSeg}
-      <div className={sepClass} />
-      <label className={fieldClass} title="How quickly the stitch spacing opens up from dense to light">
-        Profile
-        <SelectBox value={profile} onChange={(e) => change({ profile: e.target.value as typeof profile })}>
+      <Separator orientation="vertical" className="h-5" />
+      <div className={fieldClass} data-tip="How quickly the stitch spacing opens up from dense to light">
+        <Label>Profile</Label>
+        <SelectBox fullWidth={false} value={profile} onChange={(e) => change({ profile: e.target.value as typeof profile })}>
           {RAMP_PROFILES.map((p) => (
             <option key={p.id} value={p.id} title={p.hint}>
               {p.label}
             </option>
           ))}
         </SelectBox>
-      </label>
-      <label className={fieldClass} title="Row spacing at the densest end — smaller means fuller coverage">
-        Dense
-        <Num value={dense} unit="mm" step={0.05} min={0.1} max={2} onChange={(v) => change({ dense: v })} />
-      </label>
-      <label className={fieldClass} title="Row spacing at the lightest end — larger lets more fabric or the second colour show">
-        Open
-        <Num value={sparse} unit="mm" step={0.1} min={0.3} max={8} onChange={(v) => change({ sparse: v })} />
-      </label>
+      </div>
+      <div className={fieldClass} data-tip="Row spacing at the densest end — smaller means fuller coverage">
+        <Label>Dense</Label>
+        <div className="w-24">
+          <Num value={dense} unit="mm" step={0.05} min={0.1} max={2} onChange={(v) => change({ dense: v })} />
+        </div>
+      </div>
+      <div className={fieldClass} data-tip="Row spacing at the lightest end — larger lets more fabric or the second colour show">
+        <Label>Open</Label>
+        <div className="w-24">
+          <Num value={sparse} unit="mm" step={0.1} min={0.3} max={8} onChange={(v) => change({ sparse: v })} />
+        </div>
+      </div>
       {o && <RowStylePicker objects={members} />}
       {o && (
         <Btn variant="subtle" size="small" title="Convert back to a plain even fill (a blend keeps its first colour)" onClick={() => removeRamp(o.id)}>

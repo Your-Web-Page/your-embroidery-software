@@ -34,8 +34,9 @@ export function HoopShapeRow() {
   // the field is a round rectangle: its corners are what the stitches stay inside
   const set = (radius: number) => commit((d) => ({ ...d, hoop: { ...d.hoop, radius, shape: undefined, name: "Custom" } }));
   return (
-    <Row label="Corners" className="!grid-cols-[minmax(0,1fr)] !gap-1.5" title="The field's shape — a real frame's field is a rectangle with curved corners">
+    <Row label="Corners" className="row-seg" title="The field's shape — a real frame's field is a rectangle with curved corners">
       <Seg
+        full
         value={kind}
         options={[
           [
@@ -204,7 +205,7 @@ export function MaterialSection() {
           onChange={(v) => setWeight(v as ThreadWeight)}
         />
       </Row>
-      <p className="mx-0 my-1 text-[length:var(--fs-sm)] leading-normal text-[var(--muted)]" style={{ margin: "var(--sp-0-5) 0 var(--sp-1)" }}>
+      <p className="mt-0.5 mb-1 text-[length:var(--fs-sm)] leading-normal text-[var(--muted)]">
         Higher number = finer thread · 40 wt is standard
       </p>
       <div className="my-1 mb-1.5 flex flex-col gap-2 rounded-[var(--r-md)] border border-[var(--border)] bg-[var(--bg-2)] px-2.5 py-2 text-[length:var(--fs-sm)]">

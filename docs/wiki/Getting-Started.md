@@ -1,50 +1,54 @@
 # Getting started
 
-This page takes you from a blank window to a stitch file your machine can sew.
+Make your first design in a few minutes: start from the start screen or a blank hoop, add artwork, check the preview, then save and export it.
 
-## 1. Start a design
+## The start screen
 
-Open the app and use the start screen. You can start a **New design**, open a saved `.yes` project or embroidery file, or choose **Import artwork or embroidery…** to bring in an SVG, a picture or a machine file.
+The start screen opens first. It gives you three ways to start and a list of designs you can return to.
 
-![The start screen](images/start.jpg)
+![The start screen with no saved designs yet](images/start.jpg)
 
-- **New design** asks you to choose the machine, hoop and needles first.
-- **Import artwork or embroidery…** places the artwork in the design in one step.
-- Recent designs and open tabs appear on the same screen, so you can return to them quickly.
+- **New design** opens a blank hoop and shows **Machine settings**, where you choose the machine, its hoop and the needle colours. Close the dialog when you are ready to draw.
+- **Open design** opens a `.yes` project, an SVG drawing or a machine embroidery file such as DST, PES or JEF.
+- **Import artwork** brings an SVG drawing, a picture or an embroidery file into the design.
+- The **Designs** list shows the designs saved in your folder on the server, newest first. The **Recent** list shows designs from this device. Click a design to open it, or use the bin button to remove a recent design from the list. Use **Back to design** to return to the design that is already open.
 
-## 2. Add your artwork
+## Start or open a design
 
-You have three ways to make the design:
+From the editor, open the **File** menu:
 
-- **Draw it** with the tool rail on the left. Use **Shape**, **Ellipse**, **Pen**, **Curvature**, **Freehand** or **Satin column**. See [Tools and editing](Tools-and-editing.md).
-- **Import an SVG** for clean vector shapes, or a machine file such as DST or PES. Use **File ▸ Import artwork or embroidery…** (`Ctrl+I`).
-- **Auto-digitize a picture**. Choose **File ▸ Auto-digitize picture…** or drop a PNG or JPG onto the window. See [Auto-digitize a picture](Auto-Digitize.md).
+- **New design** (`Ctrl+N`) starts a blank design.
+- **Open…** (`Ctrl+O`) opens a project, a drawing or an embroidery file in a new tab.
+- **Import artwork or embroidery…** (`Ctrl+I`) adds a drawing, a picture or an embroidery file to the current design.
+- **Save** (`Ctrl+S`) writes the editable `.yes` project. **Save as…** writes a copy under a new name.
 
-Type or select text with the **Lettering** tool. See [Lettering](Lettering.md).
+You can also drop a file onto the canvas. A picture opens in the auto-digitize dialog, an SVG drawing becomes editable shapes, and an embroidery file opens as stitches.
 
-## 3. Check the hoop and fabric
+## Add artwork
 
-Open **Properties ▸ Design** on the right. Set the hoop size and corners, choose the fabric, and check the recommended backing, needle and thread weight. If your machine has several needles, open **Machine settings…** to assign colours to needles.
+- **SVG drawings** become shapes. Closed paths become fills and open paths become lines. Text in the SVG becomes editable lettering where the font is available.
+- **Pictures** (PNG, JPG, WebP, BMP or GIF) open in **Auto-digitize**, which turns the picture into fills, satins and lines. See [Auto-digitize a picture](Auto-Digitize.md).
+- **Embroidery files** open as stitched objects. You can select them, move and scale them, export them again, or rebuild their stitches into editable shapes. See [Files, history and mockups](Files-history-and-mockup.md).
+- **Reference pictures** load under the stitch layers for tracing and are never stitched.
 
-See [Threads, fabric and needles](Threads-Fabric-and-Needles.md).
+## Draw and edit
 
-## 4. Preview the design
+Pick a tool on the left tool rail or press its key. Drag on the canvas to draw with the **Shape**, **Ellipse**, **Pen**, **Curvature**, **Freehand** or **Satin column** tools, or click to place lettering with the **Lettering** tool. Select an object to change its stitch type, style, colour, needle and size in **Properties ▸ Selection**. See [Tools and editing](Tools-and-editing.md).
 
-Use the view buttons at the top right of the canvas, or the keys `1`, `2` and `3`:
+## Preview
 
-- **Vector view** (`1`) shows clean shapes for drawing and node editing.
-- **Stitch view** (`2`) shows every stitch and its direction.
-- **Realistic view** (`3`) simulates thread sheen and fabric texture.
-- **Finished piece** (`4`) hides jump threads and basting to show the result out of the hoop.
+Use the buttons at the top right of the canvas, or the keys `1`, `2` and `3`, to switch between the three views:
 
-![Vector, Stitch and Realistic views](images/views.jpg)
+![The same badge in the vector, stitch and realistic views](images/views.jpg)
 
-Press **Animate** in the bottom bar to watch the machine sew the design stitch by stitch.
+- **Vector view** shows clean shapes and outlines for drawing and node editing.
+- **Stitch view** shows every stitch as the machine sews it.
+- **Realistic view** shows simulated thread sheen, depth and fabric weave.
 
-## 5. Save and export
+Press `4`, or click the scissors button, to turn on **Finished piece**. It hides jump threads and basting to show the piece as it comes off the machine.
 
-- **Save** (`Ctrl+S`) writes an editable `.yes` project. Use **Save as…** (`Ctrl+Shift+S`) to keep a copy under a new name.
-- **Export** at the top right runs the pre-flight check and writes a stitch file for your machine. See [Preview and export](Preview-and-Export.md).
-- **Print / PDF…** (`Ctrl+P`) makes a job sheet with the colour sequence, totals and an actual-size template.
+## Save and export
 
-Logos, shapes and test designs are in the sample files or can be drawn with the built-in tools. Press `F1` at any time to open this guide. The **Docs** page you are reading now is the same guide as **Help ▸ Docs**.
+Click **Export** at the top right or press `Ctrl+E` to write a stitch file for your machine. The Export dialog checks the design against the hoop, lists the colour sequence and lets you choose the origin and end point. See [Preview and export](Preview-and-Export.md).
+
+Use **File ▸ Print / PDF…** (`Ctrl+P`) for a printed job sheet with the colour sequence, stitch counts and a template. Use **File ▸ Yes Cloud…** to save the design to your server.

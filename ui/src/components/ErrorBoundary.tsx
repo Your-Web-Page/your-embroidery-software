@@ -2,9 +2,9 @@
 // instead of a blank window, with a way back that doesn't lose the design
 // (or, if the design itself is what breaks it, a way to start afresh).
 
+import { Alert, Button, Card } from "@heroui/react";
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { discardAutosave, useStore } from "../store";
-import { Btn } from "./ui";
 
 export class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   state: { error: Error | null } = { error: null };
@@ -26,27 +26,44 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { error: E
       retry();
     };
     const fresh = () => {
-      // the reload would write the broken design back: the autosave stays off until then
       discardAutosave();
       location.reload();
     };
     return (
-      <div
-        className="mx-auto mt-[15vh] max-w-[calc(var(--sp-unit)*130)] rounded-[var(--r-lg)] border border-[var(--border)] bg-[var(--bg-2)] p-[var(--sp-6)] text-[var(--text)] [&_h2]:mb-[var(--sp-2)] [&_h2]:mt-0 [&_h2]:text-[length:var(--fs-xl)] [&_pre]:max-h-[calc(var(--sp-unit)*30)] [&_pre]:overflow-auto [&_pre]:whitespace-pre-wrap [&_pre]:rounded-[var(--r-md)] [&_pre]:bg-[var(--bg-3)] [&_pre]:p-[var(--sp-2)] [&_pre]:text-[length:var(--fs-sm)] [&_pre]:text-[var(--muted)]"
-        role="alert"
-      >
-        <h2>Something went wrong</h2>
-        <p>The editor ran into an error. Your design is still here: undo the last step, or try again.</p>
-        <pre>{error.message}</pre>
-        <div className="mt-[var(--sp-4)] flex gap-[var(--sp-2)]">
-          <Btn variant="primary" onClick={undo}>
-            Undo and continue
-          </Btn>
-          <Btn onClick={retry}>Try again</Btn>
-          <Btn variant="subtle" onClick={fresh} title="Discards the autosaved copy of this design and reloads with an empty one — unsaved changes are lost">
-            Start afresh
-          </Btn>
-        </div>
+      <div className="mx-auto mt-[15vh] max-w-lg px-4" role="alert">
+        <Card>
+          <Card.Header>
+            <Card.Title>Something went wrong</Card.Title>
+            <Card.Description>
+              The editor ran into an error. Your design is still here: undo the last step, or try again.
+            </Card.Description>
+          </Card.Header>
+          <Card.Content>
+            <Alert status="danger">
+              <Alert.Indicator />
+              <Alert.Content>
+                <Alert.Description className="max-h-32 overflow-auto whitespace-pre-wrap font-mono text-xs">
+                  {error.message}
+                </Alert.Description>
+              </Alert.Content>
+            </Alert>
+          </Card.Content>
+          <Card.Footer className="flex flex-wrap gap-2">
+            <Button variant="primary" onPress={undo}>
+              Undo and continue
+            </Button>
+            <Button variant="secondary" onPress={retry}>
+              Try again
+            </Button>
+            <Button
+              variant="ghost"
+              onPress={fresh}
+              data-tip="Discards the autosaved copy of this design and reloads with an empty one — unsaved changes are lost"
+            >
+              Start afresh
+            </Button>
+          </Card.Footer>
+        </Card>
       </div>
     );
   }

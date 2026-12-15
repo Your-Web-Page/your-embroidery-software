@@ -1,9 +1,42 @@
 /*
- * HeroUI Theme Customization
- * Add this to your global.css after importing @heroui/styles
- * Only includes variables users need to customize
+ * HeroUI Theme Customization — Single Source of Truth
+ * Imported after @heroui/styles in src/styles.css.
+ * Changing tokens here (colors, --radius, --field-radius, --spacing,
+ * --border-width, --font-sans, --text-*) updates every HeroUI component
+ * and layout surface across light and dark themes.
  * @see https://heroui.com/docs/react/getting-started/theming
  */
+
+:root {
+  /* Scale & Shape */
+  --spacing: 0.25rem;
+  --border-width: 1px;
+  --field-border-width: 0px;
+  --radius: 0rem;
+  --field-radius: 0rem;
+
+  /* Typography */
+  --font-geist: "Geist", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-geist);
+  --font-mono: "Cascadia Mono", "Cascadia Code", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --default-font-family: var(--font-sans);
+  --default-mono-font-family: var(--font-mono);
+
+  /* Type Ramp (rem-based so root scaling & overrides apply globally) */
+  --text-xs: 0.6875rem;
+  --text-sm: 0.75rem;
+  --text-base: 0.8125rem;
+  --text-lg: 0.9375rem;
+  --text-xl: 1.125rem;
+  --text-2xl: 1.375rem;
+  --text-3xl: 1.875rem;
+  --text-4xl: 2.75rem;
+  --text-5xl: 3.625rem;
+
+  /* Tooltip timing */
+  --tooltip-delay: 450ms;
+  --tooltip-close-delay: 150ms;
+}
 
 :root,
 .light,
@@ -23,7 +56,7 @@
   --field-border: transparent;
   --field-foreground: oklch(21.03% 0.0161 306.00);
   --field-placeholder: oklch(55.17% 0.0322 306.00);
-  --focus: oklch(80.00% 0.1500 306.00);
+  --focus: var(--accent);
   --foreground: oklch(21.03% 0.0161 306.00);
   --muted: oklch(55.17% 0.0322 306.00);
   --overlay: oklch(100.00% 0.0048 306.00);
@@ -42,49 +75,41 @@
   --surface-tertiary-foreground: oklch(21.03% 0.0161 306.00);
   --warning: oklch(78.19% 0.1636 78.59);
   --warning-foreground: oklch(21.03% 0.0059 78.59);
-
-  /* Border Radius */
-  --radius: 0rem;
-  --field-radius: 0rem;
-
-  /* Font Family */
-  /* Make sure to load Geist font in your app */
-  --font-sans: var(--font-geist);
 }
 
 .dark,
 [data-theme="dark"] {
   color-scheme: dark;
-  /* Theme Colors (Dark Mode) */
-  --accent: oklch(80.00% 0.1500 306.00);
-  --accent-foreground: oklch(15% 0.0300 306.00);
-  --background: oklch(12.00% 0.0161 306.00);
-  --border: oklch(28.00% 0.0161 306.00);
+  /* Theme Colors (Dark Mode — Peach) */
+  --accent: oklch(80.00% 0.1250 50.00);
+  --accent-foreground: oklch(18.00% 0.0350 48.00);
+  --background: oklch(12.50% 0.0150 50.00);
+  --border: oklch(28.00% 0.0160 50.00);
   --danger: oklch(59.40% 0.2030 30.89);
   --danger-foreground: oklch(99.11% 0 0);
-  --default: oklch(27.40% 0.0161 306.00);
+  --default: oklch(27.40% 0.0160 50.00);
   --default-foreground: oklch(99.11% 0 0);
-  --field-background: oklch(21.03% 0.0322 306.00);
+  --field-background: oklch(21.03% 0.0240 50.00);
   --field-border: transparent;
-  --field-foreground: oklch(99.11% 0.0161 306.00);
-  --field-placeholder: oklch(70.50% 0.0322 306.00);
-  --focus: oklch(80.00% 0.1500 306.00);
-  --foreground: oklch(99.11% 0.0161 306.00);
-  --muted: oklch(70.50% 0.0322 306.00);
-  --overlay: oklch(21.03% 0.0322 306.00);
-  --overlay-foreground: oklch(99.11% 0.0161 306.00);
-  --scrollbar: oklch(70.50% 0.0161 306.00);
-  --segment: oklch(39.64% 0.0161 306.00);
-  --segment-foreground: oklch(99.11% 0.0161 306.00);
-  --separator: oklch(25.00% 0.0161 306.00);
+  --field-foreground: oklch(99.11% 0.0120 50.00);
+  --field-placeholder: oklch(72.00% 0.0300 52.00);
+  --focus: var(--accent);
+  --foreground: oklch(99.11% 0.0120 50.00);
+  --muted: oklch(72.00% 0.0300 52.00);
+  --overlay: oklch(21.03% 0.0240 50.00);
+  --overlay-foreground: oklch(99.11% 0.0120 50.00);
+  --scrollbar: oklch(70.50% 0.0180 50.00);
+  --segment: oklch(39.64% 0.0180 50.00);
+  --segment-foreground: oklch(99.11% 0.0120 50.00);
+  --separator: oklch(25.00% 0.0160 50.00);
   --success: oklch(73.29% 0.1997 157.07);
   --success-foreground: oklch(21.03% 0.0059 157.07);
-  --surface: oklch(21.03% 0.0322 306.00);
-  --surface-foreground: oklch(99.11% 0.0161 306.00);
-  --surface-secondary: oklch(25.70% 0.0242 306.00);
-  --surface-secondary-foreground: oklch(99.11% 0.0161 306.00);
-  --surface-tertiary: oklch(27.21% 0.0242 306.00);
-  --surface-tertiary-foreground: oklch(99.11% 0.0161 306.00);
+  --surface: oklch(21.03% 0.0240 50.00);
+  --surface-foreground: oklch(99.11% 0.0120 50.00);
+  --surface-secondary: oklch(25.70% 0.0200 50.00);
+  --surface-secondary-foreground: oklch(99.11% 0.0120 50.00);
+  --surface-tertiary: oklch(27.21% 0.0200 50.00);
+  --surface-tertiary-foreground: oklch(99.11% 0.0120 50.00);
   --warning: oklch(82.03% 0.1433 82.60);
   --warning-foreground: oklch(21.03% 0.0059 82.60);
 }

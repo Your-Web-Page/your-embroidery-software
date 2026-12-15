@@ -92,7 +92,7 @@ function LetterFill({ group, spec, fontFill, fontScales }: { group: string; spec
   return (
     <>
       <Row label="Fill" title="Fill pattern for the filled areas of these letters — keep the font's own fill or switch to another">
-        <SelectBox style={{ width: "100%"}} value={cur} onChange={(e) => updateText(group, { fill: e.target.value as TextSpec["fill"] })}>
+        <SelectBox value={cur} onChange={(e) => updateText(group, { fill: e.target.value as TextSpec["fill"] })}>
           <option value="font">Font's own · {FILL_NAMES[fontFill] ?? fontFill}</option>
           {LETTER_FILLS.filter((m) => m !== fontFill).map((m) => (
             <option key={m} value={m}>
@@ -355,7 +355,7 @@ export function TextProperties({ group }: { group: string }) {
         {outline ? (
           <>
             <Row label="Style" title="How outline font letters are stitched — tatami fill, satin edge, both, or running-stitch outline">
-              <SelectBox style={{ width: "100%"}} value={spec.style} onChange={(e) => updateText(group, { style: e.target.value as TextStyle })}>
+              <SelectBox value={spec.style} onChange={(e) => updateText(group, { style: e.target.value as TextStyle })}>
                 {STYLES.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.label}

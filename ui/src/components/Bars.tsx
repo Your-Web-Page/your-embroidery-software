@@ -1,4 +1,5 @@
 import { ChevronDown, Circle, CircleCheck, FileArrowDown as FileDown, FileArrowDown as Import, FilePlus, Gear as Cog, House, Layers3Diagonal as Layers3, Route, Sliders as SlidersHorizontal, Xmark as X } from "@gravity-ui/icons";
+import { Button, Chip, Popover, Separator, Surface, Toolbar } from "@heroui/react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Digitize, Fabric as FabricIcon, Hoop, PatchBorder, StitchFill, StitchRunning, StitchSatin } from "../icons/stitch";
@@ -32,17 +33,17 @@ function MachineChip() {
   const setups = useMachineSetups();
   const setup = setups.find((s) => s.id === profile) ?? setupOfDesign(profile);
   return (
-    <Btn
+    <Button
       variant="secondary"
-      size="small"
+      size="sm"
       className="max-w-52 justify-start gap-1.5"
-      title={`Machine: ${setup.name} — choose the machine, its hoops and needle colours`}
+      data-tip={`Machine: ${setup.name} — choose the machine, its hoops and needle colours`}
       aria-label={`Machine settings: ${setup.name}`}
-      onClick={() => setDialog("needles")}
+      onPress={() => setDialog("needles")}
     >
       <Cog width={14} height={14} />
       <span className="truncate">{setup.name}</span>
-    </Btn>
+    </Button>
   );
 }
 
@@ -56,16 +57,22 @@ export function TitleBar() {
   const setup = setupOfDesign(doc.machine.profile);
   const hoops = setup.hoops;
   const hoopIdx = hoops.findIndex((h) => sameHoop(h, doc.hoop));
-  // a title-bar edit settles on blur, so its recent row is updated once, not per key
   const nameAtFocus = useRef(doc.name);
   const tabAtFocus = useRef(useStore.getState().activeTab);
   return (
-    <div className="col-start-1 row-start-2 mb-2 flex min-h-[calc(var(--sp-unit)*14.5)] items-center gap-2 overflow-hidden border border-[var(--chrome-border)] bg-[var(--chrome-2)] px-3.5 pl-4 text-[var(--chrome-fg)] shadow-[var(--shadow-md)]">
-      <Btn variant="subtle" size="small" iconOnly className="text-[var(--chrome-muted)] hover:bg-[var(--chrome-hover)] hover:text-[var(--chrome-fg)]" title="Start screen — recent designs" aria-label="Start screen" onClick={() => useStore.getState().showStart()}>
+    <Surface className="col-start-1 row-start-2 flex min-h-13 items-center gap-2 overflow-hidden border-b border-border px-3.5 shadow-none">
+      <Button
+        variant="ghost"
+        size="sm"
+        isIconOnly
+        data-tip="Start screen — recent designs"
+        aria-label="Start screen"
+        onPress={() => useStore.getState().showStart()}
+      >
         <House width={15} height={15} />
-      </Btn>
+      </Button>
       <TextInput
-        className="w-40 max-w-[calc(var(--sp-unit)*75)] border border-transparent bg-transparent px-2.5 py-1.5 font-semibold text-[var(--chrome-fg)] [font-family:var(--display)] hover:border-[var(--chrome-border)] hover:bg-[var(--chrome-soft)] focus:border-[var(--select)] focus:bg-[var(--chrome-soft)] focus:shadow-[0_0_0_3px_var(--select-soft)]"
+        className="w-40 max-w-72 font-semibold"
         value={doc.name}
         onChange={(e) => useStore.getState().liveUpdate((d) => ({ ...d, name: e.target.value }))}
         onFocus={() => {
@@ -85,25 +92,33 @@ export function TitleBar() {
         title="Design name — used as the default file name when saving and exporting"
       />
       {tabCount < 2 && (
-        <Btn variant="subtle" size="small" iconOnly className="text-[var(--chrome-muted)] hover:bg-[var(--chrome-hover)] hover:text-[var(--chrome-fg)]" title="New design (Ctrl+T)" aria-label="New design" onClick={() => newDocument()}>
+        <Button
+          variant="ghost"
+          size="sm"
+          isIconOnly
+          data-tip="New design (Ctrl+T)"
+          aria-label="New design"
+          onPress={() => newDocument()}
+        >
           <FilePlus width={14} height={14} />
-        </Btn>
+        </Button>
       )}
-      <span
-        className={`inline-flex min-h-[calc(var(--sp-unit)*6.5)] flex-none items-center gap-1 border border-[var(--chrome-border)] bg-[var(--chrome-soft)] px-2.5 text-[length:var(--fs-xs)] font-medium ${
-          saved ? "text-[var(--chrome-muted)] [&>svg]:text-[var(--success-bright)]" : "text-[var(--warning-bright)] [&>svg]:text-[var(--warning-bright)]"
-        }`}
-        title={saved ? "All changes saved" : "Unsaved changes — press Ctrl+S / ⌘S to save"}
+      <Chip
+        size="sm"
+        variant="soft"
+        color={saved ? "success" : "warning"}
+        data-tip={saved ? "All changes saved" : "Unsaved changes — press Ctrl+S / ⌘S to save"}
       >
-        {saved ? <CircleCheck width={13} height={13} /> : <Circle width={11} height={11} />}
+        {saved ? <CircleCheck width={12} height={12} /> : <Circle width={10} height={10} />}
         {saved ? "Saved" : "Edited"}
-      </span>
-      <label
-        className="inline-flex flex-none items-center gap-1 text-[var(--chrome-muted)] [&>svg]:text-[var(--chrome-muted)]"
-        title="Fabric preset — tunes stitch density and underlay for this fabric; calibrate it with a sewn swatch to set pull compensation"
+      </Chip>
+      <div
+        className="inline-flex flex-none items-center gap-1.5 text-muted"
+        data-tip="Fabric preset — tunes stitch density and underlay for this fabric; calibrate it with a sewn swatch to set pull compensation"
       >
         <FabricIcon width={14} height={14} />
         <SelectBox
+          fullWidth={false}
           aria-label="Fabric preset"
           title="Fabric preset — tunes stitch density and underlay for this fabric; calibrate it with a sewn swatch to set pull compensation"
           value={doc.fabric}
@@ -115,13 +130,14 @@ export function TitleBar() {
             </option>
           ))}
         </SelectBox>
-      </label>
-      <label
-        className="inline-flex flex-none items-center gap-1 text-[var(--chrome-muted)] [&>svg]:text-[var(--chrome-muted)]"
-        title={`Hoop: ${doc.hoop.name} (${doc.hoop.width} × ${doc.hoop.height} mm) — your design must fit inside this sewing area`}
+      </div>
+      <div
+        className="inline-flex flex-none items-center gap-1.5 text-muted"
+        data-tip={`Hoop: ${doc.hoop.name} (${doc.hoop.width} × ${doc.hoop.height} mm) — your design must fit inside this sewing area`}
       >
         <Hoop width={14} height={14} />
         <SelectBox
+          fullWidth={false}
           aria-label="Hoop"
           title={`Hoop: ${doc.hoop.name} (${doc.hoop.width} × ${doc.hoop.height} mm) — your design must fit inside this sewing area`}
           value={hoopIdx >= 0 ? String(hoopIdx) : "custom"}
@@ -131,8 +147,6 @@ export function TitleBar() {
             const h = hoops[+e.target.value];
             if (h) {
               commit((d) => ({ ...d, hoop: hoopCopy(h) }));
-              // the next new design starts in this hoop too, as it does when
-              // the hoop is chosen in Machine settings
               rememberHoop(h);
             }
           }}
@@ -152,21 +166,20 @@ export function TitleBar() {
             <option value="needles">Machine settings…</option>
           </optgroup>
         </SelectBox>
-      </label>
+      </div>
       <MachineChip />
       <div className="flex-1" />
       <OptimizeButton />
-      <Btn
+      <Button
         variant="primary"
-        size="small"
-        className="h-8 px-3.5 text-[length:var(--fs-lg)]"
-        icon={<FileDown width={14} height={14} />}
-        onClick={() => setDialog("export")}
-        title="Run pre-flight checks and export a stitch file for your embroidery machine"
+        size="sm"
+        onPress={() => setDialog("export")}
+        data-tip="Run pre-flight checks and export a stitch file for your embroidery machine"
       >
+        <FileDown width={14} height={14} />
         Export
-      </Btn>
-    </div>
+      </Button>
+    </Surface>
   );
 }
 
@@ -187,21 +200,21 @@ const TYPES: { id: StitchType; icon: React.ReactNode; title: string; tip: string
 ];
 
 const contextBarClass =
-  "flex min-h-11 w-max min-w-full flex-[1_0_auto] items-center gap-2.5 overflow-visible px-3.5 text-[length:var(--fs-md)] text-[var(--muted)]";
+  "flex min-h-11 w-max min-w-full flex-[1_0_auto] items-center gap-2.5 overflow-visible px-3.5 text-sm text-muted";
 const contextNameClass =
-  "flex min-w-0 max-w-[calc(var(--sp-unit)*55)] items-center gap-2 text-xs font-semibold text-[var(--text)] max-[480px]:max-w-[calc(var(--sp-unit)*30)] [&>svg]:shrink-0 [&>svg]:text-[var(--accent-text)]";
-const contextSepClass = "h-5 w-px bg-[var(--border)]";
+  "flex min-w-0 max-w-56 items-center gap-2 text-xs font-semibold text-foreground max-[480px]:max-w-32 [&>svg]:shrink-0 [&>svg]:text-accent";
+const contextSepClass = "h-5 w-px bg-border";
 
 export function ContextBar() {
   const ref = useScrollHint<HTMLDivElement>(undefined, "x");
   return (
-    <div
-      className="col-start-1 row-start-4 mb-2 flex min-w-0 overflow-x-auto overflow-y-hidden overscroll-x-contain rounded-[var(--r-xl)] border border-[var(--border)] bg-[var(--bg-3)] shadow-[var(--shadow-sm)]"
+    <Surface
+      className="col-start-1 row-start-4 flex min-w-0 overflow-x-auto overflow-y-hidden overscroll-x-contain rounded-none border-b border-border shadow-none"
       data-ctx-scroll=""
       ref={ref}
     >
       <ContextBody />
-    </div>
+    </Surface>
   );
 }
 
@@ -469,24 +482,25 @@ function StitchOptionsPopover({ o, label, anchor, onClose }: { o: DesignObject; 
     return () => document.removeEventListener("keydown", onKey, true);
   }, [onClose]);
   return createPortal(
-    <div
+    <Popover.Dialog
       ref={ref}
       id="stitch-options-pop"
-      className="fixed z-[60] max-h-[calc(100vh-16px)] w-[calc(var(--sp-unit)*73)] overflow-y-auto rounded-[var(--r-xl)] border border-[var(--border)] bg-[var(--overlay)] p-3 text-[var(--overlay-foreground)] shadow-[var(--shadow-lg)]"
+      className="fixed z-(--z-index-overlay) max-h-[calc(100vh-16px)] w-72 overflow-y-auto rounded-xl border border-border bg-overlay p-3 text-overlay-foreground shadow-overlay outline-none"
       data-stitch-pop=""
-      role="dialog"
       aria-label={`${label} options`}
-      style={{ left: `clamp(8px, ${pos.left}px, calc(100vw - 300px))`, top: pos.top}}
-      onKeyDown={(e) => {
-        if (e.key === "Tab") trapTab(e, ref.current);
-      }}
+      style={{ left: `clamp(8px, ${pos.left}px, calc(100vw - 300px))`, top: pos.top }}
     >
-      <div className="flex items-center justify-between gap-2 font-semibold text-[var(--text)]">
-        <span>{label} options</span>
-        <Btn variant="subtle" size="small" iconOnly className="size-7 p-0" aria-label="Close stitch options" title="Close (Esc)" onClick={() => onClose(true)}>
-          <X width={13} height={13} />
-        </Btn>
-      </div>
+      <div
+        onKeyDown={(e) => {
+          if (e.key === "Tab") trapTab(e, ref.current);
+        }}
+      >
+        <div className="mb-2 flex items-center justify-between gap-2 font-semibold text-foreground">
+          <Popover.Heading>{label} options</Popover.Heading>
+          <Button variant="ghost" size="sm" isIconOnly aria-label="Close stitch options" data-tip="Close (Esc)" onPress={() => onClose(true)}>
+            <X width={13} height={13} />
+          </Button>
+        </div>
       {st.type === "fill" && (
         <>
           <Row label="Fill angle" title="Direction of the stitch rows — changes how light reflects off the thread. Press [ or ] to nudge the angle">
@@ -561,7 +575,8 @@ function StitchOptionsPopover({ o, label, anchor, onClose }: { o: DesignObject; 
           </Row>
         </>
       )}
-    </div>,
+      </div>
+    </Popover.Dialog>,
     document.body,
   );
 }
@@ -597,23 +612,21 @@ const RAIL: ({ tool: Tool; title: string } | "-")[] = [
   { tool: "builder", title: "Shape builder (B) — drag across overlapping shapes to merge regions, or hold Alt to delete" },
 ];
 
-const railButtonClass = "size-9 flex-none rounded-[var(--r-md)]";
-
 function RailButton({ tool, title, on, onClick }: { tool: Tool; title: string; on: boolean; onClick: () => void }) {
   const Icon = TOOL_ICONS[tool];
   return (
-    <Btn
-      variant={on ? "primary" : "subtle"}
-      size="small"
-      iconOnly
-      className={`${railButtonClass} ${on ? "text-[var(--accent-fg)]" : "text-[var(--muted)]"}`}
-      title={title}
+    <Button
+      variant={on ? "primary" : "ghost"}
+      size="sm"
+      isIconOnly
+      className="flex-none"
+      data-tip={title}
       aria-label={title.split(" — ")[0]}
       aria-pressed={on}
-      onClick={onClick}
+      onPress={onClick}
     >
       <Icon width={17} height={17} />
-    </Btn>
+    </Button>
   );
 }
 
@@ -621,47 +634,49 @@ export function ToolRail() {
   const tool = useStore((s) => s.tool);
   const setTool = useStore((s) => s.setTool);
   const setDialog = useStore((s) => s.setDialog);
-  const attachRail = useScrollHint<HTMLElement>();
+  const attachRail = useScrollHint<HTMLDivElement>();
   return (
-    <nav
-      className="my-0.5 flex w-[calc(var(--sp-unit)*11.5)] shrink-0 flex-col items-center justify-self-center gap-1 overflow-y-auto rounded-[var(--r-2xl)] border border-[var(--border)] bg-[var(--bg-3)] px-0 py-2 shadow-[var(--shadow-sm)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+    <Toolbar
+      orientation="vertical"
+      isAttached
+      className="h-full max-h-full w-12 shrink-0 items-center justify-start justify-items-center justify-self-stretch gap-1 overflow-y-auto rounded-none border-r border-border px-1.5 py-2 shadow-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       aria-label="Tools"
       ref={attachRail}
     >
       {RAIL.map((t, i) =>
         t === "-" ? (
-          <div className="my-1 w-[calc(var(--sp-unit)*5.5)] border-t border-[var(--border)]" key={i} />
+          <Separator orientation="horizontal" className="my-1" key={i} />
         ) : (
           <RailButton key={t.tool} tool={t.tool} title={t.title} on={tool === t.tool} onClick={() => setTool(t.tool)} />
         ),
       )}
-      <div className="my-1 w-[calc(var(--sp-unit)*5.5)] border-t border-[var(--border)]" />
-      <Btn variant="subtle" size="small" iconOnly className={`${railButtonClass} text-[var(--muted)]`} aria-label="Import" title="Import SVG artwork, an embroidery file or a picture" onClick={() => void importFile()}>
+      <Separator orientation="horizontal" className="my-1" />
+      <Button variant="ghost" size="sm" isIconOnly className="flex-none" aria-label="Import" data-tip="Import SVG artwork, an embroidery file or a picture" onPress={() => void importFile()}>
         <Import width={17} height={17} />
-      </Btn>
-      <Btn
-        variant="subtle"
-        size="small"
-        iconOnly
-        className={`${railButtonClass} text-[var(--muted)]`}
+      </Button>
+      <Button
+        variant="ghost"
+        size="sm"
+        isIconOnly
+        className="flex-none"
         aria-label="Auto-digitize"
-        title="Auto-digitize a picture into embroidery stitches"
-        onClick={() => setDialog("digitize")}
+        data-tip="Auto-digitize a picture into embroidery stitches"
+        onPress={() => setDialog("digitize")}
       >
         <Digitize width={17} height={17} />
-      </Btn>
-      <Btn
-        variant="subtle"
-        size="small"
-        iconOnly
-        className={`${railButtonClass} text-[var(--muted)]`}
+      </Button>
+      <Button
+        variant="ghost"
+        size="sm"
+        isIconOnly
+        className="flex-none"
         aria-label="Machine settings"
-        title="Machine settings — your machine, its hoops and the colour in each needle"
-        onClick={() => setDialog("needles")}
+        data-tip="Machine settings — your machine, its hoops and the colour in each needle"
+        onPress={() => setDialog("needles")}
       >
         <Cog width={17} height={17} />
-      </Btn>
-    </nav>
+      </Button>
+    </Toolbar>
   );
 }
 

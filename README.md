@@ -67,13 +67,18 @@ Under the hood is a fast stitch engine written in Rust. It's a port of the algor
 | [Home](docs/wiki/Home.md) | The guide cover, quick links and embroidery words |
 | [Getting started](docs/wiki/Getting-Started.md) | Start a design, add artwork, preview it and export it |
 | [Workspace tour](docs/wiki/Workspace.md) | The canvas, panels, bars, tools and Preferences |
-| [Tools and editing](docs/wiki/Tools-and-editing.md) | Drawing and editing tools, stitch types and object settings |
+| [Tools and editing](docs/wiki/Tools-and-editing.md) | Drawing and editing tools, shapes, stitch styles and object settings |
 | [Auto-digitize a picture](docs/wiki/Auto-Digitize.md) | Turn a picture into fills, satins, lines or cross stitch |
 | [Lettering](docs/wiki/Lettering.md) | Add stitched text, choose fonts and shape words |
-| [Threads, fabric and needles](docs/wiki/Threads-Fabric-and-Needles.md) | Hoops, fabric presets, pull compensation, needles and colours |
-| [Preview and export](docs/wiki/Preview-and-Export.md) | View modes, stitch-out animation, export and print |
+| [Shaping and effects](docs/wiki/Shaping-and-effects.md) | Shape effects, outlines, convert, auto-route and repeat patterns |
+| [Borders, quilting and project templates](docs/wiki/Project-templates.md) | Borders, quilting, in-the-hoop projects, photo stitch and saved styles |
+| [Speciality stitching and finishing](docs/wiki/Speciality-stitching.md) | Appliqué, textures, knockdown, cross stitch, swatches, calibration and Smart edit |
+| [Threads, fabric and needles](docs/wiki/Threads-Fabric-and-Needles.md) | Hoops, fabric presets, pull compensation, needles, colours and Optimise |
+| [Preview and export](docs/wiki/Preview-and-Export.md) | View modes, density map, stitch-out player, export, large designs and print |
+| [Files, history and mockups](docs/wiki/Files-history-and-mockup.md) | History and compare, files, Yes Cloud, DST workshop, rebuild, mockup and references |
 | [Phone and tablet](docs/wiki/Phone-and-Tablet.md) | The touch workspace on a small screen |
-| [Desktop and phone reference](docs/wiki/Reference-Desktop-and-Phone.md) | Where each task lives on desktop and on a phone |
+| [Desktop and phone reference](docs/wiki/Reference-Desktop-and-Phone.md) | Where each task and extra tool lives on desktop and on a phone |
+| [App, updates and help](docs/wiki/App-and-help.md) | The in-app guide, updates, licences and About |
 | [Keyboard shortcuts](docs/wiki/Shortcuts.md) | Shortcuts, mouse gestures and player keys |
 | [Troubleshooting](docs/wiki/FAQ.md) | Common questions, warnings and fixes |
 
@@ -99,8 +104,7 @@ The Windows portable `.exe` is built by the [CI](.github/workflows/ci.yml) workf
 
 Yes is free software under the **GPL-3.0-or-later**, because it contains ports of Ink/Stitch's algorithms (© Ink/Stitch authors, GPL-3.0). The file encoders are ported from Ink/Stitch's [pystitch](https://github.com/inkstitch/pystitch) (MIT), and the thread charts come from Ink/Stitch.
 
-The embroidery fonts come from [inkstitch/embroidery-fonts](https://github.com/inkstitch/embroidery-fonts). The app carries the whole collection, including the fonts with a non-commercial licence, and every font keeps its author's licence text. Every font, npm package and Rust crate is listed with its full licence text in the app under **Help → Licences**.
+The embroidery fonts come from [inkstitch/embroidery-fonts](https://github.com/inkstitch/embroidery-fonts). The app carries the whole collection, including the fonts with a non-commercial licence, and every font keeps its author's licence text. Every font, npm package and Rust crate is listed with its full licence text in the app under **Help ▸ Licences**.
 
-**Optional downloads.** Eight embroidery fonts are licensed for non-commercial use only (CC BY-NC-SA 4.0), and the 164 [Embroidery Nerds](https://github.com/Matthewenderle/Embroidery-Thread-Palette-Converter) thread charts come without a licence. Neither is part of Yes. **Preferences → Downloads** shows their licences, and one click downloads them from their authors' repositories to your device.
 
 Thank you to the Ink/Stitch community, whose work made Yes possible.

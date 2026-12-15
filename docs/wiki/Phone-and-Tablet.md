@@ -1,41 +1,43 @@
 # Phone and tablet
 
-On a screen 860 px wide or narrower, the app uses the touch workspace. It has the same designs, tools and settings as the desktop app, arranged for one hand.
+On a small screen the app uses a touch workspace built around the same canvas and store. The design, tools, settings and dialogs are the same as on the desktop; they open as sheets and floating panels that fit the thumb.
 
-![The phone workspace](images/mobile-editor.jpg)
+![The touch workspace on a phone](images/mobile-editor.jpg)
 
-## Top bar
+## Top bar and options
 
-The top bar shows the **Menu** button (`☰`), the design name and a colour dot showing the save state, **Undo**, **Redo**, **Save**, the theme button and **Export**. The dotted dot beside the name means the design has unsaved changes; tap the name for the **Designs** drawer to switch tabs, rename, open, save or start a new design.
+The top bar holds the **Menu** button, the design name, undo, redo, save, the theme button and **Export**. Tap the design name to open the **Designs** sheet: switch between open designs, go to the start screen, start a new design, rename the design, save or save a copy, and close the current design. The sheet also has **Files** (the editor's folder) and **Yes Cloud**.
 
-## Canvas and zoom pill
+The **Menu** button opens a sheet with every command from the desktop menus, searchable by name. Use it for File, Edit, Path, Stitch, View and Help commands, and for dialogs such as Export, Print, Preferences or Docs.
 
-Drag with one finger to pan and pinch with two fingers to zoom. The pill at the bottom right holds **Zoom out**, the zoom percentage (tap it to fit the hoop), **Zoom in**, **Fit**, the **Tools** button and the canvas menu (`…`).
+Under the top bar, the options bar shows the settings for the tool in hand, or for the selected object. When there is not enough room, the options fold into a single button that opens them in a small dialog with a **Done** button. A **Delete** button appears while an object is selected; it is disabled when the selection includes a locked object.
 
-![The canvas menu on a phone](images/mobile-canvas.jpg)
+## Canvas and tools
 
-The canvas menu switches between **Vector view**, **Stitch view** and **Realistic view**, and turns **Finished piece** on or off. The status strip at the bottom left shows the stitch count, finished size and estimated sewing time.
+The canvas fills the middle of the screen. Use the zoom pill at the bottom of the canvas to zoom and to open the **Tools** drawer. The button beside it opens the canvas menu with **Vector view**, **Stitch view**, **Realistic view** and **Finished piece**.
 
-## Tools drawer
+![The canvas menu with the view modes](images/mobile-canvas.jpg)
 
-Tap the tool button beside the zoom pill to open the **Tools** drawer. Tools are grouped by kind: **Select**, **Nodes**, **Pan**, **Draw**, **Satin**, **Shapes**, **Lettering**, **Gradient** and **More tools**. Tap a group to choose its tool. The name of the tool in hand is shown on the button.
+The Tools drawer groups the tools by the kind of work they do: **Select**, **Nodes**, **Pan**, **Draw** (Pen, Curve, Freehand), **Satin**, **Shapes** (Shape, Ellipse), **Lettering**, **Gradient** and **More tools** (Measure, Direction, Builder). Tap a group with several tools to pick one. The footer of the drawer has **Import** and **Auto-digitize**.
 
-![The Tools drawer on a phone](images/mobile-tools.jpg)
+![The Tools drawer](images/mobile-tools.jpg)
 
-The options bar under the top bar shows the settings for the current tool or selection. Tap it to open or close the full options when space is tight.
+With a tool in hand, the options bar shows its own settings. Two fingers move the canvas from any tool, and pinch zooms.
 
-## Bottom task bar
+## Floating panels
 
-The task bar along the bottom has three panels:
+The task bar at the bottom holds three panels: **Layers**, **Properties** and **History**. Tap one to open it above the task bar; tap it again, or the close button, to put it away. The chevron button grows the panel over more than half of the canvas, or shrinks it again.
 
-- **Layers**: every object in stitch order, with the **Layers** and **Issues** tabs.
-- **Properties**: the selected object's settings (**Object**) or the whole design's settings (**Design**).
-- **History**: every change since the design opened. Tap a step to go back to it.
+![The Properties panel open on the Design tab](images/mobile-properties.jpg)
 
-![The Properties panel on a phone](images/mobile-properties.jpg)
+- **Layers** has **Layers** and **Issues** tabs. Filter by name or stitch type, fold groups, switch on sewing details, drag rows to reorder, and show, hide or lock objects. The **+** adds a reference picture.
+- **Properties** has **Object** and **Design** tabs. **Object** shows the selected object's transform, needle, stitch options, hidden stitching and commands. **Design** shows hoop, fabric, hidden stitching, stitch processing, machine, stitch-out settings, DST file settings, time estimates and fabric look.
+- **History** lists every change since the design opened. Tap a step to go back to it; steps after it stay available as redo. Use **Compare** to check a step against **Now**.
 
-## Menus and search
+![The Layers panel](images/mobile-layers.jpg)
 
-Tap `☰` to open the menu sheet. It holds the same menu groups as the desktop menu bar: **File**, **Edit**, **Object**, **Create**, **Path**, **Stitch**, **View**, **Tools** and **Help**. Type in the search box to find any command by name.
+![The History panel](images/mobile-history.jpg)
 
-Help ▸ Docs opens this guide on the phone as well.
+## Dialogs and back
+
+All dialogs from the desktop open full screen on a phone. Android's Back button closes the top sheet, panel or dialog first, then steps back through submenus. Long designs, print job sheets, auto-digitize, mockups and the guide work the same way as on the desktop.

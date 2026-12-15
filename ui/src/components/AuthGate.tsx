@@ -2,7 +2,8 @@
 // accepted. There are no accounts, email addresses or passwords. Nothing is
 // kept on the device, so the key is asked each time the app opens.
 
-import { CircleDashed as Loader2, Key as KeyRound } from "@gravity-ui/icons";
+import { Key as KeyRound } from "@gravity-ui/icons";
+import { Alert, Button, Card, Description, Disclosure, Form, Input, Label, Separator, Spinner, TextField } from "@heroui/react";
 import { useEffect, useState } from "react";
 import App from "../App";
 import { openDroppedFile, openLaunchFiles } from "../lib/actions";
@@ -15,7 +16,6 @@ import { hydrateSettings, refreshSettings } from "../lib/serverSettings";
 import { autosaveEditedAt, clearAutosave, emptyDoc, flushAutosave, loadAutosave, reloadSettings, setAutosaveOwner, useStore } from "../store";
 import { isTauri } from "../lib/platform";
 import { WindowControls } from "./WindowControls";
-import { Btn, TextInput } from "./ui";
 
 let launchOpened = false;
 
@@ -212,102 +212,112 @@ export function AuthGate() {
 
   if (user) return <App />;
 
-  const hint = "text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]";
-  const field = "grid gap-[var(--sp-1-5)]";
-  const fieldLabel = "text-[length:var(--fs-sm)] font-medium text-[var(--muted)]";
   return (
-    <div className={`grid min-h-screen grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] bg-[var(--bg)] text-[var(--text)] max-[860px]:grid-cols-1 ${isTauri ? "grid-rows-[auto_minmax(0,1fr)]" : ""}`}>
+    <div className={`grid min-h-screen grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] bg-background text-foreground max-[860px]:grid-cols-1 ${isTauri ? "grid-rows-[auto_minmax(0,1fr)]" : ""}`}>
       {isTauri && (
-        <div className="col-span-full flex h-[var(--control-lg)] items-center gap-[var(--sp-2)] border-b border-[var(--border)] bg-[var(--bg-2)] px-[var(--sp-2)]" data-tauri-drag-region>
-          <img className="size-4 rounded-[var(--r-xs)]" src="/icon.svg" alt="" draggable={false} data-tauri-drag-region />
-          <span className="text-[length:var(--fs-sm)] text-[var(--muted)]" data-tauri-drag-region>
+        <div className="col-span-full flex min-h-10 items-center gap-2 border-b border-border bg-surface-secondary px-2" data-tauri-drag-region>
+          <img className="size-4 rounded-xs" src="/icon.svg" alt="" draggable={false} data-tauri-drag-region />
+          <span className="text-sm text-muted" data-tauri-drag-region>
             Yes
           </span>
-          <div className="min-w-[var(--sp-6)] flex-1 self-stretch" data-tauri-drag-region />
+          <div className="min-w-6 flex-1 self-stretch" data-tauri-drag-region />
           <WindowControls />
         </div>
       )}
-      <aside className="flex flex-col justify-center gap-[var(--sp-6)] border-r border-[var(--border)] bg-[var(--panel)] p-[var(--sp-6)] max-[860px]:hidden">
-        <img className="size-14 rounded-[var(--r-lg)] shadow-[var(--shadow-md)]" src="/icon.svg" alt="" width={56} height={56} />
+      <aside className="flex flex-col justify-center gap-6 border-r border-border bg-surface p-6 max-[860px]:hidden">
+        <img className="size-14 rounded-lg shadow-surface" src="/icon.svg" alt="" width={56} height={56} />
         <div>
-          <p className="mb-[var(--sp-2)] mt-0 text-[length:var(--fs-xs)] font-semibold uppercase tracking-[var(--track-display)] text-[var(--accent-text)]">Yes</p>
-          <h1 className="m-0 max-w-[15ch] text-[length:var(--fs-2xl)] font-semibold leading-[var(--lh-snug)]">Make something worth stitching.</h1>
+          <p className="mb-2 mt-0 text-xs font-semibold uppercase tracking-widest text-accent">Yes</p>
+          <h1 className="m-0 max-w-[15ch] text-2xl font-semibold leading-snug">Make something worth stitching.</h1>
         </div>
-        <p className="m-0 max-w-[42ch] text-[length:var(--fs-lg)] leading-[var(--lh-loose)] text-[var(--muted)]">Draw, digitize, letter and export machine embroidery — your designs stay on your own server.</p>
-        <ul className="m-0 grid list-none gap-[var(--sp-2-5)] p-0 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">
-          <li className="relative pl-[var(--sp-4)] before:absolute before:left-0 before:top-[var(--sp-1-5)] before:size-[var(--sp-1-5)] before:rounded-[var(--r-full)] before:bg-[var(--accent)] before:content-['']">One auth key opens the editor. There are no accounts to create.</li>
-          <li className="relative pl-[var(--sp-4)] before:absolute before:left-0 before:top-[var(--sp-1-5)] before:size-[var(--sp-1-5)] before:rounded-[var(--r-full)] before:bg-[var(--accent)] before:content-['']">Your saved designs and machine settings stay together on this server.</li>
-          <li className="relative pl-[var(--sp-4)] before:absolute before:left-0 before:top-[var(--sp-1-5)] before:size-[var(--sp-1-5)] before:rounded-[var(--r-full)] before:bg-[var(--accent)] before:content-['']">No telemetry, and nothing is uploaded until you choose it.</li>
+        <p className="m-0 max-w-[42ch] text-lg leading-loose text-muted">Draw, digitize, letter and export machine embroidery — your designs stay on your own server.</p>
+        <ul className="m-0 grid list-none gap-2.5 p-0 text-sm leading-normal text-muted">
+          <li className="relative pl-4 before:absolute before:left-0 before:top-1.5 before:size-1.5 before:rounded-full before:bg-accent before:content-['']">One auth key opens the editor. There are no accounts to create.</li>
+          <li className="relative pl-4 before:absolute before:left-0 before:top-1.5 before:size-1.5 before:rounded-full before:bg-accent before:content-['']">Your saved designs and machine settings stay together on this server.</li>
+          <li className="relative pl-4 before:absolute before:left-0 before:top-1.5 before:size-1.5 before:rounded-full before:bg-accent before:content-['']">No telemetry, and nothing is uploaded until you choose it.</li>
         </ul>
       </aside>
 
-      <main className="flex items-center justify-center p-[var(--sp-6)] max-[860px]:p-[var(--sp-4)]">
-        <div className="w-full max-w-[calc(var(--sp-unit)*107.5)] rounded-[var(--r-lg)] border border-[var(--border)] bg-[var(--bg-3)] p-[var(--sp-6)] shadow-[var(--shadow-lg)] max-[860px]:p-[var(--sp-5)]">
+      <main className="flex items-center justify-center p-6 max-[860px]:p-4">
+        <Card className="w-full max-w-md p-2 shadow-overlay">
           {checking ? (
-            <div className="py-[var(--sp-6)] text-center [&_h2]:mb-0 [&_h2]:mt-[var(--sp-3)] [&_h2]:text-[length:var(--fs-xl)] [&_h2]:font-semibold" role="status" aria-live="polite">
-              <Loader2 className="animate-spin" width={22} height={22} />
-              <h2>Opening your designs…</h2>
-              <p className={`${hint} pb-0`}>Checking the auth key with {server.replace(/^https?:\/\//, "")}.</p>
-            </div>
+            <Card.Content className="flex flex-col items-center gap-2 py-8 text-center" role="status" aria-live="polite">
+              <Spinner />
+              <h2 className="mt-2 text-xl font-semibold">Opening your designs…</h2>
+              <p className="text-sm text-muted">Checking the auth key with {server.replace(/^https?:\/\//, "")}.</p>
+            </Card.Content>
           ) : (
             <>
-              <div className="flex items-center gap-[var(--sp-2)] text-[var(--accent-text)] [&_h2]:m-0 [&_h2]:text-[length:var(--fs-2xl)] [&_h2]:font-semibold [&_h2]:text-[var(--text)]">
-                <KeyRound width={18} height={18} />
-                <h2>Unlock the editor</h2>
-              </div>
-              <p className={`${hint} mx-0 mb-0 mt-[var(--sp-2)] p-0`}>
-                Enter the auth key set in the server's .env file. It is asked each time the app opens; nothing is kept on this device.
-              </p>
+              <Card.Header>
+                <Card.Title className="flex items-center gap-2 text-2xl font-semibold">
+                  <KeyRound width={18} height={18} className="text-accent" />
+                  Unlock the editor
+                </Card.Title>
+                <Card.Description>
+                  Enter the auth key set in the server's .env file. It is asked each time the app opens; nothing is kept on this device.
+                </Card.Description>
+              </Card.Header>
+              <Card.Content className="flex flex-col gap-4">
+                <Form className="grid gap-3" onSubmit={submit}>
+                  <TextField isRequired value={key} onChange={setKey}>
+                    <Label>Auth key</Label>
+                    <Input
+                      type="password"
+                      autoComplete="current-password"
+                      spellCheck={false}
+                      autoFocus
+                      fullWidth
+                    />
+                  </TextField>
+                  {error && (
+                    <Alert status="danger">
+                      <Alert.Indicator />
+                      <Alert.Content>
+                        <Alert.Description className="[overflow-wrap:anywhere]">{error}</Alert.Description>
+                      </Alert.Content>
+                    </Alert>
+                  )}
+                  <Button variant="primary" fullWidth type="submit" isDisabled={busy || !key.trim()}>
+                    {busy ? <Spinner size="sm" /> : <KeyRound width={14} height={14} />}
+                    {busy ? "Opening…" : "Unlock"}
+                  </Button>
+                </Form>
 
-              <form className="mt-[var(--sp-5)] grid gap-[var(--sp-3)]" onSubmit={submit}>
-                <label className={`${field} m-0`}>
-                  <span className={fieldLabel}>Auth key</span>
-                  <TextInput
-                    type="password"
-                    autoComplete="current-password"
-                    spellCheck={false}
-                    autoFocus
-                    value={key}
-                    onChange={(e) => setKey(e.target.value)}
-                    required
-                    aria-label="Auth key"
-                  />
-                </label>
-                {error && (
-                  <p className={`${hint} leading-[var(--lh-copy)] [overflow-wrap:anywhere] text-[var(--danger-text)]`} role="alert">
-                    {error}
-                  </p>
-                )}
-                <Btn variant="primary" className="mt-[var(--sp-1)] w-full justify-center" type="submit" disabled={busy || !key.trim()}>
-                  {busy ? <Loader2 className="animate-spin" width={14} height={14} /> : <KeyRound width={14} height={14} />}
-                  {busy ? "Opening…" : "Unlock"}
-                </Btn>
-              </form>
+                <Separator />
 
-              <details className="mt-[var(--sp-5)] border-t border-[var(--border)] pt-[var(--sp-4)]">
-                <summary className="cursor-pointer text-[length:var(--fs-sm)] text-[var(--muted)]">Server</summary>
-                <label className={`${field} mt-[var(--sp-2)]`}>
-                  <span className={fieldLabel}>Address</span>
-                  <TextInput
-                    type="url"
-                    value={server}
-                    spellCheck={false}
-                    onChange={(e) => setServer(e.target.value)}
-                    onBlur={() => {
-                      setCloudServerUrl(server);
-                      setServer(cloudServerUrl());
-                    }}
-                    placeholder="https://embroidery.yourwebpage.ca"
-                    aria-label="Yes server address"
-                  />
-                </label>
-                <p className={`${hint} m-0 pb-0 pt-[var(--sp-1)]`}>Where your designs live. Leave it as it is unless you run your own Yes server.</p>
-              </details>
+                <Disclosure>
+                  <Disclosure.Heading>
+                    <Disclosure.Trigger className="flex w-full items-center gap-1.5 text-sm text-muted hover:text-foreground">
+                      <span>Server</span>
+                      <Disclosure.Indicator />
+                    </Disclosure.Trigger>
+                  </Disclosure.Heading>
+                  <Disclosure.Content>
+                    <Disclosure.Body className="flex flex-col gap-2 px-0 pt-2">
+                      <TextField value={server} onChange={setServer}>
+                        <Label>Address</Label>
+                        <Input
+                          type="url"
+                          spellCheck={false}
+                          fullWidth
+                          onBlur={() => {
+                            setCloudServerUrl(server);
+                            setServer(cloudServerUrl());
+                          }}
+                          placeholder="https://embroidery.yourwebpage.ca"
+                          aria-label="Yes server address"
+                        />
+                        <Description>Where your designs live. Leave it as it is unless you run your own Yes server.</Description>
+                      </TextField>
+                    </Disclosure.Body>
+                  </Disclosure.Content>
+                </Disclosure>
 
-              <p className={`${hint} mb-0 mt-[var(--sp-4)] p-0 text-[length:var(--fs-xs)]`}>The editor opens with this key. Your designs and machine settings stay on your Yes server.</p>
+                <p className="text-xs text-muted">The editor opens with this key. Your designs and machine settings stay on your Yes server.</p>
+              </Card.Content>
             </>
           )}
-        </div>
+        </Card>
       </main>
     </div>
   );

@@ -4,20 +4,17 @@
 // recently used commands come first.
 
 import { Magnifier as Search } from "@gravity-ui/icons";
+import { Description, InputGroup, Kbd, Label, ListBox, Modal, Separator } from "@heroui/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { commandScore as score } from "../lib/commandSearch";
 import { useStore } from "../store";
 import { buildMenus, flattenMenus, type MenuEntry } from "./menuModel";
 import { loadJson, safeSetItem } from "../lib/storage";
-import { Btn, TextInput, trapTab, useModalFocus } from "./ui";
 
 const RECENT_KEY = "yes.palette.recent";
-const recent = (): string[] => {
-  return loadJson(RECENT_KEY, []);
-};
+const recent = (): string[] => loadJson(RECENT_KEY, []);
 const keyOf = (path: string[], label: string) => [...path, label].join(" ▸ ");
 
-/** The label with the matched words marked. */
 function Marked({ text, query }: { text: string; query: string }) {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   if (!words.length) return <>{text}</>;
@@ -41,8 +38,6 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
   const [at, setAt] = useState(0);
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
-  const box = useRef<HTMLDivElement>(null);
-  useModalFocus(box);
   const all = useMemo(() => flattenMenus(buildMenus()), []);
   const results = useMemo(() => {
     const rec = recent();
@@ -54,13 +49,11 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
       .slice(0, 60);
   }, [all, q]);
   useEffect(() => input.current?.focus(), []);
-  // land on the first option that can run; a query may only match disabled ones
   useEffect(() => setAt(results.findIndex((c) => !c.item.disabled)), [results]);
   useEffect(() => {
-    list.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest" });
+    list.current?.querySelector('[data-selected="true"], [aria-selected="true"]')?.scrollIntoView({ block: "nearest" });
   }, [at]);
 
-  // disabled options stay visible (they explain why) but the arrows step past them
   const step = (dir: 1 | -1) => {
     if (!results.length) return;
     setAt((a) => {
@@ -84,86 +77,99 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
     c.item.run?.();
   };
 
-  const kbd = "rounded-[var(--r-sm)] border border-b-2 border-[var(--border)] bg-[var(--bg)] px-[var(--sp-1)] py-px [font-family:var(--mono)] text-[length:var(--fs-xs)]";
+  const disabledKeys = new Set(results.filter((c) => c.item.disabled).map((c) => c.key));
+  const selectedKeys = at >= 0 && results[at] ? new Set([results[at].key]) : new Set<string>();
+
   return (
-    <div className="fixed inset-0 z-[var(--z-popover)] flex items-start justify-center bg-[var(--scrim-soft)] pt-[12vh]" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div ref={box} className="flex max-h-[64vh] w-[min(620px,calc(100vw-32px))] flex-col overflow-hidden rounded-[var(--r-lg)] border border-[var(--border)] bg-[var(--bg-3)] shadow-[var(--shadow)]" role="dialog" aria-modal="true" aria-label="Command palette" onKeyDown={(e) => trapTab(e, box.current)}>
-        <div className="flex items-center gap-[var(--sp-2-5)] border-b border-[var(--border)] px-[var(--sp-3-5)] py-[var(--sp-3)] text-[var(--muted)]">
-          <Search width={16} height={16} />
-          <TextInput
-            ref={input}
-            className="w-full min-w-0 flex-1 border-0 bg-transparent text-[length:var(--fs-xl)] text-[var(--text)] shadow-none"
-            value={q}
-            placeholder="Find a command or menu…"
-            role="combobox"
-            aria-label="Find a command or menu"
-            aria-autocomplete="list"
-            aria-expanded="true"
-            aria-controls="palette-list"
-            aria-activedescendant={at >= 0 && results[at] ? `palette-option-${at}` : undefined}
-            onChange={(e) => setQ(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Escape") return onClose();
-              if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-                e.preventDefault();
-                step(e.key === "ArrowDown" ? 1 : -1);
-              }
-              if (e.key === "Enter" && results[at]) run(results[at]);
-            }}
-          />
-        </div>
-        <div className="overflow-y-auto p-[var(--sp-1-5)]" ref={list} id="palette-list" role="listbox" aria-label="Commands">
-          {results.length ? (
-            results.map((c, i) => {
-              const note = c.item.disabled && c.item.disabledHint ? c.item.disabledHint : c.item.hint;
-              return (
-                <Btn
-                  key={c.key}
-                  id={`palette-option-${i}`}
-                  variant={i === at ? "primary" : "subtle"}
-                  size="small"
-                  role="option"
-                  aria-selected={i === at}
-                  disabled={c.item.disabled}
-                  // the arrow keys move the active option (skipping disabled ones);
-                  // the input keeps the focus
-                  tabIndex={-1}
-                  className="h-auto w-full justify-start gap-[var(--sp-2)] whitespace-normal px-[var(--sp-2-5)] py-[var(--sp-2)] text-left"
-                  title={note}
-                  onPointerMove={() => !c.item.disabled && setAt(i)}
-                  onClick={() => run(c)}
-                >
-                  <span className="inline-flex shrink-0 opacity-80">{c.item.icon && <c.item.icon width={15} height={15} />}</span>
-                  <span className="flex min-w-0 flex-1 flex-col items-start gap-[var(--sp-0-5)]">
-                    <span className="text-[length:var(--fs-md)]">
-                      <Marked text={c.item.label} query={q} />
-                      {c.item.checked ? " ✓" : ""}
-                    </span>
-                    <span className="w-full truncate text-[length:var(--fs-xs)] opacity-80">
-                      {c.path.join(" ▸ ")}
-                      {note ? ` · ${note}` : ""}
-                    </span>
-                  </span>
-                  {c.item.kbd && <span className={`${kbd} flex-none text-[length:var(--fs-xs)] opacity-80`}>{c.item.kbd}</span>}
-                </Btn>
-              );
-            })
-          ) : (
-            <div className="p-[var(--sp-4-5)] text-center text-[var(--muted)]">No command matches “{q}”.</div>
-          )}
-        </div>
-        <div className="flex gap-[var(--sp-3-5)] border-t border-[var(--border)] px-[var(--sp-3-5)] py-[var(--sp-2)] text-[length:var(--fs-xs)] text-[var(--muted)]">
-          <span>
-            <kbd className={kbd}>↑</kbd> <kbd className={kbd}>↓</kbd> Choose
-          </span>
-          <span>
-            <kbd className={kbd}>Enter</kbd> Run
-          </span>
-          <span>
-            <kbd className={kbd}>Esc</kbd> Close
-          </span>
-        </div>
-      </div>
-    </div>
+    <Modal.Backdrop isOpen onOpenChange={(open) => !open && onClose()}>
+      <Modal.Container placement="top" scroll="inside" size="lg">
+        <Modal.Dialog className="mt-[10vh] max-h-[68vh] p-0 sm:max-w-xl" aria-label="Command palette">
+          <Modal.Header className="p-3">
+            <InputGroup fullWidth>
+              <InputGroup.Prefix>
+                <Search width={16} height={16} />
+              </InputGroup.Prefix>
+              <InputGroup.Input
+                ref={input}
+                value={q}
+                placeholder="Find a command or menu…"
+                aria-label="Find a command or menu"
+                aria-autocomplete="list"
+                aria-controls="palette-list"
+                onChange={(e) => setQ(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                    e.preventDefault();
+                    step(e.key === "ArrowDown" ? 1 : -1);
+                  }
+                  if (e.key === "Enter" && results[at]) {
+                    e.preventDefault();
+                    run(results[at]);
+                  }
+                }}
+              />
+            </InputGroup>
+          </Modal.Header>
+          <Separator />
+          <Modal.Body className="p-1.5" ref={list}>
+            {results.length ? (
+              <ListBox
+                id="palette-list"
+                aria-label="Commands"
+                selectionMode="single"
+                selectedKeys={selectedKeys}
+                disabledKeys={disabledKeys}
+                onAction={(k) => {
+                  const hit = results.find((c) => c.key === String(k));
+                  if (hit) run(hit);
+                }}
+              >
+                {results.map((c, i) => {
+                  const note = c.item.disabled && c.item.disabledHint ? c.item.disabledHint : c.item.hint;
+                  return (
+                    <ListBox.Item
+                      key={c.key}
+                      id={c.key}
+                      textValue={c.item.label}
+                      data-tip={note}
+                      onHoverChange={(hovered) => {
+                        if (hovered && !c.item.disabled) setAt(i);
+                      }}
+                    >
+                      {c.item.icon && <c.item.icon width={15} height={15} className="shrink-0 opacity-80" />}
+                      <div className="flex min-w-0 flex-1 flex-col">
+                        <Label>
+                          <Marked text={c.item.label} query={q} />
+                          {c.item.checked ? " ✓" : ""}
+                        </Label>
+                        <Description className="truncate">
+                          {c.path.join(" ▸ ")}
+                          {note ? ` · ${note}` : ""}
+                        </Description>
+                      </div>
+                      {c.item.kbd && <Kbd className="ml-auto shrink-0">{c.item.kbd}</Kbd>}
+                    </ListBox.Item>
+                  );
+                })}
+              </ListBox>
+            ) : (
+              <div className="p-5 text-center text-sm text-muted">No command matches “{q}”.</div>
+            )}
+          </Modal.Body>
+          <Separator />
+          <Modal.Footer className="justify-start gap-4 px-3.5 py-2 text-xs text-muted">
+            <span>
+              <Kbd>↑</Kbd> <Kbd>↓</Kbd> Choose
+            </span>
+            <span>
+              <Kbd>Enter</Kbd> Run
+            </span>
+            <span>
+              <Kbd>Esc</Kbd> Close
+            </span>
+          </Modal.Footer>
+        </Modal.Dialog>
+      </Modal.Container>
+    </Modal.Backdrop>
   );
 }

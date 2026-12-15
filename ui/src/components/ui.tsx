@@ -1,13 +1,22 @@
-import { ChevronRight, Grip as GripVertical, GripHorizontal, Xmark as X } from "@gravity-ui/icons";
+import { Grip as GripVertical, GripHorizontal } from "@gravity-ui/icons";
 import {
   Button as HeroButton,
   Checkbox as HeroCheckbox,
+  ColorArea,
+  ColorField,
+  ColorPicker,
+  ColorSlider,
+  ColorSwatch,
+  Disclosure,
   Header as HeroHeader,
   Input as HeroInput,
+  InputGroup,
+  Label as HeroLabel,
   Link as HeroLink,
   ListBox,
   Modal,
   Select as HeroSelect,
+  Separator,
   Slider as HeroSlider,
   Switch as HeroSwitch,
   TextArea as HeroTextArea,
@@ -93,14 +102,13 @@ export function useModalFocus<T extends HTMLElement>(ref: RefObject<T | null>) {
     return () => {
       const active = document.activeElement as HTMLElement | null;
       if (!previous || !document.contains(previous)) return;
-      // a newly opened dialog took the focus: it keeps it
       if (active && active !== document.body && !(node?.contains(active) ?? false)) return;
       previous.focus({ preventScroll: true });
     };
   }, [ref]);
 }
 
-/** A button: the one shape every action in the editor uses. */
+/** A HeroUI Button for every action in the editor. */
 export function Btn({
   variant = "secondary",
   size = "medium",
@@ -120,7 +128,6 @@ export function Btn({
   const heroVariant = variant === "primary" ? "primary" : variant === "secondary" ? "secondary" : "ghost";
   const heroSize = size === "small" ? "sm" : size === "large" ? "lg" : "md";
   const { disabled, value, title, "aria-label": ariaLabel, ...rest } = props;
-  // HeroUI's button drops the native title text, so the app's tooltip layer reads it from data-tip
   const tip = title ? { "data-tip": title } : {};
   return (
     <HeroButton
@@ -135,11 +142,7 @@ export function Btn({
       {...(tip as object)}
       {...(rest as HeroButtonProps)}
     >
-      {icon && (
-        <span className="inline-flex shrink-0" aria-hidden="true">
-          {icon}
-        </span>
-      )}
+      {icon}
       {children}
     </HeroButton>
   );
@@ -197,7 +200,7 @@ function readSelectChildren(children: ReactNode): (SelectOption | SelectGroup)[]
   return out;
 }
 
-/** A HeroUI select with the editor's field look. */
+/** A HeroUI Select. */
 export function SelectBox({
   className = "",
   size: _size,
@@ -209,11 +212,12 @@ export function SelectBox({
   title,
   id,
   style,
+  fullWidth = true,
   "aria-label": ariaLabel,
   ...props
 }: Omit<SelectHTMLAttributes<HTMLSelectElement>, "size" | "onChange"> & {
   size?: "small" | "medium" | "large";
-  /** Takes the native event and the new value (old Fluent handlers read the latter). */
+  fullWidth?: boolean;
   onChange?: (event: React.ChangeEvent<HTMLSelectElement>, data: { value: string }) => void;
 }) {
   const row = useRowLabel();
@@ -221,13 +225,14 @@ export function SelectBox({
   const label = ariaLabel ?? (title ? title : row);
   const renderOption = (o: SelectOption) => (
     <ListBox.Item key={o.id} id={o.id} textValue={o.text} isDisabled={o.disabled}>
-      {o.title ? <span title={o.title}>{o.label}</span> : o.label}
+      {o.title ? <span data-tip={o.title}>{o.label}</span> : o.label}
       <ListBox.ItemIndicator />
     </ListBox.Item>
   );
   const triggerExtras = { style, id, ...(title ? { "data-tip": title } : {}) };
   return (
     <HeroSelect
+      fullWidth={fullWidth}
       selectedKey={value != null ? String(value) : undefined}
       defaultSelectedKey={defaultValue != null ? String(defaultValue) : undefined}
       isDisabled={disabled}
@@ -244,30 +249,44 @@ export function SelectBox({
         <HeroSelect.Indicator />
       </HeroSelect.Trigger>
       <HeroSelect.Popover>
-        <ListBox>{options.map((o) => (o.kind === "group" ? <ListBox.Section key={o.id}><HeroHeader>{o.label}</HeroHeader>{o.options.map(renderOption)}</ListBox.Section> : renderOption(o)))}</ListBox>
+        <ListBox>
+          {options.map((o) =>
+            o.kind === "group" ? (
+              <ListBox.Section key={o.id}>
+                <HeroHeader>{o.label}</HeroHeader>
+                {o.options.map(renderOption)}
+              </ListBox.Section>
+            ) : (
+              renderOption(o)
+            ),
+          )}
+        </ListBox>
       </HeroSelect.Popover>
     </HeroSelect>
   );
 }
 
-/** A native text field with the editor's field look. */
+/** A HeroUI Input. */
 export function TextInput({
   className = "",
   size: _size,
   ref,
   onChange,
+  title,
   ...props
 }: Omit<InputHTMLAttributes<HTMLInputElement>, "size" | "onChange"> & {
   size?: "small" | "medium" | "large";
   ref?: Ref<HTMLInputElement>;
-  /** Takes the native event and the new value (old Fluent handlers read the latter). */
   onChange?: (event: React.ChangeEvent<HTMLInputElement>, data: { value: string }) => void;
 }) {
   const row = useRowLabel();
+  const tip = title ? { "data-tip": title } : {};
   return (
     <HeroInput
       ref={ref}
+      fullWidth
       className={className || undefined}
+      {...tip}
       {...props}
       aria-label={props["aria-label"] ?? row}
       onChange={onChange ? (event) => onChange(event, { value: event.currentTarget.value }) : undefined}
@@ -275,24 +294,27 @@ export function TextInput({
   );
 }
 
-/** A native text area with the editor's field look. */
+/** A HeroUI TextArea. */
 export function TextArea({
   className = "",
   size: _size,
   ref,
   onChange,
+  title,
   ...props
 }: Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "size" | "onChange"> & {
   size?: "small" | "medium" | "large";
   ref?: Ref<HTMLTextAreaElement>;
-  /** Takes the native event and the new value (old Fluent handlers read the latter). */
   onChange?: (event: React.ChangeEvent<HTMLTextAreaElement>, data: { value: string }) => void;
 }) {
   const row = useRowLabel();
+  const tip = title ? { "data-tip": title } : {};
   return (
     <HeroTextArea
       ref={ref}
+      fullWidth
       className={className || undefined}
+      {...tip}
       {...props}
       aria-label={props["aria-label"] ?? row}
       onChange={onChange ? (event) => onChange(event, { value: event.currentTarget.value }) : undefined}
@@ -300,7 +322,7 @@ export function TextArea({
   );
 }
 
-/** A HeroUI checkbox, with an optional visible label. */
+/** A HeroUI Checkbox. */
 export function CheckBox({
   checked,
   defaultChecked,
@@ -314,7 +336,6 @@ export function CheckBox({
 }: {
   checked?: boolean;
   defaultChecked?: boolean;
-  /** The old Fluent-shaped change handler: the data holds the new value. */
   onChange?: (event: Event, data: { checked: boolean | "indeterminate" }) => void;
   label?: ReactNode;
   title?: string;
@@ -325,28 +346,31 @@ export function CheckBox({
 }) {
   const row = useRowLabel();
   const labelName = props["aria-label"] ?? (label ? undefined : row);
+  const tip = title ? { "data-tip": title } : {};
   return (
-    <span className="inline-flex items-center" title={title}>
-      <HeroCheckbox
-        id={id}
-        className={className || undefined}
-        isSelected={checked}
-        defaultSelected={defaultChecked}
-        isDisabled={disabled}
-        onChange={(value) => onChange?.(new Event("change"), { checked: value })}
-      >
+    <HeroCheckbox
+      id={id}
+      className={className || undefined}
+      isSelected={checked}
+      defaultSelected={defaultChecked}
+      isDisabled={disabled}
+      aria-label={labelName}
+      {...tip}
+      onChange={(value) => onChange?.(new Event("change"), { checked: value })}
+    >
+      <HeroCheckbox.Control>
+        <HeroCheckbox.Indicator />
+      </HeroCheckbox.Control>
+      {label != null && (
         <HeroCheckbox.Content>
-          <HeroCheckbox.Control>
-            <HeroCheckbox.Indicator />
-          </HeroCheckbox.Control>
-          {label ?? <span className="sr-only">{labelName}</span>}
+          <HeroLabel>{label}</HeroLabel>
         </HeroCheckbox.Content>
-      </HeroCheckbox>
-    </span>
+      )}
+    </HeroCheckbox>
   );
 }
 
-/** A HeroUI slider, for a control that does not need a number field. */
+/** A HeroUI Slider. */
 export function RangeSlider({
   value,
   min = 0,
@@ -379,29 +403,27 @@ export function RangeSlider({
   const row = useRowLabel();
   const name = label ?? row;
   const current = Math.min(max, Math.max(min, value));
-  return (
-    <div
-      className={`flex w-full min-w-0 items-center${className ? ` ${className}` : ""}`}
-      onPointerDown={onPointerDown}
-      onPointerUp={onPointerUp}
-      onKeyDown={onKeyDown}
-      onKeyUp={onKeyUp}
+  const slider = (
+    <HeroSlider
+      className={className || "w-full min-w-0"}
+      minValue={min}
+      maxValue={max}
+      step={step}
+      value={current}
+      isDisabled={disabled}
+      aria-label={name}
+      onChange={(next) => onChange?.(new Event("input"), { value: typeof next === "number" ? next : (next[0] ?? value) })}
     >
-      <HeroSlider
-        className="w-full min-w-0"
-        minValue={min}
-        maxValue={max}
-        step={step}
-        value={current}
-        isDisabled={disabled}
-        aria-label={name}
-        onChange={(next) => onChange?.(new Event("input"), { value: typeof next === "number" ? next : (next[0] ?? value) })}
-      >
-        <HeroSlider.Track>
-          <HeroSlider.Fill />
-          <HeroSlider.Thumb aria-label={name} />
-        </HeroSlider.Track>
-      </HeroSlider>
+      <HeroSlider.Track>
+        <HeroSlider.Fill />
+        <HeroSlider.Thumb aria-label={name} />
+      </HeroSlider.Track>
+    </HeroSlider>
+  );
+  if (!onPointerDown && !onPointerUp && !onKeyDown && !onKeyUp) return slider;
+  return (
+    <div className="flex w-full min-w-0 items-center" onPointerDown={onPointerDown} onPointerUp={onPointerUp} onKeyDown={onKeyDown} onKeyUp={onKeyUp}>
+      {slider}
     </div>
   );
 }
@@ -425,10 +447,8 @@ export function Num({
   min?: number;
   max?: number;
   digits?: number;
-  /** Call onChange as the user types, not only on blur (for draft editors). */
   live?: boolean;
   disabled?: boolean;
-  /** Names this field when its Row holds more than one control. */
   label?: string;
 }) {
   const row = useRowLabel();
@@ -447,50 +467,49 @@ export function Num({
     if (v !== value) onChange(v);
     setText(fmt(v));
   };
+  const inputProps = {
+    value: text,
+    "aria-label": label ?? row,
+    disabled,
+    onFocus: (e: React.FocusEvent<HTMLInputElement>) => {
+      setFocus(true);
+      const el = e.currentTarget;
+      requestAnimationFrame(() => {
+        if (document.activeElement === el) el.select();
+      });
+    },
+    onBlur: (e: React.FocusEvent<HTMLInputElement>) => {
+      setFocus(false);
+      commit(e.currentTarget.value);
+    },
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
+      const t = e.target.value;
+      setText(t);
+      if (!live) return;
+      let v = parseFloat(t.replace(",", "."));
+      if (!Number.isFinite(v)) return;
+      if (min != null) v = Math.max(min, v);
+      if (max != null) v = Math.min(max, v);
+      onChange(v);
+    },
+    onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => {
+      if (e.key === "Enter") (e.target as HTMLInputElement).blur();
+      if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+        e.preventDefault();
+        const k = (e.key === "ArrowUp" ? 1 : -1) * step * (e.shiftKey ? 10 : 1);
+        let v = +(value + k).toFixed(6);
+        if (min != null) v = Math.max(min, v);
+        if (max != null) v = Math.min(max, v);
+        onChange(v);
+      }
+    },
+  };
+  if (!unit) return <HeroInput fullWidth className="min-w-0 tabular-nums" {...inputProps} />;
   return (
-    <div className="flex min-w-0 items-center gap-1.5">
-      <HeroInput
-        className="w-full min-w-0"
-        value={text}
-        aria-label={label ?? row}
-        disabled={disabled}
-        onFocus={(e) => {
-          setFocus(true);
-          // the click that focused the field places the caret after this event,
-          // so select in the next frame: typing then replaces the old number
-          const el = e.currentTarget;
-          requestAnimationFrame(() => {
-            if (document.activeElement === el) el.select();
-          });
-        }}
-        onBlur={(e) => {
-          setFocus(false);
-          commit(e.currentTarget.value);
-        }}
-        onChange={(e) => {
-          const t = e.target.value;
-          setText(t);
-          if (!live) return;
-          let v = parseFloat(t.replace(",", "."));
-          if (!Number.isFinite(v)) return;
-          if (min != null) v = Math.max(min, v);
-          if (max != null) v = Math.min(max, v);
-          onChange(v);
-        }}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") (e.target as HTMLInputElement).blur();
-          if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-            e.preventDefault();
-            const k = (e.key === "ArrowUp" ? 1 : -1) * step * (e.shiftKey ? 10 : 1);
-            let v = +(value + k).toFixed(6);
-            if (min != null) v = Math.max(min, v);
-            if (max != null) v = Math.min(max, v);
-            onChange(v);
-          }
-        }}
-      />
-      {unit && <span className="shrink-0 text-xs text-muted">{unit}</span>}
-    </div>
+    <InputGroup fullWidth className="min-w-0">
+      <InputGroup.Input className="min-w-0 tabular-nums" {...inputProps} />
+      <InputGroup.Suffix className="text-xs text-muted">{unit}</InputGroup.Suffix>
+    </InputGroup>
   );
 }
 
@@ -516,7 +535,7 @@ export function Slider({
   const row = useRowLabel();
   const [live, setLive] = useState<number | null>(null);
   return (
-    <div className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_84px] items-center gap-2">
+    <div className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_5.5rem] items-center gap-2">
       <HeroSlider
         className="w-full min-w-0"
         minValue={min}
@@ -546,7 +565,7 @@ export function Slider({
   );
 }
 
-/** A link to a web page: the system browser on the desktop, a new tab in the browser. */
+/** A HeroUI Link that opens externally. */
 export function ExtLink({ href, children, className, title }: { href: string; children: ReactNode; className?: string; title?: string }) {
   const titleAttr = { "data-tip": title ?? href };
   return (
@@ -566,11 +585,7 @@ export function ExtLink({ href, children, className, title }: { href: string; ch
   );
 }
 
-/**
- * A segmented control: one of a few choices side by side. `options` are
- * [value, label, tooltip?]; `label` names the group for screen readers;
- * `full` stretches it over the row.
- */
+/** A HeroUI ToggleButtonGroup segmented control. */
 export function Seg<T extends string | number | boolean>({
   value,
   options,
@@ -581,14 +596,12 @@ export function Seg<T extends string | number | boolean>({
   className,
   style,
 }: {
-  /** The current choice; null when none is (a selection that differs). */
   value: T | null;
   options: readonly (readonly [T, ReactNode, string?])[];
   onChange: (v: T) => void;
   label?: string;
   full?: boolean;
   disabled?: boolean;
-  /** More classes for the group (its place in a layout). */
   className?: string;
   style?: React.CSSProperties;
 }) {
@@ -612,7 +625,7 @@ export function Seg<T extends string | number | boolean>({
       }}
     >
       {options.map(([id, text, title]) => (
-        <HeroToggleButton key={String(id)} id={keyOf(id)} {...(title ? { "data-tip": title } : {})}>
+        <HeroToggleButton key={String(id)} id={keyOf(id)} size="sm" {...(title ? { "data-tip": title } : {})}>
           {text}
         </HeroToggleButton>
       ))}
@@ -622,40 +635,36 @@ export function Seg<T extends string | number | boolean>({
 
 export function Toggle({ on, onChange, title, disabled }: { on: boolean; onChange: (v: boolean) => void; title?: string; disabled?: boolean }) {
   const row = useRowLabel();
+  const tip = title ? { "data-tip": title } : {};
   return (
-    <span className="inline-flex items-center" title={title}>
-      <HeroSwitch size="sm" isSelected={on} aria-label={row} isDisabled={disabled} onChange={onChange}>
-        <HeroSwitch.Content>
-          <HeroSwitch.Control>
-            <HeroSwitch.Thumb />
-          </HeroSwitch.Control>
-        </HeroSwitch.Content>
-      </HeroSwitch>
-    </span>
+    <HeroSwitch size="sm" isSelected={on} aria-label={row} isDisabled={disabled} onChange={onChange} {...tip}>
+      <HeroSwitch.Control>
+        <HeroSwitch.Thumb />
+      </HeroSwitch.Control>
+    </HeroSwitch>
   );
 }
 
-/** A labelled setting; `mark` sits after the label (e.g. the set-by-hand marker, components/HandEdits). */
+/** A labelled setting row aligned to HeroUI field heights. */
 export function Row({ label, children, title, mark, className, compact = false }: { label: string; children: ReactNode; title?: string; mark?: ReactNode; className?: string; compact?: boolean }) {
   const id = useId();
   return (
-    <div data-row="" className={`grid min-h-8 items-center ${className?.includes("row-seg") ? "grid-cols-1 gap-1.5" : compact ? "grid-cols-[auto_minmax(0,1fr)] gap-1.5" : "grid-cols-[100px_minmax(0,1fr)] gap-2"}${className ? ` ${className}` : ""}`} title={title}>
-      <label id={id} className="text-sm leading-tight text-muted">
+    <div
+      data-row=""
+      className={`grid min-h-9 items-center ${className?.includes("row-seg") ? "grid-cols-1 gap-1.5 py-1" : compact ? "grid-cols-[auto_minmax(0,1fr)] gap-2" : "grid-cols-[6.25rem_minmax(0,1fr)] gap-2"}${className ? ` ${className}` : ""}`}
+      data-tip={title}
+    >
+      <HeroLabel id={id} className="inline-flex items-center gap-1 text-sm leading-tight text-muted">
         {label}
         {mark}
-      </label>
-      <div role="group" aria-labelledby={id} className="min-w-0">
+      </HeroLabel>
+      <div role="group" aria-labelledby={id} className="flex min-w-0 items-center">
         <RowLabel.Provider value={label}>{children}</RowLabel.Provider>
       </div>
     </div>
   );
 }
 
-/**
- * Sections inside a panel: the panel remembers which are open (per scope),
- * opens one from its section rail, and filters them by a search.
- * Outside a scope (dialogs) a section just folds.
- */
 export const SectionScope = createContext<{ scope: string; query: string } | null>(null);
 const SectionDepth = createContext(0);
 
@@ -663,15 +672,9 @@ const OPEN_KEY = "yes.sections";
 const openMemory: Record<string, boolean> = loadJson(OPEN_KEY, {});
 type SectionCmd = { scope: string; depth: number; title: string; kind: "open" | "solo" };
 const sectionListeners = new Set<(c: SectionCmd) => void>();
-/** Sections mounted now: a request for one that is not can wait for its panel. */
 const mountedSections = new Set<string>();
 let pendingSection: { scope: string; depth: number; title: string } | null = null;
 
-/**
- * Open one top-level section of a panel (the section rail, a menu command).
- * A panel that is not in view yet takes the request when its section mounts,
- * so the caller can switch to its tab and ask in the same breath.
- */
 export function openSection(scope: string, title: string) {
   if (!mountedSections.has(`${scope}:0:${title}`)) pendingSection = { scope, depth: 0, title };
   sectionListeners.forEach((f) => f({ scope, depth: 0, title, kind: "open" }));
@@ -695,7 +698,6 @@ export function Section({ title, children, defaultOpen = true, extra }: { title:
     if (!scope) return;
     const key = `${scope}:${depth}:${title}`;
     mountedSections.add(key);
-    // asked for before this panel was in view: open now
     if (pendingSection && pendingSection.scope === scope && pendingSection.depth === depth && pendingSection.title === title) {
       pendingSection = null;
       setRef.current(true);
@@ -711,32 +713,41 @@ export function Section({ title, children, defaultOpen = true, extra }: { title:
       sectionListeners.delete(f);
     };
   }, [scope, depth, title]);
-  // a search shows every section, so their rows can be matched
   const shown = open || !!ctx?.query;
   const sectionTitle = scope ? { "data-tip": `Click to expand or collapse · ${modKey}+click to open only this section` } : {};
   return (
-    <div className="border-t border-separator py-1.5" data-section={title} data-depth={depth}>
+    <Disclosure
+      isExpanded={shown}
+      onExpandedChange={(next) => setOpen(next)}
+      className="py-1.5"
+      data-section={title}
+      data-depth={depth}
+    >
+      <Separator className="mb-1.5" />
       <div className="flex min-h-8 items-center gap-1.5">
-        <HeroButton
-          variant="ghost"
-          size="sm"
-          fullWidth
-          className="justify-start gap-1.5 px-1 text-xs font-semibold text-muted"
-          aria-expanded={shown}
-          {...sectionTitle}
-          onClick={(e) => {
-            // Ctrl+click on a panel header collapses all the others
-            if (scope && (e.ctrlKey || e.metaKey)) sectionListeners.forEach((f) => f({ scope, depth, title, kind: "solo" }));
-            else setOpen(!open);
-          }}
-        >
-          <ChevronRight width={12} height={12} className={`shrink-0 transition-transform${shown ? " rotate-90" : ""}`} />
-          {title}
-        </HeroButton>
-        {extra && <div className="ml-auto flex items-center">{extra}</div>}
+        <Disclosure.Heading className="min-w-0 flex-1">
+          <Disclosure.Trigger
+            className="flex w-full items-center gap-1.5 rounded-sm px-1 py-1 text-left text-xs font-semibold text-muted hover:text-foreground"
+            {...sectionTitle}
+            onClick={(e) => {
+              if (scope && (e.ctrlKey || e.metaKey)) {
+                e.preventDefault();
+                sectionListeners.forEach((f) => f({ scope, depth, title, kind: "solo" }));
+              }
+            }}
+          >
+            <Disclosure.Indicator className="ms-0 size-3.5 shrink-0" />
+            <span className="truncate">{title}</span>
+          </Disclosure.Trigger>
+        </Disclosure.Heading>
+        {extra && <div className="ml-auto flex shrink-0 items-center">{extra}</div>}
       </div>
-      {shown && <SectionDepth.Provider value={depth + 1}>{children}</SectionDepth.Provider>}
-    </div>
+      <Disclosure.Content>
+        <Disclosure.Body className="flex flex-col gap-1.5 p-0 pt-1">
+          <SectionDepth.Provider value={depth + 1}>{children}</SectionDepth.Provider>
+        </Disclosure.Body>
+      </Disclosure.Content>
+    </Disclosure>
   );
 }
 
@@ -754,28 +765,23 @@ export function Dialog({
   title: string;
   children: ReactNode;
   footer?: ReactNode;
-  /** Extra class on the footer, for a dialog whose actions need their own layout. */
   footerClass?: string;
-  /** Extra class on the dialog, for a screen with its own layout (the Fonts picker). */
   className?: string;
   onClose: () => void;
   wide?: boolean;
   xwide?: boolean;
-  /** Edits preview on the canvas: no blur behind the dialog. */
   live?: boolean;
 }) {
   const mv = useMovable(`dialog:${title.split(" — ")[0]}`);
   const attachBody = useScrollHint<HTMLDivElement>();
-  const closeTitle = { "data-tip": "Close (Esc)" };
   return (
     <Modal.Backdrop
       isOpen
+      variant={live ? "transparent" : "blur"}
       onOpenChange={(open) => {
         if (!open) onClose();
       }}
       isDismissable={!live}
-      className={live ? "backdrop-blur-none" : undefined}
-      // live dialogs: the wheel still zooms the canvas behind
       onWheel={
         live
           ? (e) => {
@@ -799,35 +805,33 @@ export function Dialog({
           : undefined
       }
     >
-      <Modal.Container placement="center">
+      <Modal.Container placement="center" scroll="inside" size={wide || xwide ? "lg" : "md"}>
         <Modal.Dialog
-          className={`${xwide ? "w-[min(1120px,calc(100vw-32px))]" : wide ? "w-[min(900px,calc(100vw-32px))]" : "w-[min(600px,calc(100vw-32px))]"} max-w-none max-[720px]:h-dvh max-[720px]:w-screen max-[720px]:max-w-none max-[720px]:rounded-none${className ? ` ${className}` : ""}`}
+          className={`${xwide ? "sm:max-w-[min(1120px,calc(100vw-2rem))]" : wide ? "sm:max-w-[min(900px,calc(100vw-2rem))]" : "sm:max-w-[min(600px,calc(100vw-2rem))]"}${className ? ` ${className}` : ""}`}
           aria-label={title}
           data-movable
           style={mv.moved ? { transform: `translate(${mv.off[0]}px, ${mv.off[1]}px)` } : undefined}
         >
-          <Modal.Header className="flex flex-row items-start gap-3 border-b border-separator pb-3" {...mv.grip} title="Drag to move · double-click to return to the centre">
-            <h2 className="text-xl font-semibold leading-tight">{title}</h2>
-            <HeroButton isIconOnly size="sm" variant="ghost" className="ml-auto shrink-0" onClick={onClose} {...closeTitle} aria-label="Close">
-              <X width={17} height={17} />
-            </HeroButton>
+          <Modal.CloseTrigger aria-label="Close" data-tip="Close (Esc)" />
+          <Modal.Header className="pr-8" {...mv.grip} title="Drag to move · double-click to return to the centre">
+            <Modal.Heading className="text-lg font-semibold leading-tight">{title}</Modal.Heading>
           </Modal.Header>
-          <Modal.Body className="py-4 text-foreground" ref={attachBody} tabIndex={0} data-dialog-body="">
+          <Separator className="my-3" />
+          <Modal.Body className="py-1 text-foreground" ref={attachBody} tabIndex={0} data-dialog-body="">
             {children}
           </Modal.Body>
-          {footer && <Modal.Footer className={`flex flex-row flex-wrap items-center justify-end gap-2 border-t border-separator pt-3${footerClass ? ` ${footerClass}` : ""}`}>{footer}</Modal.Footer>}
+          {footer && (
+            <>
+              <Separator className="my-3" />
+              <Modal.Footer className={footerClass || undefined}>{footer}</Modal.Footer>
+            </>
+          )}
         </Modal.Dialog>
       </Modal.Container>
     </Modal.Backdrop>
   );
 }
 
-/**
- * Follows a drag until the pointer is released or the browser cancels it
- * (a touch turned into a scroll, the window lost the pointer): `move` on
- * every step, `end` once, with `cancelled` for a cancel. Listens on `on`:
- * the element that captured the pointer, or the window.
- */
 export function followPointer(on: Window | Element, move: (ev: PointerEvent) => void, end?: (ev: PointerEvent, cancelled: boolean) => void) {
   const step = move as EventListener;
   const up = ((ev: PointerEvent) => {
@@ -841,15 +845,6 @@ export function followPointer(on: Window | Element, move: (ev: PointerEvent) => 
   on.addEventListener("pointercancel", up);
 }
 
-/**
- * Where a popover `w` px wide goes next to its anchor (a button's rect): left
- * aligned with it (`start`), right aligned (`end`) or centred, kept `margin`
- * px inside the window, `gap` px from the anchor.
- * - Its `height` known: below the anchor, or above when it doesn't fit
- *   there (`flip`, the default), or moved up just enough (`flip: false`).
- * - Else it gets a `maxHeight` (at most `maxHeight`): below when at least
- *   `minBelow` px are free there (or as much as above), else above.
- */
 export function placeNear(
   r: DOMRect,
   w: number,
@@ -876,16 +871,8 @@ export function placeNear(
   return { left, top: room >= Math.min(minBelow, above) ? r.bottom + gap : Math.max(margin, r.top - gap - mh), maxHeight: mh };
 }
 
-/** What doesn't count as outside a popover: an element (its anchor), a ref (the popover) or a CSS selector ('[role="menu"]' for its submenus). */
 export type Inside = Element | RefObject<Element | null> | string | null | undefined;
 
-/**
- * Closes a popover or menu while it is `open`: on a press anywhere outside
- * it (`inside` lists what belongs to it) and on Escape, which then goes no
- * further (the selection, the tool or the player behind it stay). Popovers
- * with their own Escape handling (focus going back to a button, menus
- * stepping back a level) pass `escape: false`.
- */
 export function useDismiss(open: boolean, onClose: () => void, inside: Inside[], opts: { escape?: boolean } = {}) {
   const latest = useRef({ onClose, inside });
   latest.current = { onClose, inside };
@@ -922,21 +909,12 @@ export const fmtTime = (s: number) => {
   return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
 };
 
-// ---------------------------------------------------------------------------
-// Movable popovers
-
 const MOVED_KEY = "yes.popovers";
 const moved: Record<string, [number, number]> = loadJson(MOVED_KEY, {});
 
-/**
- * Lets a popover be dragged by its grip. The offset is added to the
- * popover's own placement; with `remember` it is kept for the next time.
- * Double-click the grip: back to where it opens.
- */
 export function useMovable(remember?: string) {
   const [off, setOff] = useState<[number, number]>(() => {
     const o = remember ? moved[remember] : undefined;
-    // a remembered place from a larger window: back to the default
     return o && Math.abs(o[0]) < window.innerWidth * 0.8 && Math.abs(o[1]) < window.innerHeight * 0.8 ? o : [0, 0];
   });
   const save = (o: [number, number]) => {
@@ -957,7 +935,6 @@ export function useMovable(remember?: string) {
       const move = (ev: PointerEvent) => {
         let dx = ev.clientX - sx;
         let dy = ev.clientY - sy;
-        // stay on screen (whole, when it fits)
         if (box) {
           const W = window.innerWidth;
           const H = window.innerHeight;
@@ -978,15 +955,14 @@ export function useMovable(remember?: string) {
   return { off, grip, moved: off[0] !== 0 || off[1] !== 0 };
 }
 
-/** The drag handle of a movable popover. */
 export function Grip({ grip, vertical, label }: { grip: ReturnType<typeof useMovable>["grip"]; vertical?: boolean; label?: ReactNode }) {
   return (
     <div
-      className={`flex cursor-grab select-none items-center gap-[var(--sp-1-5)] rounded-[var(--r-md)] text-[length:var(--fs-xs)] font-semibold uppercase tracking-[var(--track-caps)] text-[var(--faint)] hover:bg-[var(--bg-2)] hover:text-[var(--muted)] active:cursor-grabbing ${
-        vertical ? "m-[-5px] mr-[var(--sp-0-5)] ml-[-8px] self-stretch flex-col px-[var(--sp-1)] py-0" : "m-[-4px] mb-[var(--sp-0-5)] px-[var(--sp-1-5)] py-[var(--sp-1)]"
+      className={`flex cursor-grab select-none items-center gap-1.5 rounded-md text-xs font-semibold uppercase tracking-wider text-muted hover:bg-default-soft hover:text-foreground active:cursor-grabbing ${
+        vertical ? "m-[-5px] mr-0.5 ml-[-8px] self-stretch flex-col px-1 py-0" : "m-[-4px] mb-0.5 px-1.5 py-1"
       }`}
       {...grip}
-      title="Drag to move · double-click to reset position"
+      data-tip="Drag to move · double-click to reset position"
     >
       {vertical ? <GripVertical width={14} height={14} /> : <GripHorizontal width={14} height={14} />}
       {label && <span>{label}</span>}
@@ -994,11 +970,45 @@ export function Grip({ grip, vertical, label }: { grip: ReturnType<typeof useMov
   );
 }
 
-/**
- * A value with several numbers ("2 1"): typed as text,
- * committed on Enter / blur. Empty means no pattern (`placeholder` shows what
- * is used then).
- */
+export function ColorInput({
+  value,
+  onChange,
+  title,
+  "aria-label": ariaLabel,
+  shape = "square",
+}: {
+  value: string;
+  onChange: (hex: string) => void;
+  title?: string;
+  "aria-label"?: string;
+  shape?: "circle" | "square";
+}) {
+  const row = useRowLabel();
+  const safe = /^#[0-9a-fA-F]{6}$/.test(value) ? value : "#000000";
+  return (
+    <ColorPicker value={safe} onChange={(c) => onChange(c.toString("hex"))}>
+      <ColorPicker.Trigger aria-label={ariaLabel ?? title ?? row ?? "Choose colour"} data-tip={title}>
+        <ColorSwatch color={safe} shape={shape} size="sm" />
+      </ColorPicker.Trigger>
+      <ColorPicker.Popover className="gap-2 p-2.5">
+        <ColorArea colorSpace="hsb" xChannel="saturation" yChannel="brightness" className="h-36 w-full">
+          <ColorArea.Thumb />
+        </ColorArea>
+        <ColorSlider colorSpace="hsb" channel="hue" className="w-full">
+          <ColorSlider.Track>
+            <ColorSlider.Thumb />
+          </ColorSlider.Track>
+        </ColorSlider>
+        <ColorField aria-label="Hex colour">
+          <ColorField.Group fullWidth>
+            <ColorField.Input />
+          </ColorField.Group>
+        </ColorField>
+      </ColorPicker.Popover>
+    </ColorPicker>
+  );
+}
+
 export function PatternInput({
   value,
   onChange,
@@ -1025,31 +1035,30 @@ export function PatternInput({
     if (JSON.stringify(v) !== JSON.stringify(value ?? [])) onChange(v);
     setText(format(v));
   };
+  const inputProps = {
+    value: text,
+    placeholder,
+    onFocus: (e: React.FocusEvent<HTMLInputElement>) => {
+      setFocus(true);
+      const el = e.currentTarget;
+      requestAnimationFrame(() => {
+        if (document.activeElement === el) el.select();
+      });
+    },
+    onBlur: (e: React.FocusEvent<HTMLInputElement>) => {
+      setFocus(false);
+      commit(e.currentTarget.value);
+    },
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) => setText(e.target.value),
+    onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => {
+      if (e.key === "Enter") (e.target as HTMLInputElement).blur();
+    },
+  };
+  if (!unit) return <HeroInput fullWidth className="min-w-0" {...inputProps} />;
   return (
-    <div className="flex min-w-0 items-center gap-1.5">
-      <HeroInput
-        className="w-full min-w-0"
-        value={text}
-        placeholder={placeholder}
-        onFocus={(e) => {
-          setFocus(true);
-          // the click that focused the field places the caret after this event,
-          // so select in the next frame: typing then replaces the old number
-          const el = e.currentTarget;
-          requestAnimationFrame(() => {
-            if (document.activeElement === el) el.select();
-          });
-        }}
-        onBlur={(e) => {
-          setFocus(false);
-          commit(e.currentTarget.value);
-        }}
-        onChange={(e) => setText(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") (e.target as HTMLInputElement).blur();
-        }}
-      />
-      {unit && <span className="shrink-0 text-xs text-muted">{unit}</span>}
-    </div>
+    <InputGroup fullWidth className="min-w-0">
+      <InputGroup.Input className="min-w-0" {...inputProps} />
+      <InputGroup.Suffix className="text-xs text-muted">{unit}</InputGroup.Suffix>
+    </InputGroup>
   );
 }

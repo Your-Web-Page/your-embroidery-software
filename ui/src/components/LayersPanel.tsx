@@ -7,7 +7,7 @@ import { ArrowsExpand as Move, ChevronDown, ChevronRight, ChevronUp, ChevronsCol
 import { ColorChange, Jump, LockStitch } from "../icons/stitch";
 import { addReference, moveReference, removeReference, updateReference } from "../lib/references";
 import { openFile } from "../lib/platform";
-import { Checkbox as HeroCheckbox } from "@heroui/react";
+import { Checkbox as HeroCheckbox, InputGroup } from "@heroui/react";
 import { memo, useEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties } from "react";
 import { useShallow } from "zustand/react/shallow";
 import {
@@ -79,7 +79,7 @@ function Thumb({ o, color }: { o: DesignObject; color: string }) {
       ctx.stroke(pathsToPath2D(o.paths));
     }
   }, [o, color]);
-  return <canvas ref={ref} className="size-[calc(var(--sp-unit)*7)] rounded-[var(--r-sm)] border border-[var(--border-strong)] bg-[var(--bg-3)]" style={{ width: "calc(var(--sp-unit) * 6.5)", height: "calc(var(--sp-unit) * 6.5)"}} />;
+  return <canvas ref={ref} className="size-[26px] shrink-0 rounded-[var(--r-sm)] border border-[var(--border-strong)] bg-[var(--bg-3)]" />;
 }
 
 /** What the layer rows do, by row key; one stable object, so rows only re-render when their own data changes. */
@@ -125,7 +125,7 @@ export function FoldAllGroups() {
   const allFolded = groups.every((g) => folded.includes(g));
   const label = allFolded ? "Unfold all groups" : "Fold all groups";
   return (
-    <Mini title={label} aria-label={label} onClick={() => setGroupsFolded(groups, !allFolded)}>
+    <Mini className="size-7 min-w-7" title={label} aria-label={label} onClick={() => setGroupsFolded(groups, !allFolded)}>
       {allFolded ? <ChevronsUpDown width={14} height={14} /> : <ChevronsDownUp width={14} height={14} />}
     </Mini>
   );
@@ -138,6 +138,7 @@ export function SewingDetailsToggle() {
   if (!any) return null;
   return (
     <Mini
+      className="size-7 min-w-7"
       variant={on ? "primary" : "transparent"}
       aria-pressed={on}
       aria-label="Sewing details"
@@ -336,7 +337,7 @@ const LayerRow = memo(function LayerRow({
   const s = useStore.getState;
   return (
     <div
-      className={`group relative mx-1 my-px grid min-h-[calc(var(--sp-unit)*9.5)] grid-cols-[12px_14px_18px_26px_minmax(0,1fr)_auto_20px_20px] items-center gap-1 px-1 text-[length:var(--fs-sm)] transition-colors hover:bg-[var(--bg-2)] ${detailed ? "h-auto min-h-[calc(var(--sp-unit)*8.25)] gap-y-0 py-1" : "h-[calc(var(--sp-unit)*9.5)]"} ${depth ? "pl-[calc(6px+var(--depth,1)*10px)] before:absolute before:inset-y-0 before:left-[calc(var(--depth,1)*10px)] before:border-l before:border-[var(--border)]" : ""} ${sel ? "bg-[var(--accent-soft)]" : ""} ${drop === "above" ? "shadow-[inset_0_2px_0_var(--select)]" : drop === "below" ? "shadow-[inset_0_-2px_0_var(--select)]" : ""}`}
+      className={`group relative mx-1 my-px grid min-h-[calc(var(--sp-unit)*9.5)] grid-cols-[12px_16px_18px_26px_minmax(0,1fr)_auto_20px_20px] items-center gap-1 px-1 text-[length:var(--fs-sm)] transition-colors hover:bg-[var(--bg-2)] ${detailed ? "h-auto min-h-[calc(var(--sp-unit)*8.25)] gap-y-0 py-1" : "h-[calc(var(--sp-unit)*9.5)]"} ${depth ? "pl-[calc(6px+var(--depth,1)*10px)] before:absolute before:inset-y-0 before:left-[calc(var(--depth,1)*10px)] before:border-l before:border-[var(--border)]" : ""} ${sel ? "bg-[var(--accent-soft)]" : ""} ${drop === "above" ? "shadow-[inset_0_2px_0_var(--select)]" : drop === "below" ? "shadow-[inset_0_-2px_0_var(--select)]" : ""}`}
       style={depth ? ({ "--depth": depth } as CSSProperties) : undefined}
       onContextMenu={(e) => ctl.menu(rowKey, { x: e.clientX, y: e.clientY, preventDefault: () => e.preventDefault() })}
       onClick={(e) => ctl.select(rowKey, e)}
@@ -356,7 +357,7 @@ const LayerRow = memo(function LayerRow({
       onDragEnd={() => ctl.dragEnd()}
     >
       <GripVertical width={12} height={12} className={`cursor-grab text-[var(--faint)] opacity-45 group-hover:opacity-90 ${detailed ? "row-span-2" : ""}`} />
-      <span className={detailed ? "row-span-2" : undefined} onClick={(e) => e.stopPropagation()}>
+      <span className={`flex items-center justify-center ${detailed ? "row-span-2" : ""}`} onClick={(e) => e.stopPropagation()}>
         <CheckBox
           checked={sel}
           onChange={(_, d) => ctl.check(rowKey, d.checked === true)}
@@ -378,10 +379,10 @@ const LayerRow = memo(function LayerRow({
         }
       >
         {o.text ? (
-          <>
-            <Type width={11} height={11} style={{ verticalAlign: -1, marginRight: "var(--sp-1)", opacity: 0.7}} />
-            {o.text.content.split("\n")[0]}
-          </>
+          <span className="inline-flex max-w-full items-center gap-1">
+            <Type width={11} height={11} className="shrink-0 opacity-70" />
+            <span className="truncate">{o.text.content.split("\n")[0]}</span>
+          </span>
         ) : renaming ? (
           <TextInput
             autoFocus
@@ -453,7 +454,7 @@ const GroupHeader = memo(function GroupHeader({
   const what = `${ROLE_LABEL[r.role].toLowerCase()} ${r.name}`;
   return (
     <div
-      className={`group relative mx-1 my-px grid h-[calc(var(--sp-unit)*9.5)] grid-cols-[12px_14px_20px_minmax(0,1fr)_auto_18px_20px_18px_18px_18px] items-center gap-0.5 bg-[var(--bg-2)] px-1 text-[length:var(--fs-sm)] font-semibold transition-colors hover:bg-[var(--bg-2)] ${r.depth ? "pl-[calc(6px+var(--depth,1)*10px)] before:absolute before:inset-y-0 before:left-[calc(var(--depth,1)*10px)] before:border-l before:border-[var(--border)]" : ""} ${sel === "all" ? "bg-[var(--accent-soft)]" : sel === "some" ? "bg-[var(--accent-soft)]" : ""} ${drop === "above" ? "shadow-[inset_0_2px_0_var(--select)]" : drop === "below" ? "shadow-[inset_0_-2px_0_var(--select)]" : ""}`}
+      className={`group relative mx-1 my-px grid h-[calc(var(--sp-unit)*9.5)] grid-cols-[12px_16px_20px_minmax(0,1fr)_auto_20px_20px_20px_20px_20px] items-center gap-0.5 bg-[var(--bg-2)] px-1 text-[length:var(--fs-sm)] font-semibold transition-colors hover:bg-[var(--bg-2)] ${r.depth ? "pl-[calc(6px+var(--depth,1)*10px)] before:absolute before:inset-y-0 before:left-[calc(var(--depth,1)*10px)] before:border-l before:border-[var(--border)]" : ""} ${sel === "all" ? "bg-[var(--accent-soft)]" : sel === "some" ? "bg-[var(--accent-soft)]" : ""} ${drop === "above" ? "shadow-[inset_0_2px_0_var(--select)]" : drop === "below" ? "shadow-[inset_0_-2px_0_var(--select)]" : ""}`}
       style={r.depth ? ({ "--depth": r.depth } as CSSProperties) : undefined}
       onContextMenu={(e) => ctl.menu(r.key, { x: e.clientX, y: e.clientY, preventDefault: () => e.preventDefault() })}
       tabIndex={0}
@@ -485,19 +486,16 @@ const GroupHeader = memo(function GroupHeader({
       onDragEnd={() => ctl.dragEnd()}
     >
       <GripVertical width={12} height={12} className="cursor-grab text-[var(--faint)] opacity-45 group-hover:opacity-90" />
-      <span onClick={(e) => e.stopPropagation()}>
+      <span className="flex items-center justify-center" onClick={(e) => e.stopPropagation()}>
         <HeroCheckbox
           isSelected={sel === "all"}
           isIndeterminate={sel === "some"}
           onChange={(v) => ctl.check(r.key, v)}
           aria-label={`Select the ${what}`}
         >
-          <HeroCheckbox.Content>
-            <HeroCheckbox.Control>
-              <HeroCheckbox.Indicator />
-            </HeroCheckbox.Control>
-            <span className="sr-only">Select the {what}</span>
-          </HeroCheckbox.Content>
+          <HeroCheckbox.Control>
+            <HeroCheckbox.Indicator />
+          </HeroCheckbox.Control>
         </HeroCheckbox>
       </span>
       <Mini
@@ -845,7 +843,7 @@ export function LayersPanel() {
   if (!n)
     return (
       <>
-        <div className="text-[length:var(--fs-sm)] leading-normal text-[var(--muted)]" style={{ padding: "var(--sp-3-5)"}}>
+        <div className="p-3.5 text-sm leading-normal text-muted">
           No objects yet. Draw with a tool, import an SVG or embroidery file, or drop a picture to trace or auto-digitize.
         </div>
         <ReferencesList />
@@ -888,10 +886,12 @@ export function LayersPanel() {
   };
   return (
     <div onDragOver={(e) => e.preventDefault()}>
-      <div className="flex flex-wrap items-center gap-1.5 border-b border-[var(--border)] p-2.5">
-        <label className="flex h-[calc(var(--sp-unit)*8.5)] min-w-0 flex-[1_1_100%] items-center gap-1.5 rounded-[var(--r-md)] border border-[var(--border-control)] bg-[var(--bg-3)] px-2.5 text-[var(--faint)] transition-colors focus-within:border-[var(--select)] focus-within:shadow-[0_0_0_3px_var(--select-soft)] [&_input]:h-full [&_input]:min-w-0 [&_input]:flex-1 [&_input]:border-0 [&_input]:bg-transparent [&_input]:text-[length:var(--fs-sm)] [&_input]:text-[var(--text)] [&:has(input::placeholder)]:text-[var(--faint)]">
-          <Search width={13} height={13} aria-hidden="true" />
-          <TextInput
+      <div className="flex flex-col gap-1.5 border-b border-[var(--border)] p-2.5">
+        <InputGroup fullWidth>
+          <InputGroup.Prefix>
+            <Search width={13} height={13} aria-hidden="true" />
+          </InputGroup.Prefix>
+          <InputGroup.Input
             type="search"
             placeholder="Find layers"
             aria-label="Find layers by name or colour"
@@ -900,25 +900,34 @@ export function LayersPanel() {
             onKeyDown={(e) => e.key === "Escape" && setQuery("")}
           />
           {query && (
-            <Mini aria-label="Clear the search" onClick={() => setQuery("")}>
-              <X width={12} height={12} />
-            </Mini>
+            <InputGroup.Suffix>
+              <Mini className="size-6 min-w-6" aria-label="Clear the search" onClick={() => setQuery("")}>
+                <X width={12} height={12} />
+              </Mini>
+            </InputGroup.Suffix>
           )}
-        </label>
-        <SelectBox value={kind} aria-label="Filter by stitch type" onChange={(e) => setKind(e.target.value as KindFilter)}>
-          {KIND_FILTERS.map(([k, label]) => (
-            <option key={k} value={k}>
-              {label}
-            </option>
-          ))}
-        </SelectBox>
-        <Mini
-          title="Organise layers — group by colour or stitch type, fold groups, show or unlock everything"
-          aria-label="Organise layers"
-          onClick={organise}
-        >
-          <FolderTree width={14} height={14} />
-        </Mini>
+        </InputGroup>
+        <div className="flex w-full min-w-0 items-center gap-1">
+          <div className="min-w-0 flex-1">
+            <SelectBox value={kind} aria-label="Filter by stitch type" onChange={(e) => setKind(e.target.value as KindFilter)}>
+              {KIND_FILTERS.map(([k, label]) => (
+                <option key={k} value={k}>
+                  {label}
+                </option>
+              ))}
+            </SelectBox>
+          </div>
+          <FoldAllGroups />
+          <SewingDetailsToggle />
+          <Mini
+            className="size-7 min-w-7"
+            title="Organise layers — group by colour or stitch type, fold groups, show or unlock everything"
+            aria-label="Organise layers"
+            onClick={organise}
+          >
+            <FolderTree width={14} height={14} />
+          </Mini>
+        </div>
       </div>
       {filtering && (
         <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--accent-soft)] px-3 py-1.5 text-[length:var(--fs-xs)] font-medium text-[var(--accent-text)]">
@@ -1051,11 +1060,11 @@ function ReferencesList() {
       {[...refs].reverse().map((r, idx, list) => (
         <div
           key={r.id}
-          className={`group grid grid-cols-[28px_minmax(0,1fr)_auto_22px_22px_22px_22px_22px_22px] items-center gap-1 px-1 py-1 text-[length:var(--fs-sm)] transition-colors hover:bg-[var(--bg-2)] ${refEdit === r.id ? "bg-[var(--accent-soft)]" : ""}`}
+          className={`group mx-1 grid grid-cols-[26px_minmax(0,1fr)_auto_20px_20px_20px_20px_20px_20px] items-center gap-0.5 px-1 py-1 text-[length:var(--fs-sm)] transition-colors hover:bg-[var(--bg-2)] ${refEdit === r.id ? "bg-[var(--accent-soft)]" : ""}`}
           onDoubleClick={() => !r.locked && useStore.getState().set({ refEdit: r.id })}
           title={r.locked ? `${r.name} · locked — unlock it to adjust it on the canvas` : `${r.name} · double-click to adjust it on the canvas`}
         >
-          <img className="size-[calc(var(--sp-unit)*7)] rounded-[var(--r-sm)] border border-[var(--border-strong)] bg-[var(--bg-3)] object-cover" src={r.src} alt="" />
+          <img className="size-[26px] rounded-[var(--r-sm)] border border-[var(--border-strong)] bg-[var(--bg-3)] object-cover" src={r.src} alt="" />
           <span className={`min-w-0 truncate text-[length:var(--fs-sm)] ${refEdit === r.id ? "font-semibold text-[var(--accent-text)]" : "font-medium"} ${r.visible ? "" : "opacity-45"}`}>{r.name}</span>
           <span className="whitespace-nowrap text-[length:var(--fs-sm)] tabular-nums text-[var(--muted)]" title="Picture opacity">
             {Math.round(r.opacity * 100)}%

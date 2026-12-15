@@ -5,6 +5,7 @@
 // for every design you open here. A new design opens this screen first.
 
 import { Plus, TrashBin as Trash2 } from "@gravity-ui/icons";
+import { Form, Label } from "@heroui/react";
 import { useState } from "react";
 import { activeThreadOf, useStore } from "../store";
 import { profileValues } from "../lib/machines";
@@ -31,7 +32,7 @@ import {
   useMachineSetups,
 } from "../lib/needleSetup";
 import type { DesignObject, Hoop } from "../types";
-import { Btn, Dialog, Num, SelectBox, TextInput } from "./ui";
+import { Btn, ColorInput, Dialog, Num, SelectBox, TextInput } from "./ui";
 
 const formatMm = (h: { width: number; height: number }) => `${h.width} × ${h.height} mm`;
 
@@ -340,56 +341,56 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
         <p className="m-0 pl-[calc(var(--sp-unit)*26)] text-[length:var(--fs-xs)] text-[var(--muted)] max-[700px]:pl-0">{facts}</p>
 
         {adding && (
-          <form
-            className="flex flex-wrap items-end gap-2 rounded-[var(--r-md)] border border-[var(--border)] bg-[var(--bg-2)] p-2"
+          <Form
+            className="flex flex-wrap items-end gap-2 rounded-md border border-border bg-surface-secondary p-2"
             aria-label="Add a machine"
             onSubmit={(e) => {
               e.preventDefault();
               addMachine();
             }}
           >
-            <label className="grid min-w-0 flex-[1_1_160px] gap-1 text-[length:var(--fs-xs)] text-[var(--muted)]">
-              <span>Name</span>
+            <div className="grid min-w-0 flex-[1_1_160px] gap-1">
+              <Label>Name</Label>
               <TextInput autoFocus value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="My machine" aria-label="Machine name" />
-            </label>
-            <label className="grid min-w-0 flex-[0_0_96px] gap-1 text-[length:var(--fs-xs)] text-[var(--muted)]">
-              <span>Needles</span>
+            </div>
+            <div className="grid min-w-0 flex-[0_0_96px] gap-1">
+              <Label>Needles</Label>
               <Num value={newNeedles} onChange={setNewNeedles} min={1} max={MAX_NEEDLES} step={1} digits={0} label="Needles" live />
-            </label>
+            </div>
             <Btn type="submit" variant="primary" size="small" disabled={!newName.trim()} title="Save this machine on this device">
               Add
             </Btn>
             <Btn type="button" size="small" variant="subtle" onClick={() => setAdding(false)}>
               Cancel
             </Btn>
-          </form>
+          </Form>
         )}
 
         {renaming && setup.mine && (
-          <form
-            className="flex flex-wrap items-end gap-2 rounded-[var(--r-md)] border border-[var(--border)] bg-[var(--bg-2)] p-2"
+          <Form
+            className="flex flex-wrap items-end gap-2 rounded-md border border-border bg-surface-secondary p-2"
             onSubmit={(e) => {
               e.preventDefault();
               renameMachine();
             }}
           >
-            <label className="grid min-w-0 flex-[1_1_160px] gap-1 text-[length:var(--fs-xs)] text-[var(--muted)]">
-              <span>Name</span>
+            <div className="grid min-w-0 flex-[1_1_160px] gap-1">
+              <Label>Name</Label>
               <TextInput autoFocus value={renameName} onChange={(e) => setRenameName(e.target.value)} aria-label="Machine name" />
-            </label>
+            </div>
             <Btn type="submit" variant="primary" size="small" disabled={!renameName.trim()} title="Save the new name on this device">
               Save
             </Btn>
             <Btn type="button" size="small" variant="subtle" onClick={() => setRenaming(false)}>
               Cancel
             </Btn>
-          </form>
+          </Form>
         )}
 
         <div className="grid grid-cols-[96px_minmax(0,1fr)] items-center gap-2 max-[700px]:grid-cols-1 max-[700px]:gap-1">
-          <label className="text-[length:var(--fs-sm)] font-semibold text-[var(--muted)]" htmlFor="nd-hoop">
+          <Label className="text-sm font-semibold text-muted" htmlFor="nd-hoop">
             Hoop
-          </label>
+          </Label>
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             <SelectBox
               id="nd-hoop"
@@ -441,32 +442,32 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
                 </li>
               ))}
             </ul>
-            <form
-              className="flex flex-wrap items-end gap-2 rounded-[var(--r-md)] border border-[var(--border)] bg-[var(--bg-2)] p-2"
+            <Form
+              className="flex flex-wrap items-end gap-2 rounded-md border border-border bg-surface-secondary p-2"
               onSubmit={(e) => {
                 e.preventDefault();
                 addHoop();
               }}
             >
-              <label className="grid min-w-0 flex-[1_1_160px] gap-1 text-[length:var(--fs-xs)] text-[var(--muted)]">
-                <span>Name</span>
+              <div className="grid min-w-0 flex-[1_1_160px] gap-1">
+                <Label>Name</Label>
                 <TextInput
                   value={newHoopName}
                   onChange={(e) => setNewHoopName(e.target.value)}
                   placeholder={`${newW} × ${newH} mm${newShape === "oval" ? " round" : newShape === "rounded" ? " rounded" : ""}`}
                   aria-label="Hoop name"
                 />
-              </label>
-              <label className="grid min-w-0 flex-[0_0_96px] gap-1 text-[length:var(--fs-xs)] text-[var(--muted)]">
-                <span>Width</span>
+              </div>
+              <div className="grid min-w-0 flex-[0_0_96px] gap-1">
+                <Label>Width</Label>
                 <Num value={newW} onChange={setNewW} min={20} max={2000} step={5} digits={0} unit="mm" label="Hoop width" live />
-              </label>
-              <label className="grid min-w-0 flex-[0_0_96px] gap-1 text-[length:var(--fs-xs)] text-[var(--muted)]">
-                <span>Height</span>
+              </div>
+              <div className="grid min-w-0 flex-[0_0_96px] gap-1">
+                <Label>Height</Label>
                 <Num value={newH} onChange={setNewH} min={20} max={2000} step={5} digits={0} unit="mm" label="Hoop height" live />
-              </label>
-              <label className="grid min-w-0 flex-[1_1_160px] gap-1 text-[length:var(--fs-xs)] text-[var(--muted)]">
-                <span>Shape</span>
+              </div>
+              <div className="grid min-w-0 flex-[1_1_160px] gap-1">
+                <Label>Shape</Label>
                 <SelectBox
                   value={newShape}
                   onChange={(e) => setNewShape(e.target.value as FieldShape)}
@@ -477,14 +478,14 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
                   <option value="rounded">Rounded</option>
                   <option value="square">Square</option>
                 </SelectBox>
-              </label>
+              </div>
               <Btn type="submit" variant="primary" size="small" title="Add this hoop to the machine">
                 Add hoop
               </Btn>
               <Btn type="button" size="small" variant="subtle" onClick={() => setHoopsOpen(false)}>
                 Done
               </Btn>
-            </form>
+            </Form>
           </div>
         )}
 
@@ -550,13 +551,12 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
                     Active
                   </span>
                 )}
-                <input
-                  type="color"
-                  className="size-[calc(var(--sp-unit)*6.5)] flex-none cursor-pointer appearance-none rounded-[var(--r-full)] border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--select)] max-[700px]:size-[calc(var(--sp-unit)*8.5)] [&::-webkit-color-swatch]:rounded-[var(--r-full)] [&::-webkit-color-swatch]:border [&::-webkit-color-swatch]:border-[var(--swatch-edge)] [&::-webkit-color-swatch-wrapper]:p-0 [&::-moz-color-swatch]:rounded-[var(--r-full)] [&::-moz-color-swatch]:border [&::-moz-color-swatch]:border-[var(--swatch-edge)]"
+                <ColorInput
+                  shape="circle"
                   value={spool.color}
                   aria-label={`Colour in needle ${i + 1}`}
                   title="Choose the colour in this needle — the colour loaded in it changes too"
-                  onChange={(e) => setSpool(i, e.target.value)}
+                  onChange={(hex) => setSpool(i, hex)}
                 />
               </div>
               <p className="m-0 min-h-3.5 overflow-hidden text-ellipsis whitespace-nowrap text-[length:var(--fs-2xs)] text-[var(--muted)]" title={meta || spool.color.toUpperCase()}>

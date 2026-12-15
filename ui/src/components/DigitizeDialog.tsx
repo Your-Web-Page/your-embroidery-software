@@ -51,8 +51,8 @@ import {
   type SegMask,
 } from "../types";
 import { RegionEditor, regionAt } from "./RegionEditor";
-import { ToggleButton as HeroToggleButton, ToggleButtonGroup as HeroToggleButtonGroup } from "@heroui/react";
-import { CheckBox, Dialog, fmtTime, Num, Row, Seg, Slider, Toggle, Btn, SelectBox } from "./ui";
+import { Tabs, ToggleButton as HeroToggleButton, ToggleButtonGroup as HeroToggleButtonGroup } from "@heroui/react";
+import { CheckBox, ColorInput, Dialog, fmtTime, Num, Row, Seg, Slider, Toggle, Btn, SelectBox } from "./ui";
 import { CameraCapture } from "./CameraCapture";
 import { loadMerged, safeSetItem, storedItem } from "../lib/storage";
 import { cssToken } from "../lib/cssToken";
@@ -796,9 +796,9 @@ function useDigitize(onClose: () => void) {
       : set({ edgeOutlines: "none", lineArt: v });
   const outlineColourRow = (
     <Row label="Colour" title="Colour for the colour edges and border">
-      <span className="flex min-w-0 items-center gap-[var(--sp-1-5)]">
-        <input type="color" className="h-[calc(var(--sp-unit)*6.5)] w-[calc(var(--sp-unit)*8.5)] rounded-[var(--r-md)] border border-[var(--border)] bg-transparent p-0" value={rgbToHex(settings.outlineColor)} onChange={(e) => set({ outlineColor: hexToRgb(e.target.value) })} />
-        <span className="whitespace-nowrap font-[family-name:var(--mono)] text-[length:var(--fs-sm)] tabular-nums text-[var(--muted)]">{rgbToHex(settings.outlineColor).toUpperCase()}</span>
+      <span className="flex min-w-0 items-center gap-1.5">
+        <ColorInput value={rgbToHex(settings.outlineColor)} onChange={(hex) => set({ outlineColor: hexToRgb(hex) })} title="Choose outline colour" aria-label="Outline colour" />
+        <span className="whitespace-nowrap font-mono text-sm tabular-nums text-muted">{rgbToHex(settings.outlineColor).toUpperCase()}</span>
       </span>
     </Row>
   );
@@ -1198,54 +1198,59 @@ export function DigitizeDialog({ onClose }: { onClose: () => void }) {
         }
       >
         <div className="grid h-[min(680px,calc(100vh-200px))] grid-cols-[340px_minmax(0,1fr)] gap-4 max-[720px]:h-[max(420px,calc(100dvh-190px))] max-[720px]:grid-cols-1 max-[720px]:grid-rows-[minmax(120px,30dvh)_minmax(0,1fr)] max-[720px]:gap-2" onDragOver={(e) => e.preventDefault()} onDrop={onDrop}>
-          <div className="flex min-h-0 flex-col overflow-hidden rounded-[var(--r-lg)] border border-[var(--border)] bg-[var(--bg-2)] max-[720px]:order-1">
-            <div className="grid grid-cols-6 gap-0.5 border-b border-[var(--border)] bg-[var(--bg)] p-1" role="tablist">
-              {panes.map((p) => {
-                const n = paneChanges(p.id);
-                return (
-                  <Btn
-                    key={p.id}
-                    role="tab"
-                    aria-selected={pane === p.id}
-                    variant={pane === p.id ? "primary" : "subtle"}
-                    size="small"
-                    className="relative h-auto w-full flex-col items-center gap-0.5 px-0 pb-1 pt-1.5 text-[length:var(--fs-xs)]"
-                    title={p.hint}
-                    onClick={() => setPane(p.id)}
-                  >
-                    {p.icon}
-                    <span>{p.label}</span>
-                    {n > 0 && (
-                      <i
-                        className={
-                          p.id === "ai"
-                            ? "absolute right-[calc(50%-20px)] top-[var(--sp-0-5)] block h-[var(--sp-3-5)] min-w-[var(--sp-3-5)] rounded-[var(--r-md)] bg-[var(--accent)] px-1 text-center text-[length:var(--fs-3xs)] font-bold not-italic leading-[var(--lh-normal)] text-[var(--accent-fg)]"
-                            : "absolute right-[calc(50%-16px)] top-[var(--sp-1)] block h-[var(--sp-1-5)] w-[var(--sp-1-5)] rounded-[var(--r-full)] bg-[var(--select)] not-italic"
-                        }
+          <div className="flex min-h-0 flex-col overflow-hidden rounded-lg border border-border bg-surface-secondary max-[720px]:order-1">
+            <Tabs
+              selectedKey={pane}
+              onSelectionChange={(k) => setPane(String(k) as Pane)}
+              className="flex min-h-0 flex-1 flex-col gap-0"
+            >
+              <Tabs.ListContainer className="border-b border-border bg-background p-1">
+                <Tabs.List aria-label="Auto-digitize settings" className="grid w-full grid-cols-6 gap-0.5">
+                  {panes.map((p) => {
+                    const n = paneChanges(p.id);
+                    return (
+                      <Tabs.Tab
+                        key={p.id}
+                        id={p.id}
+                        className="relative flex h-auto flex-col items-center gap-0.5 px-0 py-1.5 text-xs"
+                        data-tip={p.hint}
                       >
-                        {p.id === "ai" ? n : ""}
-                      </i>
-                    )}
-                  </Btn>
-                );
-              })}
-            </div>
+                        <Tabs.Indicator />
+                        {p.icon}
+                        <span>{p.label}</span>
+                        {n > 0 && (
+                          <i
+                            className={
+                              p.id === "ai"
+                                ? "absolute right-[calc(50%-20px)] top-0.5 block h-3.5 min-w-3.5 rounded-md bg-accent px-1 text-center text-[0.5625rem] font-bold not-italic leading-normal text-accent-foreground"
+                                : "absolute right-[calc(50%-16px)] top-1 block size-1.5 rounded-full bg-accent not-italic"
+                            }
+                          >
+                            {p.id === "ai" ? n : ""}
+                          </i>
+                        )}
+                      </Tabs.Tab>
+                    );
+                  })}
+                </Tabs.List>
+              </Tabs.ListContainer>
 
-            <div className="min-h-0 flex-1 overflow-y-auto bg-[var(--bg-3)] px-3 pb-2 pt-1" key={pane}>
-              {pane === "style" && <StylePane v={v} />}
+              <Tabs.Panel id={pane} className="min-h-0 flex-1 overflow-y-auto bg-surface px-3 pb-2 pt-1" key={pane}>
+                {pane === "style" && <StylePane v={v} />}
 
-              {pane === "colours" && <ColoursPane v={v} />}
+                {pane === "colours" && <ColoursPane v={v} />}
 
-              {pane === "shapes" && <ShapesPane v={v} />}
+                {pane === "shapes" && <ShapesPane v={v} />}
 
-              {pane === "lines" && <LinesPane v={v} />}
+                {pane === "lines" && <LinesPane v={v} />}
 
-              {pane === "cross" && <CrossPane v={v} />}
+                {pane === "cross" && <CrossPane v={v} />}
 
-              {pane === "stitches" && <StitchesPane v={v} />}
+                {pane === "stitches" && <StitchesPane v={v} />}
 
-              {pane === "ai" && <AiPane v={v} />}
-            </div>
+                {pane === "ai" && <AiPane v={v} />}
+              </Tabs.Panel>
+            </Tabs>
 
             <div className="flex items-center gap-[var(--sp-1-5)] border-t border-[var(--border)] bg-[var(--bg)] px-2 py-1">
               <Btn
@@ -1751,8 +1756,8 @@ function ColoursPane({ v }: { v: Digitize }) {
         </div>
         <div className="mt-0 grid gap-0.5">
           {colors.map((c, i) => (
-            <div key={i} className={`grid h-[calc(var(--sp-unit)*6.5)] grid-cols-[26px_minmax(0,1fr)_46px_auto_auto_16px] items-center gap-[var(--sp-1-5)] rounded-[var(--r-sm)] px-1 hover:bg-[var(--bg-2)]${c.background ? " [&_input]:opacity-40" : ""}`}>
-              <input type="color" className="h-5 w-6 rounded-[var(--r-sm)] border border-[var(--border)] bg-transparent p-0" value={overrides[c.hex] ?? c.hex} onChange={(e) => editColour(i, e.target.value)} title="Choose the colour for this region" />
+            <div key={i} className={`grid min-h-8 grid-cols-[auto_minmax(0,1fr)_46px_auto_auto_16px] items-center gap-1.5 rounded-sm px-1 hover:bg-surface-secondary${c.background ? " opacity-60" : ""}`}>
+              <ColorInput value={overrides[c.hex] ?? c.hex} onChange={(hex) => editColour(i, hex)} title="Choose the colour for this region" aria-label={`Colour for ${c.name}`} />
               <span className={`truncate text-[length:var(--fs-sm)]${c.background ? " line-through opacity-40" : ""}`} title={c.code ? `${c.name} ${c.code}` : c.name}>
                 {overrides[c.hex] ? overrides[c.hex].toUpperCase() : c.name}
                 {c.code && <span className="whitespace-nowrap text-[length:var(--fs-sm)] tabular-nums text-[var(--muted)]"> {c.code}</span>}
@@ -2287,7 +2292,7 @@ function AiPane({ v }: { v: Digitize }) {
       <Group title="Text" hint="Ticked text lines are erased from the picture and added as real editable lettering.">
         <Btn
           size="small"
-          style={{ width: "100%"}}
+          className="w-full"
           disabled={!img || !!busy}
           title={!img ? "Load an image first to find text" : busy ? busy : "Detect text in the picture so you can replace it with crisp embroidery lettering"}
           onClick={runOcr}

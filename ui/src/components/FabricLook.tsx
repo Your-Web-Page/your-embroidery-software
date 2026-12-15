@@ -6,7 +6,7 @@
 import { fabricInfo } from "../lib/materials";
 import { useStore } from "../store";
 import type { Fabric } from "../types";
-import { Btn, Row, Toggle, SelectBox } from "./ui";
+import { Btn, ColorInput, Row, Toggle, SelectBox } from "./ui";
 
 /** Fabric colours to pick at a glance. */
 const SWATCHES: [string, string][] = [
@@ -69,11 +69,9 @@ export function FabricLookRows() {
               <span className="sr-only">{name}</span>
             </Btn>
           ))}
-          <input
-            type="color"
-            className="size-[calc(var(--sp-unit)*5.5)] border-0 bg-transparent p-0"
+          <ColorInput
             value={color}
-            onChange={(e) => set({ fabricColor: e.target.value })}
+            onChange={(hex) => set({ fabricColor: hex })}
             title="Pick any custom fabric colour"
             aria-label="Custom fabric colour"
           />
@@ -83,7 +81,7 @@ export function FabricLookRows() {
         label="Texture"
         title={"Fabric weave shown in Realistic view — visual preview only\nDoes not alter stitch settings; change the fabric preset in Design ▸ Fabric"}
       >
-        <SelectBox style={{ width: "100%"}} value={texture} onChange={(e) => set({ fabricTexture: e.target.value as typeof texture })}>
+        <SelectBox value={texture} onChange={(e) => set({ fabricTexture: e.target.value as typeof texture })}>
           <option value="auto">Auto — {fabricInfo(fabric).label}</option>
           {TEXTURES.map(([id, label]) => (
             <option key={id} value={id}>

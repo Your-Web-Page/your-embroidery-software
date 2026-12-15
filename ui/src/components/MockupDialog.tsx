@@ -7,7 +7,7 @@ import { useStore } from "../store";
 import { cleanFileName } from "../lib/machines";
 import { openFile, saveFile } from "../lib/platform";
 import { renderPicture } from "../lib/planImage";
-import { Btn, Dialog, Num, Row, Slider } from "./ui";
+import { Btn, ColorInput, Dialog, Num, Row, Slider } from "./ui";
 import { cssToken } from "../lib/cssToken";
 
 const W = 1200;
@@ -438,12 +438,10 @@ export function MockupDialog({ onClose }: { onClose: () => void }) {
           )}
           {!photoMode && (
             <Row label="Fabric colour">
-              <input
-                type="color"
+              <ColorInput
                 value={shirtColor}
-                onChange={(e) => setShirtColor(e.target.value)}
+                onChange={setShirtColor}
                 aria-label="Mockup shirt colour"
-                style={{ width: "calc(var(--sp-unit) * 10.5)", height: "calc(var(--sp-unit) * 6.5)", padding: "calc(var(--sp-unit) * 0.25)", border: "1px solid var(--border)", borderRadius: "var(--r-sm)", background: "var(--bg)"}}
               />
             </Row>
           )}

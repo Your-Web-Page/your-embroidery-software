@@ -3,11 +3,11 @@
 // closes. It reads the same menu model the menu bar reads, so every command,
 // every check mark and every disabled state is the desktop's.
 import { ArrowUturnCcwLeft as Undo2, Boxes3 as Boxes, ChevronLeft, ChevronRight, CircleQuestion as CircleHelp, Eye, FolderOpen, Magnifier as Search, Pencil as PenTool, Sparkles, VectorSquare as Spline, Xmark as X } from "@gravity-ui/icons";
+import { Button, Drawer, InputGroup } from "@heroui/react";
 import { useEffect, useMemo, useRef } from "react";
 import { StitchSatin } from "../../icons/stitch";
 import { flattenMenuTree, menuAt } from "../../lib/menuTree";
 import type { MenuItem } from "../menuModel";
-import { Btn, TextInput, trapTab, useModalFocus } from "../ui";
 import { Mark, type MenuIcon } from "./Mark";
 
 interface Command {
@@ -92,24 +92,10 @@ export function CommandSheet({
   onClose: () => void;
 }) {
   const searchRef = useRef<HTMLInputElement>(null);
-  const box = useRef<HTMLDivElement>(null);
-  // a modal sheet on the phone: Tab stays inside it and the trigger gets the focus back
-  useModalFocus(box);
 
-  // A mouse can start typing at once; a phone cannot, and focusing here would
-  // raise the keyboard over the menus before anything was tapped.
   useEffect(() => {
     if (!menu && !search && window.matchMedia?.("(hover: hover) and (pointer: fine)").matches) searchRef.current?.focus();
   }, [menu, search]);
-
-  // A row that opens a level is removed, and the browser drops the focus to
-  // the page. Keep it in the sheet, so Escape still goes back and the next
-  // Escape closes. While the search field is typing, the focus stays there.
-  useEffect(() => {
-    const active = document.activeElement as HTMLElement | null;
-    if (active && box.current?.contains(active)) return;
-    box.current?.focus({ preventScroll: true });
-  }, [menu]);
 
   const q = search.trim().toLowerCase();
 
@@ -159,153 +145,166 @@ export function CommandSheet({
     else onClose();
   };
 
+  useEffect(() => {
+    if (!search && !menu) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (search) onSearch("");
+      else {
+        const parts = menu ? menu.split(" › ") : [];
+        if (parts.length > 1) onMenu(parts.slice(0, -1).join(" › "));
+        else onMenu(null);
+      }
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [search, menu, onMenu, onSearch]);
+
   return (
-    <div
-      ref={box}
-      className="fixed inset-x-0 bottom-0 z-[var(--z-menu)] flex max-h-[calc(100dvh_-_56px)] flex-col rounded-t-[var(--r-lg)] border-t border-[var(--border)] bg-[var(--panel)] pb-[env(safe-area-inset-bottom)] shadow-[var(--shadow)] focus:outline-none"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Menu"
-      tabIndex={-1}
-      onKeyDown={(e) => {
-        if (e.key === "Escape") {
-          // Esc steps back a level, then closes: it never reaches the editor behind
-          e.preventDefault();
-          e.stopPropagation();
-          if (search) onSearch("");
-          else back();
-          return;
-        }
-        trapTab(e, box.current);
+    <Drawer.Backdrop
+      isOpen
+      onOpenChange={(isOpen) => {
+        if (!isOpen) onClose();
       }}
     >
-      <div className="flex min-h-12 flex-none items-center gap-2 border-b border-[var(--border)] px-2">
-        <Btn variant="subtle" size="small" iconOnly className="size-10 shrink-0" onClick={back} aria-label={menu ? "Back" : "Close"} title={menu ? "Back" : "Close"}>
-          {menu ? <ChevronLeft width={19} height={19} /> : <X width={18} height={18} />}
-        </Btn>
-        <b className="min-w-0 flex-1 truncate [font-family:var(--display)] text-lg font-semibold">{title}</b>
-        <span className="text-xs text-muted">{q ? `${found.length} found` : menu ? `${countIn(here)}` : `${all.length}`}</span>
-      </div>
-      <div className="mx-2 my-2 flex flex-none items-center gap-2 text-[var(--muted)]">
-        <Search width={16} height={16} aria-hidden />
-        <TextInput
-          ref={searchRef}
-          className="w-full"
-          type="text"
-          enterKeyHint="search"
-          value={search}
-          placeholder="Search every command"
-          aria-label="Search every command"
-          onChange={(e) => {
-            // a search covers every menu; leave the level it was typed from
-            if (menu) onMenu(null);
-            onSearch(e.target.value);
-          }}
-        />
-        {search ? (
-          <Btn variant="secondary" size="small" className="shrink-0" onClick={() => onSearch("")} aria-label="Clear the search" title="Clear the search">
-            Clear
-          </Btn>
-        ) : null}
-      </div>
-      <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain p-2.5">
-        {q ? (
-          found.length ? (
-            found.map(({ path, command }) => (
-              <Btn
-                key={`${path}.${command.id}`}
-                variant="transparent"
-                size="small"
-                className="flex h-auto min-h-12 w-full shrink-0 items-center justify-start gap-3 whitespace-normal px-3 py-2 text-left"
-                disabled={command.disabled}
-                aria-pressed={command.checked === undefined ? undefined : command.checked}
-                title={command.disabled && command.disabledHint ? command.disabledHint : command.hint}
-                onClick={() => run(command)}
-              >
-                <Mark checked={command.checked} icon={command.icon} />
-                <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5 text-left">
-                  <span className="text-sm font-medium">{command.label}</span>
-                  <small className="text-xs text-muted">{command.disabled && command.disabledHint ? `${path} — ${command.disabledHint}` : path}</small>
-                </span>
-              </Btn>
-            ))
-          ) : (
-            <p className="px-3 py-4 text-center text-sm text-[var(--muted)]">No command has “{search.trim()}” in its name or menu.</p>
-          )
-        ) : menu ? (
-          <>
-            {commands.map((c) => (
-              <Btn
-                key={c.id}
-                variant="transparent"
-                size="small"
-                className="flex h-auto min-h-12 w-full shrink-0 items-center justify-start gap-3 whitespace-normal px-3 py-2 text-left"
-                disabled={c.disabled}
-                aria-pressed={c.checked === undefined ? undefined : c.checked}
-                title={c.disabled && c.disabledHint ? c.disabledHint : c.hint}
-                onClick={() => run(c)}
-              >
-                <Mark checked={c.checked} icon={c.icon} />
-                <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5 text-left">
-                  <span className="text-sm font-medium">{c.label}</span>
-                  {c.disabled && c.disabledHint ? <small className="text-xs text-muted">{c.disabledHint}</small> : c.hint ? <small className="text-xs text-muted">{c.hint}</small> : null}
-                </span>
-              </Btn>
-            ))}
-            {subs.map((s) => (
-              <Btn
-                key={s.label}
-                variant="transparent"
-                size="small"
-                className="flex h-auto min-h-12 w-full shrink-0 items-center justify-start gap-3 whitespace-normal px-3 py-2 text-left"
-                disabled={s.disabled}
-                aria-haspopup="menu"
-                aria-expanded={false}
-                title={s.disabled && s.disabledHint ? s.disabledHint : undefined}
-                onClick={() => onMenu([...path, s.label].join(" › "))}
-              >
-                <Mark />
-                <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5 text-left">
-                  <span className="text-sm font-medium">{s.label}</span>
-                  {s.disabled && s.disabledHint ? <small className="text-xs text-muted">{s.disabledHint}</small> : null}
-                </span>
-                <small className="ml-auto text-xs text-muted">{countIn(s.items)}</small>
-                <ChevronRight width={15} height={15} className="shrink-0" />
-              </Btn>
-            ))}
-          </>
-        ) : (
-          <div className="grid grid-cols-2 gap-2">
-            {Object.keys(entries).map((name) => {
-              const card = MENU_CARDS[name];
-              const Icon = card?.icon;
-              return (
-                <Btn
-                  key={name}
-                  variant="secondary"
-                  size="small"
-                  className="flex h-full min-h-24 w-full shrink-0 flex-col items-start gap-2 whitespace-normal rounded-[var(--r-lg)] border border-[var(--border)] bg-[var(--bg-3)] p-2.5 text-left text-[var(--text)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-2)]"
-                  aria-label={card ? `${name} — ${card.hint}` : name}
-                  title={card ? `${name} — ${card.hint}` : name}
-                  onClick={() => onMenu(name)}
-                >
-                  <span className="flex w-full items-center justify-between">
-                    <span className="inline-flex size-9 items-center justify-center rounded-[var(--r-md)] bg-[var(--accent-soft)] text-[var(--accent-text)]" aria-hidden="true">
-                      {Icon ? <Icon width={19} height={19} /> : name.slice(0, 1)}
-                    </span>
-                    <span className="ml-auto flex items-center gap-1">
-                      <small className="text-xs text-muted">{countIn(entries[name])}</small>
-                      <ChevronRight width={14} height={14} className="shrink-0" aria-hidden="true" />
-                    </span>
-                  </span>
-                  <span className="font-semibold">{name}</span>
-                  {card && <span className="text-xs text-muted">{card.hint}</span>}
-                </Btn>
-              );
-            })}
+      <Drawer.Content placement="bottom">
+        <Drawer.Dialog className="max-h-[calc(100dvh_-_56px)]" aria-label="Menu">
+          <Drawer.Handle />
+          <Drawer.Header className="flex flex-row items-center gap-2 border-b border-border pb-2">
+            <Button variant="ghost" size="sm" isIconOnly onPress={back} aria-label={menu ? "Back" : "Close"} data-tip={menu ? "Back" : "Close"}>
+              {menu ? <ChevronLeft width={19} height={19} /> : <X width={18} height={18} />}
+            </Button>
+            <Drawer.Heading className="min-w-0 flex-1 truncate">{title}</Drawer.Heading>
+            <span className="text-xs text-muted">{q ? `${found.length} found` : menu ? `${countIn(here)}` : `${all.length}`}</span>
+          </Drawer.Header>
+          <div className="px-2 pt-2">
+            <InputGroup fullWidth>
+              <InputGroup.Prefix>
+                <Search width={16} height={16} aria-hidden />
+              </InputGroup.Prefix>
+              <InputGroup.Input
+                ref={searchRef}
+                type="text"
+                enterKeyHint="search"
+                value={search}
+                placeholder="Search every command"
+                aria-label="Search every command"
+                onChange={(e) => {
+                  if (menu) onMenu(null);
+                  onSearch(e.target.value);
+                }}
+              />
+              {search && (
+                <InputGroup.Suffix>
+                  <Button variant="ghost" size="sm" onPress={() => onSearch("")} aria-label="Clear the search" data-tip="Clear the search">
+                    Clear
+                  </Button>
+                </InputGroup.Suffix>
+              )}
+            </InputGroup>
           </div>
-        )}
-      </div>
-    </div>
+          <Drawer.Body className="p-2.5">
+            {q ? (
+              found.length ? (
+                found.map(({ path, command }) => (
+                  <Button
+                    key={`${path}.${command.id}`}
+                    variant="ghost"
+                    size="sm"
+                    className="flex h-auto min-h-12 w-full shrink-0 items-center justify-start gap-3 whitespace-normal px-3 py-2 text-left"
+                    isDisabled={command.disabled}
+                    aria-pressed={command.checked === undefined ? undefined : command.checked}
+                    data-tip={command.disabled && command.disabledHint ? command.disabledHint : command.hint}
+                    onPress={() => run(command)}
+                  >
+                    <Mark checked={command.checked} icon={command.icon} />
+                    <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5 text-left">
+                      <span className="text-sm font-medium">{command.label}</span>
+                      <small className="text-xs text-muted">{command.disabled && command.disabledHint ? `${path} — ${command.disabledHint}` : path}</small>
+                    </span>
+                  </Button>
+                ))
+              ) : (
+                <p className="px-3 py-4 text-center text-sm text-muted">No command has “{search.trim()}” in its name or menu.</p>
+              )
+            ) : menu ? (
+              <>
+                {commands.map((c) => (
+                  <Button
+                    key={c.id}
+                    variant="ghost"
+                    size="sm"
+                    className="flex h-auto min-h-12 w-full shrink-0 items-center justify-start gap-3 whitespace-normal px-3 py-2 text-left"
+                    isDisabled={c.disabled}
+                    aria-pressed={c.checked === undefined ? undefined : c.checked}
+                    data-tip={c.disabled && c.disabledHint ? c.disabledHint : c.hint}
+                    onPress={() => run(c)}
+                  >
+                    <Mark checked={c.checked} icon={c.icon} />
+                    <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5 text-left">
+                      <span className="text-sm font-medium">{c.label}</span>
+                      {c.disabled && c.disabledHint ? <small className="text-xs text-muted">{c.disabledHint}</small> : c.hint ? <small className="text-xs text-muted">{c.hint}</small> : null}
+                    </span>
+                  </Button>
+                ))}
+                {subs.map((s) => (
+                  <Button
+                    key={s.label}
+                    variant="ghost"
+                    size="sm"
+                    className="flex h-auto min-h-12 w-full shrink-0 items-center justify-start gap-3 whitespace-normal px-3 py-2 text-left"
+                    isDisabled={s.disabled}
+                    aria-haspopup="menu"
+                    aria-expanded={false}
+                    data-tip={s.disabled && s.disabledHint ? s.disabledHint : undefined}
+                    onPress={() => onMenu([...path, s.label].join(" › "))}
+                  >
+                    <Mark />
+                    <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5 text-left">
+                      <span className="text-sm font-medium">{s.label}</span>
+                      {s.disabled && s.disabledHint ? <small className="text-xs text-muted">{s.disabledHint}</small> : null}
+                    </span>
+                    <small className="ml-auto text-xs text-muted">{countIn(s.items)}</small>
+                    <ChevronRight width={15} height={15} className="shrink-0" />
+                  </Button>
+                ))}
+              </>
+            ) : (
+              <div className="grid grid-cols-2 gap-2">
+                {Object.keys(entries).map((name) => {
+                  const card = MENU_CARDS[name];
+                  const Icon = card?.icon;
+                  return (
+                    <Button
+                      key={name}
+                      variant="secondary"
+                      size="sm"
+                      className="flex h-full min-h-24 w-full flex-col items-start gap-2 whitespace-normal rounded-lg border border-border bg-surface p-2.5 text-left"
+                      aria-label={card ? `${name} — ${card.hint}` : name}
+                      data-tip={card ? `${name} — ${card.hint}` : name}
+                      onPress={() => onMenu(name)}
+                    >
+                      <span className="flex w-full items-center justify-between">
+                        <span className="inline-flex size-9 items-center justify-center rounded-md bg-accent-soft text-accent-soft-foreground" aria-hidden="true">
+                          {Icon ? <Icon width={19} height={19} /> : name.slice(0, 1)}
+                        </span>
+                        <span className="ml-auto flex items-center gap-1">
+                          <small className="text-xs text-muted">{countIn(entries[name])}</small>
+                          <ChevronRight width={14} height={14} className="shrink-0" aria-hidden="true" />
+                        </span>
+                      </span>
+                      <span className="font-semibold">{name}</span>
+                      {card && <span className="text-xs text-muted">{card.hint}</span>}
+                    </Button>
+                  );
+                })}
+              </div>
+            )}
+          </Drawer.Body>
+        </Drawer.Dialog>
+      </Drawer.Content>
+    </Drawer.Backdrop>
   );
 }

@@ -15,7 +15,7 @@ import { defaultDesignOptions } from "../lib/geometry";
 import { createKnockdown, DEFAULT_KNOCKDOWN, type JoinStyle, type KnockdownSelectionOptions } from "../lib/knockdown";
 import { useStore } from "../store";
 import type { DesignOptions } from "../types";
-import { Dialog, Num, Row, Seg, Toggle, Btn } from "./ui";
+import { ColorInput, Dialog, Num, Row, Seg, Toggle, Btn } from "./ui";
 import { loadMerged, safeSetItem } from "../lib/storage";
 
 type Scope = "design" | "selection";
@@ -44,8 +44,8 @@ function ColourRow({ value, onChange }: { value: string; onChange: (hex: string)
   const matches = color.toLowerCase() === fabricColor.toLowerCase();
   return (
     <Row label="Colour" title="Colour for the knockdown net — usually matched to the fabric so it blends in">
-      <div className="flex items-center gap-[var(--sp-1-5)]">
-        <input type="color" className="h-[var(--sp-6)] w-[calc(var(--sp-unit)*8.5)] cursor-pointer rounded-[var(--r-md)] border border-[var(--border)] bg-transparent p-0" value={color} onChange={(e) => onChange(e.target.value)} title="Choose knockdown colour" />
+      <div className="flex items-center gap-1.5">
+        <ColorInput value={color} onChange={onChange} title="Choose knockdown colour" aria-label="Knockdown colour" />
         <Btn
           variant="subtle"
           size="small"

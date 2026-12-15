@@ -49,19 +49,21 @@ export function MachineSettings() {
         hint={`${setup.name}: ${setup.needles} ${needleWord} and ${setup.hoops.length} ${hoopWord}. Change the machine, its hoops and the needles in Machine settings.`}
       >
         <Row label="Machine & hoop" title="The machine, its hoops and the needles are set in one place">
-          <span className="flex min-w-0 items-center gap-1.5">
-            <b>{setup.name}</b>
+          <span className="flex w-full min-w-0 flex-wrap items-center justify-between gap-1.5">
+            <b className="min-w-0 truncate">{setup.name}</b>
             <Btn size="small" onClick={() => useStore.getState().setDialog("needles")} title="Choose the machine, its hoop and the needle colours">
               Machine settings…
             </Btn>
           </span>
         </Row>
         <Row label="Settings preset" title="Sets the stitch-out and time settings below; saved with the design">
-          <span className="flex min-w-0 items-center gap-1.5">
-            <SelectBox value={preset?.id ?? "custom"} onChange={(e) => apply(e.target.value)}>
-              {!preset && <option value="custom">Custom</option>}
-              <SettingsPresetOptions />
-            </SelectBox>
+          <span className="flex w-full min-w-0 items-center gap-1.5">
+            <span className="min-w-0 flex-1">
+              <SelectBox value={preset?.id ?? "custom"} onChange={(e) => apply(e.target.value)}>
+                {!preset && <option value="custom">Custom</option>}
+                <SettingsPresetOptions />
+              </SelectBox>
+            </span>
             {preset && modified && (
               <>
                 <span className="inline-flex items-center rounded-[var(--r-full)] bg-[color-mix(in_srgb,var(--warning)_12%,transparent)] px-1.5 text-[length:var(--fs-2xs)] font-semibold text-[var(--warning-text)]" title="Changed since the preset was applied">

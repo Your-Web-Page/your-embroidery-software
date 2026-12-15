@@ -43,7 +43,7 @@ export function NeedlePicker({ objects, subject }: { objects: DesignObject[]; su
     <div className="flex flex-col gap-1.5 pb-1">
       <Row
         label="Needle"
-        className="!grid-cols-[minmax(0,1fr)] !gap-0.5 !min-h-0"
+        className="row-seg"
         title={`The needle on your machine that sews ${objectWord}. Pick a needle; every part of the colour follows it.`}
       >
         <div className="flex flex-wrap gap-1" role="group" aria-label="Needle">
@@ -57,7 +57,7 @@ export function NeedlePicker({ objects, subject }: { objects: DesignObject[]; su
                 variant={on ? "primary" : "secondary"}
                 size="small"
                 iconOnly
-                className="size-8 rounded-[var(--r-full)]"
+                className="size-8 min-w-8 rounded-[var(--r-full)] p-0"
                 style={{ background: sp.color, color: inkOn(sp.color)}}
                 aria-label={`Needle ${i + 1}: ${name}`}
                 aria-pressed={on}

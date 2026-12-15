@@ -11,7 +11,7 @@
 // design and the default settings. The app's store and actions are imported
 // from the dev server to set views, selections and dialogs.
 
-import { mkdirSync, readFileSync, rmSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -98,7 +98,58 @@ async function openDialog(p, name) {
   await p.waitForTimeout(600);
 }
 
-async function fresh(width = W, height = H, dsf = DSF, touch = false) {
+/** Close whatever dialog is open without pressing Escape (which clears the selection). */
+async function closeDialog(p) {
+  await p.evaluate(() => window.__ss.getState().setDialog(null));
+  await p.waitForTimeout(250);
+}
+
+/** Select objects by name (or the first object with a stitch type) and clear toasts. */
+async function selectObjects(p, ...names) {
+  await p.evaluate((names) => {
+    const s = window.__ss.getState();
+    const ids = [];
+    for (const name of names) {
+      const o = s.doc.objects.find((x) => x.name === name) ?? s.doc.objects.find((x) => x.stitch.type === name);
+      if (o) ids.push(o.id);
+    }
+    s.select(ids);
+    window.__ss.setState({ toasts: [] });
+  }, names);
+  await p.waitForTimeout(250);
+}
+
+/** Run a menu command by name through the command palette. */
+async function runCommand(p, text) {
+  await p.keyboard.press("Control+k");
+  await p.waitForTimeout(350);
+  await p.keyboard.type(text);
+  await p.waitForTimeout(500);
+  await p.keyboard.press("Enter");
+  await p.waitForTimeout(900);
+}
+
+/** Render the sample cactus SVG to a PNG, optionally cropped to a square around the plant. */
+async function cactusPng(crop = false) {
+  const page = await browser.newPage({ viewport: { width: 600, height: 600 }, deviceScaleFactor: 1 });
+  const style = crop
+    ? "html,body{margin:0;overflow:hidden;background:#fff}svg{display:block;width:1200px;height:1200px;margin-left:-300px;margin-top:-165px}"
+    : "html,body{margin:0;overflow:hidden;background:#fff}svg{display:block;width:600px;height:600px}";
+  await page.setContent(`<style>${style}</style>${CACTUS_SVG}`);
+  const png = await page.screenshot({ type: "png" });
+  await page.close();
+  return png;
+}
+
+/** Let the browser's own file chooser answer the first open-file request instead of the server folder dialog. */
+async function localFilePicker(p) {
+  let calls = 0;
+  await p.route("**/api/health", (route) =>
+    ++calls === 1 ? route.continue() : route.fulfill({ status: 503, contentType: "application/json", body: '{"yes":false}' }),
+  );
+}
+
+async function fresh(width = W, height = H, dsf = DSF, touch = false, prepare = null) {
   const ctx = await browser.newContext({
     viewport: { width, height },
     deviceScaleFactor: dsf,
@@ -107,6 +158,7 @@ async function fresh(width = W, height = H, dsf = DSF, touch = false) {
   const p = await ctx.newPage();
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
+  if (prepare) await prepare(p);
   await setup(p);
   return { ctx, p, errors };
 }
@@ -392,6 +444,561 @@ const SHOTS = {
       await p.waitForTimeout(600);
       await shot(p, "mobile-properties");
     }
+    await ctx.close();
+  },
+
+  async mobileSheets() {
+    const ctx = await browser.newContext({ viewport: { width: PHONE.w, height: PHONE.h }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+    const p = await ctx.newPage();
+    await setup(p);
+    await loadDesign(p);
+    await p.evaluate(() => window.__ss.getState().setViewMode("realistic"));
+    await waitPlan(p);
+    await p.waitForTimeout(900);
+    await p
+      .getByRole("button", { name: /Layers/i })
+      .first()
+      .click();
+    await p.waitForTimeout(700);
+    await shot(p, "mobile-layers");
+    await p.keyboard.press("Escape");
+    await p.waitForTimeout(500);
+    await p.evaluate(() => {
+      const s = window.__ss.getState();
+      const o = s.doc.objects.find((x) => x.name === "path 5");
+      if (o) s.select([o.id]);
+    });
+    await p.evaluate(() => window.__actions.nudge(4, 0));
+    await p.waitForTimeout(400);
+    await p
+      .getByRole("button", { name: /History/i })
+      .first()
+      .click();
+    await p.waitForTimeout(700);
+    await shot(p, "mobile-history");
+    await ctx.close();
+  },
+
+  async effects() {
+    const { ctx, p } = await fresh();
+    await loadDesign(p);
+    await selectObjects(p, "path 5");
+    await runCommand(p, "Roughen");
+    await dialogShot(p, "effects");
+    await ctx.close();
+  },
+
+  async outline() {
+    const { ctx, p } = await fresh();
+    await loadDesign(p);
+    await selectObjects(p, "path 5");
+    await openDialog(p, "outline");
+    await dialogShot(p, "outline");
+    await ctx.close();
+  },
+
+  async convert() {
+    const { ctx, p } = await fresh();
+    await loadDesign(p);
+    await selectObjects(p, "path 5");
+    await runCommand(p, "Fill to centre line");
+    // wait for the live preview to finish so Apply is enabled
+    for (let i = 0; i < 100; i++) {
+      const ready = await p.evaluate(() => {
+        const d = document.querySelector('[role="dialog"][aria-label="Convert shapes"]');
+        const apply = d && [...d.querySelectorAll("button")].find((b) => b.textContent.trim() === "Apply");
+        return !!apply && !apply.disabled && !d.innerText.includes("Working");
+      });
+      if (ready) break;
+      await p.waitForTimeout(250);
+    }
+    await dialogShot(p, "convert");
+    await ctx.close();
+  },
+
+  async route() {
+    const { ctx, p } = await fresh();
+    await loadDesign(p);
+    await selectObjects(p, "path 10");
+    await runCommand(p, "Auto-route running");
+    await dialogShot(p, "route");
+    await ctx.close();
+  },
+
+  async repeat() {
+    const { ctx, p } = await fresh();
+    await loadDesign(p);
+    await selectObjects(p, "path 5");
+    await openDialog(p, "repeat");
+    await dialogShot(p, "repeat");
+    await ctx.close();
+  },
+
+  async rebuild() {
+    const { ctx, p } = await fresh();
+    await loadDesign(p);
+    await selectObjects(p, "path 5");
+    await openDialog(p, "rebuild");
+    await p.waitForTimeout(500);
+    await dialogShot(p, "rebuild");
+    await ctx.close();
+  },
+
+  async border() {
+    const { ctx, p } = await fresh();
+    await loadDesign(p);
+    await selectObjects(p, "path 5");
+    await openDialog(p, "border");
+    await dialogShot(p, "border");
+    await ctx.close();
+  },
+
+  async quilt() {
+    const { ctx, p } = await fresh();
+    await loadDesign(p);
+    await selectObjects(p, "circle 1");
+    await openDialog(p, "quilt");
+    await p.waitForTimeout(500);
+    await dialogShot(p, "quilt");
+    await ctx.close();
+  },
+
+  async ith() {
+    const { ctx, p } = await fresh();
+    await loadDesign(p);
+    await openDialog(p, "ith");
+    await p.waitForTimeout(600);
+    await dialogShot(p, "ith");
+    await ctx.close();
+  },
+
+  async styles() {
+    const { ctx, p } = await fresh();
+    await loadDesign(p);
+    await selectObjects(p, "path 5");
+    await openDialog(p, "styles");
+    await p.waitForTimeout(400);
+    await p.locator('[role="dialog"] input').first().fill("Alpine fill");
+    await p.getByRole("button", { name: "Save style", exact: true }).click();
+    await p.waitForTimeout(600);
+    await dialogShot(p, "styles");
+    await ctx.close();
+  },
+
+  async photo() {
+    const file = join(TMP, "cactus-photo.png");
+    writeFileSync(file, await cactusPng(true));
+    const { ctx, p } = await fresh(W, H, DSF, false, localFilePicker);
+    await loadDesign(p);
+    await openDialog(p, "photo");
+    await p.waitForTimeout(400);
+    const [chooser] = await Promise.all([
+      p.waitForEvent("filechooser", { timeout: 6000 }).catch(() => null),
+      p.getByRole("button", { name: /Open a picture/i }).click(),
+    ]);
+    if (!chooser) throw new Error("the picture chooser did not open");
+    await chooser.setFiles(file);
+    for (let i = 0; i < 80; i++) {
+      const ready = await p.evaluate(() => {
+        const d = [...document.querySelectorAll('[role="dialog"]')].find((e) => e.getBoundingClientRect().width > 200);
+        return !!d && d.innerText.includes("Stitch colours") && !d.innerText.includes("Reading the picture");
+      });
+      if (ready) break;
+      await p.waitForTimeout(250);
+    }
+    await p.waitForTimeout(600);
+    await dialogShot(p, "photo");
+    await ctx.close();
+  },
+
+  async appliqueCut() {
+    const { ctx, p } = await fresh();
+    await loadDesign(p);
+    await selectObjects(p, "path 5");
+    await runCommand(p, "Make appliqué");
+    await p.waitForTimeout(800);
+    await openDialog(p, "appliquecut");
+    await dialogShot(p, "applique-cut");
+    await ctx.close();
+  },
+
+  async specialty() {
+    const { ctx, p } = await fresh();
+    await loadDesign(p);
+    await selectObjects(p, "path 5");
+    await openDialog(p, "specialty");
+    await dialogShot(p, "specialty");
+    await ctx.close();
+  },
+
+  async knockdown() {
+    const { ctx, p } = await fresh();
+    await loadDesign(p);
+    await selectObjects(p, "path 5");
+    await openDialog(p, "knockdown");
+    await p.waitForTimeout(500);
+    await dialogShot(p, "knockdown");
+    await ctx.close();
+  },
+
+  async crossstitch() {
+    const { ctx, p } = await fresh();
+    await loadDesign(p);
+    await selectObjects(p, "path 5");
+    await openDialog(p, "crossstitch");
+    await dialogShot(p, "cross-stitch-shapes");
+    await ctx.close();
+  },
+
+  async swatches() {
+    const { ctx, p } = await fresh();
+    await loadDesign(p);
+    await selectObjects(p, "path 5");
+    await openDialog(p, "swatches");
+    await p.waitForTimeout(400);
+    const cols = p.locator('[role="dialog"] input[aria-label="Columns"]').first();
+    await cols.click();
+    await cols.press("Control+a");
+    await cols.type("1");
+    await cols.press("Tab");
+    await p.waitForTimeout(400);
+    await dialogShot(p, "swatches");
+    await ctx.close();
+  },
+
+  async calibrate() {
+    const { ctx, p } = await fresh();
+    await loadDesign(p);
+    await openDialog(p, "calibrate");
+    await p.waitForTimeout(500);
+    await dialogShot(p, "calibrate");
+    await ctx.close();
+  },
+
+  async screen() {
+    const { ctx, p } = await fresh();
+    await loadDesign(p);
+    await openDialog(p, "screen");
+    await dialogShot(p, "screen");
+    await ctx.close();
+  },
+
+  async cloud() {
+    const { ctx, p } = await fresh();
+    await loadDesign(p);
+    await openDialog(p, "cloud");
+    await p.waitForTimeout(600);
+    await dialogShot(p, "cloud");
+    await ctx.close();
+  },
+
+  async rename() {
+    const { ctx, p } = await fresh();
+    await loadDesign(p);
+    await selectObjects(p, "path 5", "path 4", "circle 3");
+    await openDialog(p, "rename");
+    await p.waitForTimeout(300);
+    await dialogShot(p, "rename");
+    await ctx.close();
+  },
+
+  async smartEdit() {
+    const { ctx, p } = await fresh();
+    await loadDesign(p);
+    await selectObjects(p, "path 5");
+    await openDialog(p, "smartedit");
+    await p.waitForTimeout(600);
+    await dialogShot(p, "smart-edit");
+    await ctx.close();
+  },
+
+  async history() {
+    const { ctx, p } = await fresh();
+    await loadDesign(p);
+    await selectObjects(p, "path 5");
+    await p.evaluate(() => window.__actions.nudge(6, 0));
+    await p.waitForTimeout(200);
+    await p.evaluate(() => window.__actions.nudge(0, 6));
+    await p.waitForTimeout(200);
+    await selectObjects(p, "path 5");
+    await p.evaluate(() => window.__actions.nudge(-3, 4));
+    await p.waitForTimeout(400);
+    await openDialog(p, "history");
+    await p.waitForTimeout(400);
+    await p.locator('[role="dialog"]').getByRole("button", { name: "Compare", exact: true }).nth(1).click();
+    await p.waitForTimeout(2000);
+    await dialogShot(p, "history");
+    await ctx.close();
+  },
+
+  async files() {
+    const { ctx, p } = await fresh();
+    await loadDesign(p);
+    await openDialog(p, "files");
+    await dialogShot(p, "files");
+    await ctx.close();
+  },
+
+  async dstWorkshop() {
+    const { ctx, p } = await fresh();
+    await loadDesign(p);
+    await openDialog(p, "dstworkshop");
+    await p.waitForTimeout(700);
+    await dialogShot(p, "dst-workshop");
+    await ctx.close();
+  },
+
+  async mockup() {
+    const { ctx, p } = await fresh();
+    await loadDesign(p);
+    await openDialog(p, "mockup");
+    await p.waitForTimeout(1800);
+    await dialogShot(p, "mockup");
+    await ctx.close();
+  },
+
+  async reference() {
+    const file = join(TMP, "cactus-reference.png");
+    writeFileSync(file, await cactusPng(false));
+    const { ctx, p } = await fresh(W, H, DSF, false, localFilePicker);
+    await loadDesign(p);
+    const add = p.locator('span[title^="Reference pictures"]').locator("..").locator("button").first();
+    const [chooser] = await Promise.all([p.waitForEvent("filechooser", { timeout: 6000 }).catch(() => null), add.click()]);
+    if (!chooser) throw new Error("the picture chooser did not open");
+    await chooser.setFiles(file);
+    await p.waitForTimeout(5500);
+    await shot(p, "reference");
+    await ctx.close();
+  },
+
+  async digitizeCross() {
+    const png = await cactusPng(false);
+    const { ctx, p } = await fresh();
+    await dismissStart(p);
+    await p.evaluate(
+      async (bytes) => {
+        await window.__actions.openDroppedFile(new File([new Uint8Array(bytes)], "cactus.png", { type: "image/png" }));
+      },
+      [...png],
+    );
+    await p.waitForTimeout(1800);
+    await p.waitForFunction(
+      () => [...document.querySelectorAll("button")].some((b) => b.textContent.trim() === "Cross stitch" && b.getBoundingClientRect().width > 0),
+      null,
+      {
+        timeout: 15000,
+      },
+    );
+    await p
+      .locator("button")
+      .filter({ hasText: /^Cross stitch$/ })
+      .first()
+      .click();
+    const add = p.getByRole("button", { name: "Add to design", exact: true });
+    for (let i = 0; i < 120; i++) {
+      const busy = await p.evaluate(() => /Tracing|Working|Stylizing/i.test(document.body.innerText));
+      if (!busy && (await add.isEnabled().catch(() => false))) break;
+      await p.waitForTimeout(300);
+    }
+    await p.waitForTimeout(1300);
+    await dialogShot(p, "digitize-cross");
+    await ctx.close();
+  },
+
+  async docs() {
+    const { ctx, p } = await fresh();
+    await loadDesign(p);
+    await openDialog(p, "docs");
+    await p.waitForTimeout(1400);
+    await dialogShot(p, "docs");
+    await ctx.close();
+  },
+
+  async licenses() {
+    const { ctx, p } = await fresh();
+    await loadDesign(p);
+    await openDialog(p, "licenses");
+    await dialogShot(p, "licenses");
+    await ctx.close();
+  },
+
+  async about() {
+    const { ctx, p } = await fresh();
+    await loadDesign(p);
+    await openDialog(p, "about");
+    await dialogShot(p, "about");
+    await ctx.close();
+  },
+
+  async updates() {
+    const noUpdates = (page) =>
+      page.route(/\/cloud\/releases\/latest/, (route) => route.fulfill({ status: 200, contentType: "application/json", body: '{"doc":null}' }));
+    const { ctx, p } = await fresh(W, H, DSF, false, noUpdates);
+    await loadDesign(p);
+    await openDialog(p, "updates");
+    for (let i = 0; i < 40; i++) {
+      const done = await p.evaluate(() => /up to date|newer build/i.test(document.body.innerText));
+      if (done) break;
+      await p.waitForTimeout(250);
+    }
+    await dialogShot(p, "updates");
+    await ctx.close();
+  },
+
+  async preferencesDigitizer() {
+    const { ctx, p } = await fresh();
+    await loadDesign(p);
+    await openDialog(p, "settings");
+    await p.locator('[role="dialog"]').getByRole("button", { name: "Digitizer", exact: false }).first().click();
+    await p.waitForTimeout(500);
+    await dialogShot(p, "preferences-digitizer");
+    await ctx.close();
+  },
+
+  async preferencesFiles() {
+    const { ctx, p } = await fresh();
+    await loadDesign(p);
+    await openDialog(p, "settings");
+    await p.locator('[role="dialog"]').getByRole("button", { name: "Files & data", exact: false }).first().click();
+    await p.waitForTimeout(500);
+    await dialogShot(p, "preferences-files");
+    await ctx.close();
+  },
+
+  async preferencesKeyboard() {
+    const { ctx, p } = await fresh();
+    await loadDesign(p);
+    await openDialog(p, "settings");
+    await p.locator('[role="dialog"]').getByRole("button", { name: "Keyboard", exact: false }).first().click();
+    await p.waitForTimeout(500);
+    await dialogShot(p, "preferences-keyboard");
+    await ctx.close();
+  },
+
+  async player() {
+    const { ctx, p } = await fresh();
+    await loadDesign(p);
+    await p.evaluate(() => window.__ss.getState().setViewMode("realistic"));
+    await waitPlan(p);
+    await p.waitForTimeout(1000);
+    await p.getByRole("button", { name: /^Animate/i }).click();
+    await p.waitForTimeout(1100);
+    await shot(p, "player");
+    await ctx.close();
+  },
+
+  async finished() {
+    const { ctx, p } = await fresh();
+    await loadDesign(p);
+    await p.evaluate(() => window.__ss.getState().setViewMode("realistic"));
+    await runCommand(p, "Following the design");
+    await p.evaluate(() => window.__ss.setState({ showJumps: true, toasts: [] }));
+    await p.waitForTimeout(400);
+    await waitPlan(p);
+    await p.waitForTimeout(1400);
+    const canvasClip = async () => {
+      await p.mouse.move(1, 1);
+      const box = await p.evaluate(() => {
+        const c = [...document.querySelectorAll("canvas")].find((c) => c.getBoundingClientRect().width > 300);
+        const r = c?.parentElement?.getBoundingClientRect();
+        return r ? { x: r.x, y: r.y, width: r.width, height: r.height } : null;
+      });
+      return box ? { x: box.x + box.width * 0.07, y: box.y + box.height * 0.05, width: box.width * 0.86, height: box.height * 0.9 } : undefined;
+    };
+    const off = join(TMP, "finished-off.jpg");
+    const clipOff = await canvasClip();
+    await p.screenshot({ path: off, type: "jpeg", quality: 84, ...(clipOff ? { clip: clipOff } : {}) });
+    await p.evaluate(() => window.__ss.getState().set({ finished: true }));
+    await p.waitForTimeout(1200);
+    const on = join(TMP, "finished-on.jpg");
+    const clipOn = await canvasClip();
+    await p.screenshot({ path: on, type: "jpeg", quality: 84, ...(clipOn ? { clip: clipOn } : {}) });
+    // before and after side by side with a label above each (docs/wiki/images/finished.jpg)
+    const sheet = await browser.newPage({ viewport: { width: 1500, height: 800 }, deviceScaleFactor: 1 });
+    const fig = (label, file) =>
+      `<figure><figcaption>${label}</figcaption><img src="data:image/jpeg;base64,${readFileSync(file).toString("base64")}"></figure>`;
+    await sheet.setContent(`<style>
+      body{margin:0;background:#120f1c;font-family:system-ui,sans-serif;color:#ece7f7}
+      main{display:flex;gap:14px;padding:16px}
+      figure{margin:0;flex:1;min-width:0}
+      figcaption{font-size:17px;font-weight:600;margin:0 0 8px 2px}
+      img{display:block;width:100%;border-radius:10px;border:1px solid #3a3152}
+    </style><main>${fig("Basting and jump threads shown", off)}${fig("Finished piece on", on)}</main>`);
+    await sheet.waitForTimeout(400);
+    const wrap = await sheet.locator("main").boundingBox();
+    await sheet.screenshot({ path: join(OUT, "finished.jpg"), type: "jpeg", quality: 84, clip: wrap });
+    console.log("finished: ok");
+    await sheet.close();
+    await ctx.close();
+  },
+
+  async optimise() {
+    const { ctx, p } = await fresh();
+    await loadDesign(p);
+    await p.getByRole("button", { name: "What Optimise may change" }).click();
+    await p.waitForTimeout(500);
+    await shot(p, "optimise");
+    await ctx.close();
+  },
+
+  async density() {
+    const { ctx, p } = await fresh();
+    await loadDesign(p);
+    await p.evaluate(() => window.__ss.getState().setViewMode("stitch"));
+    await waitPlan(p);
+    await p.evaluate(() => window.__ss.getState().set({ showDensity: true }));
+    await p.waitForTimeout(2200);
+    await shot(p, "density");
+    await ctx.close();
+  },
+
+  async light() {
+    const { ctx, p } = await fresh();
+    await loadDesign(p);
+    await p.evaluate(() => window.__ss.getState().setViewMode("realistic"));
+    await waitPlan(p);
+    await p.evaluate(() => window.__ss.getState().setTheme("light"));
+    await p.waitForTimeout(1600);
+    await shot(p, "light");
+    await ctx.close();
+  },
+
+  async shapePicker() {
+    const { ctx, p } = await fresh();
+    await loadDesign(p);
+    await p.evaluate(() => window.__ss.getState().setTool("rect"));
+    await p.waitForTimeout(400);
+    await p
+      .locator('button[aria-haspopup="dialog"]')
+      .filter({ hasText: /Rectangle|Shape|Star|Heart/i })
+      .first()
+      .click();
+    await p.waitForTimeout(500);
+    await dialogShot(p, "shape-picker");
+    await ctx.close();
+  },
+
+  async styleGrid() {
+    const { ctx, p } = await fresh();
+    await loadDesign(p);
+    await selectObjects(p, "path 5");
+    const style = p.locator('[aria-controls="stitch-style-grid"]').first();
+    await style.scrollIntoViewIfNeeded();
+    await p.waitForTimeout(300);
+    await style.click();
+    await p.waitForTimeout(500);
+    await p.evaluate(() => document.getElementById("stitch-style-grid")?.scrollIntoView({ block: "center" }));
+    await p.waitForTimeout(400);
+    await shot(p, "style-grid");
+    await ctx.close();
+  },
+
+  async largeExport() {
+    const { ctx, p } = await fresh();
+    await loadDesign(p);
+    await openDialog(p, "largeexport");
+    await p.waitForTimeout(700);
+    await dialogShot(p, "large-export");
     await ctx.close();
   },
 };

@@ -1153,7 +1153,7 @@ function AppliqueOptions({ e, st }: { e: Edit; st: Extract<StitchParams, { type:
       {!st.freeEdge && (
         <Section title="2 · Tack-down">
           <Row label="Stitch" title="Stitch that secures the appliqué fabric before you trim the excess">
-            <SelectBox style={{ width: "100%"}} value={st.tackdown} onChange={(e) => up({ tackdown: e.target.value })}>
+            <SelectBox value={st.tackdown} onChange={(e) => up({ tackdown: e.target.value })}>
               <option value="zigzag">Zig-zag</option>
               <option value="eStitch">Blanket (E-stitch)</option>
               <option value="run">Running stitch</option>
@@ -1179,7 +1179,7 @@ function AppliqueOptions({ e, st }: { e: Edit; st: Extract<StitchParams, { type:
       )}
       <Section title={st.freeEdge ? "2 · Cover" : "3 · Cover"}>
         <Row label="Stitch" title="Final stitch that seals and finishes the fabric edge">
-          <SelectBox style={{ width: "100%"}} value={st.cover} onChange={(e) => up({ cover: e.target.value })}>
+          <SelectBox value={st.cover} onChange={(e) => up({ cover: e.target.value })}>
             <option value="satin">Satin</option>
             <option value="eStitch">Blanket (E-stitch)</option>
             <option value="none">None (raw edge)</option>

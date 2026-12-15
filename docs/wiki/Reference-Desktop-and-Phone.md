@@ -1,58 +1,59 @@
 # Desktop and phone reference
 
-The desktop workspace uses a menu bar, a tool rail and side panels. The phone workspace uses a menu sheet, a Tools drawer, a canvas menu and a bottom task bar. Every design, command and setting is the same in both.
+Where each common task lives in both workspaces, what every menu holds, and the words the phone uses for the desktop tools.
 
-## Where things live
+![The phone menu sheet with every command](images/mobile-menu.jpg)
 
-| Task | Desktop | Phone |
-| --- | --- | --- |
-| Commands and menus | Menu bar: **File**, **Edit**, **Object**, **Create**, **Path**, **Stitch**, **View**, **Tools**, **Help** | `☰` **Menu** sheet, with the same groups and a command search |
-| Draw and edit | Left tool rail | **Tools** button beside the zoom pill |
-| Pan and zoom | Scroll or pinch, `Space` and drag, zoom controls in the bottom bar | One-finger drag, two-finger pinch, zoom pill |
-| Choose a view | View buttons at the top right of the canvas, or `1` `2` `3` `4` | Canvas menu (`…`) beside the zoom pill |
-| Layers and Issues | **Layers** and **Issues** tabs on the left | **Layers** in the bottom task bar |
-| Object and design settings | **Properties** panel on the right, tabs **Selection** and **Design** | **Properties** in the bottom task bar, tabs **Object** and **Design** |
-| History | **View ▸ Panels ▸ History** | **History** in the bottom task bar |
-| Open designs and files | **File ▸ Start screen**, **Open…**, **Files…** | Tap the design name for the **Designs** drawer |
-| Save and export | **Save** and **Export** in the top bar | **Save** and **Export** in the top bar |
-| Preferences | **Edit ▸ Preferences** (`Ctrl+,`) | `☰` **Menu ▸ Edit ▸ Preferences** |
-| Docs and help | **Help ▸ Docs** (`F1`) | `☰` **Menu ▸ Help ▸ Docs** |
+![The phone workspace with the task bar at the bottom](images/mobile-editor.jpg)
+
+## Menus on the desktop
+
+- **File**: start screen, new design, open, Files…, import artwork or embroidery, auto-digitize picture, cross stitch from a picture, add reference picture, save, save as, Yes Cloud, export embroidery, export for a large design, DST workshop, customer mockup, print / PDF.
+- **Edit**: undo, redo, history, machine settings, cut, copy, paste, paste in place, rename selected, duplicate, clone, unlink clone, delete, select all, select same, stitch properties, preferences.
+- **Object**: align, centre in hoop, scale to fit hoop, stitch order, rotate, mirror horizontally and vertically, repeat pattern, group, ungroup, break apart, hide, show all, lock, unlock all, combine shapes.
+- **Create**: thickness (satin border), border & frame, quilting designer, in-the-hoop project, photo stitch, lettering & logo styles, fabric preset & compensation.
+- **Path**: effects, outlines & offsets, join, compound path, nodes, convert, route, cutwork segmentation, use line as fill guide.
+- **Stitch**: make appliqué, appliqué cutting file, specialty stitching, knockdown, cross stitch shapes, gradient, test swatches, calibrate fabric, basting, optimise stitch order, what Optimise may change, remove hidden stitching, show hidden stitching, clean up tiny objects, reduce stitch count, fix tiny objects, cap design mode, troubleshoot.
+- **View**: vector, stitch and realistic views, finished piece, show, stitch colours, snapping, zoom commands and screen calibration, stitch-out player, record stitch-out video, follow the needle, playback speed, stitch-out to the start and end, panels, theme, shortcut hints.
+- **Tools**: select, pan, ruler, edit nodes, pen, curvature, freehand, satin column, shape, ellipse, lettering, gradient, stitch direction, shape builder.
+- **Help**: docs, command palette, keyboard shortcuts, check for updates, Ink/Stitch documentation, licences, about.
+
+Every command in these menus is also in the command palette (`Ctrl+K`) on the desktop and in the searchable Menu sheet on a phone.
 
 ## Tools and their words
 
-The tables below list the desktop tool name and key, the button or group shown in the phone Tools drawer, and the phone's group name.
+The phone groups the tools in its Tools drawer. Open the drawer with the Tools button beside the zoom pill.
 
-| Desktop tool | Key | Phone tool button | Where on the phone |
-| --- | --- | --- | --- |
-| **Select** | `V` | **Select** | Tools button ▸ Select |
-| **Edit nodes** | `A` | **Nodes** | Tools button ▸ Nodes |
-| **Pan** | `H` | **Pan** | Tools button ▸ Pan |
-| **Ruler** | `M` | **Measure** | Tools button ▸ More tools |
-| **Pen** | `P` | **Pen** | Tools button ▸ Draw |
-| **Curvature** | `U` | **Curve** | Tools button ▸ Draw |
-| **Freehand** | `F` | **Freehand** | Tools button ▸ Draw |
-| **Satin column** | `S` | **Satin** | Tools button ▸ Satin |
-| **Shape** | `R` | **Shape** | Tools button ▸ Shapes |
-| **Ellipse** | `E` | **Ellipse** | Tools button ▸ Shapes |
-| **Lettering** | `T` | **Lettering** | Tools button ▸ Lettering |
-| **Gradient** | `G` | **Gradient** | Tools button ▸ Gradient |
-| **Stitch direction** | `D` | **Direction** | Tools button ▸ More tools |
-| **Shape builder** | `B` | **Builder** | Tools button ▸ More tools |
+| Desktop tool | Key | Phone button | Where on a phone | What it does |
+| --- | --- | --- | --- | --- |
+| **Select** | `V` | **Select** | Tools button ▸ Select | Pick, move, resize, rotate and skew objects |
+| **Edit nodes** | `A` | **Nodes** | Tools button ▸ Nodes | Move points and handles and shape curves |
+| **Pan** | `H` | **Pan** | Tools button ▸ Pan | Move the canvas |
+| **Pen** | `P` | **Pen** | Tools button ▸ Draw | Draw paths point by point |
+| **Curvature** | `U` | **Curve** | Tools button ▸ Draw | Click points and let the path curve through them |
+| **Freehand** | `F` | **Freehand** | Tools button ▸ Draw | Sketch by hand with smoothing |
+| **Satin column** | `S` | **Satin** | Tools button ▸ Satin | Draw satin columns stroke by stroke |
+| **Shape** | `R` | **Shape** | Tools button ▸ Shapes | Draw rectangles, polygons, stars, hearts and more |
+| **Ellipse** | `E` | **Ellipse** | Tools button ▸ Shapes | Draw ellipses; hold Shift for a circle |
+| **Lettering** | `T` | **Lettering** | Tools button ▸ Lettering | Add stitched text |
+| **Gradient** | `G` | **Gradient** | Tools button ▸ Gradient | Blend fills, shade them or vary density |
+| **Ruler** | `M` | **Measure** | Tools button ▸ More tools | Measure distance and angle |
+| **Stitch direction** | `D` | **Direction** | Tools button ▸ More tools | Steer a satin's stitch angle with guides |
+| **Shape builder** | `B` | **Builder** | Tools button ▸ More tools | Combine overlapping shapes into one |
 
-## Phone workspace
+## Common tasks on both workspaces
 
-![The phone workspace with the design open](images/mobile-editor.jpg)
-
-- **Top bar**: menu, design name and save state, undo, redo, save, theme, export.
-- **Options bar**: the active tool or selection settings.
-- **Canvas**: rulers, hoop and design. Tap an object to select it.
-- **Zoom pill**: zoom out, zoom fit, zoom in, fit the design, tools and the canvas menu.
-- **Task bar**: Layers, Properties and History.
-
-![The phone Designs and menu sheets](images/mobile-menu.jpg)
-
-The **Menu** sheet (`☰`) holds every menu command, grouped as on the desktop. Use its search field to find a command by name.
-
-![The phone Properties panel](images/mobile-properties.jpg)
-
-The **Properties** panel shows **Object** settings when an object is selected, and **Design** settings such as the hoop and fabric when nothing is selected.
+| Task | On the desktop | On a phone |
+| --- | --- | --- |
+| Start a new design | **File ▸ New design** or the new design button in the title bar | Design name ▸ **New design** |
+| Open a design or file | **File ▸ Open…** or **File ▸ Import artwork or embroidery…** | **Menu ▸ File** commands, or Design name ▸ **Files** |
+| Save | Save button, `Ctrl+S`, or **File ▸ Save as…** | Save button in the top bar, or Design name ▸ **Save** |
+| Export | **Export** button or `Ctrl+E` | **Export** button in the top bar |
+| Find a command | Command palette (`Ctrl+K`) | **Menu** sheet with search |
+| Layers and issues | **Layers** and **Issues** tabs on the left | **Layers** button in the task bar |
+| Object and design settings | **Properties ▸ Selection** and **Properties ▸ Design** | **Properties** button in the task bar, then **Object** or **Design** |
+| History | **Edit ▸ History…** | **History** button in the task bar |
+| Change the view | Buttons at the top right of the canvas, or `1`, `2`, `3`, `4` | Canvas menu beside the zoom pill |
+| Pick a tool | Tool rail on the left | Tools button beside the zoom pill |
+| Preferences | **Edit ▸ Preferences…** or `Ctrl+,` | **Menu** sheet ▸ Edit ▸ Preferences…, or the settings gear on the start screen |
+| Help and guide | **Help ▸ Docs** or `F1` | **Menu ▸ Help ▸ Docs** |

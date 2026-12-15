@@ -33,7 +33,6 @@ export function Satin3dSection({ o, st, up }: { o: DesignObject; st: SatinParams
         title="Raises the column off the fabric. Over 3D foam: sewn over a foam sheet you lay at a stop. Layered: built up from inner layers under it"
       >
         <SelectBox
-          style={{ width: "100%"}}
           value={mode}
           onChange={(e) => {
             const m = e.target.value as Mode;
@@ -121,7 +120,6 @@ export function Satin3dSection({ o, st, up }: { o: DesignObject; st: SatinParams
             title="Needle for the inner layers, e.g. polyester under a metallic so the metallic only sews on top. A colour change comes before the top layer"
           >
             <SelectBox
-              style={{ width: "100%"}}
               value={baseNeedle >= 0 ? String(baseNeedle) : ""}
               onChange={(e) => {
                 const v = e.target.value;
