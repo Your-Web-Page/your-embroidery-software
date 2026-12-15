@@ -389,6 +389,8 @@ jobs:
       # Secrets are given to this one step only. A signed APK installs and
       # updates cleanly; an unsigned one cannot be installed at all.
       - name: Sign and verify the APK
+        # Container jobs run `run` steps with sh; this step needs bash
+        shell: bash
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
