@@ -119,7 +119,9 @@ export function Btn({
 }) {
   const heroVariant = variant === "primary" ? "primary" : variant === "secondary" ? "secondary" : "ghost";
   const heroSize = size === "small" ? "sm" : size === "large" ? "lg" : "md";
-  const { disabled, value, ...rest } = props;
+  const { disabled, value, title, "aria-label": ariaLabel, ...rest } = props;
+  // HeroUI's button drops the native title text, so the app's tooltip layer reads it from data-tip
+  const tip = title ? { "data-tip": title } : {};
   return (
     <HeroButton
       type={type}
@@ -129,6 +131,8 @@ export function Btn({
       isIconOnly={iconOnly}
       isDisabled={disabled}
       value={value != null ? String(value) : undefined}
+      aria-label={ariaLabel ?? (iconOnly && title ? title : undefined)}
+      {...(tip as object)}
       {...(rest as HeroButtonProps)}
     >
       {icon && (
@@ -221,7 +225,7 @@ export function SelectBox({
       <ListBox.ItemIndicator />
     </ListBox.Item>
   );
-  const triggerExtras = { style, title, id };
+  const triggerExtras = { style, id, ...(title ? { "data-tip": title } : {}) };
   return (
     <HeroSelect
       selectedKey={value != null ? String(value) : undefined}
@@ -544,7 +548,7 @@ export function Slider({
 
 /** A link to a web page: the system browser on the desktop, a new tab in the browser. */
 export function ExtLink({ href, children, className, title }: { href: string; children: ReactNode; className?: string; title?: string }) {
-  const titleAttr = { title: title ?? href };
+  const titleAttr = { "data-tip": title ?? href };
   return (
     <HeroLink
       href={href}
@@ -608,7 +612,7 @@ export function Seg<T extends string | number | boolean>({
       }}
     >
       {options.map(([id, text, title]) => (
-        <HeroToggleButton key={String(id)} id={keyOf(id)} {...{ title }}>
+        <HeroToggleButton key={String(id)} id={keyOf(id)} {...(title ? { "data-tip": title } : {})}>
           {text}
         </HeroToggleButton>
       ))}
@@ -635,7 +639,7 @@ export function Toggle({ on, onChange, title, disabled }: { on: boolean; onChang
 export function Row({ label, children, title, mark, className, compact = false }: { label: string; children: ReactNode; title?: string; mark?: ReactNode; className?: string; compact?: boolean }) {
   const id = useId();
   return (
-    <div className={`grid min-h-8 items-center ${className?.includes("row-seg") ? "grid-cols-1 gap-1.5" : compact ? "grid-cols-[auto_minmax(0,1fr)] gap-1.5" : "grid-cols-[100px_minmax(0,1fr)] gap-2"}${className ? ` ${className}` : ""}`} title={title}>
+    <div data-row="" className={`grid min-h-8 items-center ${className?.includes("row-seg") ? "grid-cols-1 gap-1.5" : compact ? "grid-cols-[auto_minmax(0,1fr)] gap-1.5" : "grid-cols-[100px_minmax(0,1fr)] gap-2"}${className ? ` ${className}` : ""}`} title={title}>
       <label id={id} className="text-sm leading-tight text-muted">
         {label}
         {mark}
@@ -709,7 +713,7 @@ export function Section({ title, children, defaultOpen = true, extra }: { title:
   }, [scope, depth, title]);
   // a search shows every section, so their rows can be matched
   const shown = open || !!ctx?.query;
-  const sectionTitle = { title: scope ? `Click to expand or collapse · ${modKey}+click to open only this section` : undefined };
+  const sectionTitle = scope ? { "data-tip": `Click to expand or collapse · ${modKey}+click to open only this section` } : {};
   return (
     <div className="border-t border-separator py-1.5" data-section={title} data-depth={depth}>
       <div className="flex min-h-8 items-center gap-1.5">
@@ -762,7 +766,7 @@ export function Dialog({
 }) {
   const mv = useMovable(`dialog:${title.split(" — ")[0]}`);
   const attachBody = useScrollHint<HTMLDivElement>();
-  const closeTitle = { title: "Close (Esc)" };
+  const closeTitle = { "data-tip": "Close (Esc)" };
   return (
     <Modal.Backdrop
       isOpen

@@ -39,7 +39,7 @@ export function OptimizeButton() {
         aria-label="What Optimise may change"
         aria-haspopup="menu"
         aria-expanded={!!at}
-        {...({ title: "Choose what Optimise may change" } as object)}
+        {...({ "data-tip": "Choose what Optimise may change" } as object)}
         onClick={(e) => (at ? close() : setAt(e.currentTarget.parentElement!.getBoundingClientRect()))}
       >
         <ChevronDown width={13} height={13} />

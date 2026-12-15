@@ -1,79 +1,41 @@
-# FAQ and troubleshooting
+# Troubleshooting
 
-## General
+Use **Issues** and the **Density map** to find sewing problems before you export. The **Issues** tab lists each warning and shows a marker on the canvas; click a warning to jump to it.
 
-**Is Yes free?**
-Yes. It's open source under the GPL-3.0-or-later, the same licence as Ink/Stitch, whose algorithms it builds on.
+![The Issues tab with sewing warnings](images/issues.jpg)
 
-**Which embroidery machines does it work with?**
-Designs leave Yes as **DST**, the common commercial format read by Tajima and most commercial machines, and by Brother, Janome, Melco, Pfaff, Singer, Barudan and others through their software or a USB stick. **Export** writes DST only. For files from elsewhere, Yes **imports** every format it supports, including PES, JEF, EXP, VP3 and 30 more. See [Export and print](Export-and-Print.md).
+## The design has too many stitches or a warning about dense stitches
 
-**Do I need an account?**
-No. One auth key opens the editor. It comes from `AUTH_KEY` in the server's `.env` file, and you type it on the unlock screen once per device. There is no sign-up, email or password. See [Yes Cloud](Yes-Cloud.md#the-auth-key).
+Some fabrics and thread weights need different settings. Open **Properties ▸ Design**, choose the correct **Fabric** and **Thread** weight, and check **Pull comp.**. Then open **Optimise** in the top bar and run the available steps. In **Properties ▸ Selection**, reduce the fill density or underlay on the object named in the warning. The bottom bar shows the new stitch count and estimated time.
 
-**Can I open my Ink/Stitch designs?**
-Yes. Ink/Stitch SVGs open with their stitch settings. Yes does not write SVG; **Export** writes DST machine files.
+## The design does not fit the hoop
 
-**Can I open embroidery files I bought?**
-Yes reads 40 machine formats. Machine files only contain stitches, not shapes, so you can recolour, resize a little, combine and re-export them. For real editing, **Path ▸ Convert ▸ Rebuild shapes from stitches…** turns the stitches back into editable shapes.
+Check the hoop in **Properties ▸ Design** or the hoop selector in the top bar. Use **Fit to design** to size the hoop around the objects, or change to a larger hoop in **Machine settings…**. If the design is bigger than any hoop, use **File ▸ Export for a large design…** to split it into pieces. The **Export** dialog also warns when the design is outside the hoop.
 
-**Does the AI in the digitizer send my pictures anywhere?**
-No. The models are bundled with Yes and run on your own computer. See [Auto-digitize](Auto-Digitize.md#on-device-ai).
+## Jump threads cross the design
 
-**Can I sell designs made with the bundled fonts?**
-The bundled ones, yes, within their licences (SIL OFL, Creative Commons BY / BY-SA / BY-ND or public domain). **Help ▸ Licences** lists every font with its licence. The eight non-commercial fonts aren't bundled.
+Jump stitches are the threads between objects. Turn on **View ▸ Show ▸ Jump stitches** to see them, and click a jump to choose **Trim**, **Jump** or **Sew**. Use **Optimise** to reorder or route stitches and remove hidden jumps. The **Finished piece** view (`4`) hides jumps and basting so you can see the final result.
 
-**Why are some fonts missing?**
-Yes only includes content it may share with everyone, including people who sell or redistribute it. Eight fonts allow only non-commercial use (CC BY-NC-SA 4.0), so they can't be part of Yes.
+## My text is too small or breaks thread
 
-## Saving
+Choose a finer thread weight or a sturdier font, and make the letters larger. Check the **Smallest text** advice in **Properties ▸ Design** for the fabric and thread weight in use. A **Satin edge** and suitable underlay help thin letters hold their shape.
 
-**Where is my work saved?**
-In the desktop app, **Save** writes a `.yes` file wherever you choose, and saves back to it next time. In the browser, Yes also **autosaves** the current design in the browser's storage, so it's still there when you come back. Autosave can be turned off, and the autosaved design cleared, under **Preferences ▸ Files & data**. Save a `.yes` file for anything you want to keep.
+## The exported file has a colour warning
 
-**I exported a DST. Why can't I edit my lettering in it any more?**
-Machine files hold only stitches. Keep the `.yes` project. It keeps every shape, setting and text editable.
+DST files do not store thread colours. The **Export** dialog lists the colour order so you can load the same colours on the machine in the same order. To keep colours in the file, use a format that stores them, or use the needle colours set in **Machine settings**.
 
-## On the machine
+## A setting changed and I want it back
 
-**My machine doesn't show the design, or rejects the file.**
+Use **Undo** (`Ctrl+Z`) or open **History** to go back to an earlier step. To reset tool defaults, open **Preferences ▸ Editing** and use the reset button under **Drawing tools**. To reset digitizer defaults, use **Preferences ▸ Digitizer**.
 
-- Check that the design fits your machine's hoop. The Export dialog warns you if it doesn't.
-- Yes writes DST, the most widely read machine format. If your machine wants PES, PEC or another format, convert the DST in the software that came with the machine.
-- DST stores no colours: the machine stops at every colour change, so load the needles in the dialog's colour sequence.
-- Choose the right machine in the Export dialog's **Machine** section, and check its stitch and colour-change limits.
+## Where are my designs saved?
 
-**The colours on my machine's screen are different.**
-DST stores no colours: the machine stops at every colour change and asks for the next needle, and the Export dialog lists them in that order. The `.yes` project keeps the real colours for editing. A PES, JEF or other imported file keeps the colours that format stores.
+**Save** (`Ctrl+S`) stores the design as a `.yes` project file on your computer. The start screen lists recent designs and open tabs. **Files…** in the File menu browses the app's folder. **Yes Cloud…** saves a copy to your server account when one is set up. Exporting a stitch file writes a separate file for the machine; it is not the same as saving the editable project.
 
-**The stitching puckers or the fabric shows through.**
+## The screen ruler is not accurate
 
-- Choose the right **Fabric** preset in the title bar. It sets density, underlay and the starting pull compensation for that fabric (Wilcom's values, on each side: 0.20 mm on cotton, 0.35 mm on T-shirts, 0.40 mm on fleece; a satin's setting is both sides together). Adjust it under **Design ▸ Fabric ▸ Pull comp.**, or calibrate the fabric (next point) to measure your own (see [Production tools](Production-Tools.md#fabric-and-thread)).
-- Check the **Density map** (<kbd>Shift</kbd>+<kbd>D</kbd>) for areas that are too dense.
-- Use the recommended **backing** and **topping** (**Design ▸ Fabric**).
-- **Calibrate the fabric** (the ruler button next to the fabric): sew one swatch, measure it, and new objects start from the pull compensation your setup needs (see [Production tools](Production-Tools.md#calibrate-a-fabric)).
-- Sew **Test swatches** with a few densities or pull compensations and keep the best (see [Production tools](Production-Tools.md)).
-- On towels and fleece, add **Knockdown** stitches.
+Open **Preferences ▸ Editing** and use **Actual size** under **Screen** to calibrate the display. Calibration makes 100% zoom match real millimetres on that screen.
 
-**Small text looks messy.**
-Use a pre-digitized embroidery font made for small sizes, and a finer thread. The **Issues** tab warns you about lettering too small for your thread, and **Design ▸ Fabric** shows the smallest recommended text.
+## Help and the manual
 
-## The app
-
-**How do I add a machine, hoop or needle?**
-Open **Edit ▸ Machine settings…**. **Add machine** sets its name and needle count; **Add or remove hoops…** sets a hoop's name, size and shape; **Add needle** adds one to the machine. The needle board sets the colour in each needle. See [Machine and hoop reference](Reference-Machines-and-Hoops.md).
-
-**How do I find a command?**
-On the desktop, press <kbd>Ctrl</kbd>+<kbd>K</kbd> and type. On a phone, open **☰ Menu** and use **Search every command**. Press <kbd>?</kbd> for every keyboard shortcut.
-
-**Something looks wrong. How do I reset Yes?**
-**Preferences ▸ Editing ▸ Reset every tool's settings**, **Preferences ▸ Digitizer ▸ Reset digitizer settings** and **Preferences ▸ Files & data ▸ Reset preferences** each reset one area. **View ▸ Panels ▸ Reset panel layout** puts the panels back where they started.
-
-**Is the browser version different from the desktop app?**
-They do the same things. A few features depend on the browser: **Video** needs one that can record (MediaRecorder). The desktop app uses your system's file dialogs, saves straight back to your file, and opens designs and pictures you double-click or open with Yes.
-
-**Is there a phone or tablet version?**
-Yes. At 860 px wide or narrower, the editor uses its touch shell: the canvas fills the screen, the tools are on the **Tools** button beside the zoom pill, the view modes are in the **Canvas menu** beside it, and the panels open from the task bar. Tauri can also build Android and iOS apps, which are still experimental.
-
-**I found a bug or have an idea.**
-Please open an issue on GitHub, with the design file if you can.
+Press `F1` or open **Help ▸ Docs** to read this guide inside the app. On a phone, use `☰ Menu ▸ Help ▸ Docs`. Press `?` for the keyboard shortcuts, or `Ctrl+K` to search every command by name.

@@ -1739,7 +1739,7 @@ function ColoursPane({ v }: { v: Digitize }) {
                 size="sm"
                 isDisabled={!img}
                 {...{
-                  title: !img
+                  "data-tip": !img
                     ? "Load an image first"
                     : `Click colours in the picture (or in Regions) to make them: ${r.label.toLowerCase()} — click again to stop`,
                 }}
@@ -2039,7 +2039,7 @@ function LinesPane({ v }: { v: Digitize }) {
           }}
         >
           {EXTRA.map(([id, icon, label, hint]) => (
-            <HeroToggleButton key={id} id={id} size="sm" {...{ title: hint }}>
+            <HeroToggleButton key={id} id={id} size="sm" {...{ "data-tip": hint }}>
               {icon}
               <span>{label}</span>
             </HeroToggleButton>
@@ -2133,7 +2133,7 @@ function StitchesPane({ v }: { v: Digitize }) {
           }}
         >
           {FILL_METHODS.map((m) => (
-            <HeroToggleButton key={m.id} id={m.id} size="sm" {...{ title: m.hint }}>
+            <HeroToggleButton key={m.id} id={m.id} size="sm" {...{ "data-tip": m.hint }}>
               <m.icon width={15} height={15} />
               {m.label}
             </HeroToggleButton>

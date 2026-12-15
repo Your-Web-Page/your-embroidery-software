@@ -1210,19 +1210,25 @@ export class Renderer {
     // tool overlays
     if (overlay.marquee) {
       const m = overlay.marquee;
-      ctx.fillStyle = theme.select + "22";
+      ctx.save();
+      ctx.globalAlpha = 0.13;
+      ctx.fillStyle = theme.select;
+      ctx.fillRect(m.x, m.y, m.w, m.h);
+      ctx.restore();
       ctx.strokeStyle = theme.select;
       ctx.lineWidth = 1 / scale;
-      ctx.fillRect(m.x, m.y, m.w, m.h);
       ctx.strokeRect(m.x, m.y, m.w, m.h);
     }
     if (overlay.nodeMarquee) {
       const m = overlay.nodeMarquee;
-      ctx.fillStyle = theme.select + "18";
+      ctx.save();
+      ctx.globalAlpha = 0.1;
+      ctx.fillStyle = theme.select;
+      ctx.fillRect(m.x, m.y, m.w, m.h);
+      ctx.restore();
       ctx.strokeStyle = theme.select;
       ctx.lineWidth = 1 / scale;
       ctx.setLineDash([3 / scale, 3 / scale]);
-      ctx.fillRect(m.x, m.y, m.w, m.h);
       ctx.strokeRect(m.x, m.y, m.w, m.h);
       ctx.setLineDash([]);
     }
@@ -1575,17 +1581,26 @@ function drawBuilder(ctx: CanvasRenderingContext2D, b: NonNullable<Overlay["buil
   const paths = b.faces.map(path);
   const tint = b.del ? cssToken("--canvas-del-tint", "#d0453a") : color;
   for (const i of b.picked) {
-    ctx.fillStyle = tint + "66";
+    ctx.save();
+    ctx.globalAlpha = 0.4;
+    ctx.fillStyle = tint;
     ctx.fill(paths[i], "evenodd");
+    ctx.restore();
   }
   if (b.hover != null && !b.picked.includes(b.hover)) {
-    ctx.fillStyle = tint + "33";
+    ctx.save();
+    ctx.globalAlpha = 0.2;
+    ctx.fillStyle = tint;
     ctx.fill(paths[b.hover], "evenodd");
+    ctx.restore();
   }
   ctx.lineWidth = 1 / scale;
   ctx.setLineDash([3 / scale, 3 / scale]);
-  ctx.strokeStyle = color + "99";
+  ctx.save();
+  ctx.globalAlpha = 0.6;
+  ctx.strokeStyle = color;
   for (const p of paths) ctx.stroke(p);
+  ctx.restore();
   ctx.setLineDash([]);
   if (b.hover != null) {
     ctx.lineWidth = 1.6 / scale;

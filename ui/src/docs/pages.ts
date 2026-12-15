@@ -17,30 +17,16 @@ const RAW = import.meta.glob("../../../docs/wiki/*.md", { eager: true, query: "?
 const ORDER = [
   "Home",
   "Getting-Started",
-  "Tour-of-the-Editor",
-  "Feature-Index",
-  "Mobile-Editor",
-  "Drawing-and-Stitch-Types",
-  "Lettering",
-  "Create",
-  "Threads-and-Colours",
-  "Production-Tools",
-  "Export-and-Print",
-  "DST-Workshop",
+  "Workspace",
+  "Tools-and-editing",
   "Auto-Digitize",
+  "Lettering",
+  "Threads-Fabric-and-Needles",
+  "Preview-and-Export",
+  "Phone-and-Tablet",
   "Reference-Desktop-and-Phone",
-  "Reference-Menus",
-  "Reference-Panels",
-  "Reference-Stitch-Settings",
-  "Reference-Machines-and-Hoops",
-  "Reference-Preferences",
-  "Options-Gallery",
-  "Reference-Files-and-Data",
-  "Yes-Cloud",
-  "Keyboard-Shortcuts",
+  "Shortcuts",
   "FAQ",
-  "Command-Line",
-  "Building-from-Source",
 ];
 
 // `_Sidebar.md` and `_Footer.md` are the wiki's own furniture, not pages
@@ -65,7 +51,7 @@ export const pageById = (id: string): DocPage | undefined => DOC_PAGES.find((p) 
 /** Every picture in docs/wiki/images, by file name, as a bundled URL. */
 const IMAGES = import.meta.glob("../../../docs/wiki/images/*", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
 
-/** The URL of a guide picture (`images/editor.webp`), or "" when the guide has no such file. */
+/** The URL of a guide picture (`images/editor.jpg`), or "" when the guide has no such file. */
 export function docImage(src: string): string {
   const file = src.replace(/^\.?\//, "").replace(/^images\//, "");
   const hit = Object.entries(IMAGES).find(([path]) => path.endsWith(`/${file}`));

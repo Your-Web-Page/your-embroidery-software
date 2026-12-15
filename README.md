@@ -17,7 +17,7 @@
   <a href="#licence">Licence</a>
 </p>
 
-![The Yes editor in the realistic view](docs/wiki/images/editor-light.webp)
+![The editor in the realistic view](docs/wiki/images/editor.jpg)
 
 ## What is Yes?
 
@@ -29,11 +29,11 @@ Under the hood is a fast stitch engine written in Rust. It's a port of the algor
 
 **See it before you sew it.** Switch between the vector, stitch and realistic views with <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>. The realistic view shows thread sheen and fabric texture, and **Animate** plays the stitch-out stitch by stitch, with a timeline of the colour blocks, their trims and thread changes, and the machine time.
 
-![The same badge in the vector, stitch and realistic views](docs/wiki/images/views.webp)
+![The same badge in the vector, stitch and realistic views](docs/wiki/images/views.jpg)
 
 **Auto-digitize a picture.** Drop in a logo or a drawing and pick a preset (Logo, Illustration, Line art, Photo and Pixel art). Yes reduces the colours and chooses a stitch type for every region: fills for areas, satin for strokes and running stitch for fine lines. It can also turn the picture into cross stitch. The optional AI helpers run on your own device.
 
-![Auto-digitizing a cactus illustration](docs/wiki/images/digitize.webp)
+![Auto-digitizing a cactus illustration](docs/wiki/images/digitize.jpg)
 
 **Every stitch type you'd expect, and a few you wouldn't.** You get running, bean and motif lines, and satin columns with underlay and pull compensation. Tatami fills come with gradient density. There are also contour, spiral, sunburst, stipple, meander, Hilbert curve and gradient fills, plus appliqué and cross stitch.
 
@@ -43,45 +43,39 @@ Under the hood is a fast stitch engine written in Rust. It's a port of the algor
 
 <table>
   <tr>
-    <td><img src="docs/wiki/images/realistic-closeup.webp" alt="Close-up of the realistic view"></td>
-    <td><img src="docs/wiki/images/lettering.webp" alt="Lettering with a pre-digitized embroidery font"></td>
+    <td><img src="docs/wiki/images/digitize-result.jpg" alt="A digitized cactus in the realistic view"></td>
+    <td><img src="docs/wiki/images/lettering.jpg" alt="Lettering with a stitched embroidery font"></td>
   </tr>
   <tr>
-    <td align="center">Zoom in on the realistic view</td>
-    <td align="center">Lettering with 134 pre-digitized fonts</td>
+    <td align="center">A digitized picture in the realistic view</td>
+    <td align="center">Lettering in a stitched font</td>
   </tr>
   <tr>
-    <td><img src="docs/wiki/images/editor-dark.webp" alt="The editor in the dark theme"></td>
-    <td><img src="docs/wiki/images/phone-commands.jpg" alt="Every command, searchable, on a phone"></td>
+    <td><img src="docs/wiki/images/design-tab.jpg" alt="Hoop, fabric and thread settings"></td>
+    <td><img src="docs/wiki/images/mobile-menu.jpg" alt="Every command, searchable, on a phone"></td>
   </tr>
   <tr>
-    <td align="center">Light and dark themes</td>
+    <td align="center">Hoop, fabric and thread settings</td>
     <td align="center">Every command on a phone</td>
   </tr>
 </table>
 
-## Learn more in the wiki
+## Learn more in the guide
 
-|                                                                         |                                                                      |
-| ----------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| [Getting started](docs/wiki/Getting-Started.md)                         | Install or run Yes and make your first design                        |
-| [A tour of the editor](docs/wiki/Tour-of-the-Editor.md)                 | Panels, views, the command palette and where everything lives        |
-| [Drawing and stitch types](docs/wiki/Drawing-and-Stitch-Types.md)       | The tools, and when to use which stitch                              |
-| [Auto-digitize](docs/wiki/Auto-Digitize.md)                             | Pictures to stitches, and cross stitch from a picture                |
-| [Lettering](docs/wiki/Lettering.md)                                     | Embroidery fonts, TTF/OTF fonts, text on an arc or a path            |
-| [Threads and colours](docs/wiki/Threads-and-Colours.md)                 | Thread charts, your own thread stash, gradients                      |
-| [Production tools](docs/wiki/Production-Tools.md)                       | Fabric, appliqué, knockdown, basting, optimising, test swatches      |
-| [Export and print](docs/wiki/Export-and-Print.md)                       | Machine-format export, job sheets, videos                           |
-| [Menu and command reference](docs/wiki/Reference-Menus.md)              | Every command, its shortcut and what it does                         |
-| [Panel reference](docs/wiki/Reference-Panels.md)                        | Every panel, tab, bar and dialog                                     |
-| [Stitch settings reference](docs/wiki/Reference-Stitch-Settings.md)     | The settings for each stitch type, method by method                  |
-| [Machine and hoop reference](docs/wiki/Reference-Machines-and-Hoops.md) | Machine presets, hoops and dividing for hoops                        |
-| [Preferences reference](docs/wiki/Reference-Preferences.md)             | Every preference, and what is stored where                           |
-| [Files and data](docs/wiki/Reference-Files-and-Data.md)                 | Projects, machine files, autosave, formats, device data              |
-| [Yes Cloud](docs/wiki/Yes-Cloud.md)                                     | The auth key, saved designs, where the server keeps them and its database |
-| [Keyboard shortcuts](docs/wiki/Keyboard-Shortcuts.md)                   | Every shortcut on one page                                           |
-| [Command line](docs/wiki/Command-Line.md)                               | Convert, inspect and digitize in batches                             |
-| [Building from source](docs/wiki/Building-from-Source.md)               | Toolchain, desktop builds and the project layout                     |
+| Page | What it covers |
+| --- | --- |
+| [Home](docs/wiki/Home.md) | The guide cover, quick links and embroidery words |
+| [Getting started](docs/wiki/Getting-Started.md) | Start a design, add artwork, preview it and export it |
+| [Workspace tour](docs/wiki/Workspace.md) | The canvas, panels, bars, tools and Preferences |
+| [Tools and editing](docs/wiki/Tools-and-editing.md) | Drawing and editing tools, stitch types and object settings |
+| [Auto-digitize a picture](docs/wiki/Auto-Digitize.md) | Turn a picture into fills, satins, lines or cross stitch |
+| [Lettering](docs/wiki/Lettering.md) | Add stitched text, choose fonts and shape words |
+| [Threads, fabric and needles](docs/wiki/Threads-Fabric-and-Needles.md) | Hoops, fabric presets, pull compensation, needles and colours |
+| [Preview and export](docs/wiki/Preview-and-Export.md) | View modes, stitch-out animation, export and print |
+| [Phone and tablet](docs/wiki/Phone-and-Tablet.md) | The touch workspace on a small screen |
+| [Desktop and phone reference](docs/wiki/Reference-Desktop-and-Phone.md) | Where each task lives on desktop and on a phone |
+| [Keyboard shortcuts](docs/wiki/Shortcuts.md) | Shortcuts, mouse gestures and player keys |
+| [Troubleshooting](docs/wiki/FAQ.md) | Common questions, warnings and fixes |
 
 ## Build it yourself
 
@@ -99,9 +93,7 @@ npm run desktop:build     # installers for your OS (.deb, .rpm and AppImage on L
 
 The editor needs the server and asks for the auth key from the root `.env` once; the session stays on that device. There are no accounts to create.
 
-The Windows portable `.exe` is built by the [CI](.github/workflows/ci.yml) workflow. The [Building from source](docs/wiki/Building-from-Source.md) page covers the toolchain, tests and release process.
-
-The [Building from source](docs/wiki/Building-from-Source.md) page covers the details: Linux libraries, the command-line tool, tests, and how to refresh the bundled fonts, the logo and these screenshots.
+The Windows portable `.exe` is built by the [CI](.github/workflows/ci.yml) workflow. The [docs index](docs/README.md) covers the guide pages and how to refresh the screenshots with `docs/tools/screenshots.mjs`.
 
 ## Licence
 

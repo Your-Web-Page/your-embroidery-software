@@ -416,7 +416,7 @@ function Inspector({ mainRef, stacked }: { mainRef: MainRef; stacked?: boolean }
           )}
         </div>
         <div
-          className={`min-h-0 overflow-x-hidden overflow-y-auto bg-[var(--panel)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--select)]`}
+          className={`min-h-0 overflow-x-hidden overflow-y-auto bg-[var(--panel)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--select)] [&_[data-row]]:mt-1.5 [&_[data-row]]:min-h-9 [&_[data-section]]:py-2.5 [&_[data-section]>div:first-child]:min-h-9 [&_dl]:gap-y-1.5`}
           ref={attachBody}
           id={`inspector-${tab}-panel`}
           role="tabpanel"

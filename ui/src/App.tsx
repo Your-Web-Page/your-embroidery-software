@@ -261,6 +261,7 @@ export function ViewModes() {
         variant={finished ? "primary" : "subtle"}
         size="small"
         iconOnly
+        aria-label="Finished piece"
         title={finishedPieceTitle(mode)}
         aria-pressed={finished}
         disabled={mode === "vector"}

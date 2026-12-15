@@ -25,7 +25,7 @@ export function ZoomPill({
   const pct = useStore((s) => zoomPercent(actualZoom(s.view.scale, s.prefs.screenPxPerMm)));
   const tool = useStore((s) => s.tool);
   const ToolIcon = TOOL_ICONS[tool];
-  const toolTitle = { title: `Tools — ${TOOL_INFO[tool].label}. Tap to choose another.` };
+  const toolTitle = { "data-tip": `Tools — ${TOOL_INFO[tool].label}. Tap to choose another.` };
   return (
     <div className="absolute bottom-2 right-2 z-[2] flex items-center gap-0.5 rounded-[var(--r-md)] border border-[var(--border)] bg-[var(--bg-3)] p-0.5 shadow-[var(--shadow)]" role="toolbar" aria-label="Zoom, tools and canvas view">
       <Btn variant="subtle" size="small" iconOnly className="size-11 shrink-0" onClick={() => zoomBy(1 / KEY_ZOOM)} aria-label="Zoom out" title="Zoom out">

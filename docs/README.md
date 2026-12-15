@@ -1,66 +1,34 @@
-# Yes documentation
+# Documentation
 
-Yes's documentation is a single set of Markdown pages in [`wiki/`](wiki/). They are the repository wiki, and the same pages ship inside the app under **Help ▸ Docs** (<kbd>F1</kbd>), so the guide reads offline and in the desktop build.
+The guide ships inside the app under **Help ▸ Docs** (`F1`) and lives in [`wiki/`](wiki/). The same pages are the repository wiki. Each page has screenshots taken from the running app.
 
-- **New to Yes?** Start with [Getting started](wiki/Getting-Started.md), then [A tour of the editor](wiki/Tour-of-the-Editor.md).
-- **Looking for a command?** [Menu and command reference](wiki/Reference-Menus.md), or press <kbd>Ctrl</kbd>+<kbd>K</kbd> in the app.
-- **Looking for a setting?** [Panel reference](wiki/Reference-Panels.md), [Stitch settings reference](wiki/Reference-Stitch-Settings.md) and [Preferences reference](wiki/Reference-Preferences.md).
-- **Stuck?** [FAQ and troubleshooting](wiki/FAQ.md).
+- **New here?** Start with [Getting started](wiki/Getting-Started.md), then take the [Workspace tour](wiki/Workspace.md).
+- **Drawing or editing?** See [Tools and editing](wiki/Tools-and-editing.md), [Auto-digitize a picture](wiki/Auto-Digitize.md) and [Lettering](wiki/Lettering.md).
+- **Ready to sew?** See [Threads, fabric and needles](wiki/Threads-Fabric-and-Needles.md) and [Preview and export](wiki/Preview-and-Export.md).
+- **On a small screen?** See [Phone and tablet](wiki/Phone-and-Tablet.md) and the [Desktop and phone reference](wiki/Reference-Desktop-and-Phone.md).
+- **Stuck?** See [Troubleshooting](wiki/FAQ.md) and [Keyboard shortcuts](wiki/Shortcuts.md).
 
-## Start here
+## Pages
 
-| Page                                               | What it covers                                                            |
-| -------------------------------------------------- | ------------------------------------------------------------------------- |
-| [Getting started](wiki/Getting-Started.md)         | Running Yes and stitching a first design in ten minutes                   |
-| [A tour of the editor](wiki/Tour-of-the-Editor.md) | The canvas, panels, views, tools and command palette                      |
-| [The mobile editor](wiki/Mobile-Editor.md)         | The phone and tablet workspace: canvas menu, options, task bar and panels |
-| [FAQ and troubleshooting](wiki/FAQ.md)             | Common questions, fixes and where the data lives                          |
-
-## Designing
-
-| Page                                                         | What it covers                                                                           |
-| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
-| [Drawing and stitch types](wiki/Drawing-and-Stitch-Types.md) | The drawing tools and every stitch type, with when to use each                           |
-| [Auto-digitize](wiki/Auto-Digitize.md)                       | Pictures to stitches, presets, colours, cross stitch                                     |
-| [Lettering](wiki/Lettering.md)                               | Embroidery fonts, your own TTF/OTF fonts, arcs and text on a path, batch names           |
-| [Create and finishing tools](wiki/Create.md)                 | Frames, quilting, in-the-hoop projects, photo stitch, logo styles, Smart edit           |
-| [Needles and colours](wiki/Threads-and-Colours.md)           | Machine needle colours, choosing a needle for a part, gradients                          |
-
-## Making it sew
-
-| Page                                                               | What it covers                                                                              |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
-| [Production tools](wiki/Production-Tools.md)                       | Fabric presets, appliqué, knockdown, basting, hidden stitching, optimising, test swatches   |
-| [Export and print](wiki/Export-and-Print.md)                       | Machine-format export, the pre-flight check, job sheets and videos                          |
-| [DST workshop](wiki/DST-Workshop.md)                               | Record-level edits, needles, QC, comparison and writing a repaired DST                      |
-| [Machine and hoop reference](wiki/Reference-Machines-and-Hoops.md) | Adding machines and hoops, needles, stitch-out settings and hoop shapes |
-
-## Reference
-
-| Page                                                               | What it lists                                                                  |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
-| [Feature index](wiki/Feature-Index.md)                             | The features in Yes, grouped by task, with a link to the page that explains it |
-| [Desktop and phone reference](wiki/Reference-Desktop-and-Phone.md) | Every function and label, and where it lives in each shell                     |
-| [Menu and command reference](wiki/Reference-Menus.md)              | Every command in every menu, with shortcuts                                    |
-| [Panel reference](wiki/Reference-Panels.md)                        | Every panel, tab, bar and dialog, section by section                           |
-| [Stitch settings reference](wiki/Reference-Stitch-Settings.md)     | The settings for each stitch type, method by method                            |
-| [Preferences reference](wiki/Reference-Preferences.md)             | Every preference and where device data is stored                               |
-| [Options gallery](wiki/Options-Gallery.md)                         | A screenshot of every menu, dialog, Preferences tab and phone screen            |
-| [Files and data](wiki/Reference-Files-and-Data.md)                 | Project and machine files, machine-format export, imports, autosave, privacy   |
-| [Yes Cloud](wiki/Yes-Cloud.md)                                     | The auth key, saved designs, server and database deployment                    |
-| [Keyboard shortcuts](wiki/Keyboard-Shortcuts.md)                   | Every shortcut on one page                                                     |
-
-## For developers
-
-| Page                                                 | What it covers                                |
-| ---------------------------------------------------- | --------------------------------------------- |
-| [Command line](wiki/Command-Line.md)                 | `yes convert`, `info`, `optimize`, `digitize` |
-| [Building from source](wiki/Building-from-Source.md) | Toolchain, desktop builds, project layout     |
+| Page | What it covers |
+| --- | --- |
+| [Home](wiki/Home.md) | The guide cover, quick links and embroidery words |
+| [Getting started](wiki/Getting-Started.md) | Start a design, add artwork, preview it and export it |
+| [Workspace tour](wiki/Workspace.md) | The canvas, panels, bars, tools and Preferences |
+| [Tools and editing](wiki/Tools-and-editing.md) | Drawing and editing tools, stitch types and object settings |
+| [Auto-digitize a picture](wiki/Auto-Digitize.md) | Turn a picture into fills, satins, lines or cross stitch |
+| [Lettering](wiki/Lettering.md) | Add stitched text, choose fonts and shape words |
+| [Threads, fabric and needles](wiki/Threads-Fabric-and-Needles.md) | Hoops, fabric presets, pull compensation, needles and colours |
+| [Preview and export](wiki/Preview-and-Export.md) | View modes, stitch-out animation, export and print |
+| [Phone and tablet](wiki/Phone-and-Tablet.md) | The touch workspace on a small screen |
+| [Desktop and phone reference](wiki/Reference-Desktop-and-Phone.md) | Where each task lives on desktop and on a phone |
+| [Keyboard shortcuts](wiki/Shortcuts.md) | Shortcuts, mouse gestures and player keys |
+| [Troubleshooting](wiki/FAQ.md) | Common questions, warnings and fixes |
 
 ## Writing and checking the docs
 
-The pages follow [`WRITING_GUIDE.md`](WRITING_GUIDE.md): British English (except _digitize_), sentence case, `▸` for menu paths, and an em dash for asides. New pages are picked up automatically by the in-app guide; their order comes from `ORDER` in [`ui/src/docs/pages.ts`](../ui/src/docs/pages.ts).
+The pages follow [`WRITING_GUIDE.md`](WRITING_GUIDE.md): British English (except _digitize_), sentence case, `▸` for menu paths, and an em dash for asides. The in-app reading order is in `ORDER` in [`ui/src/docs/pages.ts`](../ui/src/docs/pages.ts). The guide searches pages and pictures are bundled from `docs/wiki/` and `docs/wiki/images/`.
 
-When you add or rename a page, update the links in [`wiki/Home.md`](wiki/Home.md), [`wiki/_Sidebar.md`](wiki/_Sidebar.md) and this index; the page also needs an entry in `ORDER`. Pictures live in [`wiki/images/`](wiki/images/) and are written `images/name.webp`, or `images/name.jpg` for screenshots.
+Screenshots are taken with [`docs/tools/screenshots.mjs`](tools/screenshots.mjs). Start the dev server, install Playwright and run the script. Each shot opens a fresh browser profile, imports a sample badge and saves a JPEG in `docs/wiki/images/`.
 
-Run `npm run docs` to check every relative link and heading anchor, the reading order, and that Home and the sidebar link each page. `npm test` runs it too.
+Run `npm run docs` to check every link, image and heading anchor, the reading order, that each page has a screenshot, and that every screenshot is used. `npm test` runs it too.

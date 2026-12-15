@@ -1,17 +1,16 @@
-// Takes the screenshots for the README and the wiki (docs/wiki/images/*.webp).
+// Takes the screenshots used by the in-app guide (docs/wiki/images/*.jpg).
 //
-//   npm run dev                                   # the editor on http://localhost:1420
-//   mkdir -p /tmp/shots && cd /tmp/shots && npm i playwright@1 && npx playwright install chromium
-//   NODE_PATH=/tmp/shots/node_modules node docs/tools/screenshots.mjs          # every shot
-//   NODE_PATH=/tmp/shots/node_modules node docs/tools/screenshots.mjs digitize # just some
+//   npm run dev                                   # the editor on http://127.0.0.1:1420
+//   npm i --no-save playwright && npx playwright install chromium
+//   node docs/tools/screenshots.mjs               # every shot
+//   node docs/tools/screenshots.mjs editor export # just some shots (by name)
 //
-// Needs ImageMagick (`magick`) for the WebP conversion and `rsvg-convert` for
-// the test picture. Each shot starts in a fresh browser profile, so it sees the
-// sample design ("Mountain badge") and default settings. The start screen is
-// dismissed before each shot. The app's store is imported from the dev server
-// (/src/store.ts) to set views and selections.
+// Set URL to point at another dev server, and CHROME to use an existing Chromium
+// executable instead of Playwright's own. Each shot starts in a fresh browser
+// profile and imports a small sample badge, so the screenshots show a stable
+// design and the default settings. The app's store and actions are imported
+// from the dev server to set views, selections and dialogs.
 
-import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
@@ -22,167 +21,392 @@ const { chromium } = require("playwright");
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const OUT = resolve(HERE, "..", "wiki", "images");
-const TMP = "/tmp/yes-shots";
-const URL = process.env.URL || "http://localhost:1420";
+const TMP = join(process.env.TEMP || process.env.TMPDIR || "/tmp", "yes-shots");
+const URL = process.env.URL || "http://127.0.0.1:1420";
+const CACTUS_SVG = readFileSync(join(HERE, "cactus.svg"), "utf8");
 const W = 1440,
   H = 900,
   DSF = 1.25;
+const PHONE = { w: 390, h: 844 };
 
 mkdirSync(OUT, { recursive: true });
 mkdirSync(TMP, { recursive: true });
-const CACTUS = [...execFileSync("rsvg-convert", [join(HERE, "cactus.svg")])];
 
-/** Run `body` with s = store state, useStore and a = args inside the page. */
-const run = (p, body, ...a) =>
-  p.evaluate(
-    async ([body, a]) => {
-      const { useStore } = await import("/src/store.ts");
-      return new Function("s", "useStore", "a", body)(useStore.getState(), useStore, a);
-    },
-    [body, a],
-  );
-const wait = (p, ms) => p.waitForTimeout(ms);
+const BADGE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="380" height="380">
+<circle cx="200" cy="200" r="180" fill="#1e3a5f"/>
+<circle cx="200" cy="200" r="155" fill="#9fd8f5"/>
+<circle cx="260" cy="145" r="36" fill="#f7c948"/>
+<path d="M70 300 L150 180 L200 250 L250 170 L330 300 Z" fill="#4f7cac"/>
+<path d="M90 310 L155 220 L200 270 L245 210 L315 310 Z" fill="#2f6b4f"/>
+<path d="M120 310 L150 265 L175 292 L200 260 L230 298 L260 270 L285 310 Z" fill="#3f8a63"/>
+<path d="M125 265 L150 220 L170 250 Z" fill="#eef4f8"/>
+<path d="M230 225 L250 170 L280 250 Z" fill="#eef4f8"/>
+<ellipse cx="200" cy="322" rx="70" ry="14" fill="#2b7bb9"/>
+<path d="M125 95 q10 -10 20 0 q10 -10 20 0" fill="none" stroke="#1e3a5f" stroke-width="5" stroke-linecap="round"/>
+<path d="M225 88 q8 -8 16 0 q8 -8 16 0" fill="none" stroke="#1e3a5f" stroke-width="4" stroke-linecap="round"/>
+</svg>`;
+
+const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined });
+
 async function waitPlan(p) {
-  for (let i = 0; i < 80; i++) {
-    if (!(await run(p, "return s.planning || !s.plan"))) return;
-    await wait(p, 250);
+  for (let i = 0; i < 100; i++) {
+    const ok = await p.evaluate(() => {
+      const s = window.__ss.getState();
+      return !s.planning && !!s.plan;
+    });
+    if (ok) return;
+    await p.waitForTimeout(200);
   }
 }
-const select = async (p, name, view = "stitch") => {
-  const id = await run(p, `return s.doc.objects.find((o) => o.name === a[0])?.id`, name);
-  await run(p, `s.select([a[0]]); useStore.setState({ inspectorTab: "selection" }); s.setViewMode(a[1])`, id, view);
-};
-const emptyDesign = (p) =>
-  p.evaluate(async () => {
-    const m = await import("/src/store.ts");
-    m.useStore.getState().setDoc(m.emptyDoc());
+
+/** Connect the page's own store and actions (same module URLs the app loaded). */
+async function setup(p) {
+  await p.goto(URL, { waitUntil: "networkidle" });
+  await p.evaluate(async () => {
+    const app = await (await fetch("/src/App.tsx")).text();
+    const actionsUrl = app.match(/\/src\/lib\/actions\.ts(?:\?t=\d+)?/)?.[0] ?? "/src/lib/actions.ts";
+    const actions = await import(/* @vite-ignore */ actionsUrl);
+    const storeUrl = (await (await fetch(actionsUrl)).text()).match(/\/src\/store\.ts(?:\?t=\d+)?/)?.[0] ?? "/src/store.ts";
+    window.__actions = actions;
+    window.__ss = (await import(/* @vite-ignore */ storeUrl)).useStore;
   });
-async function openDigitizer(p) {
-  await p.evaluate(async (bytes) => {
-    const a = await import("/src/lib/actions.ts");
-    a.pending.image = { name: "cactus.png", bytes: new Uint8Array(bytes) };
-    (await import("/src/store.ts")).useStore.getState().setDialog("digitize");
-  }, CACTUS);
-  await wait(p, 6000);
+  await p.waitForTimeout(500);
 }
-const dialog = (name) => (p) => run(p, `s.setDialog(a[0])`, name);
+
+async function dismissStart(p) {
+  await p.evaluate(() => window.__ss.setState({ home: false }));
+  await p.waitForTimeout(300);
+}
+
+async function loadDesign(p) {
+  await dismissStart(p);
+  await p.evaluate(async (svg) => {
+    await window.__actions.openDroppedFile(new File([svg], "Alpine badge.svg", { type: "image/svg+xml" }));
+  }, BADGE);
+  await p.waitForFunction(() => window.__ss.getState().doc.objects.length > 0, null, { timeout: 20000 });
+  await waitPlan(p);
+  await p.evaluate(() => {
+    const s = window.__ss.getState();
+    s.select([]);
+    window.__ss.setState({ doc: { ...s.doc, name: "Alpine badge" } });
+  });
+  await p.waitForTimeout(900);
+}
+
+async function openDialog(p, name) {
+  await p.evaluate((n) => window.__ss.getState().setDialog(n), name);
+  await p.waitForTimeout(600);
+}
+
+async function fresh(width = W, height = H, dsf = DSF, touch = false) {
+  const ctx = await browser.newContext({
+    viewport: { width, height },
+    deviceScaleFactor: dsf,
+    ...(touch ? { hasTouch: true, isMobile: true } : {}),
+  });
+  const p = await ctx.newPage();
+  const errors = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  await setup(p);
+  return { ctx, p, errors };
+}
+
+async function shot(p, name, clip) {
+  await p.mouse.move(1, 1).catch(() => {});
+  await p.waitForTimeout(250);
+  const path = join(OUT, `${name}.jpg`);
+  const opts = { path, type: "jpeg", quality: 82 };
+  if (clip) opts.clip = clip;
+  await p.screenshot(opts);
+  console.log(`${name}: ok`);
+}
+
+/** The largest visible dialog box, with a small margin, or the whole window. */
+async function dialogClip(p, margin = 0) {
+  const rect = await p.evaluate(() => {
+    const boxes = [...document.querySelectorAll('[role="dialog"]')].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 120 && r.height > 80);
+    boxes.sort((a, b) => b.width * b.height - a.width * a.height);
+    const r = boxes[0];
+    return r ? { x: r.x, y: r.y, w: r.width, h: r.height } : null;
+  });
+  if (!rect) return undefined;
+  const vp = p.viewportSize();
+  const x = Math.max(0, rect.x - margin);
+  const y = Math.max(0, rect.y - margin);
+  return {
+    x,
+    y,
+    width: Math.min(vp.width - x, rect.w + margin * 2),
+    height: Math.min(vp.height - y, rect.h + margin * 2),
+  };
+}
+
+async function dialogShot(p, name) {
+  await p.waitForTimeout(300);
+  const clip = await dialogClip(p);
+  await shot(p, name, clip);
+}
 
 const SHOTS = {
-  "editor-light": (p) => run(p, `s.setViewMode("realistic")`),
-  "editor-dark": (p) => run(p, `s.setTheme("dark"); s.setViewMode("realistic")`),
-  start: emptyDesign,
-  "view-vector": (p) => run(p, `s.setViewMode("vector")`),
-  "view-stitch": (p) => run(p, `s.setViewMode("stitch")`),
-  "view-realistic": (p) => run(p, `s.setViewMode("realistic")`),
-  "stitch-settings": (p) => select(p, "Mountains"),
-  "realistic-closeup": async (p) => {
-    await run(p, `s.setViewMode("realistic")`);
+  async start() {
+    const { ctx, p } = await fresh();
+    await p.waitForTimeout(700);
+    await shot(p, "start");
+    await ctx.close();
+  },
+
+  async editor() {
+    const { ctx, p } = await fresh();
+    await loadDesign(p);
+    await p.evaluate(() => window.__ss.getState().setViewMode("realistic"));
     await waitPlan(p);
-    await p.mouse.move(760, 450);
-    for (let i = 0; i < 3; i++) {
-      await p.mouse.wheel(0, -240);
-      await wait(p, 150);
+    await p.waitForTimeout(1000);
+    await shot(p, "editor");
+    await ctx.close();
+  },
+
+  async views() {
+    const { ctx, p } = await fresh();
+    await loadDesign(p);
+    const crops = [];
+    for (const mode of ["vector", "stitch", "realistic"]) {
+      await p.evaluate((m) => window.__ss.getState().setViewMode(m), mode);
+      await waitPlan(p);
+      await p.waitForTimeout(900);
+      await p.mouse.move(1, 1);
+      const box = await p.evaluate(() => {
+        const c = [...document.querySelectorAll("canvas")].find((c) => c.getBoundingClientRect().width > 300);
+        const r = c?.parentElement?.getBoundingClientRect();
+        return r ? { x: r.x, y: r.y, width: r.width, height: r.height } : null;
+      });
+      const clip = box
+        ? {
+            x: box.x + box.width * 0.07,
+            y: box.y + box.height * 0.05,
+            width: box.width * 0.86,
+            height: box.height * 0.9,
+          }
+        : undefined;
+      const file = join(TMP, `view-${mode}.jpg`);
+      await p.screenshot({ path: file, type: "jpeg", quality: 84, ...(clip ? { clip } : {}) });
+      crops.push({ mode, data: readFileSync(file).toString("base64") });
     }
+    // three views side by side with a label above each (docs/wiki/images/views.jpg)
+    const sheet = await browser.newPage({ viewport: { width: 1500, height: 800 }, deviceScaleFactor: 1 });
+    const cards = crops
+      .map(
+        ({ mode, data }) => `<figure><figcaption>${mode[0].toUpperCase() + mode.slice(1)} view</figcaption><img src="data:image/jpeg;base64,${data}"></figure>`,
+      )
+      .join("");
+    await sheet.setContent(`<style>
+      body{margin:0;background:#120f1c;font-family:system-ui,sans-serif;color:#ece7f7}
+      main{display:flex;gap:14px;padding:16px}
+      figure{margin:0;flex:1;min-width:0}
+      figcaption{font-size:17px;font-weight:600;margin:0 0 8px 2px}
+      img{display:block;width:100%;border-radius:10px;border:1px solid #3a3152}
+    </style><main>${cards}</main>`);
+    await sheet.waitForTimeout(400);
+    const wrap = await sheet.locator("main").boundingBox();
+    await sheet.screenshot({ path: join(OUT, "views.jpg"), type: "jpeg", quality: 84, clip: wrap });
+    console.log("views: ok");
+    await sheet.close();
+    await ctx.close();
   },
-  "stitch-out": async (p) => {
-    await run(p, `s.setViewMode("realistic")`);
-    await waitPlan(p);
-    await run(
-      p,
-      `const n = s.plan?.stitches?.length ?? 20000;
-      useStore.setState({ anim: { playing: false, index: Math.floor(n * 0.55), speed: 1 } })`,
+
+  async panels() {
+    const { ctx, p } = await fresh();
+    await loadDesign(p);
+    await p.evaluate(() => {
+      const s = window.__ss.getState();
+      const o = s.doc.objects.find((o) => o.name === "path 5") ?? s.doc.objects[4];
+      s.select([o.id]);
+      window.__ss.setState({ inspectorTab: "selection", outlineTab: "layers" });
+      s.setViewMode("stitch");
+    });
+    await p.waitForTimeout(700);
+    await shot(p, "properties-selection");
+
+    await p.evaluate(() => {
+      const s = window.__ss.getState();
+      s.select([]);
+      window.__ss.setState({ inspectorTab: "design" });
+      s.setViewMode("realistic");
+    });
+    await p.waitForTimeout(800);
+    await shot(p, "design-tab");
+
+    await p.evaluate(() => window.__ss.setState({ outlineTab: "issues" }));
+    await p.waitForTimeout(500);
+    await shot(p, "issues");
+    await ctx.close();
+  },
+
+  async export() {
+    const { ctx, p } = await fresh();
+    await loadDesign(p);
+    await openDialog(p, "export");
+    await dialogShot(p, "export");
+    await ctx.close();
+  },
+
+  async print() {
+    const { ctx, p } = await fresh();
+    await loadDesign(p);
+    await openDialog(p, "production");
+    await p.waitForTimeout(700);
+    await dialogShot(p, "print");
+    await ctx.close();
+  },
+
+  async needles() {
+    const { ctx, p } = await fresh();
+    await loadDesign(p);
+    await openDialog(p, "needles");
+    await dialogShot(p, "needles");
+    await ctx.close();
+  },
+
+  async preferences() {
+    const { ctx, p } = await fresh();
+    await loadDesign(p);
+    await openDialog(p, "settings");
+    await dialogShot(p, "preferences");
+    await ctx.close();
+  },
+
+  async fonts() {
+    const { ctx, p } = await fresh();
+    await loadDesign(p);
+    await openDialog(p, "fonts");
+    await dialogShot(p, "fonts");
+    await ctx.close();
+  },
+
+  async digitize() {
+    // render the sample SVG to a PNG in the browser, for the digitizer to read
+    const svgPage = await browser.newPage({ viewport: { width: 800, height: 800 }, deviceScaleFactor: 1 });
+    await svgPage.setContent(`<style>html,body{margin:0;overflow:hidden;background:#fff}svg{display:block;width:800px;height:800px}</style>${CACTUS_SVG}`);
+    const png = await svgPage.screenshot({ type: "png" });
+    await svgPage.close();
+    const { ctx, p } = await fresh();
+    await dismissStart(p);
+    await p.evaluate(
+      async (bytes) => {
+        await window.__actions.openDroppedFile(new File([new Uint8Array(bytes)], "cactus.png", { type: "image/png" }));
+      },
+      [...png],
     );
-  },
-  digitize: openDigitizer,
-  "digitize-result": async (p) => {
-    await emptyDesign(p);
-    await openDigitizer(p);
-    await p.getByRole("button", { name: "Add to design", exact: true }).click();
-    await wait(p, 1500);
+    // wait for the digitizer to finish tracing and enable Add to design
+    const add = p.getByRole("button", { name: "Add to design", exact: true });
+    for (let i = 0; i < 120; i++) {
+      if ((await add.isEnabled().catch(() => false)) && !(await p.locator("body").innerText()).includes("Tracing")) break;
+      await p.waitForTimeout(300);
+    }
+    await p.waitForTimeout(900);
+    await dialogShot(p, "digitize");
+
+    // add the result to the design and show it in the realistic view
+    await add.click();
+    await p.waitForTimeout(1600);
     await waitPlan(p);
-    await run(p, `s.setViewMode("realistic")`);
+    await p.evaluate(() => {
+      const s = window.__ss.getState();
+      s.select([]);
+      s.setViewMode("realistic");
+      window.__ss.setState({ doc: { ...s.doc, name: "Cactus" } });
+    });
+    await waitPlan(p);
+    await p.waitForTimeout(1100);
+    await shot(p, "digitize-result");
+    await ctx.close();
   },
-  "cross-stitch": async (p) => {
-    await emptyDesign(p);
-    await openDigitizer(p);
-    await p.getByRole("button", { name: "Cross stitch", exact: true }).first().click();
-    await wait(p, 5000);
+
+  async lettering() {
+    const { ctx, p } = await fresh();
+    await dismissStart(p);
+    await p.evaluate(() => window.__ss.getState().setTool("text"));
+    await p.mouse.click(700, 360);
+    const textarea = p.getByLabel("Edit lettering text");
+    await textarea.waitFor({ timeout: 5000 });
+    await textarea.fill("Yes");
+    await p.waitForTimeout(1200);
+    await textarea.press("Escape");
+    await p.waitForTimeout(1600);
+    await p.evaluate(() => window.__ss.getState().setViewMode("realistic"));
+    await waitPlan(p);
+    await p.waitForTimeout(700);
+    await shot(p, "lettering");
+    await ctx.close();
   },
-  lettering: async (p) => {
-    await emptyDesign(p);
-    await run(p, `s.setTool("text")`);
-    await p.mouse.click(700, 330);
-    await wait(p, 500);
-    await p.keyboard.type("Yes", { delay: 40 });
-    await wait(p, 800);
-    await p.keyboard.press("Escape");
-    await wait(p, 800);
-    const id = await run(p, `return s.doc.objects[0]?.id`);
-    await run(p, `s.select([a[0]]); useStore.setState({ inspectorTab: "selection" }); s.setViewMode("realistic")`, id);
-  },
-  "menu-stitch": (p) => p.getByRole("button", { name: "Stitch", exact: true }).first().click(),
-  "command-palette": async (p) => {
+
+  async palette() {
+    const { ctx, p } = await fresh();
+    await loadDesign(p);
     await p.keyboard.press("Control+k");
-    await wait(p, 400);
+    await p.waitForTimeout(400);
     await p.keyboard.type("satin");
+    await p.waitForTimeout(500);
+    await dialogShot(p, "command-palette");
+    await ctx.close();
   },
-  density: (p) => run(p, `useStore.setState({ showDensity: true }); s.setViewMode("stitch")`),
-  issues: async (p) => {
-    await emptyDesign(p);
-    await openDigitizer(p);
-    await p.getByRole("button", { name: "Add to design", exact: true }).click();
-    await wait(p, 1500);
+
+  async shortcuts() {
+    const { ctx, p } = await fresh();
+    await loadDesign(p);
+    await openDialog(p, "shortcuts");
+    await dialogShot(p, "shortcuts");
+    await ctx.close();
+  },
+
+  async mobile() {
+    const ctx = await browser.newContext({ viewport: { width: PHONE.w, height: PHONE.h }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+    const p = await ctx.newPage();
+    await setup(p);
+    await loadDesign(p);
+    await p.evaluate(() => window.__ss.getState().setViewMode("realistic"));
     await waitPlan(p);
-    await run(p, `s.select([]); useStore.setState({ outlineTab: "issues" }); s.setViewMode("stitch")`);
-  },
-  export: dialog("export"),
-  print: dialog("production"),
-  needles: dialog("needles"),
-  fonts: dialog("fonts"),
-  shortcuts: dialog("shortcuts"),
-  preferences: dialog("settings"),
-  swatches: async (p) => {
-    await select(p, "Mountains");
-    await run(p, `s.setDialog("swatches")`);
+    await p.waitForTimeout(900);
+    await shot(p, "mobile-editor");
+
+    await p.getByRole("button", { name: "Menu", exact: true }).click();
+    await p.waitForTimeout(600);
+    await shot(p, "mobile-menu");
+    await p.locator('[role="dialog"] button[aria-label="Close"]:visible').first().click();
+    await p.waitForTimeout(400);
+
+    await p.locator('button[aria-label^="Tools"]').first().click();
+    await p.waitForTimeout(600);
+    await shot(p, "mobile-tools");
+    await p.locator('[role="dialog"] button[aria-label="Close"]:visible').first().click();
+    await p.waitForTimeout(400);
+
+    await p.getByRole("button", { name: /Canvas menu/ }).click();
+    await p.waitForTimeout(500);
+    await shot(p, "mobile-canvas");
+    await p.keyboard.press("Escape");
+    await p.waitForTimeout(300);
+
+    const props = p.getByRole("button", { name: /Properties/i }).first();
+    if (await props.count()) {
+      await props.click();
+      await p.waitForTimeout(600);
+      await shot(p, "mobile-properties");
+    }
+    await ctx.close();
   },
 };
 
 const names = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(SHOTS);
-const browser = await chromium.launch();
 for (const name of names) {
-  const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: DSF });
-  const p = await ctx.newPage();
-  const errors = [];
-  p.on("pageerror", (e) => errors.push(e.message));
-  await p.goto(URL, { waitUntil: "networkidle" });
-  await run(p, `useStore.getState().set({ home: false })`);
-  await waitPlan(p);
-  await wait(p, 800);
-  try {
-    await SHOTS[name](p);
-  } catch (e) {
-    errors.push(`action: ${e.message.split("\n")[0]}`);
+  if (!SHOTS[name]) {
+    console.log(`${name}: no such shot`);
+    continue;
   }
-  await waitPlan(p);
-  await wait(p, 1500);
-  const png = join(TMP, `${name}.png`);
-  await p.screenshot({ path: png });
-  execFileSync("magick", [png, "-quality", "86", "-define", "webp:method=6", join(OUT, `${name}.webp`)]);
-  rmSync(png);
-  console.log(errors.length ? `${name}: ${errors.join(" | ")}` : `${name}: ok`);
-  await ctx.close();
+  try {
+    await SHOTS[name]();
+  } catch (e) {
+    console.log(`${name}: ${e.message.split("\n")[0]}`);
+  }
 }
 await browser.close();
-
-// Three views side by side, cropped to the hoop (docs/wiki/images/views.webp)
-if (["view-vector", "view-stitch", "view-realistic"].every((n) => names.includes(n))) {
-  const crop = `${Math.round(560 * DSF)}x${Math.round(560 * DSF)}+${Math.round(436 * DSF)}+${Math.round(170 * DSF)}`;
-  execFileSync("magick", [
-    ...["view-vector", "view-stitch", "view-realistic"].flatMap((n) => ["(", join(OUT, `${n}.webp`), "-crop", crop, "+repage", ")"]),
-    "+append",
-    "-quality",
-    "86",
-    join(OUT, "views.webp"),
-  ]);
-  for (const n of ["view-vector", "view-stitch", "view-realistic"]) rmSync(join(OUT, `${n}.webp`));
-}
+rmSync(TMP, { recursive: true, force: true });

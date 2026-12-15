@@ -1,1 +1,1 @@
-Yes is free software (GPL-3.0-or-later) built on [Ink/Stitch](https://inkstitch.org). Found a mistake in the wiki? The pages live in `docs/wiki` in the repository, so pull requests are welcome.
+Your Embroidery Software is free software (GPL-3.0-or-later) built on open embroidery tools. The pages live in `docs/wiki` in the repository. The screenshots come from `docs/tools/screenshots.mjs`.

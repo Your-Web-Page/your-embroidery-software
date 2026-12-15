@@ -100,7 +100,7 @@ export function ToolsSheet({ group, onGroup, onClose }: { group: string | null; 
               const active = g.tools.includes(tool);
               const multi = g.tools.length > 1;
               const Icon = TOOL_ICONS[active ? tool : g.tools[0]];
-              const cardTitle = { title: `${g.label} — ${active && multi ? `${TOOL_INFO[tool].label} in hand` : g.hint}` };
+              const cardTitle = { "data-tip": `${g.label} — ${active && multi ? `${TOOL_INFO[tool].label} in hand` : g.hint}` };
               return (
                 <Button
                   key={g.id}
@@ -177,7 +177,7 @@ function ToolRow({
     role,
     "aria-checked": role ? checked : undefined,
     "aria-current": current ? ("true" as const) : undefined,
-    title: `${label} — ${hint}`,
+    "data-tip": `${label} — ${hint}`,
   };
   return (
     <Button

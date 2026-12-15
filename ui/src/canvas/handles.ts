@@ -6,7 +6,7 @@ import { byHand } from "../lib/fabricPresets";
 import { flattenCached, normAngle, objectBoundsCached } from "../lib/geometry";
 import { snapPin } from "../lib/pins";
 import type { DesignObject, PlanData, Vec2 } from "../types";
-import { FLAG, NO_OBJECT } from "../types";
+import { FLAG } from "../types";
 
 export type HandleKind =
   "angle" | "spacing" | "center" | "width-l" | "width-r" | "reverse" | "start" | "end" | "text-arc" | "text-spacing" | "guide" | "ripple";
@@ -190,16 +190,10 @@ function computeHandlesNow(o: DesignObject, index: number, plan: PlanData | null
   return out;
 }
 
-// each object's place in the sewing order (from 1), cached per plan
-const orderCache = new WeakMap<PlanData, Map<number, number>>();
-export function sewingNumber(plan: PlanData, index: number): number | undefined {
-  let m = orderCache.get(plan);
-  if (!m) {
-    m = new Map();
-    for (const o of plan.objects) if (o !== NO_OBJECT && !m.has(o)) m.set(o, m.size + 1);
-    orderCache.set(plan, m);
-  }
-  return m.get(index);
+// the object's stitch order number: its place in the Layers tab (from 1), the same for every object there
+// (hidden, locked or stitch-less objects keep their place, so the two lists never disagree)
+export function sewingNumber(index: number): number {
+  return index + 1;
 }
 
 /** An object's start and end pins: set by the user, else where the engine starts and ends it now; `numbered`: with its sewing number. */
@@ -208,7 +202,7 @@ export function pinHandles(o: DesignObject, index: number, plan: PlanData | null
   const ends = plan ? stitchEnds(plan, index) : null;
   const s = o.start ?? ends?.[0];
   const e = o.end ?? ends?.[1];
-  const n = numbered && plan ? sewingNumber(plan, index) : undefined;
+  const n = numbered && plan ? sewingNumber(index) : undefined;
   // a pin's head is this far above its point: closer than two heads, they lean apart
   const lean = s && e && Math.hypot(s[0] - e[0], s[1] - e[1]) * scale < PIN_R_PX * 2;
   const out: Handle[] = [];

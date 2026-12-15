@@ -1,91 +1,50 @@
 # Getting started
 
-This page gets Yes running and walks you through your first design.
+This page takes you from a blank window to a stitch file your machine can sew.
 
-## 1. Run Yes
+## 1. Start a design
 
-Yes is the same app everywhere: in a web browser, or as a desktop app for Windows, macOS and Linux.
+Open the app and use the start screen. You can start a **New design**, open a saved `.yes` project or embroidery file, or choose **Import artwork or embroidery…** to bring in an SVG, a picture or a machine file.
 
-**On Windows**, download the installer from the [latest release](https://github.com/Your-Web-Page/your-embroidery-software/releases/latest) and run it. The installer isn't code-signed yet, so if Windows shows "Windows protected your PC", choose _More info ▸ Run anyway_.
+![The start screen](images/start.jpg)
 
-**On macOS, Linux or in the browser**, build it once from the source code. It takes a few minutes.
+- **New design** asks you to choose the machine, hoop and needles first.
+- **Import artwork or embroidery…** places the artwork in the design in one step.
+- Recent designs and open tabs appear on the same screen, so you can return to them quickly.
 
-```bash
-npm install && npm --prefix ui install
-npm run wasm               # build the stitch engine
-```
+## 2. Add your artwork
 
-Copy the example environment file and set the auth key. Use the same long random value for both lines:
+You have three ways to make the design:
 
-```bash
-cp .env.example .env       # set AUTH_KEY
-```
+- **Draw it** with the tool rail on the left. Use **Shape**, **Ellipse**, **Pen**, **Curvature**, **Freehand** or **Satin column**. See [Tools and editing](Tools-and-editing.md).
+- **Import an SVG** for clean vector shapes, or a machine file such as DST or PES. Use **File ▸ Import artwork or embroidery…** (`Ctrl+I`).
+- **Auto-digitize a picture**. Choose **File ▸ Auto-digitize picture…** or drop a PNG or JPG onto the window. See [Auto-digitize a picture](Auto-Digitize.md).
 
-Start Yes's server in one terminal and leave it running (it holds the auth key and saved designs):
+Type or select text with the **Lettering** tool. See [Lettering](Lettering.md).
 
-```bash
-PORT=8787 npm run cms:dev  # the server on http://127.0.0.1:8787
-```
+## 3. Check the hoop and fabric
 
-Then start the editor in a second terminal, pointed at that server:
+Open **Properties ▸ Design** on the right. Set the hoop size and corners, choose the fabric, and check the recommended backing, needle and thread weight. If your machine has several needles, open **Machine settings…** to assign colours to needles.
 
-```bash
-YES_API=http://127.0.0.1:8787 npm run dev    # open http://localhost:1420 in your browser
-```
+See [Threads, fabric and needles](Threads-Fabric-and-Needles.md).
 
-The editor needs the server, so leave it running. The unlock screen asks for the key from `.env`; there is no account to create, and the session stays on that device.
+## 4. Preview the design
 
-Prefer a real desktop app? Run `npm run desktop:build`. On Linux this gives you a `.deb`, an `.rpm` and an AppImage in `target/release/bundle/`. On Windows and macOS you get the matching installers. [Building from source](Building-from-Source.md) lists what to install first.
+Use the view buttons at the top right of the canvas, or the keys `1`, `2` and `3`:
 
-> **Browser or desktop?** Both do the same things. The desktop app saves straight back to the file you opened and uses your system's file dialogs. You can also double-click a design, or use _Open with Yes_, to open it: a `.yes` project, a machine file such as PES or DST, or a picture to digitize. In the browser, saving goes through the browser's save picker (or a download), and your work is autosaved in the browser.
+- **Vector view** (`1`) shows clean shapes for drawing and node editing.
+- **Stitch view** (`2`) shows every stitch and its direction.
+- **Realistic view** (`3`) simulates thread sheen and fabric texture.
+- **Finished piece** (`4`) hides jump threads and basting to show the result out of the hoop.
 
-## 2. The start screen
+![Vector, Stitch and Realistic views](images/views.jpg)
 
-After the editor unlocks, Yes opens on its start screen. Start a blank design, open a saved project or an embroidery file, or bring in artwork. The list on the right shows your designs so you can open one again without finding its file. On the server version it lists every design saved in your folder on the server, newest first, in pages of 8. Other builds show your recent designs, which stay on this device.
+Press **Animate** in the bottom bar to watch the machine sew the design stitch by stitch.
 
-![The editor](images/editor-light.webp)
+## 5. Save and export
 
-With a design open, try this:
+- **Save** (`Ctrl+S`) writes an editable `.yes` project. Use **Save as…** (`Ctrl+Shift+S`) to keep a copy under a new name.
+- **Export** at the top right runs the pre-flight check and writes a stitch file for your machine. See [Preview and export](Preview-and-Export.md).
+- **Print / PDF…** (`Ctrl+P`) makes a job sheet with the colour sequence, totals and an actual-size template.
 
-1. Press <kbd>1</kbd>, <kbd>2</kbd> and <kbd>3</kbd> to switch between the **Vector**, **Stitch** and **Realistic** views.
-2. Click an object in the _Layers_ list (or on the canvas). The right-hand panel switches to **Selection** and shows the stitch settings for that shape.
-3. Pick a different fill, like **Contour** or **Stipple**, and watch the stitches update.
-4. Click **Animate** in the bottom bar, then **Play**, to watch the design sew itself out. The timeline under the canvas shows each colour block and the objects in it; drag along it to go back and forth, or click an object to select it.
-
-![The Selection panel with the stitch types of a fill](images/stitch-settings.webp)
-
-Made a mess? <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes it, and **Edit ▸ History…** lists every step so you can go back to any of them.
-
-This guide is built into the app: **Help ▸ Docs** opens it with a search box that reads every page. On a phone, **☰ Menu ▸ Help ▸ Docs** opens the same guide.
-
-## 3. Start your own design
-
-Choose **File ▸ New design** (<kbd>Ctrl</kbd>+<kbd>N</kbd>). The **Machine settings** screen comes first: set the machine, its hoop and the colour in each needle, then choose **Start designing**. It opens on the machine and hoop of your last new design, so the next one starts where the last one did. The empty hoop offers three ways to begin:
-
-![Start a design](images/start.jpg)
-
-- **Auto-digitize**: turn a logo or picture into stitches. See [Auto-digitize](Auto-Digitize.md).
-- **Import**: open an Ink/Stitch SVG, or an embroidery file such as PES, DST, JEF or EXP.
-- **Lettering**: click and type. See [Lettering](Lettering.md).
-
-You can also just start drawing: on the desktop, use the tools on the left; on a phone, tap the **Tools** button beside the zoom pill. <kbd>P</kbd> picks a running-stitch pen, <kbd>S</kbd> a satin column, and <kbd>R</kbd> and <kbd>E</kbd> rectangles and ellipses. Once you pick a drawing tool the four choices step aside and leave the hoop blank. [Drawing and stitch types](Drawing-and-Stitch-Types.md) explains each tool.
-
-## 4. Set up the fabric and hoop
-
-The bar under the menus has a **Fabric** picker (Cotton, Denim, Knit / Jersey, Towel / Terry, Cap / Structured and more) and a **Hoop** picker. The fabric sets density, underlay and the starting pull compensation for the whole design; adjust **Pull comp.** under **Design ▸ Fabric**, or calibrate the fabric to measure it for your setup. It also suggests a backing, a topping and a needle under **Design ▸ Fabric**.
-
-The Hoop picker lists the hoops of the selected machine. Add machines, hoops and needles in **Edit ▸ Machine settings…** — a hoop belongs to its machine, and a machine can have as many as you use. For any other size, type its width and height under **Design ▸ Hoop**, or choose **Fit to the design** to put a custom hoop round the whole design. A file larger than the hoop says so when it opens. **Fabric inside** (also **View ▸ Show ▸ Fabric in the hoop**) turns the fabric colour inside the hoop off, leaving only its outline in the vector and stitch views.
-
-## 5. Check and export
-
-1. Look at the **Issues** tab next to _Layers_. It points out problems like a border that crosses itself or text that's too small, and often offers a one-click fix.
-2. Click **Optimise** to reorder the design for fewer colour changes and jumps.
-3. Click **Export** (<kbd>Ctrl</kbd>+<kbd>E</kbd>), check the machine and save the DST machine file.
-
-The Export dialog runs a pre-flight check. It warns you if the design doesn't fit the hoop or the machine's stitch or colour-change limits. More in [Export and print](Export-and-Print.md).
-
-## 6. Save your project
-
-Save with <kbd>Ctrl</kbd>+<kbd>S</kbd>. Yes saves a `.yes` project file, which keeps all your shapes, stitch settings and lettering editable. A machine file only holds the finished stitches, so keep the project file too.
-
-**Next:** take the [tour of the editor](Tour-of-the-Editor.md).
+Logos, shapes and test designs are in the sample files or can be drawn with the built-in tools. Press `F1` at any time to open this guide. The **Docs** page you are reading now is the same guide as **Help ▸ Docs**.

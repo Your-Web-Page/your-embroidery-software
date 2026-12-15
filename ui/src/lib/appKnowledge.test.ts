@@ -104,7 +104,7 @@ const guideFiles = wikiDir
       })
   : [];
 const realDocumentation = documentationPages(guideFiles);
-check(guideFiles.length >= 20, "the real guide files are available to the test");
+check(guideFiles.length >= 8, "the real guide files are available to the test");
 check(realDocumentation.length === guideFiles.length - 1, "every guide page except the shell guide is passed to the assistant");
 check(
   guideFiles

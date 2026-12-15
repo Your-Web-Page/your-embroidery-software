@@ -1,51 +1,41 @@
 # Lettering
 
-Press <kbd>T</kbd> (or pick the **Lettering** card on an empty design), click where the text should go, and type. Press <kbd>Esc</kbd> when you're done. The text stays editable: double-click it any time to change the words.
+Add stitched words with the **Lettering** tool (`T`). Text stays editable as a lettering object, so you can change the words, font, size and stitch settings later.
 
-![Lettering in the realistic view](images/lettering.webp)
+![The Lettering tool with the word Yes on the canvas](images/lettering.jpg)
+
+## Add text
+
+1. Choose **Lettering** (`T`) on the tool rail.
+2. Click the canvas where the text should start.
+3. Type in the text box.
+4. Press `Esc`, `Ctrl+Enter` or click outside the box to finish. Press `Enter` for a new line.
+
+An empty text box removes the lettering when you close it.
+
+## Change the text and its shape
+
+With a lettering object selected, open **Properties ▸ Selection** or use the text options bar. You can change:
+
+- **Text**: the words themselves. Click the object and edit the text, or use the text field.
+- **Font**: choose a stitched embroidery font or a regular outline font.
+- **Cap height**: the height of capital letters in millimetres.
+- **Letter spacing** and **Word spacing**: the gaps between letters and words.
+- **Line spacing** and **Align**: the spacing between lines and how lines line up.
+- **Shape**: **Arc** bends the text up or down, **Rotation** turns the whole word, and **Skip** controls the amount.
+- **Stitches**: choose the fill style, density, underlay and **Satin edge** around the letters.
 
 ## Fonts
 
-Click the font name in the context bar (**Choose font**) to open the **Fonts** dialog. It has one tab per font folder in `ui/public/fonts/sets.json`: Windows, Google, Ink/Stitch and Custom. Every font comes from the app's own folder, `ui/public/fonts`. On a phone the tabs and the search stay pinned at the top while the two-column font shelf scrolls under them; tap a card to use that font.
+Click the font button in the text options bar or the **Font** field in Properties to open the **Fonts** dialog. It lists embroidery fonts and installed regular fonts. Each font card shows a sample of its letters. Pick a font to use it for the selected lettering or for new text.
 
-- **Embroidery fonts**: **134** pre-digitized fonts from the Ink/Stitch community collection are bundled. Eight fonts that allow only non-commercial use are not included. Every letter was digitized by hand with its own satin columns and underlay, so these give the best results. Each font is designed for a range of sizes (for example 18–37 mm), and Yes warns you if you go outside it. The collection includes right-to-left and multi-colour fonts, and everything works offline.
-- **Outline fonts**: TTF/OTF fonts, stitched by Yes as a fill, a satin edge, a fill with an edge, or a triple-run outline. The Windows and Google tabs hold these; the Custom folder is where your own go.
-- **Google fonts**: the Google Fonts collection, every family saved in `ui/public/fonts/google`, under its own licence. A desktop or Android build leaves this folder (and the Windows font folder) out of the app: see [Building from source](Building-from-Source.md).
+![The Fonts dialog](images/fonts.jpg)
 
-![The Fonts dialog](images/fonts.webp)
+Small text needs a finer thread and a suitable needle. The **Threads, fabric and needles** page shows the smallest recommended lettering height for each thread weight. See [Threads, fabric and needles](Threads-Fabric-and-Needles.md).
 
-To add your own outline font, put the `.ttf` or `.otf` file in `ui/public/fonts/custom` and add a row to that folder's `index.json`; it then appears in **Outline fonts**. A whole new set of fonts is a new folder under `ui/public/fonts` with its own `index.json`, added to `ui/public/fonts/sets.json`. **Import Ink/Stitch font…** adds a font folder in Ink/Stitch's format (a `font.json` plus its SVG files). **Letters to font…** builds a font from a folder of embroidery files with one letter each, named like `Font_A.pes`, `Font_B.pes` and so on.
+## Tips for good lettering
 
-> **Licences:** most embroidery fonts use the SIL Open Font License, and some use Creative Commons licences. **Help ▸ Licences** lists every font with its licence.
-
-## Editable text and shapes
-
-Double-click lettering to edit it. **Convert to shapes** in the **Selection** panel turns the text into ordinary shapes. **Object ▸ Break apart** then splits converted Google Font text into separate letter shapes, with dots and holes kept with their letter. A fill-with-border lettering keeps a separate fill and border shape for each letter. The same command breaks apart editable lettering, groups and shapes made of several parts; gradient, tartan and colour-blend layers stay together.
-
-## Shaping the text
-
-The context bar and the **Selection** panel have:
-
-- **Cap height**: the size of the capital letters, in millimetres
-- **Letter spacing**, **word spacing** and **line spacing**, plus the alignment
-- **Arc**: bend the text into an arch. A positive value arches up, a negative one arches down.
-- **Rotation**
-
-On the canvas, drag the **arch handle** to bend the text and the **arrows** to space the letters. Double-click a handle to reset it.
-
-## Text on a path
-
-Select a lettering object and a line, and the context bar offers **Text on path**. The **On a path** section then controls where the text sits along the line.
-
-## Stitches and colours
-
-The **Stitches** section sets whether the machine sews **back and forth** along a line, and when it **trims**: _Never_, between _Letters_, between _Words_ or between _Lines_. For multi-colour fonts, **Colour order** can sew each colour in one go within the whole **Text**, each **Line** or each **Word**, which means fewer colour changes. **As drawn** keeps the font's own order.
-
-## Batch lettering
-
-**Batch lettering** turns one design into many files with different text, like a set of name tags. Type the names (split by a separator you choose), and Yes exports one DST per name in a ZIP.
-
-## Tips
-
-- For text smaller than about 5 mm cap height, use a pre-digitized embroidery font made for small sizes, and a fine thread (No. 60 or 75). **Design ▸ Fabric** shows the smallest recommended text for your fabric and thread.
-- Satin letters on towels and fleece sink into the pile. Add **Knockdown** stitches underneath (see [Production tools](Production-Tools.md)).
+- Use at least 4–5 mm high capitals for standard 40-weight thread on caps, and larger for small details.
+- Satin borders look best when the letters are not too thin. Choose a sturdier font for thick fabric or fleece.
+- Use **Issues** to check for small stitches or dense areas before you sew.
+- Lettering can be moved, rotated, scaled, mirrored and grouped like any other object. See [Tools and editing](Tools-and-editing.md).

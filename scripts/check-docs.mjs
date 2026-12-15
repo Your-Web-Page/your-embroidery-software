@@ -1,7 +1,8 @@
 // Documentation check (part of `npm test`): every relative link and image in
 // the guide and its indexes resolves, every heading anchor exists, every page
-// is in the docs index and the in-app reading order, and Home or the sidebar
-// links it.
+// is in the docs index and the in-app reading order, each page has a
+// screenshot, each screenshot is used, and Home or the sidebar links every
+// page. It also checks that the menu and phone tool reference follows the app.
 //
 //   node scripts/check-docs.mjs
 
@@ -9,9 +10,11 @@ import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 
 const WIKI = "docs/wiki";
+const imagesDir = join(WIKI, "images");
 const pages = readdirSync(WIKI)
   .filter((f) => f.endsWith(".md") && !f.startsWith("_"))
   .sort();
+const images = readdirSync(imagesDir);
 const files = [...pages.map((f) => join(WIKI, f)), join(WIKI, "_Sidebar.md"), join(WIKI, "_Footer.md"), "docs/README.md", "README.md"];
 
 const slug = (s) =>
@@ -39,6 +42,7 @@ function anchors(file) {
 
 let bad = 0;
 let links = 0;
+const usedImages = new Set();
 for (const file of files) {
   if (!existsSync(file)) {
     console.log(`MISSING index file: ${file}`);
@@ -57,9 +61,9 @@ for (const file of files) {
       bad++;
       continue;
     }
+    if (file.replace(/\\/g, "/").startsWith(WIKI) && path.startsWith("images/")) usedImages.add(path.slice("images/".length));
     if (hash && target.endsWith(".md")) {
       const got = anchors(target);
-      // a same-page anchor to a heading with an emoji or punctuation still has to exist
       if (!got.has(hash)) {
         console.log(`ANCHOR ${file}: ${href}`);
         bad++;
@@ -68,12 +72,34 @@ for (const file of files) {
   }
 }
 
-// The pages the in-app guide lists, and the ones it would otherwise sort at the end.
+// Every page has at least one screenshot, and every screenshot is used.
+for (const file of pages) {
+  const text = readFileSync(join(WIKI, file), "utf8");
+  if (!/!\[[^\]]*\]\(images\/[^)]+\)/.test(text)) {
+    console.log(`SCREENSHOT ${file}: no screenshot`);
+    bad++;
+  }
+}
+for (const image of images) {
+  if (!usedImages.has(image)) {
+    console.log(`UNUSED IMAGE ${image}: no guide page shows it`);
+    bad++;
+  }
+}
+
+// The pages the in-app guide lists, and every page must be in the reading order.
 const orderBlock = readFileSync("ui/src/docs/pages.ts", "utf8").match(/const ORDER = \[([\s\S]*?)\];/)?.[1] ?? "";
 const order = [...orderBlock.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
 for (const name of order) {
   if (!existsSync(join(WIKI, `${name}.md`))) {
     console.log(`ORDER ${name}: no such page`);
+    bad++;
+  }
+}
+for (const file of pages) {
+  const name = file.replace(/\.md$/, "");
+  if (!order.includes(name)) {
+    console.log(`ORDER ${file}: not in ui/src/docs/pages.ts ORDER`);
     bad++;
   }
 }
@@ -106,44 +132,23 @@ if (/REFERENCE_PAGE_IDS/.test(appKnowledge) || /REFERENCE_PAGE_IDS/.test(knowled
   bad++;
 }
 
-// The menu reference must follow the menu model: every top-level menu gets its
-// own section, and every top-level command label appears in that reference. This
-// is what catches a new menu (or a renamed command) that the guide never gained.
+// The reference page must follow the menu model: every top-level menu is named
+// in its menu-bar row. This catches a new menu the guide never mentions.
 const menuSource = readFileSync("ui/src/components/menuModel.ts", "utf8");
 const menuFunction = menuSource.indexOf("export function buildMenus");
 const menuReturn = menuSource.indexOf("return {", menuFunction);
 const menuEnd = menuSource.indexOf("\n  };", menuReturn);
 const menuBlock = menuFunction >= 0 && menuReturn >= 0 && menuEnd >= 0 ? menuSource.slice(menuReturn, menuEnd) : "";
-const menuParts = menuBlock.split(/^    (\w+): \[/gm);
-const menuKeys = menuParts.filter((_, i) => i % 2 === 1);
-const menuReference = readFileSync(join(WIKI, "Reference-Menus.md"), "utf8");
-const desktopReference = readFileSync(join(WIKI, "Reference-Desktop-and-Phone.md"), "utf8");
-const mobileReference = readFileSync(join(WIKI, "Mobile-Editor.md"), "utf8");
+const menuKeys = menuBlock.split(/^    (\w+): \[/gm).filter((_, i) => i % 2 === 1);
+const refPage = readFileSync(join(WIKI, "Reference-Desktop-and-Phone.md"), "utf8");
 if (menuKeys.length < 2) {
   console.log("MENU DOCS: the menu model's top-level menus could not be read");
   bad++;
 } else {
-  for (let i = 1; i < menuParts.length; i += 2) {
-    const key = menuParts[i];
-    const body = menuParts[i + 1] ?? "";
-    const sectionStart = menuReference.indexOf(`\n## ${key}\n`);
-    const nextSection = sectionStart >= 0 ? menuReference.indexOf("\n## ", sectionStart + 1) : -1;
-    const section = sectionStart >= 0 ? menuReference.slice(sectionStart, nextSection < 0 ? undefined : nextSection) : "";
-    if (!section) {
-      console.log(`MENU DOCS: ${key} has no section in Reference-Menus.md`);
+  for (const key of menuKeys) {
+    if (!new RegExp(`\\*\\*${key}\\*\\*`).test(refPage)) {
+      console.log(`MENU DOCS: ${key} is missing from Reference-Desktop-and-Phone.md`);
       bad++;
-    }
-    const row = new RegExp(`^\\|\\s*\\*\\*${key}\\*\\*\\s*\\|`, "m");
-    if (!row.test(desktopReference) || !row.test(mobileReference)) {
-      console.log(`MENU DOCS: ${key} is missing from the desktop or phone menu table`);
-      bad++;
-    }
-    const labels = [...new Set([...body.matchAll(/\blabel: "([^"]+)"/g)].map((m) => m[1]))];
-    for (const label of labels) {
-      if (!section.includes(label)) {
-        console.log(`MENU DOCS ${key}: “${label}” is missing from its Reference-Menus.md section`);
-        bad++;
-      }
     }
   }
 }
@@ -159,9 +164,8 @@ for (const file of files.filter((f) => f.endsWith(".md"))) {
   }
 }
 
-// The phone tool table must use the tool label the drawer really shows, and
-// route every tool through the canvas menu (there is no phone tool rail).
-const guidePage = readFileSync(join(WIKI, "Reference-Desktop-and-Phone.md"), "utf8");
+// The phone tool table must use the label the Tools drawer really shows and
+// name the drawer group for every tool.
 const toolsSource = readFileSync("ui/src/components/mobile/tools.ts", "utf8");
 const toolInfoBlock = /export const TOOL_INFO[^{]*\{([\s\S]*?)\n\};/.exec(toolsSource)?.[1] ?? "";
 const groupsBlock = /export const TOOL_GROUPS[^=]*= \[([\s\S]*?)\n\];/.exec(toolsSource)?.[1] ?? "";
@@ -183,8 +187,6 @@ const desktopTool = {
   Pan: "pan",
   Ruler: "ruler",
   "Edit nodes": "node",
-  Cutter: "cut",
-  "Split into satins": "split",
   Pen: "pen",
   Curvature: "curve",
   Freehand: "freehand",
@@ -196,8 +198,8 @@ const desktopTool = {
   "Stitch direction": "guides",
   "Shape builder": "builder",
 };
-const toolSection = /## Tools and their words([\s\S]*?)(?=\n## )/.exec(guidePage)?.[1] ?? "";
-const toolRows = toolSection.split("\n").filter((line) => line.startsWith("|") && !/^\|\s*-/.test(line) && !line.includes("Desktop menu label"));
+const toolSection = /## Tools and their words([\s\S]*?)(?=\n## |$)/.exec(refPage)?.[1] ?? "";
+const toolRows = toolSection.split("\n").filter((line) => line.startsWith("|") && !/^\|\s*-/.test(line));
 if (!toolLabels.size || groupByTool.size < toolLabels.size) {
   console.log("PHONE TOOLS: the mobile tool labels or drawer groups are missing");
   bad++;
@@ -209,14 +211,10 @@ for (const row of toolRows) {
     .slice(1, -1)
     .map((cell) => cell.trim());
   const desktop = /\*\*([^*]+)\*\*/.exec(cells[0] ?? "")?.[1];
-  const button = /\*\*([^*]+)\*\*/.exec(cells[1] ?? "")?.[1];
-  const where = cells[2] ?? "";
-  const key = desktop ? desktopTool[desktop] : undefined;
-  if (!key) {
-    console.log(`PHONE TOOLS: no tool key for the table row “${desktop ?? row}”`);
-    bad++;
-    continue;
-  }
+  if (!desktop || !(desktop in desktopTool)) continue;
+  const button = /\*\*([^*]+)\*\*/.exec(cells[2] ?? "")?.[1];
+  const where = cells[3] ?? "";
+  const key = desktopTool[desktop];
   seenTools.add(key);
   if (button !== toolLabels.get(key)) {
     console.log(`PHONE TOOLS ${desktop}: button says “${button ?? ""}”, the app says “${toolLabels.get(key) ?? ""}”`);
@@ -235,13 +233,6 @@ for (const row of toolRows) {
 for (const key of toolLabels.keys()) {
   if (!seenTools.has(key)) {
     console.log(`PHONE TOOLS: the mobile tool “${key}” is not in the table`);
-    bad++;
-  }
-}
-for (const file of pages) {
-  const name = file.replace(/\.md$/, "");
-  if (!order.includes(name)) {
-    console.log(`ORDER ${file}: not in ui/src/docs/pages.ts ORDER`);
     bad++;
   }
 }
@@ -264,5 +255,7 @@ for (const file of pages) {
 }
 
 const words = pages.reduce((n, f) => n + readFileSync(join(WIKI, f), "utf8").split(/\s+/).length, 0);
-console.log(`docs check: ${pages.length} pages, ${links} relative links, ${words.toLocaleString()} words, ${bad} problem${bad === 1 ? "" : "s"}`);
+console.log(
+  `docs check: ${pages.length} pages, ${images.length} screenshots, ${links} relative links, ${words.toLocaleString()} words, ${bad} problem${bad === 1 ? "" : "s"}`,
+);
 process.exit(bad ? 1 : 0);

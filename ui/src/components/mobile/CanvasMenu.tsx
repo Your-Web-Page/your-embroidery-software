@@ -54,7 +54,7 @@ export function CanvasMenu() {
     },
   ];
 
-  const triggerTitle = { title: "Canvas menu — view modes" };
+  const triggerTitle = { "data-tip": "Canvas menu — view modes" };
   return (
     <>
       <Button
