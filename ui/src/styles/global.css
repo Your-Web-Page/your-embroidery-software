@@ -44,8 +44,8 @@
   --warning-foreground: oklch(21.03% 0.0059 78.59);
 
   /* Border Radius */
-  --radius: 0.125rem;
-  --field-radius: 0.125rem;
+  --radius: 0rem;
+  --field-radius: 0rem;
 
   /* Font Family */
   /* Make sure to load Geist font in your app */
