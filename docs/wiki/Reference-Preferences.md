@@ -12,7 +12,7 @@ The dialog has five tabs. It stays open while you change settings, so you can se
 
 | Setting               | What it does                                                                                                                              |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| **Theme ▸ Interface** | **Light** or **Dark**. **View ▸ Theme** does the same                                                                                     |
+| **Theme ▸ Interface** | **Dark**, **Light** or **System** (follows the device). **View ▸ Theme** and the header theme button do the same                           |
 | **Highlight colour**  | The colour of selections, active tools, buttons and handles. Choose a preset swatch, the default Yes colour, or **Custom** for any colour |
 
 ## Editing

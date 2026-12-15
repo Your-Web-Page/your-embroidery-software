@@ -10,6 +10,7 @@ import { transformable } from "../lib/textSettle";
 import type { DensityMode } from "../lib/density";
 import { RULER } from "../lib/view";
 import { planBounds } from "../lib/planBounds";
+import { cssToken } from "../lib/cssToken";
 
 // Rendering model
 // ---------------
@@ -74,6 +75,22 @@ export interface Theme {
   /** The fabric the canvas draws in the dark theme (--fabric-canvas). */
   fabric: string;
   dark: boolean;
+  /** Overlay marks, handles, guides and read-outs. */
+  mark: string;
+  markSoft: string;
+  markStrong: string;
+  markEdge: string;
+  markRing: string;
+  markShadow: string;
+  markShadowStrong: string;
+  tip: string;
+  tipFg: string;
+  guide: string;
+  ink: string;
+  issueError: string;
+  issueWarning: string;
+  issueInfo: string;
+  gridDot: string;
 }
 
 export function readTheme(el: HTMLElement): Theme {
@@ -93,6 +110,21 @@ export function readTheme(el: HTMLElement): Theme {
     danger: v("--danger"),
     fabric: v("--fabric-canvas"),
     dark: v("--is-dark") === "1",
+    mark: v("--canvas-mark"),
+    markSoft: v("--canvas-mark-soft"),
+    markStrong: v("--canvas-mark-strong"),
+    markEdge: v("--canvas-mark-edge"),
+    markRing: v("--canvas-mark-ring"),
+    markShadow: v("--canvas-mark-shadow"),
+    markShadowStrong: v("--canvas-mark-shadow-strong"),
+    tip: v("--canvas-tip"),
+    tipFg: v("--canvas-tip-fg"),
+    guide: v("--canvas-guide"),
+    ink: v("--specimen-ink"),
+    issueError: v("--canvas-issue-error"),
+    issueWarning: v("--canvas-issue-warning"),
+    issueInfo: v("--canvas-issue-info"),
+    gridDot: v("--canvas-grid-dot"),
   };
 }
 
@@ -274,7 +306,7 @@ export function getChunks(plan: PlanData, showUnderlay: boolean): Chunk[] {
       start,
       end,
       block,
-      color: threads[block]?.color ?? "#222",
+      color: threads[block]?.color ?? cssToken("--specimen-ink", "#222"),
       weight: threads[block]?.weight,
       penIn: pen,
       x,
@@ -336,7 +368,7 @@ function paintStitches(
     ctx.setLineDash([]);
     ctx.stroke(path);
     if (scale > 14 && dots.length) {
-      ctx.fillStyle = r.theme.dark ? "rgba(255,255,255,.55)" : "rgba(0,0,0,.45)";
+      ctx.fillStyle = r.theme.gridDot;
       const s = 1.6 / scale;
       for (let k = 0; k < dots.length; k += 2) {
         const x = dots[k];
@@ -357,7 +389,7 @@ function paintStitches(
     ctx.lineJoin = "bevel";
     ctx.save();
     ctx.translate(0.05, 0.07);
-    ctx.strokeStyle = "rgba(0,0,0,0.28)";
+    ctx.strokeStyle = cssToken("--canvas-thread-shadow", "rgba(0,0,0,0.28)");
     ctx.lineWidth = THREAD_W * 1.25;
     ctx.stroke(path);
     ctx.restore();
@@ -409,13 +441,13 @@ function jumpSegments(plan: PlanData, cutOnly: boolean): number[] {
 /** The jumps sewn so far, dashed, over all the stitching: a later colour never
  *  hides where the needle travels (the WebGL view draws them the same way). The
  *  stitch views draw the jump threads left on the fabric themselves (`cutOnly`). */
-function paintJumps(ctx: CanvasRenderingContext2D, plan: PlanData, limit: number, scale: number, dark: boolean, cutOnly: boolean) {
+function paintJumps(ctx: CanvasRenderingContext2D, plan: PlanData, limit: number, scale: number, _dark: boolean, cutOnly: boolean) {
   const segs = jumpSegments(plan, cutOnly);
   if (!segs.length) return;
   ctx.save();
   ctx.setLineDash([3.6 / scale, 3.6 / scale]);
   ctx.lineWidth = 1 / scale;
-  ctx.strokeStyle = dark ? "rgba(255,255,255,.5)" : "rgba(0,0,0,.45)";
+  ctx.strokeStyle = cssToken("--canvas-jump", "rgba(0,0,0,.45)");
   ctx.beginPath();
   for (let k = 0; k < segs.length && segs[k] < limit; k += 5) {
     ctx.moveTo(segs[k + 1], segs[k + 2]);
@@ -470,15 +502,15 @@ function paintTrimMarks(ctx: CanvasRenderingContext2D, plan: PlanData, limit: nu
   const marks = trimMarks(plan);
   if (!marks.length) return;
   const s = 4.5 / scale;
-  const cut = dark ? "#e6e6e6" : "#303231";
-  const warn = dark ? "#e0a106" : "#d98a1e";
+  const cut = cssToken("--canvas-cut", "#303231");
+  const warn = cssToken("--canvas-warning", "#d98a1e");
   ctx.save();
   ctx.lineWidth = 1.2 / scale;
   ctx.lineJoin = "round";
   for (const m of marks) {
     if (m.i >= limit) break;
     const c = m.uncut ? warn : cut;
-    ctx.strokeStyle = dark ? "rgba(0,0,0,.6)" : "rgba(255,255,255,.85)";
+    ctx.strokeStyle = dark ? cssToken("--canvas-mark-edge", "rgba(0,0,0,.6)") : cssToken("--canvas-mark-soft", "rgba(255,255,255,.85)");
     ctx.fillStyle = c;
     ctx.beginPath();
     ctx.moveTo(m.x, m.y - s);
@@ -508,9 +540,9 @@ function fabric(ctx: CanvasRenderingContext2D, color: string): CanvasPattern | n
   const g = c.getContext("2d")!;
   g.fillStyle = color;
   g.fillRect(0, 0, 8, 8);
-  g.fillStyle = "rgba(0,0,0,0.045)";
+  g.fillStyle = cssToken("--canvas-fabric-dark", "rgba(0,0,0,0.045)");
   for (let i = 0; i < 8; i += 2) g.fillRect(i, 0, 1, 8);
-  g.fillStyle = "rgba(255,255,255,0.05)";
+  g.fillStyle = cssToken("--canvas-fabric-light", "rgba(255,255,255,0.05)");
   for (let j = 0; j < 8; j += 2) g.fillRect(0, j, 8, 1);
   const pat = ctx.createPattern(c, "repeat");
   fabricPattern = { color, pat };
@@ -533,7 +565,7 @@ function paintHidden(ctx: CanvasRenderingContext2D, doc: StitchDocument, shapes:
     const c = document.createElement("canvas");
     c.width = c.height = 8;
     const g = c.getContext("2d")!;
-    g.strokeStyle = dark ? "rgba(255, 120, 90, 0.75)" : "rgba(214, 64, 32, 0.7)";
+    g.strokeStyle = cssToken("--canvas-hidden-hatch", "rgba(214, 64, 32, 0.7)");
     g.lineWidth = 1.5;
     g.beginPath();
     g.moveTo(-2, 10);
@@ -545,7 +577,7 @@ function paintHidden(ctx: CanvasRenderingContext2D, doc: StitchDocument, shapes:
     g.stroke();
     hatch = { dark, p: ctx.createPattern(c, "repeat")! };
   }
-  const edge = dark ? "rgba(255, 120, 90, 0.9)" : "rgba(214, 64, 32, 0.85)";
+  const edge = cssToken("--canvas-hidden", "rgba(214, 64, 32, 0.85)");
   ctx.save();
   for (const h of shapes) {
     const o = doc.objects[h.index];
@@ -744,7 +776,7 @@ function paintBackground(ctx: CanvasRenderingContext2D, r: RenderInput, area: Mm
   if (opts.hoop !== false) paintHoop(ctx, r);
   if (r.mode === "vector" || !r.plan) {
     const colors = new Map(doc.threads.map((t) => [t.id, t.color]));
-    const color = (o: DesignObject) => colors.get(o.thread) ?? "#222";
+    const color = (o: DesignObject) => colors.get(o.thread) ?? cssToken("--specimen-ink", "#222");
     // gradients and colour blends: the whole group once, as its colour mix
     const painted = new Set<string>();
     for (const o of doc.objects) {
@@ -1111,13 +1143,21 @@ export class Renderer {
       ctx.beginPath();
       ctx.arc(x, y, 4 / scale, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = "#fff";
+      ctx.strokeStyle = cssToken("--canvas-mark", "#fff");
       ctx.lineWidth = 1.5 / scale;
       ctx.stroke();
     }
 
     const sel = doc.objects.filter((o) => r.selection.includes(o.id));
-    const ictx = { ctx, scale, dpr, ox, oy, select: theme.select, success: theme.success, danger: theme.danger, dark: theme.dark };
+    const ictx = {
+      ctx, scale, dpr, ox, oy,
+      select: theme.select, success: theme.success, danger: theme.danger, dark: theme.dark,
+      mark: theme.mark, markSoft: theme.markSoft, markStrong: theme.markStrong,
+      markEdge: theme.markEdge, markRing: theme.markRing,
+      markShadow: theme.markShadow, markShadowStrong: theme.markShadowStrong,
+      tip: theme.tip, tipFg: theme.tipFg, guide: theme.guide, ink: theme.ink,
+      issueError: theme.issueError, issueWarning: theme.issueWarning, issueInfo: theme.issueInfo,
+    };
     const interactive = r.interactive ?? {};
     paintUnderlays(ictx, {
       plan,
@@ -1236,7 +1276,7 @@ export class Renderer {
       ctx.beginPath();
       ctx.roundRect(sx - 6, sy - 15, tw + 12, 21, 5);
       ctx.fill();
-      ctx.fillStyle = "#fff";
+      ctx.fillStyle = cssToken("--canvas-mark", "#fff");
       ctx.fillText(label, sx, sy);
     }
 
@@ -1307,7 +1347,7 @@ function drawHandles(ctx: CanvasRenderingContext2D, b: Box, scale: number, color
   ctx.strokeRect(b.x, b.y, b.w, b.h);
   ctx.setLineDash([]);
   const s = 7 / scale;
-  ctx.fillStyle = "#fff";
+  ctx.fillStyle = cssToken("--canvas-mark", "#fff");
   for (const [hx, hy] of handlePoints(b)) {
     ctx.fillRect(hx - s / 2, hy - s / 2, s, s);
     ctx.strokeRect(hx - s / 2, hy - s / 2, s, s);
@@ -1358,7 +1398,7 @@ function drawNodes(ctx: CanvasRenderingContext2D, o: DesignObject, scale: number
       }
       const on = picked.has(`${o.id}/${si}/${ni}`);
       const k = on ? s * 1.25 : s;
-      ctx.fillStyle = on ? color : "#fff";
+      ctx.fillStyle = on ? color : cssToken("--canvas-mark", "#fff");
       // smooth points are round, corners square
       if (n.i || n.o) {
         ctx.beginPath();
@@ -1418,7 +1458,7 @@ function drawReferenceFrame(ctx: CanvasRenderingContext2D, ref: ReferenceImage, 
   ctx.moveTo(top[0], top[1]);
   ctx.lineTo(knob[0], knob[1]);
   ctx.stroke();
-  ctx.fillStyle = "#fff";
+  ctx.fillStyle = cssToken("--canvas-mark", "#fff");
   ctx.beginPath();
   ctx.arc(knob[0], knob[1], 5 / scale, 0, Math.PI * 2);
   ctx.fill();
@@ -1505,11 +1545,11 @@ function drawGuides(ctx: CanvasRenderingContext2D, g: NonNullable<Overlay["guide
   };
   g.lines.forEach(([a, b], i) => {
     const hot = i === g.hover || i === g.picked;
-    ctx.strokeStyle = "rgba(255,255,255,0.9)";
+    ctx.strokeStyle = cssToken("--canvas-mark-strong", "rgba(255,255,255,0.9)");
     line(a, b, hot ? 5 : 4, []);
     ctx.strokeStyle = color;
     line(a, b, hot ? 2.5 : 1.6, []);
-    ctx.fillStyle = "#fff";
+    ctx.fillStyle = cssToken("--canvas-mark", "#fff");
     ctx.lineWidth = 1.5 / scale;
     ctx.setLineDash([]);
     dot(a, hot ? 4.5 : 3.5);
@@ -1533,7 +1573,7 @@ function drawBuilder(ctx: CanvasRenderingContext2D, b: NonNullable<Overlay["buil
   };
   ctx.save();
   const paths = b.faces.map(path);
-  const tint = b.del ? "#d0453a" : color;
+  const tint = b.del ? cssToken("--canvas-del-tint", "#d0453a") : color;
   for (const i of b.picked) {
     ctx.fillStyle = tint + "66";
     ctx.fill(paths[i], "evenodd");
@@ -1575,7 +1615,7 @@ function drawRamp(ctx: CanvasRenderingContext2D, r: NonNullable<Overlay["ramp"]>
         ctx.lineTo(x - uy * k, y + ux * k);
       }
       // a dark edge under the thread colour: visible on any fill
-      ctx.strokeStyle = "rgba(0, 0, 0, 0.55)";
+      ctx.strokeStyle = cssToken("--canvas-mark-shadow-strong", "rgba(0,0,0,0.55)");
       ctx.lineWidth = 3 / scale;
       ctx.stroke();
       ctx.strokeStyle = c.color;
@@ -1597,7 +1637,7 @@ function drawRamp(ctx: CanvasRenderingContext2D, r: NonNullable<Overlay["ramp"]>
   ctx.beginPath();
   ctx.arc(ax, ay, s, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = "#fff";
+  ctx.fillStyle = cssToken("--canvas-mark", "#fff");
   ctx.lineWidth = 2 / scale;
   ctx.beginPath();
   ctx.arc(bx, by, s, 0, Math.PI * 2);

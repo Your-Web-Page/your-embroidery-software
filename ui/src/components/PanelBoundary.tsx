@@ -18,7 +18,7 @@ export class PanelBoundary extends Component<{ children: ReactNode; label: strin
     const { error } = this.state;
     if (!error) return this.props.children;
     return (
-      <div className="hint" role="alert" style={{ padding: 14 }}>
+      <div className="text-[length:var(--fs-sm)] leading-normal text-[var(--muted)]" role="alert" style={{ padding: "var(--sp-3-5)"}}>
         The {this.props.label} could not be drawn: {error.message}. Your design is safe — undo the last change, or open another tab and come back.
       </div>
     );

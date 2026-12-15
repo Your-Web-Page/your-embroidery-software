@@ -2,7 +2,7 @@
 // width, sewn or left out), a live swatch, and how the pattern lies and is
 // sewn. Every change keeps the colour layers in step (lib/tartan).
 
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, TrashBin as Trash2 } from "@gravity-ui/icons";
 import { useState } from "react";
 import { parsePalette, paletteCode, paletteProblem, patchTartan, swatchCss, syncTartan, tartanColors, tartanMirrored, type TartanStripe } from "../lib/tartan";
 import { useStore } from "../store";
@@ -30,23 +30,22 @@ export function TartanSection({ t }: { t: TartanParams }) {
   return (
     <Section title="Tartan">
       <div
-        className="tartan-swatch"
         style={{
           background: swatchCss(t.palette, 3, symmetric),
-          height: 46,
-          borderRadius: 6,
+          height: "calc(var(--sp-unit) * 11.5)",
+          borderRadius: "var(--r-md)",
           border: "1px solid var(--border)",
-          marginBottom: 8,
+          marginBottom: "var(--sp-2)",
           transform: `rotate(${t.rotate}deg)`,
-        }}
+       }}
         title="Live preview of the stripe pattern — horizontal (across) and vertical (down) threads interlaced"
       />
-      <p className="hint" style={{ margin: "0 0 6px" }}>
+      <p className="px-0.5 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]" style={{ margin: "0 0 var(--sp-1-5)"}}>
         {colours.length} colour{colours.length === 1 ? "" : "s"}, each sewn as its own layer.
       </p>
       {!equal && (
         <Seg
-          style={{ marginBottom: 6 }}
+          style={{ marginBottom: "var(--sp-1-5)"}}
           value={side}
           options={
             [
@@ -57,9 +56,9 @@ export function TartanSection({ t }: { t: TartanParams }) {
           onChange={(v) => setSide(v)}
         />
       )}
-      <div className="tartan-stripes">
+      <div className="flex flex-col">
         {stripes.map((s, i) => (
-          <div key={i} className="dz-inline" style={{ marginBottom: 4 }}>
+          <div key={i} className="flex min-w-0 flex-wrap items-center gap-1.5" style={{ marginBottom: "var(--sp-1)"}}>
             <input
               type="color"
               value={s.color}
@@ -85,15 +84,17 @@ export function TartanSection({ t }: { t: TartanParams }) {
               <option value={0}>Left out</option>
               <option value={2}>Same colour</option>
             </SelectBox>
-            <button
-              className="icon-btn"
+            <Btn
+              variant="subtle"
+              size="small"
+              iconOnly
               title={stripes.length <= 1 ? "A tartan pattern needs at least one stripe" : "Remove this stripe"}
               aria-label="Remove stripe"
               disabled={stripes.length <= 1}
               onClick={() => setStripes(stripes.filter((_, k) => k !== i))}
             >
-              <Trash2 size={13} />
-            </button>
+              <Trash2 width={13} height={13} />
+            </Btn>
           </div>
         ))}
         <Btn
@@ -102,7 +103,7 @@ export function TartanSection({ t }: { t: TartanParams }) {
           title="Add another stripe to the pattern"
           onClick={() => setStripes([...stripes, { color: stripes[stripes.length - 1]?.color ?? "#000000", width: 2, render: 1 }])}
         >
-          <Plus size={12} /> Stripe
+          <Plus width={12} height={12} /> Stripe
         </Btn>
       </div>
       <Row label="Mirrored" title="Reflects the stripe pattern in reverse at both ends for classic symmetrical tartan">
@@ -131,14 +132,14 @@ export function TartanSection({ t }: { t: TartanParams }) {
           <Num value={t.minStripeWidth} step={0.1} min={0} max={5} unit="mm" onChange={(v) => set({ minStripeWidth: v })} />
         </Row>
         <Row label="Offset" title="Shift where the stripe pattern starts across (X) and down (Y) inside the shape">
-          <span className="dz-inline">
+          <span className="flex min-w-0 flex-wrap items-center gap-1.5">
             <Num value={t.offset[0]} step={0.5} unit="x" onChange={(v) => set({ offset: [v, t.offset[1]] })} />
             <Num value={t.offset[1]} step={0.5} unit="y" onChange={(v) => set({ offset: [t.offset[0], v] })} />
           </span>
         </Row>
         <Row label="Pattern code" title="Compact stripe code (colour/width pairs) — edit or paste a tartan pattern code">
           <TextInput
-            style={{ width: "100%", fontSize: "var(--fs-xs)" }}
+            style={{ width: "100%", fontSize: "var(--fs-xs)"}}
             placeholder="#cc2222/6 #114422/4"
             defaultValue={t.palette}
             key={t.palette}

@@ -3,11 +3,23 @@
 // name and folder to save in, and uploads, renames, makes and deletes folders
 // and files. The dialog is also the Designs drawer's Files screen (browse mode).
 
-import { ArrowUp, Check, ChevronRight, FileText, Folder, FolderPlus, MonitorDown, Pencil, Trash2, Upload, X } from "lucide-react";
+import {
+  ArrowUp,
+  ArrowUpFromSquare as Upload,
+  Check,
+  ChevronRight,
+  Display as MonitorDown,
+  FileText,
+  Folder,
+  FolderPlus,
+  Pencil,
+  TrashBin as Trash2,
+  Xmark as X,
+} from "@gravity-ui/icons";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { openLocalDocument, openStoredDocument } from "../lib/actions";
 import { answerFiles, filesRequest } from "../lib/filesDialog";
-import { pickLocalFile } from "../lib/platform";
+import { pickComputerFile } from "../lib/platform";
 import {
   createStoredFolder,
   deleteStoredFile,
@@ -32,7 +44,39 @@ const joinPath = (dir: string, name: string) => (dir ? `${dir}/${name}` : name);
 const parentPath = (path: string) => path.split("/").slice(0, -1).join("/");
 const baseName = (path: string) => path.split("/").pop() || path;
 
+/** A file name typed in the save dialog: folder names before it (Orders/rose) put the file in those folders. */
+function typedName(raw: string, suffix: string): { folders: string[]; leaf: string; path: string; error: string | null } {
+  const trimmed = raw.trim();
+  const parts = trimmed
+    .replace(/\\/g, "/")
+    .split("/")
+    .map((p) => p.trim())
+    .filter(Boolean);
+  if (!parts.length) return { folders: [], leaf: "", path: "", error: null };
+  const bad = parts.find((p) => p.startsWith(".") || /[\\/:*?"<>|]/.test(p) || p.length > 120 || [...p].some((c) => c.charCodeAt(0) < 32));
+  const rawLeaf = parts[parts.length - 1];
+  const leaf = /\.[^./\\]+$/.test(rawLeaf) ? rawLeaf : `${rawLeaf}.${suffix}`;
+  const folders = parts.slice(0, -1);
+  const error = /[\\/]$/.test(trimmed)
+    ? "Type a file name after the last folder."
+    : bad
+      ? bad.length > 120
+        ? `“${bad.slice(0, 24)}…” is too long: use 120 characters or fewer.`
+        : bad.startsWith(".")
+          ? `“${bad}” starts with a dot — folders and files cannot start with a dot.`
+          : `“${bad}” cannot be a folder or file name: do not use / \\ : * ? " < > |.`
+      : null;
+  return { folders, leaf, path: folders.length ? `${folders.join("/")}/${leaf}` : leaf, error };
+}
+
 const MAX_UPLOAD = 256 * 1024 * 1024;
+
+const HINT = "text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]";
+const ROW_STAT = "flex-none whitespace-nowrap text-[length:var(--fs-sm)] tabular-nums text-[var(--muted)]";
+const FILE_LIST =
+  "my-[var(--sp-2)] flex max-h-[calc(var(--sp-unit)*85)] flex-col gap-[var(--sp-0-5)] overflow-y-auto rounded-[var(--r-md)] border border-[var(--border)] bg-[var(--bg)] p-[var(--sp-0-5)]";
+const FILE_ROW = "flex items-center gap-[var(--sp-0-5)] rounded-[var(--r-sm)] hover:bg-[var(--bg-2)] max-[860px]:min-h-10";
+const ROW_ICON = "shrink-0 text-[var(--muted)]";
 
 export function FilesDialog() {
   const [request] = useState(() => filesRequest());
@@ -53,12 +97,6 @@ export function FilesDialog() {
   const uploadInput = useRef<HTMLInputElement>(null);
 
   const close = () => answerFiles(null);
-
-  /** `name` with an extension on it (the file the save writes). */
-  const fileName = (n: string) => {
-    const t = n.trim();
-    return /\.[^./\\]+$/.test(t) ? t : `${t}.${suffix}`;
-  };
 
   useEffect(() => {
     let live = true;
@@ -112,8 +150,9 @@ export function FilesDialog() {
   };
 
   const save = () => {
-    const chosen = fileName(name);
-    answerFiles({ kind: "stored", name: chosen, path: joinPath(cwd, chosen) });
+    const typed = typedName(name, suffix);
+    if (!typed.leaf || typed.error) return;
+    answerFiles({ kind: "stored", name: typed.leaf, path: joinPath(cwd, typed.path) });
   };
 
   /** The other way: a file on this computer, read or written by the browser. */
@@ -122,12 +161,15 @@ export function FilesDialog() {
       answerFiles(null);
       return openLocalDocument();
     }
-    if (request?.mode !== "open") return answerFiles({ kind: "local", name: fileName(name) });
+    if (request?.mode !== "open") {
+      const typed = typedName(name, suffix);
+      return answerFiles({ kind: "local", name: typed.leaf || `${name.trim() || "design"}.${suffix}` });
+    }
     setBusy(true);
     setError(null);
     try {
-      const f = await pickLocalFile(request.filters);
-      if (f) answerFiles({ kind: "local", name: f.name, bytes: f.bytes });
+      const f = await pickComputerFile(request.filters);
+      if (f) answerFiles({ kind: "local", name: f.name, path: f.path ?? undefined, bytes: f.bytes });
       else setBusy(false);
     } catch (e) {
       setError((e as Error).message);
@@ -174,7 +216,9 @@ export function FilesDialog() {
       await createStoredFolder(cwd, clean);
       setFolderName("");
       setCreating(false);
-      await refresh();
+      // saving: open the new folder, so the file goes into it
+      if (saving) moveTo(joinPath(cwd, clean));
+      else await refresh();
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -231,19 +275,23 @@ export function FilesDialog() {
   const total = folders.length + files.length;
   const crumbs = cwd ? cwd.split("/") : [];
   const saving = request?.mode === "save";
-  const chosen = fileName(name);
-  const replaces = saving && (listing?.files ?? []).some((f) => f.name.toLowerCase() === chosen.toLowerCase());
-  const folderClash = saving && folders.some((d) => d.name.toLowerCase() === chosen.toLowerCase());
+  const typed = typedName(name, suffix);
+  const chosen = typed.leaf;
+  const nested = typed.folders.length > 0;
+  const targetPath = joinPath(cwd, typed.path);
+  const replaces = saving && !nested && !!chosen && (listing?.files ?? []).some((f) => f.name.toLowerCase() === chosen.toLowerCase());
+  const folderClash = saving && !nested && !!chosen && folders.some((d) => d.name.toLowerCase() === chosen.toLowerCase());
+  const saveBlocked = busy || !chosen || !!typed.error || folderClash;
 
   const renameRow = (folder: boolean) => {
     if (!renaming) return null;
     const nameOnly = baseName(renaming);
     return (
-      <div className="files-row editing" key={`Edit ${renaming}`}>
-        {folder ? <Folder size={14} /> : <FileText size={14} />}
+      <div className="flex items-center gap-[var(--sp-1-5)] rounded-[var(--r-sm)] bg-[var(--bg-2)] px-[var(--sp-2)] py-[var(--sp-1)]" key={`Edit ${renaming}`}>
+        {folder ? <Folder className={ROW_ICON} width={14} height={14} /> : <FileText className={ROW_ICON} width={14} height={14} />}
         <TextInput
           autoFocus
-          className="files-rename"
+          className="min-w-0 flex-1"
           value={renameDraft}
           aria-label={`New name for ${nameOnly}`}
           onChange={(e) => setRenameDraft(e.target.value)}
@@ -259,16 +307,16 @@ export function FilesDialog() {
         <Btn
           size="small"
           variant="primary"
-          icon={<Check size={13} />}
+          icon={<Check width={13} height={13} />}
           disabled={busy || !renameDraft.trim()}
           onClick={() => void commitRename()}
           title="Keep this name"
         >
           Rename
         </Btn>
-        <button type="button" className="icon-btn files-action" onClick={() => setRenaming(null)} title="Cancel the rename" aria-label="Cancel the rename">
-          <X size={14} />
-        </button>
+        <Btn variant="subtle" size="small" iconOnly onClick={() => setRenaming(null)} title="Cancel the rename" aria-label="Cancel the rename">
+          <X width={14} height={14} />
+        </Btn>
       </div>
     );
   };
@@ -282,85 +330,116 @@ export function FilesDialog() {
         <>
           <Btn
             disabled={busy}
-            icon={<MonitorDown size={14} />}
+            icon={<MonitorDown width={14} height={14} />}
             title={saving ? "Save this file on this computer instead" : "Open a file on this computer instead"}
             onClick={() => void local()}
           >
             This computer…
           </Btn>
-          <div className="spacer" />
+          <div className="flex-1" />
           <Btn onClick={close}>{browse ? "Close" : "Cancel"}</Btn>
           {saving && (
-            <Btn variant="primary" disabled={busy || !name.trim() || folderClash} title={`Save ${chosen} in the folder`} onClick={save}>
+            <Btn variant="primary" disabled={saveBlocked} title={`Save ${targetPath} in the folder`} onClick={save}>
               {replaces ? "Replace" : "Save"}
             </Btn>
           )}
         </>
       }
     >
-      <p className="hint" style={{ marginTop: 0 }}>
+      <p className={`${HINT} mt-0`}>
         {browse
           ? "Every folder and file beside the editor. Open a file here, or upload, rename or delete one."
           : saving
-            ? "Saved beside the editor, in the folder given to the container: it is still there after Your Embroidery Software is updated or rebuilt."
+            ? "Saved beside the editor, in the folder given to the container: it is still there after Your Embroidery Software is updated or rebuilt. Type folder names before the file name to save in them — Orders/rose puts the file in Orders."
             : "You can also drop a file into that folder from your computer, and open it here."}
       </p>
       {saving && (
-        <label className="field">
-          <span>File name</span>
+        <label className="my-[var(--sp-3)] grid gap-[var(--sp-1-5)]">
+          <span className="text-[length:var(--fs-sm)] font-medium text-[var(--muted)]">File name</span>
           <TextInput
             autoFocus
             value={name}
             placeholder={`design.${suffix}`}
             onChange={(e) => setName(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === "Enter" && name.trim() && !folderClash) save();
+              if (e.key === "Enter" && !saveBlocked) save();
             }}
           />
         </label>
       )}
-      <div className="files-toolbar">
-        <nav className="files-crumbs" aria-label="Folder path">
+      {saving && typed.error && <p className={`${HINT} mt-0 text-[var(--danger-text)]`}>{typed.error}</p>}
+      {saving && !typed.error && nested && (
+        <p className={`${HINT} mt-0`}>
+          Saves as <b>{targetPath}</b>. Missing folders are made for you.
+        </p>
+      )}
+      <div className="my-[var(--sp-2)] flex flex-wrap items-center gap-[var(--sp-2)]">
+        <nav className="flex min-w-0 flex-1 items-center gap-[var(--sp-0-5)] overflow-x-auto whitespace-nowrap" aria-label="Folder path">
           {crumbs.length === 0 ? (
-            <span className="files-crumb on" aria-current="page">
-              <Folder size={13} />
+            <span
+              className="inline-flex flex-none items-center gap-1 rounded-[var(--r-sm)] px-1.5 py-1 text-[length:var(--fs-sm)] font-semibold text-[var(--text)]"
+              aria-current="page"
+            >
+              <Folder width={13} height={13} />
               Files
             </span>
           ) : (
-            <button type="button" className="files-crumb" onClick={() => moveTo("")} title="Go to the main folder">
-              <Folder size={13} />
+            <Btn
+              variant="subtle"
+              size="small"
+              className="h-auto flex-none justify-start gap-1 px-1.5 py-1 font-normal text-[var(--muted)]"
+              onClick={() => moveTo("")}
+              title="Go to the main folder"
+            >
+              <Folder width={13} height={13} />
               Files
-            </button>
+            </Btn>
           )}
           {crumbs.map((part, i) => {
             const path = crumbs.slice(0, i + 1).join("/");
             const last = i === crumbs.length - 1;
             return (
               <Fragment key={path}>
-                <ChevronRight size={13} className="files-sep" aria-hidden="true" />
+                <ChevronRight width={13} height={13} className="shrink-0 text-[var(--faint)]" aria-hidden="true" />
                 {last ? (
-                  <span className="files-crumb on" aria-current="page">
+                  <span
+                    className="inline-flex flex-none items-center gap-1 rounded-[var(--r-sm)] px-1.5 py-1 text-[length:var(--fs-sm)] font-semibold text-[var(--text)]"
+                    aria-current="page"
+                  >
                     {part}
                   </span>
                 ) : (
-                  <button type="button" className="files-crumb" onClick={() => moveTo(path)} title={`Go to ${part}`}>
+                  <Btn
+                    variant="subtle"
+                    size="small"
+                    className="h-auto flex-none justify-start px-1.5 py-1 font-normal text-[var(--muted)]"
+                    onClick={() => moveTo(path)}
+                    title={`Go to ${part}`}
+                  >
                     {part}
-                  </button>
+                  </Btn>
                 )}
               </Fragment>
             );
           })}
         </nav>
-        <div className="files-actions">
+        <div className="flex flex-none flex-wrap items-center gap-[var(--sp-1)]">
           {crumbs.length > 0 && (
-            <Btn size="small" variant="subtle" icon={<ArrowUp size={14} />} disabled={busy} onClick={() => moveTo(parentPath(cwd))} title="Go up one folder">
+            <Btn
+              size="small"
+              variant="subtle"
+              icon={<ArrowUp width={14} height={14} />}
+              disabled={busy}
+              onClick={() => moveTo(parentPath(cwd))}
+              title="Go up one folder"
+            >
               Up
             </Btn>
           )}
           <Btn
             size="small"
             variant="subtle"
-            icon={<FolderPlus size={14} />}
+            icon={<FolderPlus width={14} height={14} />}
             disabled={busy || creating}
             onClick={() => {
               setCreating(true);
@@ -375,7 +454,7 @@ export function FilesDialog() {
           <Btn
             size="small"
             variant="subtle"
-            icon={<Upload size={14} />}
+            icon={<Upload width={14} height={14} />}
             disabled={busy}
             onClick={() => uploadInput.current?.click()}
             title="Upload files into this folder"
@@ -385,14 +464,10 @@ export function FilesDialog() {
         </div>
       </div>
       <input ref={uploadInput} type="file" multiple hidden aria-label="Choose files to upload" onChange={(e) => void uploadFiles(e.currentTarget)} />
-      {error && (
-        <p className="hint" style={{ color: "var(--danger-text)" }}>
-          {error}
-        </p>
-      )}
-      {!listing && !error && <p className="hint">Reading the folder…</p>}
+      {error && <p className={`${HINT} text-[var(--danger-text)]`}>{error}</p>}
+      {!listing && !error && <p className={HINT}>Reading the folder…</p>}
       {listing && total === 0 && !creating && (
-        <p className="hint">
+        <p className={HINT}>
           {saving
             ? "This folder is empty — your file would be the first here."
             : browse
@@ -401,13 +476,13 @@ export function FilesDialog() {
         </p>
       )}
       {listing && (total > 0 || creating) && (
-        <div className="files-list">
+        <div className={FILE_LIST}>
           {creating && (
-            <div className="files-row editing">
-              <FolderPlus size={14} />
+            <div className="flex items-center gap-[var(--sp-1-5)] rounded-[var(--r-sm)] bg-[var(--bg-2)] px-[var(--sp-2)] py-[var(--sp-1)]">
+              <FolderPlus className={ROW_ICON} width={14} height={14} />
               <TextInput
                 autoFocus
-                className="files-rename"
+                className="min-w-0 flex-1"
                 value={folderName}
                 placeholder="Folder name"
                 aria-label="New folder name"
@@ -425,16 +500,17 @@ export function FilesDialog() {
               <Btn
                 size="small"
                 variant="primary"
-                icon={<Check size={13} />}
+                icon={<Check width={13} height={13} />}
                 disabled={busy || !folderName.trim()}
                 onClick={() => void createFolder()}
                 title="Make this folder"
               >
                 Create
               </Btn>
-              <button
-                type="button"
-                className="icon-btn files-action"
+              <Btn
+                variant="subtle"
+                size="small"
+                iconOnly
                 onClick={() => {
                   setCreating(false);
                   setFolderName("");
@@ -442,48 +518,53 @@ export function FilesDialog() {
                 title="Cancel the new folder"
                 aria-label="Cancel the new folder"
               >
-                <X size={14} />
-              </button>
+                <X width={14} height={14} />
+              </Btn>
             </div>
           )}
           {folders.map((d) => {
             const path = joinPath(cwd, d.name);
             if (renaming === path) return renameRow(true);
             return (
-              <div className="files-row folder" key={`Folder ${path}`}>
-                <button
-                  type="button"
-                  className="files-main"
+              <div className={FILE_ROW} key={`Folder ${path}`}>
+                <Btn
+                  variant="subtle"
+                  size="small"
+                  className="h-auto min-w-0 flex-1 justify-start gap-[var(--sp-2)] px-[var(--sp-2)] py-[var(--sp-1-5)] font-normal"
                   disabled={busy}
                   onClick={() => moveTo(path)}
                   title={`Open folder ${d.name}`}
                   aria-label={`Open folder ${d.name}`}
                 >
-                  <Folder size={14} />
-                  <span className="nm">{d.name}</span>
-                  <span className="stat">{when(d.modified)}</span>
-                </button>
-                <span className="files-row-actions">
-                  <button
-                    type="button"
-                    className="icon-btn files-action"
+                  <Folder className="shrink-0 text-[var(--accent)]" width={14} height={14} />
+                  <span className="flex-1 truncate">{d.name}</span>
+                  <span className={ROW_STAT}>{when(d.modified)}</span>
+                </Btn>
+                <span className="flex flex-none gap-[var(--sp-0-5)] pr-[var(--sp-1)]">
+                  <Btn
+                    className="size-[calc(var(--sp-unit)*6.5)]"
+                    variant="subtle"
+                    size="small"
+                    iconOnly
                     disabled={busy}
                     onClick={() => startRename(d.name)}
                     title={`Rename ${d.name}`}
                     aria-label={`Rename ${d.name}`}
                   >
-                    <Pencil size={13} />
-                  </button>
-                  <button
-                    type="button"
-                    className="icon-btn files-action"
+                    <Pencil width={13} height={13} />
+                  </Btn>
+                  <Btn
+                    className="size-[calc(var(--sp-unit)*6.5)]"
+                    variant="subtle"
+                    size="small"
+                    iconOnly
                     disabled={busy}
                     onClick={() => void removeEntry(d.name, true)}
                     title={`Delete ${d.name}`}
                     aria-label={`Delete ${d.name}`}
                   >
-                    <Trash2 size={13} />
-                  </button>
+                    <Trash2 width={13} height={13} />
+                  </Btn>
                 </span>
               </div>
             );
@@ -491,43 +572,48 @@ export function FilesDialog() {
           {files.map((f) => {
             const path = joinPath(cwd, f.name);
             if (renaming === path) return renameRow(false);
-            const selected = saving && f.name.toLowerCase() === chosen.toLowerCase();
+            const selected = saving && !nested && f.name.toLowerCase() === chosen.toLowerCase();
             return (
-              <div className={`files-row${selected ? " on" : ""}`} key={`File ${path}`}>
-                <button
-                  type="button"
-                  className="files-main"
+              <div className={`${FILE_ROW}${selected ? " bg-[var(--bg-2)]" : ""}`} key={`File ${path}`}>
+                <Btn
+                  variant="subtle"
+                  size="small"
+                  className="h-auto min-w-0 flex-1 justify-start gap-[var(--sp-2)] px-[var(--sp-2)] py-[var(--sp-1-5)] font-normal"
                   disabled={busy}
                   title={saving ? `Name the file ${f.name}` : `Open ${f.name}`}
                   aria-label={saving ? `Name the file ${f.name}` : `Open ${f.name}`}
                   onClick={() => (saving ? setName(f.name) : void openFile(f))}
                 >
-                  <FileText size={14} />
-                  <span className="nm">{f.name}</span>
-                  <span className="stat">{size(f.size)}</span>
-                  <span className="stat">{when(f.modified)}</span>
-                </button>
-                <span className="files-row-actions">
-                  <button
-                    type="button"
-                    className="icon-btn files-action"
+                  <FileText className={ROW_ICON} width={14} height={14} />
+                  <span className="flex-1 truncate">{f.name}</span>
+                  <span className={ROW_STAT}>{size(f.size)}</span>
+                  <span className={ROW_STAT}>{when(f.modified)}</span>
+                </Btn>
+                <span className="flex flex-none gap-[var(--sp-0-5)] pr-[var(--sp-1)]">
+                  <Btn
+                    className="size-[calc(var(--sp-unit)*6.5)]"
+                    variant="subtle"
+                    size="small"
+                    iconOnly
                     disabled={busy}
                     onClick={() => startRename(f.name)}
                     title={`Rename ${f.name}`}
                     aria-label={`Rename ${f.name}`}
                   >
-                    <Pencil size={13} />
-                  </button>
-                  <button
-                    type="button"
-                    className="icon-btn files-action"
+                    <Pencil width={13} height={13} />
+                  </Btn>
+                  <Btn
+                    className="size-[calc(var(--sp-unit)*6.5)]"
+                    variant="subtle"
+                    size="small"
+                    iconOnly
                     disabled={busy}
                     onClick={() => void removeEntry(f.name, false)}
                     title={`Delete ${f.name}`}
                     aria-label={`Delete ${f.name}`}
                   >
-                    <Trash2 size={13} />
-                  </button>
+                    <Trash2 width={13} height={13} />
+                  </Btn>
                 </span>
               </div>
             );
@@ -535,7 +621,7 @@ export function FilesDialog() {
         </div>
       )}
       {listing && folders.length > 0 && files.length === 0 && (
-        <p className="hint">
+        <p className={HINT}>
           {saving
             ? "No files here match this type yet — this file can still be saved in this folder."
             : browse
@@ -543,8 +629,8 @@ export function FilesDialog() {
               : "No files here match this file type — open a folder, or choose This computer."}
         </p>
       )}
-      {saving && replaces && <p className="hint">There is already a {chosen} in the folder: saving replaces it.</p>}
-      {folderClash && <p className="hint">There is already a folder called {chosen} here — choose another name.</p>}
+      {saving && replaces && <p className={HINT}>There is already a {chosen} in the folder: saving replaces it.</p>}
+      {folderClash && <p className={HINT}>There is already a folder called {chosen} here — choose another name.</p>}
     </Dialog>
   );
 }

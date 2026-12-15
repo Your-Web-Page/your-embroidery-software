@@ -3,7 +3,7 @@
 // iframe — "Save as PDF" in the system print dialog makes the PDF. Layout,
 // branding and time factors are kept as defaults.
 
-import { FileImage, Printer } from "lucide-react";
+import { Picture as FileImage, Printer } from "@gravity-ui/icons";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { blockPlan, renderPicture } from "../lib/planImage";
 import { fabricInfo, threadWeightInfo } from "../lib/materials";
@@ -11,8 +11,7 @@ import { openFile } from "../lib/platform";
 import { blockStats, duration, jobSeconds, PRINT_DEFAULTS, sheetHtml, type PrintSettings, type PrintView } from "../lib/printSheet";
 import { useStore } from "../store";
 import { CheckBox, Dialog, Num, Row, Section, Seg, Toggle, Btn, TextArea, TextInput } from "./ui";
-import "../output.css";
-import { safeSetItem } from "../lib/storage";
+import { safeSetItem, storedItem } from "../lib/storage";
 
 const KEY = "yes.print";
 const VIEWS: [PrintView, string, string][] = [
@@ -26,7 +25,7 @@ const VIEWS: [PrintView, string, string][] = [
 
 function loadSettings(): PrintSettings {
   try {
-    const v = JSON.parse(localStorage.getItem(KEY) ?? "{}");
+    const v = JSON.parse(storedItem(KEY) ?? "{}");
     return { ...PRINT_DEFAULTS, ...v, views: { ...PRINT_DEFAULTS.views, ...(v.views ?? {}) } };
   } catch {
     return PRINT_DEFAULTS;
@@ -167,12 +166,12 @@ export function PrintDialog({ onClose }: { onClose: () => void }) {
         onClose={onClose}
         footer={
           <>
-            <div className="spacer" />
+            <div className="flex-1" />
             <Btn onClick={onClose}>Close</Btn>
           </>
         }
       >
-        <p className="hint" style={{ marginTop: 0 }}>
+        <p className="px-0.5 py-2.5 text-sm leading-normal text-[var(--muted)]" style={{ marginTop: "0"}}>
           The stitches are still being worked out, so there is nothing to print yet. Close this and try again in a moment.
         </p>
       </Dialog>
@@ -192,22 +191,22 @@ export function PrintDialog({ onClose }: { onClose: () => void }) {
       onClose={onClose}
       footer={
         <>
-          <span className="stat" title={`Estimated sew time at ${s.spm} stitches per minute`}>
+          <span className="whitespace-nowrap text-sm tabular-nums text-[var(--muted)]" title={`Estimated sew time at ${s.spm} stitches per minute`}>
             {blocks.length} colour block{blocks.length === 1 ? "" : "s"} · {duration(jobSeconds(blocks, s))} at {s.spm} stitches/min
           </span>
-          <div className="spacer" />
+          <div className="flex-1" />
           <Btn onClick={onClose}>Close</Btn>
           <Btn variant="primary" disabled={!pages || !html} onClick={print} title={printTitle}>
-            <Printer size={14} /> Print / Save as PDF
+            <Printer width={14} height={14} /> Print / Save as PDF
           </Btn>
         </>
       }
     >
-      <div className="pr">
-        <div className="pr-side">
+      <div className="grid min-h-[calc(var(--sp-unit)*105)] grid-cols-[300px_minmax(0,1fr)] items-start gap-[var(--sp-4-5)] max-[820px]:grid-cols-1">
+        <div className="flex min-w-0 flex-col gap-3">
           <Section title="Layouts">
             {VIEWS.map(([v, l, hint]) => (
-              <label key={v} className="check" title={hint}>
+              <label key={v} className="flex cursor-pointer items-center gap-2" title={hint}>
                 <CheckBox checked={s.views[v]} onChange={(_, d) => set({ views: { ...s.views, [v]: !!d.checked } })} />
                 {l}
               </label>
@@ -243,24 +242,24 @@ export function PrintDialog({ onClose }: { onClose: () => void }) {
             )}
           </Section>
           <Section title="Job">
-            <label className="pr-field">
-              <span className="stat">Title</span>
+            <label className="mb-2 flex flex-col gap-1 text-sm text-[var(--muted)]">
+              <span className="whitespace-nowrap text-sm tabular-nums text-[var(--muted)]">Title</span>
               <TextInput value={title} placeholder={doc.name || "Job title"} onChange={(e) => setTitle(e.target.value)} />
             </label>
-            <label className="pr-field">
-              <span className="stat">Client</span>
+            <label className="mb-2 flex flex-col gap-1 text-sm text-[var(--muted)]">
+              <span className="whitespace-nowrap text-sm tabular-nums text-[var(--muted)]">Client</span>
               <TextInput value={client} placeholder="Client name" onChange={(e) => setClient(e.target.value)} />
             </label>
-            <label className="pr-field">
-              <span className="stat">Purchase order #</span>
+            <label className="mb-2 flex flex-col gap-1 text-sm text-[var(--muted)]">
+              <span className="whitespace-nowrap text-sm tabular-nums text-[var(--muted)]">Purchase order #</span>
               <TextInput value={po} onChange={(e) => setPo(e.target.value)} />
             </label>
           </Section>
           {s.views.operatorDetailed && (
             <Section title="Operator notes" defaultOpen={false}>
               {blocks.map((b, i) => (
-                <label key={i} className="pr-note">
-                  <i style={{ background: b.thread.color }} />
+                <label key={i} className="mb-1.5 flex items-center gap-1.5">
+                  <i className="size-4 flex-none border border-[var(--swatch-edge)]" style={{ background: b.thread.color}} />
                   <TextInput
                     value={notes[i] ?? ""}
                     placeholder={`${i + 1}. ${b.thread.name}`}
@@ -298,10 +297,10 @@ export function PrintDialog({ onClose }: { onClose: () => void }) {
           </Section>
           <Section title="Branding" defaultOpen={false}>
             <Row label="Logo" title="Studio or company logo printed in the header of each page">
-              <span style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                {s.logo && <img src={s.logo} alt="" style={{ maxHeight: 24, maxWidth: 70 }} />}
+              <span style={{ display: "flex", gap: "var(--sp-1-5)", alignItems: "center"}}>
+                {s.logo && <img src={s.logo} alt="" style={{ maxHeight: "calc(var(--sp-unit) * 6)", maxWidth: "calc(var(--sp-unit) * 17.5)"}} />}
                 <Btn size="small" onClick={pickLogo} title="Choose a logo image to print in the page header">
-                  <FileImage size={12} /> Choose…
+                  <FileImage width={12} height={12} /> Choose…
                 </Btn>
                 {s.logo && (
                   <Btn variant="subtle" size="small" onClick={() => set({ logo: "" })} title="Remove the header logo">
@@ -316,23 +315,23 @@ export function PrintDialog({ onClose }: { onClose: () => void }) {
             {s.showFooter && <TextInput value={s.footer} onChange={(e) => set({ footer: e.target.value })} placeholder="Contact, website…" />}
             {s.views.info && (
               <>
-                <span className="stat">Information sheet</span>
+                <span className="whitespace-nowrap text-sm tabular-nums text-[var(--muted)]">Information sheet</span>
                 <TextArea value={s.infoText} onChange={(e) => set({ infoText: e.target.value })} placeholder="Care instructions, terms, contact…" />
               </>
             )}
           </Section>
         </div>
-        <div className="pr-preview" ref={box}>
+        <div className="min-w-0 rounded-[var(--r-lg)] border border-[var(--border-strong)] bg-[var(--bg-2)] p-2" ref={box}>
           {!pages ? (
-            <p className="hint" style={{ padding: 24, textAlign: "center" }}>
+            <p className="px-0.5 py-2.5 text-sm leading-normal text-[var(--muted)]" style={{ padding: "calc(var(--sp-unit) * 6)", textAlign: "center"}}>
               Select at least one layout on the left to preview and print your production sheet.
             </p>
           ) : !html ? (
-            <p className="hint" style={{ padding: 24, textAlign: "center" }}>
+            <p className="px-0.5 py-2.5 text-sm leading-normal text-[var(--muted)]" style={{ padding: "calc(var(--sp-unit) * 6)", textAlign: "center"}}>
               Add stitched objects to the design to preview and print a production sheet.
             </p>
           ) : null}
-          <iframe ref={frame} title="Print preview" style={{ display: pages && html ? undefined : "none" }} />
+          <iframe ref={frame} title="Print preview" className="block w-full border-0" style={{ display: pages && html ? undefined : "none"}} />
         </div>
       </div>
     </Dialog>

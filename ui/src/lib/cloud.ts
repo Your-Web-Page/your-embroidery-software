@@ -4,6 +4,7 @@
 // server keeps the files in its media folder; the access check runs on every
 // request.
 
+import { memGet, memRemove, memSet } from "./memory";
 import { accountsFromHealth } from "./accountGate";
 import { CLOUD_AUTH_KEY, CLOUD_SERVER_KEY, DEFAULT_SERVER } from "./cloudAuth";
 import { isTauri } from "./platform";
@@ -81,7 +82,7 @@ export function adoptServedBy(): Promise<void> {
     const host = location.origin;
     // a choice saved on purpose wins, and a page the server itself serves is
     // its own default, asked when this device has none
-    if (localStorage.getItem(CLOUD_SERVER_KEY)) return;
+    if (memGet(CLOUD_SERVER_KEY)) return;
     // a hosted page is the server's own; an app (Windows or Android) asks the
     // address it was pointed at whether a Yes server is there
     if (isTauri && host === "tauri://localhost") return;
@@ -93,7 +94,7 @@ export function adoptServedBy(): Promise<void> {
 
 function safeSetItemAsync(key: string, value: string): void {
   try {
-    localStorage.setItem(key, value);
+    memSet(key, value);
   } catch {
     // storage full or blocked: the sign-in screen's field still takes an address
   }
@@ -101,7 +102,7 @@ function safeSetItemAsync(key: string, value: string): void {
 
 /** The server this device talks to: the saved choice, the build's default, or this page's origin. */
 export function cloudServerUrl(): string {
-  const saved = typeof localStorage === "undefined" ? "" : localStorage.getItem(CLOUD_SERVER_KEY) || "";
+  const saved = memGet(CLOUD_SERVER_KEY) || "";
   if (saved) return trim(saved);
   const built = String(import.meta.env.VITE_YES_CLOUD_URL || "").trim();
   if (built) return trim(built);
@@ -118,10 +119,10 @@ export function setCloudServerUrl(url: string): void {
   // there is nothing to sign out of (the sign-in screen can edit the field).
   const hadAuth = !!readAuth();
   if (next && next !== before) {
-    localStorage.setItem(CLOUD_SERVER_KEY, next);
+    memSet(CLOUD_SERVER_KEY, next);
     if (hadAuth) clearCloudAuth();
   } else if (!next) {
-    localStorage.removeItem(CLOUD_SERVER_KEY);
+    memRemove(CLOUD_SERVER_KEY);
     if (hadAuth && cloudServerUrl() !== before) clearCloudAuth();
   }
 }
@@ -159,7 +160,7 @@ const apiBase = () => `${cloudServerUrl()}/cloud`;
 
 function readAuth(): Auth | null {
   try {
-    const a = JSON.parse(localStorage.getItem(CLOUD_AUTH_KEY) || "null") as Auth | null;
+    const a = JSON.parse(memGet(CLOUD_AUTH_KEY) || "null") as Auth | null;
     if (!a?.token || !a.user || a.server !== cloudServerUrl()) return null;
     return a;
   } catch {
@@ -168,8 +169,8 @@ function readAuth(): Auth | null {
 }
 
 function writeAuth(auth: Auth | null): void {
-  if (auth) localStorage.setItem(CLOUD_AUTH_KEY, JSON.stringify(auth));
-  else localStorage.removeItem(CLOUD_AUTH_KEY);
+  if (auth) memSet(CLOUD_AUTH_KEY, JSON.stringify(auth));
+  else memRemove(CLOUD_AUTH_KEY);
 }
 
 export function signedIn(): boolean {

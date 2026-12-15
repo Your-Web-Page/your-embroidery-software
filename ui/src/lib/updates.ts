@@ -4,6 +4,8 @@
 // (server/cloud.mjs, which lists and serves the releases).
 
 /** The platforms builds are uploaded for, named as the releases collection names them. */
+import { memGet, memSet } from "./memory";
+
 export type UpdatePlatform = "android" | "ios" | "windows" | "macos" | "linux";
 
 export interface AppRelease {
@@ -208,7 +210,7 @@ const LATER_KEY = "yes.update.later";
 
 export function laterVersion(): string {
   try {
-    return localStorage.getItem(LATER_KEY) ?? "";
+    return memGet(LATER_KEY) ?? "";
   } catch {
     return "";
   }
@@ -216,7 +218,7 @@ export function laterVersion(): string {
 
 export function rememberLater(version: string): void {
   try {
-    localStorage.setItem(LATER_KEY, version);
+    memSet(LATER_KEY, version);
   } catch {
     // private mode: the prompt simply appears again next time
   }

@@ -2,33 +2,12 @@
 // tool edits the file's records or the colour-block sequence, never a hidden
 // object model, so what the preview shows is what the DST will contain.
 
+import { ArrowDown, ArrowRightArrowLeft as ArrowLeftRight, ArrowUp, ArrowsExpand as Move, ArrowsExpandHorizontal as FlipHorizontal2, Bookmark, ChartColumn as BarChart3, Copy, Eye, Filmstrip as Film, Hand, Layers, LayoutCells as Grid2x2, Magnet, Magnifier as Search, MagnifierPlus as ZoomIn, ScalesBalanced as Ruler, Sliders as SlidersHorizontal, Sparkles, SquareDashed, TrashBin as Trash2 } from "@gravity-ui/icons";
+import type { IconType } from "../icons/iconTypes";
 import { useEffect, useMemo, useRef, useState } from "react";
-import {
-  ArrowDown,
-  ArrowLeftRight,
-  ArrowUp,
-  BarChart3,
-  Bookmark,
-  Copy,
-  Eye,
-  Film,
-  FlipHorizontal2,
-  Grid2x2,
-  Hand,
-  Layers,
-  Magnet,
-  Move,
-  Ruler,
-  Search,
-  SlidersHorizontal,
-  Sparkles,
-  SquareDashed,
-  Trash2,
-  ZoomIn,
-  type LucideIcon,
-} from "lucide-react";
 import type { DstPattern, DstStitch } from "../types";
 import { fitPoints } from "../lib/view";
+import { cssToken } from "../lib/cssToken";
 import {
   DST_MAX_MOVE,
   addBastingBox,
@@ -84,7 +63,7 @@ interface StudioTool {
   group: string;
   blurb: string;
   detail: string;
-  icon: LucideIcon;
+  icon: IconType;
 }
 
 const TOOL_GROUPS: { title: string; tools: StudioTool[] }[] = [
@@ -314,11 +293,11 @@ function BlockPicker({ pattern, block, onBlock }: { pattern: DstPattern; block: 
 
 function Statline({ items }: { items: [string, string][] }) {
   return (
-    <div className="dst-statline">
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(104px,1fr))] gap-2 rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--bg)] p-2">
       {items.map(([label, value]) => (
         <div key={label}>
-          <b>{value}</b>
-          <span>{label}</span>
+          <b className="block text-[length:var(--fs-lg)] tabular-nums">{value}</b>
+          <span className="text-[length:var(--fs-xs)] text-[var(--muted)]">{label}</span>
         </div>
       ))}
     </div>
@@ -327,7 +306,7 @@ function Statline({ items }: { items: [string, string][] }) {
 
 function ScopeRow({ scope, setScope, span }: { scope: "range" | "block"; setScope: (v: "range" | "block") => void; span: { from: number; to: number } }) {
   return (
-    <div className="dst-tool-row">
+    <div className="flex flex-wrap items-center gap-2">
       <Seg
         value={scope}
         onChange={(v) => setScope(v as "range" | "block")}
@@ -337,7 +316,7 @@ function ScopeRow({ scope, setScope, span }: { scope: "range" | "block"; setScop
           ["block", "Colour block"],
         ]}
       />
-      <span className="hint">
+      <span className="px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">
         Records {span.from}–{Math.max(span.from, span.to - 1)} · {Math.max(0, span.to - span.from)} records
       </span>
     </div>
@@ -352,14 +331,15 @@ export function DstStudio(props: StudioProps) {
   useEffect(() => setRailGroup(tool.group), [tool.group]);
   const railTools = (TOOL_GROUPS.find((g) => g.title === railGroup) ?? TOOL_GROUPS[0]).tools;
   return (
-    <div className="dst-studio">
-      <nav className="dst-studio-rail" aria-label="Studio tools">
-        <div className="dst-studio-groups" role="group" aria-label="Studio tool groups">
+    <div className="grid grid-cols-[236px_minmax(0,1fr)] items-start gap-3 max-[980px]:grid-cols-1">
+      <nav className="sticky top-0 max-h-[68vh] overflow-auto rounded-[var(--r-md)] border border-[var(--border)] bg-[var(--bg)] p-2 max-[980px]:hidden" aria-label="Studio tools">
+        <div className="mb-2 flex flex-wrap gap-1 border-b border-[var(--border)] pb-2" role="group" aria-label="Studio tool groups">
           {TOOL_GROUPS.map((group) => (
-            <button
+            <Btn
               key={group.title}
-              type="button"
-              className={`dst-studio-group-tab${railGroup === group.title ? " on" : ""}`}
+              variant={railGroup === group.title ? "primary" : "secondary"}
+              size="small"
+              className="justify-between gap-1 rounded-[var(--r-sm)] px-1.5 py-1 text-[length:var(--fs-2xs)]"
               aria-pressed={railGroup === group.title}
               onClick={() => {
                 setRailGroup(group.title);
@@ -367,37 +347,40 @@ export function DstStudio(props: StudioProps) {
               }}
             >
               {group.title}
-              <span>{group.tools.length}</span>
-            </button>
+              <span className="tabular-nums">{group.tools.length}</span>
+            </Btn>
           ))}
         </div>
-        <p className="dst-studio-rail-total">
+        <p className="mx-2 mt-1 text-[length:var(--fs-2xs)] text-[var(--muted)]">
           {ALL_TOOLS.length} tools in {TOOL_GROUPS.length} groups
         </p>
-        <div className="dst-studio-group">
+        <div className="flex flex-col gap-0.5">
           {railTools.map((t) => {
             const ItemIcon = t.icon;
             return (
-              <button
+              <Btn
                 key={t.id}
-                className={`dst-studio-item${t.id === tool.id ? " on" : ""}`}
+                variant={t.id === tool.id ? "primary" : "transparent"}
+                className="h-auto w-full items-start gap-1.5 rounded-[var(--r-sm)] border border-transparent px-1.5 py-1 text-left text-[length:var(--fs-sm)] font-normal text-[var(--text)] hover:bg-[var(--bg-2)]"
                 onClick={() => props.onActive(t.id)}
                 aria-current={t.id === tool.id ? "true" : undefined}
                 title={t.detail}
               >
-                <ItemIcon size={15} />
-                <span>
-                  <b>{t.label}</b>
-                  <small>{t.blurb}</small>
+                <span className="flex w-full items-start gap-2">
+                  <ItemIcon width={15} height={15} className="mt-0.5 shrink-0 text-[var(--muted)]" />
+                  <span className="flex min-w-0 flex-col items-start gap-0.5">
+                    <b className="block text-[length:var(--fs-sm)] leading-[var(--lh-snug)] font-medium">{t.label}</b>
+                    <small className="mt-0.5 block text-left text-[length:var(--fs-2xs)] leading-[var(--lh-snug)] font-normal text-[var(--muted)]">{t.blurb}</small>
+                  </span>
                 </span>
-              </button>
+              </Btn>
             );
           })}
         </div>
       </nav>
-      <section className="dst-studio-work">
-        <div className="dst-studio-picker">
-          <span className="dst-studio-picker-label">Tool</span>
+      <section className="min-w-0 rounded-[var(--r-md)] border border-[var(--border)] bg-[var(--bg-3)] p-3 max-[760px]:p-2.5">
+        <div className="mb-2.5 hidden flex-wrap items-center gap-2 border-b border-[var(--border)] pb-2 max-[980px]:flex">
+          <span className="text-[length:var(--fs-xs)] font-semibold tracking-[var(--track-caps-wide)] text-[var(--muted)] uppercase">Tool</span>
           <SelectBox value={tool.id} onChange={(e) => props.onActive(e.target.value)} aria-label="Studio tool">
             {TOOL_GROUPS.map((group) => (
               <optgroup key={group.title} label={group.title}>
@@ -409,19 +392,19 @@ export function DstStudio(props: StudioProps) {
               </optgroup>
             ))}
           </SelectBox>
-          <span className="hint">
+          <span className="px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">
             {tool.group} · {tool.blurb}
           </span>
         </div>
-        <header className="dst-studio-head">
+        <header className="mb-3 flex items-start justify-between gap-3 border-b border-[var(--border)] pb-2.5">
           <div>
-            <span className="dst-studio-eyebrow">
+            <span className="text-[length:var(--fs-xs)] font-semibold tracking-[var(--track-caps-wide)] text-[var(--accent-text)] uppercase">
               Wilcom-inspired · tool {index} of {ALL_TOOLS.length}
             </span>
-            <h2>{tool.label}</h2>
-            <p>{tool.detail}</p>
+            <h2 className="mx-0 mt-0.5 mb-1 text-[length:var(--fs-xl)] font-semibold">{tool.label}</h2>
+            <p className="m-0 max-w-[70ch] text-[length:var(--fs-sm)] leading-[var(--lh-loose)] text-[var(--muted)]">{tool.detail}</p>
           </div>
-          <Icon size={30} strokeWidth={1.4} className="dst-studio-glyph" />
+          <Icon width={30} height={30} strokeWidth={1.4} className="shrink-0 text-[var(--accent)] opacity-70" />
         </header>
         <ToolBody id={tool.id} {...props} />
       </section>
@@ -483,8 +466,8 @@ function FindTool({ pattern, selected, onSelect }: StudioProps) {
   const [query, setQuery] = useState("");
   const matches = useMemo(() => searchRecords(pattern, query, selected, Math.max(60, pattern.stitches.length)), [pattern, query, selected]);
   return (
-    <div className="dst-tool">
-      <div className="dst-tool-row">
+    <div className="flex flex-col gap-2.5">
+      <div className="flex flex-wrap items-center gap-2">
         <TextInput
           value={query}
           placeholder="Record 120, trim, x:12.5 y:3, #40"
@@ -498,40 +481,40 @@ function FindTool({ pattern, selected, onSelect }: StudioProps) {
           Jump to first
         </Btn>
       </div>
-      <div className="dst-tool-examples">
+      <div className="flex flex-wrap gap-1.5">
         {["trim", "jump", "x:0 y:0", "#100"].map((q) => (
-          <button key={q} className="dst-chip" onClick={() => setQuery(q)}>
+          <Btn key={q} variant="transparent" size="small" onClick={() => setQuery(q)}>
             {q}
-          </button>
+          </Btn>
         ))}
       </div>
       {query.trim() ? (
         matches.length ? (
           <>
-            <p className="hint">
+            <p className="px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">
               {matches.length.toLocaleString()} match{matches.length === 1 ? "" : "es"} from record {selected}
               {matches.length > 14 ? " · first 14 shown" : ""}.
             </p>
-            <div className="dst-tool-list">
+            <div className="flex max-h-[calc(var(--sp-unit)*72)] flex-col overflow-auto rounded-[var(--r-sm)] border border-[var(--border)]">
               {matches.slice(0, 14).map((i) => {
                 const s = pattern.stitches[i];
                 return (
-                  <button key={i} className="dst-tool-list-row" onClick={() => onSelect(i)}>
+                  <Btn key={i} variant="transparent" size="small" className="grid w-full grid-cols-[64px_1fr_auto] items-center justify-start gap-2 rounded-[var(--r-md)] border-0 border-b border-[var(--border)] bg-[var(--bg-3)] px-2 py-1.5 text-left text-[length:var(--fs-sm)] font-normal text-[var(--text)] hover:bg-[var(--accent-soft)]" onClick={() => onSelect(i)}>
                     <b>#{i}</b>
-                    <span className="dst-kind">{flagName(s.flags)}</span>
+                    <span className="rounded-[var(--r-md)] bg-default px-1.5 py-0.5 text-xs">{flagName(s.flags)}</span>
                     <span>
                       {fmt(s.x)} / {fmt(s.y)} mm
                     </span>
-                  </button>
+                  </Btn>
                 );
               })}
             </div>
           </>
         ) : (
-          <p className="hint">No record matches that search. Try a kind, a record number, or x: and y: values.</p>
+          <p className="px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">No record matches that search. Try a kind, a record number, or x: and y: values.</p>
         )
       ) : (
-        <p className="hint">Search by record number, command kind, or coordinates within 0.5 mm. Add tol:2 for a wider position match.</p>
+        <p className="px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">Search by record number, command kind, or coordinates within 0.5 mm. Add tol:2 for a wider position match.</p>
       )}
     </div>
   );
@@ -559,44 +542,57 @@ function FilterTool({ pattern, selected, onSelect }: StudioProps) {
   const start = Math.max(0, Math.min(Math.max(0, filtered.length - 18), at < 0 ? 0 : at - 4));
   const list = filtered.slice(start, start + 18);
   return (
-    <div className="dst-tool">
-      <div className="dst-filter-row" role="group" aria-label="Filter by record kind">
+    <div className="flex flex-col gap-2.5">
+      <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter by record kind">
         {KINDS.map((k) => (
-          <button key={k.id} className={`dst-filter-chip${kind === k.id ? " on" : ""}`} onClick={() => setKind(k.id)}>
+          <Btn
+            key={k.id}
+            variant={kind === k.id ? "primary" : "secondary"}
+            size="small"
+            className="rounded-[var(--r-full)]"
+            aria-pressed={kind === k.id}
+            onClick={() => setKind(k.id)}
+          >
             {k.label}
-            <span>{counts[k.id]?.toLocaleString() ?? 0}</span>
-          </button>
+            <span className="text-[length:var(--fs-xs)] tabular-nums text-[var(--faint)]">{counts[k.id]?.toLocaleString() ?? 0}</span>
+          </Btn>
         ))}
       </div>
-      <div className="dst-tool-row">
+      <div className="flex flex-wrap items-center gap-2">
         <Btn size="small" disabled={!filtered.length} onClick={() => previous != null && onSelect(previous)}>
-          <ArrowUp size={13} /> Previous
+          <ArrowUp width={13} height={13} /> Previous
         </Btn>
         <Btn size="small" disabled={!filtered.length} onClick={() => next != null && onSelect(next)}>
-          <ArrowDown size={13} /> Next
+          <ArrowDown width={13} height={13} /> Next
         </Btn>
-        <span className="hint">
+        <span className="px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">
           {filtered.length.toLocaleString()} match{filtered.length === 1 ? "" : "es"}
           {filtered.length ? ` · showing ${start + 1}–${start + list.length}` : ""}
         </span>
       </div>
       {list.length ? (
-        <div className="dst-tool-list">
+        <div className="flex max-h-[calc(var(--sp-unit)*72)] flex-col overflow-auto rounded-[var(--r-sm)] border border-[var(--border)]">
           {list.map((i) => {
             const s = pattern.stitches[i];
             return (
-              <button key={i} className={`dst-tool-list-row${i === selected ? " on" : ""}`} onClick={() => onSelect(i)}>
+              <Btn
+                key={i}
+                variant={i === selected ? "primary" : "transparent"}
+                size="small"
+                className="grid w-full grid-cols-[64px_1fr_auto] items-center justify-start gap-2 rounded-[var(--r-md)] border-0 border-b border-[var(--border)] bg-[var(--bg-3)] px-2 py-1.5 text-left text-[length:var(--fs-sm)] font-normal text-[var(--text)] hover:bg-[var(--accent-soft)]"
+                onClick={() => onSelect(i)}
+              >
                 <b>#{i}</b>
-                <span className="dst-kind">{flagName(s.flags)}</span>
+                <span className="rounded-[var(--r-md)] bg-default px-1.5 py-0.5 text-xs">{flagName(s.flags)}</span>
                 <span>
                   {fmt(s.x)} / {fmt(s.y)} mm
                 </span>
-              </button>
+              </Btn>
             );
           })}
         </div>
       ) : (
-        <p className="hint">No records of this kind.</p>
+        <p className="px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">No records of this kind.</p>
       )}
     </div>
   );
@@ -612,36 +608,40 @@ function BookmarksTool({ pattern, selected, bookmarks, onBookmarks, onSelect }: 
     setName("");
   };
   return (
-    <div className="dst-tool">
-      <div className="dst-tool-row">
+    <div className="flex flex-col gap-2.5">
+      <div className="flex flex-wrap items-center gap-2">
         <TextInput value={name} placeholder={`Name for record ${selected}`} onChange={(_, d) => setName(d.value)} aria-label="Bookmark name" />
         <Btn variant="primary" onClick={add}>
-          <Bookmark size={14} /> Pin record {selected}
+          <Bookmark width={14} height={14} /> Pin record {selected}
         </Btn>
       </div>
-      <p className="hint">Bookmarks last for this workshop session. They point at record numbers, so a block edit can move what they point to.</p>
+      <p className="px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">Bookmarks last for this workshop session. They point at record numbers, so a block edit can move what they point to.</p>
       {bookmarks.length ? (
-        <div className="dst-tool-list">
+        <div className="flex max-h-[calc(var(--sp-unit)*72)] flex-col overflow-auto rounded-[var(--r-sm)] border border-[var(--border)]">
           {bookmarks.map((b) => {
             const s = pattern.stitches[b.index];
             return (
-              <div key={`${b.index}-${b.name}`} className={`dst-bookmark${b.index === selected ? " on" : ""}`}>
-                <button className="dst-bookmark-main" onClick={() => onSelect(b.index)}>
+              <div key={`${b.index}-${b.name}`} className={`flex items-center gap-1 border-b border-[var(--border)] last:border-b-0 ${b.index === selected ? "bg-[var(--accent-soft)]" : ""}`}>
+                <Btn
+                  variant="transparent"
+                  className="h-auto min-w-0 flex-1 flex-col items-start gap-0.5 rounded-[var(--r-md)] border-0 bg-transparent px-2 py-1.5 text-left text-[length:var(--fs-sm)] font-normal text-[var(--text)]"
+                  onClick={() => onSelect(b.index)}
+                >
                   <b>{b.name}</b>
-                  <span>
+                  <span className="text-[length:var(--fs-xs)] text-[var(--muted)]">
                     #{b.index}
                     {s ? ` · ${flagName(s.flags)} · ${fmt(s.x)} / ${fmt(s.y)} mm` : " · record no longer exists"}
                   </span>
-                </button>
+                </Btn>
                 <Btn size="small" variant="subtle" title="Remove this bookmark" onClick={() => onBookmarks(bookmarks.filter((x) => x !== b))}>
-                  <Trash2 size={13} />
+                  <Trash2 width={13} height={13} />
                 </Btn>
               </div>
             );
           })}
         </div>
       ) : (
-        <p className="hint">No bookmarks yet. Pin the record you are checking so you can return to it later.</p>
+        <p className="px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">No bookmarks yet. Pin the record you are checking so you can return to it later.</p>
       )}
     </div>
   );
@@ -661,30 +661,35 @@ function BlocksTool({ pattern, block, onBlock, onRange, onSelect }: StudioProps)
     onSelect(r.from);
   };
   return (
-    <div className="dst-tool">
-      <div className="dst-block-strip">
+    <div className="flex flex-col gap-2.5">
+      <div className="flex gap-2 overflow-x-auto pb-1">
         {blocks.map((b) => {
           const r = ranges[b.index];
           return (
-            <button key={b.index} className={`dst-block-card${b.index === block ? " on" : ""}`} onClick={() => choose(b.index)}>
-              <span className="dst-swatch" style={{ background: b.thread.color || "#888" }} />
+            <Btn
+              key={b.index}
+              variant={b.index === block ? "primary" : "secondary"}
+              className="h-auto flex-[0_0_140px] flex-col items-start gap-0.5 rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--bg)] p-2 text-left font-normal text-[var(--text)] hover:bg-[var(--bg-2)]"
+              onClick={() => choose(b.index)}
+            >
+              <span className="mr-1 inline-block size-3.5 rounded-[var(--r-xs)] border border-[var(--border)] align-[-2px]" style={{ background: b.thread.color || "var(--preview-neutral)"}} />
               <b>{b.index + 1}</b>
-              <span className="dst-block-name">{b.thread.name || `Colour ${b.index + 1}`}</span>
-              <small>
+              <span className="max-w-full truncate text-[length:var(--fs-xs)] text-[var(--muted)]">{b.thread.name || `Colour ${b.index + 1}`}</span>
+              <small className="text-[length:var(--fs-2xs)] text-[var(--faint)]">
                 {b.stitches.toLocaleString()} st · {r ? r.to - r.from : 0} rec
               </small>
-            </button>
+            </Btn>
           );
         })}
       </div>
-      <div className="dst-tool-row">
+      <div className="flex flex-wrap items-center gap-2">
         <Btn size="small" disabled={block <= 0} onClick={() => choose(block - 1)}>
-          <ArrowUp size={13} /> Previous block
+          <ArrowUp width={13} height={13} /> Previous block
         </Btn>
         <Btn size="small" disabled={block >= blocks.length - 1} onClick={() => choose(block + 1)}>
-          <ArrowDown size={13} /> Next block
+          <ArrowDown width={13} height={13} /> Next block
         </Btn>
-        <span className="hint">Clicking a block selects its records and sets the range.</span>
+        <span className="px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">Clicking a block selects its records and sets the range.</span>
       </div>
       {current && span ? (
         <>
@@ -698,7 +703,7 @@ function BlocksTool({ pattern, block, onBlock, onRange, onSelect }: StudioProps)
               ["Colour", current.thread.name || current.thread.color || "—"],
             ]}
           />
-          <p className="hint">
+          <p className="px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">
             The block runs from record {span.from} to {Math.max(span.from, span.to - 1)}. Editing it in the Records tab keeps the colour change at its start.
           </p>
         </>
@@ -712,9 +717,9 @@ function BlocksTool({ pattern, block, onBlock, onRange, onSelect }: StudioProps)
 
 function ZoomTool({ pattern, selected, onSelect }: StudioProps) {
   return (
-    <div className="dst-tool">
+    <div className="flex flex-col gap-2.5">
       <StudioCanvas pattern={pattern} selected={selected} onSelect={onSelect} height={340} />
-      <p className="hint">Wheel zooms around the pointer. Turn on Pan and drag the map; Fit returns to the whole design and 1:1 shows true millimetres.</p>
+      <p className="px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">Wheel zooms around the pointer. Turn on Pan and drag the map; Fit returns to the whole design and 1:1 shows true millimetres.</p>
     </div>
   );
 }
@@ -725,8 +730,8 @@ function DisplayTool({ pattern, selected, onSelect }: StudioProps) {
   const [grid, setGrid] = useState(false);
   const [commands, setCommands] = useState(true);
   return (
-    <div className="dst-tool">
-      <div className="dst-tool-row">
+    <div className="flex flex-col gap-2.5">
+      <div className="flex flex-wrap items-center gap-2">
         <Seg
           value={mode}
           onChange={(v) => setMode(v as DstViewMode)}
@@ -737,13 +742,13 @@ function DisplayTool({ pattern, selected, onSelect }: StudioProps) {
             ["points", "Points"],
           ]}
         />
-        <span className="dst-inline">
+        <span className="inline-flex items-center gap-1 text-[length:var(--fs-sm)] whitespace-nowrap text-[var(--muted)]">
           Grid <Toggle on={grid} onChange={setGrid} />
         </span>
-        <span className="dst-inline">
+        <span className="inline-flex items-center gap-1 text-[length:var(--fs-sm)] whitespace-nowrap text-[var(--muted)]">
           Jumps <Toggle on={jumps} onChange={setJumps} />
         </span>
-        <span className="dst-inline">
+        <span className="inline-flex items-center gap-1 text-[length:var(--fs-sm)] whitespace-nowrap text-[var(--muted)]">
           Commands <Toggle on={commands} onChange={setCommands} />
         </span>
       </div>
@@ -757,21 +762,21 @@ function DisplayTool({ pattern, selected, onSelect }: StudioProps) {
         showCommands={commands}
         height={320}
       />
-      <div className="dst-legend">
-        <span>
-          <i style={{ background: "#1f2a56" }} /> Penetration
+      <div className="flex flex-wrap gap-2 text-[length:var(--fs-xs)] text-[var(--muted)]">
+        <span className="inline-flex items-center gap-1">
+          <i className="inline-block size-2.5 rounded-[var(--r-full)]" style={{ background: "var(--dst-pen)"}} /> Penetration
         </span>
-        <span>
-          <i style={{ background: "#e58b16" }} /> Jump
+        <span className="inline-flex items-center gap-1">
+          <i className="inline-block size-2.5 rounded-[var(--r-full)]" style={{ background: "var(--dst-jump)"}} /> Jump
         </span>
-        <span>
-          <i style={{ background: "#d73737" }} /> Trim
+        <span className="inline-flex items-center gap-1">
+          <i className="inline-block size-2.5 rounded-[var(--r-full)]" style={{ background: "var(--dst-trim)"}} /> Trim
         </span>
-        <span>
-          <i style={{ background: "#2e6dcc" }} /> Colour change
+        <span className="inline-flex items-center gap-1">
+          <i className="inline-block size-2.5 rounded-[var(--r-full)]" style={{ background: "var(--dst-change)"}} /> Colour change
         </span>
-        <span>
-          <i style={{ background: "#7b4bb7" }} /> Stop
+        <span className="inline-flex items-center gap-1">
+          <i className="inline-block size-2.5 rounded-[var(--r-full)]" style={{ background: "var(--dst-stop)"}} /> Stop
         </span>
       </div>
     </div>
@@ -786,8 +791,8 @@ function MeasureTool({ pattern, selected }: StudioProps) {
   const dist = Math.hypot(dx, dy);
   const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
   return (
-    <div className="dst-tool">
-      <div className="dst-tool-row">
+    <div className="flex flex-col gap-2.5">
+      <div className="flex flex-wrap items-center gap-2">
         <Btn
           size="small"
           onClick={() => {
@@ -798,7 +803,7 @@ function MeasureTool({ pattern, selected }: StudioProps) {
         >
           Clear
         </Btn>
-        <span className="hint">
+        <span className="px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">
           {!a ? "Click the first point on the stitch map." : !b ? "Click the second point." : "Click again to start a new measurement."}
         </span>
       </div>
@@ -833,7 +838,7 @@ function LengthsTool({ pattern, selected, onSelect }: StudioProps) {
   const max = Math.max(1, ...h.bins.map((b) => b.count));
   const binMax = h.bins.length - 1;
   return (
-    <div className="dst-tool">
+    <div className="flex flex-col gap-2.5">
       <Statline
         items={[
           ["Stitches", h.count.toLocaleString()],
@@ -844,36 +849,37 @@ function LengthsTool({ pattern, selected, onSelect }: StudioProps) {
       />
       {h.count ? (
         <>
-          <div className="dst-hist" role="group" aria-label="Stitch length histogram">
+          <div className="flex h-[calc(var(--sp-unit)*37.5)] items-end gap-0.5 rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--bg)] p-2" role="group" aria-label="Stitch length histogram">
             {h.bins.map((b, i) => (
-              <button
+              <Btn
                 key={i}
-                className="dst-hist-col"
+                variant="transparent"
+                className="group h-full min-h-0 flex-1 items-end rounded-[var(--r-md)] border-0 bg-transparent p-0 disabled:cursor-default"
                 disabled={!b.count}
                 onClick={() => b.first >= 0 && onSelect(b.first)}
                 title={`${i === binMax ? `${binMax}+` : `${b.from.toFixed(0)}–${b.to.toFixed(0)}`} mm: ${b.count} stitches${b.count ? `; first at record ${b.first}` : ""}`}
                 aria-label={`${i === binMax ? `${binMax} millimetres and longer` : `${b.from} to ${b.to} millimetres`}: ${b.count} stitches`}
               >
-                <span className="dst-hist-bar" style={{ height: `${Math.max(b.count ? 4 : 0, (b.count / max) * 100)}%` }} />
-              </button>
+                <span className="block w-full rounded-t-[var(--r-xs)] bg-[var(--accent)] group-hover:bg-[var(--accent-hover)]" style={{ height: `${Math.max(b.count ? 4 : 0, (b.count / max) * 100)}%`}} />
+              </Btn>
             ))}
           </div>
-          <div className="dst-hist-axis" aria-hidden="true">
+          <div className="flex gap-0.5 px-2" aria-hidden="true">
             {h.bins.map((_, i) => (
-              <span key={i}>{i === binMax ? `${binMax}+` : i % 2 === 0 ? i : ""}</span>
+              <span key={i} className="flex-1 text-center text-[length:var(--fs-2xs)] text-[var(--faint)]">{i === binMax ? `${binMax}+` : i % 2 === 0 ? i : ""}</span>
             ))}
           </div>
-          <div className="dst-tool-row">
+          <div className="flex flex-wrap items-center gap-2">
             <Btn size="small" disabled={h.longestAt < 0} onClick={() => onSelect(h.longestAt)}>
               Select the longest stitch
             </Btn>
-            <span className="hint">Bars count penetration-to-penetration lengths; a trim, jump or colour change starts a new run.</span>
+            <span className="px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">Bars count penetration-to-penetration lengths; a trim, jump or colour change starts a new run.</span>
           </div>
         </>
       ) : (
-        <p className="hint">No penetration-to-penetration lengths yet.</p>
+        <p className="px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">No penetration-to-penetration lengths yet.</p>
       )}
-      <p className="hint">Click a bar to select the first record at that length. Record {selected} stays selected until you pick one.</p>
+      <p className="px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">Click a bar to select the first record at that length. Record {selected} stays selected until you pick one.</p>
     </div>
   );
 }
@@ -908,38 +914,38 @@ function TransformTool(props: StudioProps) {
     }
   };
   return (
-    <div className="dst-tool">
+    <div className="flex flex-col gap-2.5">
       <ScopeRow scope={scope} setScope={setScope} span={span} />
-      <div className="dst-tool-grid">
-        <label className="dst-field">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-2">
+        <label className="flex flex-col gap-0.5 text-[length:var(--fs-sm)] text-[var(--muted)]">
           <span>Move X</span>
           <Num value={dx} unit="mm" step={0.5} live onChange={setDx} />
         </label>
-        <label className="dst-field">
+        <label className="flex flex-col gap-0.5 text-[length:var(--fs-sm)] text-[var(--muted)]">
           <span>Move Y</span>
           <Num value={dy} unit="mm" step={0.5} live onChange={setDy} />
         </label>
-        <label className="dst-field">
+        <label className="flex flex-col gap-0.5 text-[length:var(--fs-sm)] text-[var(--muted)]">
           <span>Rotate</span>
           <Num value={angle} unit="°" step={5} live onChange={setAngle} />
         </label>
-        <label className="dst-field">
+        <label className="flex flex-col gap-0.5 text-[length:var(--fs-sm)] text-[var(--muted)]">
           <span>Scale</span>
           <Num value={scale} unit="%" step={5} min={1} max={1000} digits={0} live onChange={setScale} />
         </label>
       </div>
-      <div className="dst-tool-row">
+      <div className="flex flex-wrap items-center gap-2">
         <Btn variant="primary" onClick={() => apply()} disabled={empty}>
-          <Move size={14} /> Apply transform
+          <Move width={14} height={14} /> Apply transform
         </Btn>
         <Btn onClick={() => apply("horizontal")} disabled={empty}>
-          <FlipHorizontal2 size={14} /> Mirror horizontal
+          <FlipHorizontal2 width={14} height={14} /> Mirror horizontal
         </Btn>
         <Btn onClick={() => apply("vertical")} disabled={empty}>
-          <FlipHorizontal2 size={14} style={{ transform: "rotate(90deg)" }} /> Mirror vertical
+          <FlipHorizontal2 width={14} height={14} style={{ transform: "rotate(90deg)"}} /> Mirror vertical
         </Btn>
       </div>
-      <p className="hint">
+      <p className="px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">
         The transform turns around the box of records {span.from}–{Math.max(span.from, span.to - 1)} only. Long stitches are reported in QC and split by the DST
         writer where needed.
       </p>
@@ -960,27 +966,27 @@ function RepeatTool(props: StudioProps) {
   const added = expected * Math.max(0, span.to - span.from);
   const tooMany = added > 120000;
   return (
-    <div className="dst-tool">
+    <div className="flex flex-col gap-2.5">
       <ScopeRow scope={scope} setScope={setScope} span={span} />
-      <div className="dst-tool-grid">
-        <label className="dst-field">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-2">
+        <label className="flex flex-col gap-0.5 text-[length:var(--fs-sm)] text-[var(--muted)]">
           <span>Columns</span>
           <Num value={cols} step={1} min={1} max={20} digits={0} live onChange={setCols} />
         </label>
-        <label className="dst-field">
+        <label className="flex flex-col gap-0.5 text-[length:var(--fs-sm)] text-[var(--muted)]">
           <span>Rows</span>
           <Num value={rows} step={1} min={1} max={20} digits={0} live onChange={setRows} />
         </label>
-        <label className="dst-field">
+        <label className="flex flex-col gap-0.5 text-[length:var(--fs-sm)] text-[var(--muted)]">
           <span>Gap X</span>
           <Num value={gapX} unit="mm" step={1} live onChange={setGapX} />
         </label>
-        <label className="dst-field">
+        <label className="flex flex-col gap-0.5 text-[length:var(--fs-sm)] text-[var(--muted)]">
           <span>Gap Y</span>
           <Num value={gapY} unit="mm" step={1} live onChange={setGapY} />
         </label>
       </div>
-      <div className="dst-tool-row">
+      <div className="flex flex-wrap items-center gap-2">
         <Btn
           variant="primary"
           disabled={span.to <= span.from || expected === 0 || tooMany}
@@ -991,14 +997,14 @@ function RepeatTool(props: StudioProps) {
             props.onEdit(r.pattern, `Repeated the range ${r.copies} time${r.copies === 1 ? "" : "s"}`, copyStart, [copyStart, r.pattern.stitches.length - 1]);
           }}
         >
-          <Grid2x2 size={14} /> Repeat range
+          <Grid2x2 width={14} height={14} /> Repeat range
         </Btn>
-        <span className="hint">
+        <span className="px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">
           {expected} cop{expected === 1 ? "y" : "ies"} · {Math.max(1, Math.trunc(cols))} × {Math.max(1, Math.trunc(rows))} grid
         </span>
       </div>
-      {tooMany ? <p className="dst-warning-text">That would add {added.toLocaleString()} records. Reduce the range or the grid before repeating.</p> : null}
-      <p className="hint">
+      {tooMany ? <p className="m-0 rounded-[var(--r-md)] bg-[color-mix(in_srgb,var(--warning)_12%,var(--bg-3))] px-2 py-1.5 text-[length:var(--fs-sm)] text-[var(--warning-text)]">That would add {added.toLocaleString()} records. Reduce the range or the grid before repeating.</p> : null}
+      <p className="px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">
         Copies are appended after the design's last record, each with a trim and a jump to its start, so the original sewing order stays intact.
       </p>
     </div>
@@ -1011,9 +1017,9 @@ function ReverseTool(props: StudioProps) {
   const [note, setNote] = useState("");
   const span = scopeRange(pattern, scope, range, block);
   return (
-    <div className="dst-tool">
+    <div className="flex flex-col gap-2.5">
       <ScopeRow scope={scope} setScope={setScope} span={span} />
-      <div className="dst-tool-row">
+      <div className="flex flex-wrap items-center gap-2">
         <Btn
           variant="primary"
           disabled={span.to <= span.from}
@@ -1027,16 +1033,16 @@ function ReverseTool(props: StudioProps) {
             props.onEdit(r.pattern, `Reversed records ${span.from}–${Math.max(span.from, span.to - 1)}`, selected);
           }}
         >
-          <ArrowLeftRight size={14} /> Reverse the range
+          <ArrowLeftRight width={14} height={14} /> Reverse the range
         </Btn>
-        <span className="hint">Each run between commands is sewn the other way.</span>
+        <span className="px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">Each run between commands is sewn the other way.</span>
       </div>
-      {note ? <p className="dst-note">{note}</p> : null}
-      <p className="hint">
+      {note ? <p className="m-0 rounded-[var(--r-xs)] border border-[var(--border)] bg-[var(--accent-soft)] px-2 py-1.5 text-[length:var(--fs-sm)] text-[var(--text)]">{note}</p> : null}
+      <p className="px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">
         Commands stay where they are. A run that contains a trim, jump or colour change is split at that command, so the range's commands and thread sequence
         are unchanged.
       </p>
-      <p className="hint">Selected record {selected} is kept.</p>
+      <p className="px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">Selected record {selected} is kept.</p>
     </div>
   );
 }
@@ -1048,10 +1054,10 @@ function RespaceTool(props: StudioProps) {
   const [note, setNote] = useState("");
   const span = scopeRange(pattern, scope, range, block);
   return (
-    <div className="dst-tool">
+    <div className="flex flex-col gap-2.5">
       <ScopeRow scope={scope} setScope={setScope} span={span} />
-      <div className="dst-tool-row">
-        <label className="dst-field">
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="flex flex-col gap-0.5 text-[length:var(--fs-sm)] text-[var(--muted)]">
           <span>Stitch length</span>
           <Num value={spacing} unit="mm" step={0.1} min={0.2} max={20} live onChange={setSpacing} />
         </label>
@@ -1071,11 +1077,11 @@ function RespaceTool(props: StudioProps) {
             props.onEdit(r.pattern, `Re-spaced records ${span.from}–${Math.max(span.from, span.to - 1)} at ${fmt(spacing)} mm`, span.from);
           }}
         >
-          <Sparkles size={14} /> Re-space
+          <Sparkles width={14} height={14} /> Re-space
         </Btn>
       </div>
-      {note ? <p className="dst-note">{note}</p> : null}
-      <p className="hint">
+      {note ? <p className="m-0 rounded-[var(--r-xs)] border border-[var(--border)] bg-[var(--accent-soft)] px-2 py-1.5 text-[length:var(--fs-sm)] text-[var(--text)]">{note}</p> : null}
+      <p className="px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">
         Each penetration run is re-sampled along its existing path at the requested length; the first and last points stay exactly where they were. Commands
         reset a run.
       </p>
@@ -1109,19 +1115,28 @@ function AlignTool(props: StudioProps) {
     props.onEdit(next, `Aligned records ${span.from}–${Math.max(span.from, span.to - 1)} ${b.title.toLowerCase()}`, span.from);
   };
   return (
-    <div className="dst-tool">
+    <div className="flex flex-col gap-2.5">
       <ScopeRow scope={scope} setScope={setScope} span={span} />
-      <div className="dst-align-wrap">
-        <div className="dst-align-grid" role="group" aria-label="Align the range to the design box">
+      <div className="flex items-start gap-3 max-[760px]:flex-col max-[760px]:items-stretch">
+        <div className="grid grid-cols-[repeat(3,44px)] grid-rows-[repeat(3,44px)] gap-1" role="group" aria-label="Align the range to the design box">
           {ALIGN_BUTTONS.map((b) => (
-            <button key={b.title} className="dst-align-btn" title={b.title} aria-label={b.title} disabled={span.to <= span.from} onClick={() => apply(b)}>
+            <Btn
+              key={b.title}
+              variant="secondary"
+              size="small"
+              className="h-auto px-2 py-1 text-xs font-normal"
+              title={b.title}
+              aria-label={b.title}
+              disabled={span.to <= span.from}
+              onClick={() => apply(b)}
+            >
               {b.label}
-            </button>
+            </Btn>
           ))}
         </div>
         <div>
-          <p className="hint">Align the range's own box to the design's box. Corners and the centre move both axes; an edge moves one axis.</p>
-          {note ? <p className="dst-note">{note}</p> : null}
+          <p className="px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">Align the range's own box to the design's box. Corners and the centre move both axes; an edge moves one axis.</p>
+          {note ? <p className="m-0 rounded-[var(--r-xs)] border border-[var(--border)] bg-[var(--accent-soft)] px-2 py-1.5 text-[length:var(--fs-sm)] text-[var(--text)]">{note}</p> : null}
         </div>
       </div>
     </div>
@@ -1135,10 +1150,10 @@ function SnapTool(props: StudioProps) {
   const [note, setNote] = useState("");
   const span = scopeRange(pattern, scope, range, block);
   return (
-    <div className="dst-tool">
+    <div className="flex flex-col gap-2.5">
       <ScopeRow scope={scope} setScope={setScope} span={span} />
-      <div className="dst-tool-row">
-        <label className="dst-field">
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="flex flex-col gap-0.5 text-[length:var(--fs-sm)] text-[var(--muted)]">
           <span>Grid</span>
           <Num value={grid} unit="mm" step={0.1} min={0.01} max={10} live onChange={setGrid} />
         </label>
@@ -1155,11 +1170,11 @@ function SnapTool(props: StudioProps) {
             if (r.snapped) props.onEdit(r.pattern, `Snapped records ${span.from}–${Math.max(span.from, span.to - 1)} to ${fmt(grid, 2)} mm`, span.from);
           }}
         >
-          <Magnet size={14} /> Snap range
+          <Magnet width={14} height={14} /> Snap range
         </Btn>
       </div>
-      {note ? <p className="dst-note">{note}</p> : null}
-      <p className="hint">Only penetrations and jumps are rounded. Command records stay at the needle position the writer gives them.</p>
+      {note ? <p className="m-0 rounded-[var(--r-xs)] border border-[var(--border)] bg-[var(--accent-soft)] px-2 py-1.5 text-[length:var(--fs-sm)] text-[var(--text)]">{note}</p> : null}
+      <p className="px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">Only penetrations and jumps are rounded. Command records stay at the needle position the writer gives them.</p>
     </div>
   );
 }
@@ -1180,12 +1195,13 @@ function MoveBlockTool({ pattern, block, onBlock, onRange, onSelect, onEdit }: S
     onEdit(next, `Moved block ${i + 1} to position ${target + 1}`, r?.from);
   };
   return (
-    <div className="dst-tool">
-      <div className="dst-sequence">
+    <div className="flex flex-col gap-2.5">
+      <div className="flex flex-col overflow-hidden rounded-[var(--r-sm)] border border-[var(--border)]">
         {blocks.map((b) => (
-          <div key={b.index} className={`dst-sequence-row${b.index === block ? " on" : ""}`}>
-            <button
-              className="dst-sequence-main"
+          <div key={b.index} className={`flex items-center border-b border-[var(--border)] bg-[var(--bg-3)] last:border-b-0 ${b.index === block ? "bg-[var(--accent-soft)]" : ""}`}>
+            <Btn
+              variant="transparent"
+              className="h-auto min-w-0 flex-1 justify-start gap-2 rounded-[var(--r-md)] border-0 bg-transparent px-2 py-1.5 text-left font-normal text-[var(--text)]"
               onClick={() => {
                 const r = ranges[b.index];
                 onBlock(b.index);
@@ -1195,28 +1211,28 @@ function MoveBlockTool({ pattern, block, onBlock, onRange, onSelect, onEdit }: S
                 }
               }}
             >
-              <span className="dst-sequence-n">{b.index + 1}</span>
-              <span className="dst-swatch" style={{ background: b.thread.color || "#888" }} />
+              <span className="w-5 tabular-nums text-[var(--faint)]">{b.index + 1}</span>
+              <span className="mr-1 inline-block size-3.5 rounded-[var(--r-xs)] border border-[var(--border)] align-[-2px]" style={{ background: b.thread.color || "var(--preview-neutral)"}} />
               <span>
-                <b>{b.thread.name || `Colour ${b.index + 1}`}</b>
-                <small>
+                <b className="block text-[length:var(--fs-sm)]">{b.thread.name || `Colour ${b.index + 1}`}</b>
+                <small className="block text-[length:var(--fs-xs)] text-[var(--muted)]">
                   {b.stitches.toLocaleString()} stitches · records {ranges[b.index]?.from ?? 0}–
                   {Math.max(ranges[b.index]?.from ?? 0, (ranges[b.index]?.to ?? 1) - 1)}
                 </small>
               </span>
-            </button>
-            <div className="dst-sequence-moves">
+            </Btn>
+            <div className="flex gap-0.5 pr-1">
               <Btn size="small" variant="subtle" disabled={b.index === 0} title="Sew this block earlier" onClick={() => move(b.index, -1)}>
-                <ArrowUp size={14} />
+                <ArrowUp width={14} height={14} />
               </Btn>
               <Btn size="small" variant="subtle" disabled={b.index === blocks.length - 1} title="Sew this block later" onClick={() => move(b.index, 1)}>
-                <ArrowDown size={14} />
+                <ArrowDown width={14} height={14} />
               </Btn>
             </div>
           </div>
         ))}
       </div>
-      <p className="hint">
+      <p className="px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">
         Moving a block carries its colour change and colour name with it. A colour change is inserted when a block moves away from the start, so the machine
         still selects the right needle.
       </p>
@@ -1230,31 +1246,31 @@ function MergeBlockTool(props: StudioProps) {
   const current = blocks[block];
   const previous = blocks[block - 1];
   return (
-    <div className="dst-tool">
-      <div className="dst-tool-row">
+    <div className="flex flex-col gap-2.5">
+      <div className="flex flex-wrap items-center gap-2">
         <BlockPicker pattern={pattern} block={block} onBlock={onBlock} />
-        <span className="hint">Merge into the block before it.</span>
+        <span className="px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">Merge into the block before it.</span>
       </div>
       {previous && current ? (
-        <div className="dst-block-pair">
-          <div className="dst-block-mini">
-            <span className="dst-swatch" style={{ background: previous.thread.color || "#888" }} />
-            <b>{previous.thread.name || `Colour ${block}`}</b>
-            <small>
+        <div className="flex items-center gap-2 max-[760px]:flex-col max-[760px]:items-stretch">
+          <div className="flex flex-1 items-center gap-1.5 rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--bg)] p-2">
+            <span className="mr-1 inline-block size-3.5 rounded-[var(--r-xs)] border border-[var(--border)] align-[-2px]" style={{ background: previous.thread.color || "var(--preview-neutral)"}} />
+            <b className="text-[length:var(--fs-sm)]">{previous.thread.name || `Colour ${block}`}</b>
+            <small className="block text-[length:var(--fs-xs)] text-[var(--muted)]">
               Block {block} · {previous.stitches.toLocaleString()} stitches
             </small>
           </div>
-          <span className="dst-pair-arrow">←</span>
-          <div className="dst-block-mini">
-            <span className="dst-swatch" style={{ background: current.thread.color || "#888" }} />
-            <b>{current.thread.name || `Colour ${block + 1}`}</b>
-            <small>
+          <span className="text-[length:var(--fs-lg)] text-[var(--muted)] max-[760px]:self-center">←</span>
+          <div className="flex flex-1 items-center gap-1.5 rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--bg)] p-2">
+            <span className="mr-1 inline-block size-3.5 rounded-[var(--r-xs)] border border-[var(--border)] align-[-2px]" style={{ background: current.thread.color || "var(--preview-neutral)"}} />
+            <b className="text-[length:var(--fs-sm)]">{current.thread.name || `Colour ${block + 1}`}</b>
+            <small className="block text-[length:var(--fs-xs)] text-[var(--muted)]">
               Block {block + 1} · {current.stitches.toLocaleString()} stitches
             </small>
           </div>
         </div>
       ) : null}
-      <div className="dst-tool-row">
+      <div className="flex flex-wrap items-center gap-2">
         <Btn
           variant="primary"
           disabled={block <= 0 || !current}
@@ -1267,11 +1283,11 @@ function MergeBlockTool(props: StudioProps) {
             onEdit(next, `Merged block ${block + 1} into block ${block}`, span?.from);
           }}
         >
-          <Layers size={14} /> Merge into previous
+          <Layers width={14} height={14} /> Merge into previous
         </Btn>
-        <span className="hint">The second block's stitches take the first block's colour.</span>
+        <span className="px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">The second block's stitches take the first block's colour.</span>
       </div>
-      <p className="hint">The colour change between the blocks is removed and the colour list loses the empty entry.</p>
+      <p className="px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">The colour change between the blocks is removed and the colour list loses the empty entry.</p>
     </div>
   );
 }
@@ -1281,12 +1297,12 @@ function DuplicateBlockTool(props: StudioProps) {
   const blocks = blocksOf(pattern);
   const current = blocks[block];
   return (
-    <div className="dst-tool">
-      <div className="dst-tool-row">
+    <div className="flex flex-col gap-2.5">
+      <div className="flex flex-wrap items-center gap-2">
         <BlockPicker pattern={pattern} block={block} onBlock={onBlock} />
-        {current ? <span className="hint">{current.stitches.toLocaleString()} stitches will be copied.</span> : null}
+        {current ? <span className="px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">{current.stitches.toLocaleString()} stitches will be copied.</span> : null}
       </div>
-      <div className="dst-tool-row">
+      <div className="flex flex-wrap items-center gap-2">
         <Btn
           variant="primary"
           disabled={!current}
@@ -1299,11 +1315,11 @@ function DuplicateBlockTool(props: StudioProps) {
             onEdit(next, `Duplicated block ${block + 1} after itself`, span?.from);
           }}
         >
-          <Copy size={14} /> Duplicate block {block + 1}
+          <Copy width={14} height={14} /> Duplicate block {block + 1}
         </Btn>
-        <span className="hint">A fresh colour change selects the same colour for the copy.</span>
+        <span className="px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">A fresh colour change selects the same colour for the copy.</span>
       </div>
-      <p className="hint">The copy is sewn directly after the original and before the next colour block.</p>
+      <p className="px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">The copy is sewn directly after the original and before the next colour block.</p>
     </div>
   );
 }
@@ -1314,8 +1330,8 @@ function DeleteBlockTool({ pattern, block, onBlock, onRange, onEdit }: StudioPro
   const current = blocks[block];
   const guarded = blocks.length <= 1;
   return (
-    <div className="dst-tool">
-      <div className="dst-tool-row">
+    <div className="flex flex-col gap-2.5">
+      <div className="flex flex-wrap items-center gap-2">
         <BlockPicker
           pattern={pattern}
           block={block}
@@ -1325,19 +1341,19 @@ function DeleteBlockTool({ pattern, block, onBlock, onRange, onEdit }: StudioPro
           }}
         />
         {current ? (
-          <span className="hint">
+          <span className="px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">
             {current.stitches.toLocaleString()} stitches, {current.trims} trims
           </span>
         ) : null}
       </div>
       {guarded ? (
-        <p className="dst-warning-text">The last colour block cannot be deleted: a DST needs something to sew.</p>
+        <p className="m-0 rounded-[var(--r-md)] bg-[color-mix(in_srgb,var(--warning)_12%,var(--bg-3))] px-2 py-1.5 text-[length:var(--fs-sm)] text-[var(--warning-text)]">The last colour block cannot be deleted: a DST needs something to sew.</p>
       ) : confirm ? (
-        <div className="dst-confirm">
-          <p>
+        <div className="rounded-[var(--r-sm)] border border-[color-mix(in_srgb,var(--danger)_45%,var(--border))] bg-[color-mix(in_srgb,var(--danger)_8%,var(--bg-3))] p-2">
+          <p className="mb-2">
             Delete block {block + 1} and all {current?.stitches.toLocaleString() ?? 0} of its stitches?
           </p>
-          <div className="dst-tool-row">
+          <div className="flex flex-wrap items-center gap-2">
             <Btn variant="primary" onClick={() => setConfirm(false)}>
               Keep the block
             </Btn>
@@ -1352,16 +1368,16 @@ function DeleteBlockTool({ pattern, block, onBlock, onRange, onEdit }: StudioPro
                 onEdit(next, `Deleted block ${block + 1}`, span?.from);
               }}
             >
-              <Trash2 size={14} /> Delete block
+              <Trash2 width={14} height={14} /> Delete block
             </Btn>
           </div>
         </div>
       ) : (
-        <div className="dst-tool-row">
+        <div className="flex flex-wrap items-center gap-2">
           <Btn disabled={!current} onClick={() => setConfirm(true)}>
-            <Trash2 size={14} /> Delete block {block + 1}…
+            <Trash2 width={14} height={14} /> Delete block {block + 1}…
           </Btn>
-          <span className="hint">Delete asks before removing the records. Undo still restores them.</span>
+          <span className="px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">Delete asks before removing the records. Undo still restores them.</span>
         </div>
       )}
     </div>
@@ -1384,13 +1400,13 @@ function BasteTool(props: StudioProps) {
   // starting corner: one starting point plus a point for every step.
   const stitchCount = b ? 1 + 2 * Math.max(1, Math.ceil(w / step)) + 2 * Math.max(1, Math.ceil(h / step)) : 0;
   return (
-    <div className="dst-tool">
-      <div className="dst-tool-grid">
-        <label className="dst-field">
+    <div className="flex flex-col gap-2.5">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-2">
+        <label className="flex flex-col gap-0.5 text-[length:var(--fs-sm)] text-[var(--muted)]">
           <span>Margin</span>
           <Num value={margin} unit="mm" step={1} min={0} max={100} live onChange={setMargin} />
         </label>
-        <label className="dst-field">
+        <label className="flex flex-col gap-0.5 text-[length:var(--fs-sm)] text-[var(--muted)]">
           <span>Stitch length</span>
           <Num value={stitchLength} unit="mm" step={0.5} min={0.5} max={12} live onChange={setStitchLength} />
         </label>
@@ -1402,7 +1418,7 @@ function BasteTool(props: StudioProps) {
           ["Stitches", stitchCount.toLocaleString()],
         ]}
       />
-      <div className="dst-tool-row">
+      <div className="flex flex-wrap items-center gap-2">
         <Btn
           variant="primary"
           disabled={!b}
@@ -1412,11 +1428,11 @@ function BasteTool(props: StudioProps) {
             props.onEdit(r.pattern, `Added a basting box with ${r.added} stitches`, boxStart + 2, [boxStart, r.pattern.stitches.length - 1]);
           }}
         >
-          <SquareDashed size={14} /> Add basting box
+          <SquareDashed width={14} height={14} /> Add basting box
         </Btn>
-        <span className="hint">Trim, jump to the corner, sew the rectangle and trim again.</span>
+        <span className="px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">Trim, jump to the corner, sew the rectangle and trim again.</span>
       </div>
-      <p className="hint">
+      <p className="px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">
         Basting is sewn after the design and before the end record. Its margin counts as part of the design's size, so check the hoop and fabric again.
       </p>
     </div>
@@ -1429,18 +1445,18 @@ function JumpsTool(props: StudioProps) {
   const [removeBelow, setRemoveBelow] = useState(0.2);
   const [note, setNote] = useState("");
   return (
-    <div className="dst-tool">
-      <div className="dst-tool-grid">
-        <label className="dst-field">
+    <div className="flex flex-col gap-2.5">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-2">
+        <label className="flex flex-col gap-0.5 text-[length:var(--fs-sm)] text-[var(--muted)]">
           <span>Split jumps over</span>
           <Num value={splitAbove} unit="mm" step={0.5} min={1} max={40} live onChange={setSplitAbove} />
         </label>
-        <label className="dst-field">
+        <label className="flex flex-col gap-0.5 text-[length:var(--fs-sm)] text-[var(--muted)]">
           <span>Remove jumps under</span>
           <Num value={removeBelow} unit="mm" step={0.1} min={0} max={5} live onChange={setRemoveBelow} />
         </label>
       </div>
-      <div className="dst-tool-row">
+      <div className="flex flex-wrap items-center gap-2">
         <Btn
           variant="primary"
           onClick={() => {
@@ -1456,11 +1472,11 @@ function JumpsTool(props: StudioProps) {
             }
           }}
         >
-          <Sparkles size={14} /> Clean up jumps
+          <Sparkles width={14} height={14} /> Clean up jumps
         </Btn>
       </div>
-      {note ? <p className="dst-note">{note}</p> : null}
-      <p className="hint">
+      {note ? <p className="m-0 rounded-[var(--r-xs)] border border-[var(--border)] bg-[var(--accent-soft)] px-2 py-1.5 text-[length:var(--fs-sm)] text-[var(--text)]">{note}</p> : null}
+      <p className="px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">
         Long jumps are split into equal waypoints below the machine limit. Removing a very short jump drops its waypoint; the needle still travels from the
         previous record to the next.
       </p>
@@ -1499,7 +1515,7 @@ function drawStudio(
   selected: number,
   measure: { a: DstPoint | null; b: DstPoint | null },
 ): number {
-  ctx.fillStyle = "#fbfaf7";
+  ctx.fillStyle = cssToken("--dst-canvas", "#fbfaf7");
   ctx.fillRect(0, 0, w, h);
   const pts = pattern.stitches.filter((s) => !isEnd(s));
   const f = fitPoints(pts, w, h, 24);
@@ -1523,14 +1539,14 @@ function drawStudio(
     const step = niceStep(26 / Math.max(1e-6, f.sx * view.zoom));
     ctx.lineWidth = 1 / view.zoom;
     for (let x = Math.floor(x0 / step) * step; x <= x1 + step; x += step) {
-      ctx.strokeStyle = Math.abs(x) < 1e-6 ? "rgba(0,0,0,.24)" : "rgba(0,0,0,.06)";
+      ctx.strokeStyle = Math.abs(x) < 1e-6 ? cssToken("--dst-axis", "rgba(0,0,0,.24)") : cssToken("--dst-grid", "rgba(0,0,0,.06)");
       ctx.beginPath();
       ctx.moveTo(X(x), Y(y0 - step));
       ctx.lineTo(X(x), Y(y1 + step));
       ctx.stroke();
     }
     for (let y = Math.floor(y0 / step) * step; y <= y1 + step; y += step) {
-      ctx.strokeStyle = Math.abs(y) < 1e-6 ? "rgba(0,0,0,.24)" : "rgba(0,0,0,.06)";
+      ctx.strokeStyle = Math.abs(y) < 1e-6 ? cssToken("--dst-axis", "rgba(0,0,0,.24)") : cssToken("--dst-grid", "rgba(0,0,0,.06)");
       ctx.beginPath();
       ctx.moveTo(X(x0 - step), Y(y));
       ctx.lineTo(X(x1 + step), Y(y));
@@ -1547,7 +1563,7 @@ function drawStudio(
     if (isEnd(s)) break;
     if (prev) {
       if ((s.flags & 31) === 0 && mode !== "points") {
-        ctx.strokeStyle = pattern.threads[thread]?.color || "#1f2a56";
+        ctx.strokeStyle = pattern.threads[thread]?.color || cssToken("--dst-pen", "#1f2a56");
         ctx.lineWidth = (mode === "wireframe" ? 0.9 : 2.1) / view.zoom;
         ctx.setLineDash([]);
         ctx.beginPath();
@@ -1555,7 +1571,7 @@ function drawStudio(
         ctx.lineTo(X(s.x), Y(s.y));
         ctx.stroke();
       } else if (s.flags & 1 && opts.jumps) {
-        ctx.strokeStyle = "#e58b16";
+        ctx.strokeStyle = cssToken("--dst-jump", "#e58b16");
         ctx.lineWidth = 0.9 / view.zoom;
         ctx.setLineDash([3 / view.zoom, 3 / view.zoom]);
         ctx.beginPath();
@@ -1567,19 +1583,19 @@ function drawStudio(
       if (s.flags & 4) thread++;
       if (opts.commands) {
         if (s.flags & 2) {
-          ctx.fillStyle = "#d73737";
+          ctx.fillStyle = cssToken("--dst-trim", "#d73737");
           ctx.beginPath();
           ctx.arc(X(s.x), Y(s.y), 2.5 / view.zoom, 0, Math.PI * 2);
           ctx.fill();
         }
         if (s.flags & 4) {
-          ctx.fillStyle = "#2e6dcc";
+          ctx.fillStyle = cssToken("--dst-change", "#2e6dcc");
           ctx.beginPath();
           ctx.arc(X(s.x), Y(s.y), 2.8 / view.zoom, 0, Math.PI * 2);
           ctx.fill();
         }
         if (s.flags & 8) {
-          ctx.fillStyle = "#7b4bb7";
+          ctx.fillStyle = cssToken("--dst-stop", "#7b4bb7");
           ctx.beginPath();
           ctx.arc(X(s.x), Y(s.y), 2.5 / view.zoom, 0, Math.PI * 2);
           ctx.fill();
@@ -1587,7 +1603,7 @@ function drawStudio(
       }
     }
     if ((s.flags & 31) === 0 && mode === "points") {
-      ctx.fillStyle = pattern.threads[thread]?.color || "#1f2a56";
+      ctx.fillStyle = pattern.threads[thread]?.color || cssToken("--dst-pen", "#1f2a56");
       ctx.beginPath();
       ctx.arc(X(s.x), Y(s.y), 2.2 / view.zoom, 0, Math.PI * 2);
       ctx.fill();
@@ -1596,32 +1612,32 @@ function drawStudio(
   }
 
   if (x0 !== Infinity) {
-    ctx.strokeStyle = "rgba(0,103,192,.35)";
+    ctx.strokeStyle = cssToken("--dst-select-soft", "rgba(0,103,192,.35)");
     ctx.lineWidth = 1 / view.zoom;
     ctx.setLineDash([4 / view.zoom, 4 / view.zoom]);
     ctx.strokeRect(X(x0), Y(y0), Math.max(0.5, (x1 - x0) * f.sx), Math.max(0.5, (y1 - y0) * f.sy));
     ctx.setLineDash([]);
     const label = `${(x1 - x0).toFixed(1)} × ${(y1 - y0).toFixed(1)} mm`;
     ctx.font = `${10 / view.zoom}px "Segoe UI", sans-serif`;
-    ctx.fillStyle = "rgba(255,255,255,.86)";
+    ctx.fillStyle = cssToken("--dst-label-bg", "rgba(255,255,255,.86)");
     const tw = ctx.measureText(label).width;
     ctx.fillRect(X(x0), Y(y0) - 16 / view.zoom, tw + 8 / view.zoom, 13 / view.zoom);
-    ctx.fillStyle = "#5c5c5c";
+    ctx.fillStyle = cssToken("--dst-label", "#5c5c5c");
     ctx.fillText(label, X(x0) + 4 / view.zoom, Y(y0) - 6 / view.zoom);
   }
 
   if (measure.a) {
-    ctx.fillStyle = "#0067c0";
+    ctx.fillStyle = cssToken("--dst-select", "#0067c0");
     ctx.beginPath();
     ctx.arc(X(measure.a.x), Y(measure.a.y), 4.5 / view.zoom, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = cssToken("--on-solid", "#ffffff");
     ctx.beginPath();
     ctx.arc(X(measure.a.x), Y(measure.a.y), 1.6 / view.zoom, 0, Math.PI * 2);
     ctx.fill();
   }
   if (measure.a && measure.b) {
-    ctx.strokeStyle = "#0067c0";
+    ctx.strokeStyle = cssToken("--dst-select", "#0067c0");
     ctx.lineWidth = 1.6 / view.zoom;
     ctx.setLineDash([5 / view.zoom, 4 / view.zoom]);
     ctx.beginPath();
@@ -1629,7 +1645,7 @@ function drawStudio(
     ctx.lineTo(X(measure.b.x), Y(measure.b.y));
     ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = "#0067c0";
+    ctx.fillStyle = cssToken("--dst-select", "#0067c0");
     ctx.beginPath();
     ctx.arc(X(measure.b.x), Y(measure.b.y), 4.5 / view.zoom, 0, Math.PI * 2);
     ctx.fill();
@@ -1639,20 +1655,20 @@ function drawStudio(
     const tw = ctx.measureText(label).width;
     const mx = (X(measure.a.x) + X(measure.b.x)) / 2;
     const my = (Y(measure.a.y) + Y(measure.b.y)) / 2 - 20 / view.zoom;
-    ctx.fillStyle = "rgba(255,255,255,.9)";
+    ctx.fillStyle = cssToken("--dst-label-bg-strong", "rgba(255,255,255,.9)");
     ctx.fillRect(mx - tw / 2 - 4 / view.zoom, my - 10 / view.zoom, tw + 8 / view.zoom, 14 / view.zoom);
-    ctx.fillStyle = "#005a9e";
+    ctx.fillStyle = cssToken("--dst-playhead", "#005a9e");
     ctx.fillText(label, mx - tw / 2, my);
   }
 
   if (selected >= 0 && selected < pattern.stitches.length) {
     const q = pattern.stitches[selected];
-    ctx.strokeStyle = "#0b7a75";
+    ctx.strokeStyle = cssToken("--dst-guide", "#0b7a75");
     ctx.lineWidth = 2 / view.zoom;
     ctx.beginPath();
     ctx.arc(X(q.x), Y(q.y), 5.5 / view.zoom, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = cssToken("--on-solid", "#ffffff");
     ctx.beginPath();
     ctx.arc(X(q.x), Y(q.y), 2.2 / view.zoom, 0, Math.PI * 2);
     ctx.fill();
@@ -1771,9 +1787,9 @@ function StudioCanvas({
   };
 
   return (
-    <div className="dst-canvas-wrap">
+    <div className="flex min-w-0 flex-col gap-1.5">
       {controls ? (
-        <div className="dst-canvas-bar">
+        <div className="flex flex-wrap items-center gap-1">
           <Btn size="small" onClick={fitView} title="Fit the whole design">
             Fit
           </Btn>
@@ -1783,19 +1799,19 @@ function StudioCanvas({
           <Btn size="small" variant="subtle" onClick={() => zoomBy(1 / 1.3)} title="Zoom out">
             −
           </Btn>
-          <span className="dst-zoom-pct">{Math.round(view.zoom * 100)}%</span>
+          <span className="min-w-[var(--sp-12)] text-center text-[length:var(--fs-xs)] tabular-nums text-[var(--muted)]">{Math.round(view.zoom * 100)}%</span>
           <Btn size="small" variant="subtle" onClick={() => zoomBy(1.3)} title="Zoom in">
             +
           </Btn>
-          <span className="dst-canvas-spacer" />
+          <span className="min-w-0 flex-1" />
           <Btn size="small" variant={panMode ? "primary" : "subtle"} onClick={() => setPanMode((v) => !v)} aria-pressed={panMode} title="Drag the stitch map">
-            <Hand size={13} /> {panMode ? "Panning" : "Pan"}
+            <Hand width={13} height={13} /> {panMode ? "Panning" : "Pan"}
           </Btn>
         </div>
       ) : null}
       <canvas
         ref={ref}
-        className={`dst-canvas dst-studio-canvas${panMode ? " panning" : ""}`}
+        className={`block w-full touch-none rounded-[var(--r-md)] border border-[var(--border)] bg-[var(--bg)] ${panMode ? "cursor-grab" : "cursor-crosshair"}`}
         title={onMeasure ? "Click to measure from point to point" : onSelect ? "Click a record to select it" : undefined}
         aria-label={onMeasure ? "Stitch map for measuring" : "Stitch map"}
         onPointerDown={(e) => {

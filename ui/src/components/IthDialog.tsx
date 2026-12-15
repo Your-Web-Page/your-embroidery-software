@@ -23,10 +23,10 @@ function pathData(o: DesignObject): string {
 }
 
 const previewStroke = (o: DesignObject, color: string): { stroke: string; dash?: string; width: number } => {
-  if (o.name === "Placement outline") return { stroke: "var(--muted, #888)", dash: "1.5 1.5", width: 0.45 };
-  if (o.name === "Tack-down line") return { stroke: "#c08b2e", dash: "2 1.3", width: 0.4 };
-  if (o.name === "Hardware mark") return { stroke: "#9a5b3c", dash: "0.8 0.8", width: 0.35 };
-  if (o.name === "Centre guideline") return { stroke: "var(--muted, #888)", dash: "3 2", width: 0.3 };
+  if (o.name === "Placement outline") return { stroke: "var(--muted)", dash: "1.5 1.5", width: 0.45 };
+  if (o.name === "Tack-down line") return { stroke: "var(--guide-gold)", dash: "2 1.3", width: 0.4 };
+  if (o.name === "Hardware mark") return { stroke: "var(--guide-tan)", dash: "0.8 0.8", width: 0.35 };
+  if (o.name === "Centre guideline") return { stroke: "var(--muted)", dash: "3 2", width: 0.3 };
   return { stroke: color, width: o.stitch.type === "satin" ? Math.max(1.5, o.stitch.width) : 0.45 };
 };
 
@@ -85,10 +85,10 @@ export function IthDialog({ onClose }: { onClose: () => void }) {
       onClose={onClose}
       footer={
         <>
-          <span className="hint">
+          <span className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">
             {Math.round(built.box.w * 10) / 10} × {Math.round(built.box.h * 10) / 10} mm · {built.objects.length} objects
           </span>
-          <div className="spacer" />
+          <div className="flex-1" />
           <Btn onClick={onClose}>Cancel</Btn>
           <Btn
             variant="primary"
@@ -101,12 +101,12 @@ export function IthDialog({ onClose }: { onClose: () => void }) {
         </>
       }
     >
-      <div className="dialog-split">
+      <div className="grid grid-cols-[minmax(260px,1fr)_230px] items-start gap-[var(--sp-4)] [&>*]:min-w-0 max-[700px]:grid-cols-[minmax(0,1fr)]">
         <div>
           <Row label="Project">
             <Seg value={template} options={ITH_TEMPLATES.map((p) => [p.id, p.label, p.hint] as const)} onChange={choose} full />
           </Row>
-          <p className="hint" style={{ marginTop: 0 }}>
+          <p className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]" style={{ marginTop: "0"}}>
             {preset.hint}
           </p>
           <Row label="Width" title="Finished width of the project, before the satin rim">
@@ -130,21 +130,21 @@ export function IthDialog({ onClose }: { onClose: () => void }) {
           <Row label="Needle" title="The machine needle that sews the project">
             <NeedleSelect value={safeNeedle} onChange={setNeedle} title="The machine needle that sews the project" />
           </Row>
-          <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 4 }}>
+          <div style={{ display: "flex", gap: "var(--sp-2)", alignItems: "center", marginTop: "var(--sp-1)"}}>
             <Btn size="small" onClick={resetSize} title="Use the project's standard size again" disabled={width === preset.width && height === preset.height}>
               Reset size
             </Btn>
-            <span className="hint">Centred in the current hoop.</span>
+            <span className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">Centred in the current hoop.</span>
           </div>
           {!built.fits && (
-            <p className="hint warn">
+            <p className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--warning-text)]">
               This project does not fit the current hoop. Reduce its width or height, choose a smaller project, or use a larger hoop. The template is still
               previewed at its real size so you can check the proportions.
             </p>
           )}
-          <div style={{ marginTop: 12 }}>
-            <strong style={{ fontSize: 13 }}>Operator steps</strong>
-            <ol style={{ margin: "6px 0 0", paddingLeft: 20, fontSize: 12, lineHeight: 1.5 }}>
+          <div style={{ marginTop: "var(--sp-3)"}}>
+            <strong style={{ fontSize: "var(--fs-md)"}}>Operator steps</strong>
+            <ol style={{ margin: "var(--sp-1-5) 0 0", paddingLeft: "calc(var(--sp-unit) * 5)", fontSize: "var(--fs-sm)", lineHeight: "var(--lh-relaxed)"}}>
               {built.steps.map((step) => (
                 <li key={step}>{step}</li>
               ))}
@@ -152,7 +152,7 @@ export function IthDialog({ onClose }: { onClose: () => void }) {
           </div>
         </div>
         <div>
-          <div style={{ border: "1px solid var(--line)", borderRadius: 8, background: "var(--canvas, var(--bg))", padding: 6 }}>
+          <div style={{ border: "1px solid var(--border)", borderRadius: "var(--r-lg)", background: "var(--canvas, var(--bg))", padding: "var(--sp-1-5)"}}>
             <svg
               viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`}
               width="100%"
@@ -178,11 +178,11 @@ export function IthDialog({ onClose }: { onClose: () => void }) {
               })}
             </svg>
           </div>
-          <p className="hint" style={{ marginBottom: 0 }}>
+          <p className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]" style={{ marginBottom: "0"}}>
             Placement is dashed grey, tack-down amber, hardware brown and the finishing rim in the selected thread. The hoop is {Math.round(doc.hoop.width)} ×{" "}
             {Math.round(doc.hoop.height)} mm.
           </p>
-          <p className="hint" style={{ marginTop: 8 }}>
+          <p className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]" style={{ marginTop: "var(--sp-2)"}}>
             The tack-down and hardware objects stop the machine so the operator can place or trim fabric. The finishing satin rim is sewn last.
           </p>
         </div>

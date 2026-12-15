@@ -1,7 +1,7 @@
 // The stitch-out player: a timeline of the colour blocks under the canvas,
 // the playback loop, following the needle and the stitch-out video.
 
-import { ArrowLeftToLine, ArrowRightToLine, Gauge, Pause, Play, Video, X, ZoomIn, ZoomOut } from "lucide-react";
+import { ArrowLeftToLine, ArrowRightToLine, MagnifierMinus as ZoomOut, MagnifierPlus as ZoomIn, Pause, Play, Speedometer as Gauge, Video, Xmark as X } from "@gravity-ui/icons";
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from "react";
 import { BlockNext, BlockPrevious, ColorChange, FollowNeedle, GradientTool, MachineStop, Trim } from "../icons/stitch";
 import { saveFile } from "../lib/platform";
@@ -10,8 +10,8 @@ import { SPEEDS, blockAt, buildTimeline, playRate, speedLabel, tickStep, type Ti
 import { colorSequence } from "../lib/threads";
 import { useStore } from "../store";
 import { FLAG, NO_OBJECT, type DesignObject, type PlanData } from "../types";
-import { fmtTime, followPointer, SelectBox } from "./ui";
-import { safeSetItem } from "../lib/storage";
+import { Btn, fmtTime, followPointer, SelectBox } from "./ui";
+import { safeSetItem, storedItem } from "../lib/storage";
 
 const colourTitle = (t: { name?: string; brand?: string; code?: string; color?: string }) =>
   [t.name, [t.brand, t.code].filter(Boolean).join(" "), (t.color ?? "").toUpperCase()].filter(Boolean).join(" · ");
@@ -98,7 +98,7 @@ let chasing = false;
 function follow(index: number, playing: boolean) {
   const s = useStore.getState();
   const plan = s.plan;
-  const wrap = document.querySelector<HTMLElement>(".canvas-wrap");
+  const wrap = document.querySelector<HTMLElement>("[data-canvas-wrap]");
   if (!plan || !wrap || index < 1) return;
   const i = Math.min(index, plan.flags.length) - 1;
   const { scale, ox, oy } = s.view;
@@ -226,7 +226,7 @@ const PAD_R = 20;
 const MIN_H = HEAD + RULER + ROW;
 const MAX_ZOOM = 64;
 const loadHeight = () => {
-  const v = Number(localStorage.getItem(HEIGHT_KEY));
+  const v = Number(storedItem(HEIGHT_KEY));
   return v >= MIN_H ? v : 220;
 };
 
@@ -291,21 +291,28 @@ const Segments = memo(function Segments({ rows, spans, total, inner, tl }: { row
   return (
     <>
       {rows.map(({ block: b }) => (
-        <div key={b.index} className="so-segs" style={{ top: ROW * b.index + (ROW - BAR) / 2, left: pct(b.start, total), width: pct(b.end - b.start, total) }}>
+        <div key={b.index} className="absolute z-[1] h-[var(--so-bar)]" style={{ top: ROW * b.index + (ROW - BAR) / 2, left: pct(b.start, total), width: pct(b.end - b.start, total)}}>
           {(spans[b.index] ?? []).map((sp) => {
             const o = objects[sp.obj];
             const w = ((sp.end - sp.start) / Math.max(1, total)) * inner;
             const n = tl.stitchAt[sp.end] - tl.stitchAt[sp.start];
+            const isSel = !!(o && sel.has(o.id));
             return (
               <span
                 key={sp.start}
                 data-obj={o ? sp.obj : undefined}
                 data-start={sp.start}
-                className={`so-seg ${o && sel.has(o.id) ? "sel" : ""}`}
-                style={{ left: pct(sp.start - b.start, b.end - b.start), width: pct(sp.end - sp.start, b.end - b.start) }}
+                className={`absolute top-0 bottom-0 flex min-w-[var(--sp-0-5)] cursor-pointer items-center overflow-hidden rounded-[var(--r-2xs)] [&+&]:shadow-[inset_1px_0_0_color-mix(in_srgb,var(--panel)_80%,transparent)] ${isSel ? "z-[1] shadow-[0_0_0_1.5px_var(--select),inset_0_0_0_1px_color-mix(in_srgb,var(--panel)_70%,transparent)]" : "hover:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--text)_55%,transparent)]"}`}
+                style={{ left: pct(sp.start - b.start, b.end - b.start), width: pct(sp.end - sp.start, b.end - b.start)}}
                 title={o ? `${o.name}\n${n.toLocaleString()} stitches\nClick: select · Shift+click: add · Double-click: go to its start` : undefined}
               >
-                {o && w >= SEG_LABEL_W && <span className="so-seg-name">{o.name}</span>}
+                {o && w >= SEG_LABEL_W && (
+                  <span
+                    className={`pointer-events-none ml-0.5 max-w-[calc(100%-4px)] truncate rounded-[var(--r-2xs)] px-1 text-[length:var(--fs-2xs)] leading-3 ${isSel ? "bg-[var(--accent)] text-[var(--accent-fg)]" : "bg-[color-mix(in_srgb,var(--panel)_78%,transparent)] text-[var(--text)]"}`}
+                  >
+                    {o.name}
+                  </span>
+                )}
               </span>
             );
           })}
@@ -320,33 +327,33 @@ const Tracks = memo(function Tracks({ rows, total, gap }: { rows: RowInfo[]; tot
   return (
     <>
       {rows.map(({ block: b, color, title }) => (
-        <div key={b.index} className="so-row" style={{ top: ROW * b.index }}>
-          <div className="so-bar" style={{ left: pct(b.start, total), width: pct(b.end - b.start, total), ["--c" as string]: color }} title={title}>
+        <div key={b.index} className="pointer-events-none absolute right-0 left-0 h-[var(--so-row)]" style={{ top: ROW * b.index}}>
+          <div className="pointer-events-auto absolute top-[calc(50%-var(--so-bar)/2)] h-[var(--so-bar)] min-w-[calc(var(--sp-unit)*0.75)] rounded-[var(--r-md)] bg-[color-mix(in_srgb,var(--c)_26%,var(--panel))] shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--c)_50%,transparent)]" style={{ left: pct(b.start, total), width: pct(b.end - b.start, total), ["--c" as string]: color}} title={title}>
             {thin(b.trims, gap).map((t) => (
-              <i key={`t${t}`} className="so-trim" style={{ left: pct(t - b.start, b.end - b.start) }} />
+              <i key={`t${t}`} className="absolute -top-[calc(var(--sp-unit)*0.75)] -bottom-[calc(var(--sp-unit)*0.75)] z-[1] -ml-[calc(var(--sp-unit)*0.1875)] w-[calc(var(--sp-unit)*0.375)] rounded-[var(--r-2xs)] bg-[color-mix(in_srgb,var(--text)_50%,transparent)]" style={{ left: pct(t - b.start, b.end - b.start)}} />
             ))}
           </div>
           {b.stops.map((t) => (
             <span
               key={`s${t}`}
-              className="so-mark stop"
-              style={{ left: pct(t, total) }}
+              className="pointer-events-auto absolute top-[calc(50%-9px)] z-[2] -ml-[calc(var(--sp-unit)*2.25)] grid size-[var(--sp-4-5)] place-items-center rounded-[var(--r-md)] border border-[var(--warning)] bg-[var(--bg-3)] text-[var(--warning-text)] shadow-[var(--shadow-sm)]"
+              style={{ left: pct(t, total)}}
               title="The machine stops here, for example to lay appliqué fabric or foam, and waits for you to restart it"
             >
-              <MachineStop size={11} />
+              <MachineStop width={11} height={11} />
             </span>
           ))}
           {b.ending !== "end" && (
             <span
-              className={`so-mark ${b.ending === "color" ? "change" : "stop"}`}
-              style={{ left: pct(b.end, total) }}
+              className={`pointer-events-auto absolute top-[calc(50%-9px)] z-[2] -ml-[calc(var(--sp-unit)*2.25)] grid size-[var(--sp-4-5)] place-items-center rounded-[var(--r-md)] border bg-[var(--bg-3)] shadow-[var(--shadow-sm)] ${b.ending === "stop" ? "border-[var(--warning)] text-[var(--warning-text)]" : "border-[var(--border-strong)] text-[var(--muted)]"}`}
+              style={{ left: pct(b.end, total)}}
               title={
                 b.ending === "color"
                   ? "Trim and change to the next colour"
                   : "The machine stops, for example to lay appliqué fabric or foam, and waits for you to restart it"
               }
             >
-              {b.ending === "color" ? <ColorChange size={11} /> : <MachineStop size={11} />}
+              {b.ending === "color" ? <ColorChange width={11} height={11} /> : <MachineStop width={11} height={11} />}
             </span>
           )}
         </div>
@@ -381,8 +388,7 @@ export function StitchOutPanel() {
   // it stays mounted while it closes
   const [phase, setPhase] = useState<"closed" | "opening" | "open" | "closing">(open ? "open" : "closed");
   useEffect(() => {
-    if (open) setPhase((p) => (p === "open" ? p : "opening"));
-    else setPhase((p) => (p === "closed" ? p : "closing"));
+    setPhase(open ? "open" : "closed");
   }, [open]);
 
   // the track fills the body's width at zoom 1 (measured once the panel is there:
@@ -582,69 +588,68 @@ export function StitchOutPanel() {
   const cuts = tl.blocks.reduce((n, b) => n + b.trims.length, 0) + tl.blocks.filter((b) => b.ending === "color").length;
   return (
     <section
-      className={`stitchout ${playing ? "playing" : ""} ${phase === "opening" || phase === "closing" ? phase : ""}`}
-      onAnimationEnd={(e) => e.target === e.currentTarget && setPhase(phase === "closing" ? "closed" : "open")}
+      className={`relative [grid-row:2] grid min-h-0 min-w-0 grid-rows-[40px_minmax(0,1fr)] border-t border-[var(--border)] bg-[var(--panel)] transition-[height] duration-[var(--dur-base)] ease-[var(--ease)] ${phase !== "open" ? "overflow-hidden" : ""}`}
       style={{
         height: Math.min(height, fit),
         ["--so-label" as string]: `${LABEL_W}px`,
         ["--so-row" as string]: `${ROW}px`,
         ["--so-bar" as string]: `${BAR}px`,
-      }}
+     }}
       aria-label="Stitch-out"
     >
-      <div className="so-grip" onPointerDown={resizeFrom} title="Drag to resize" />
-      <div className="so-head">
-        <div className="so-transport" role="group" aria-label="Transport">
-          <button title="To the start (Home)" onClick={() => seek(0)}>
-            <ArrowLeftToLine size={14} />
-          </button>
-          <button title="Previous colour block (Shift+←)" onClick={() => stepBlock(-1)}>
-            <BlockPrevious size={15} />
-          </button>
-          <button className="so-play" title={playing ? "Pause" : "Play"} aria-pressed={playing} onClick={togglePlay}>
-            {playing ? <Pause size={14} fill="currentColor" /> : <Play size={14} fill="currentColor" />}
-          </button>
-          <button title="Next colour block (Shift+→)" onClick={() => stepBlock(1)}>
-            <BlockNext size={15} />
-          </button>
-          <button title="To the end (End)" onClick={() => seek(total)}>
-            <ArrowRightToLine size={14} />
-          </button>
+      <div className="absolute -top-[calc(var(--sp-unit)*0.75)] right-0 left-0 z-[8] h-1.5 cursor-ns-resize after:absolute after:top-px after:left-1/2 after:-ml-[var(--sp-4-5)] after:h-1 after:w-9 after:rounded-[var(--r-2xs)] after:bg-[var(--border-strong)] after:opacity-0 after:transition-opacity after:duration-[var(--dur-fast)] after:ease-[var(--ease)] hover:after:opacity-100" onPointerDown={resizeFrom} title="Drag to resize" />
+      <div className="@container flex min-w-0 items-center gap-2.5 overflow-hidden border-b border-[var(--border)] bg-[var(--bg)] pr-2 pl-2.5 max-[460px]:gap-0.5 max-[460px]:pr-1 max-[460px]:pl-2">
+        <div className="inline-flex shrink-0 items-center gap-px rounded-[var(--r-full)] border border-[var(--border)] bg-[var(--bg-3)] p-0.5 [&>button]:h-6 [&>button]:w-[calc(var(--sp-unit)*6.5)] [&>button]:min-w-0 [&>button]:rounded-[var(--r-full)] [&>button]:border-0 [&>button]:bg-transparent [&>button]:p-0 [&>button]:text-[var(--text)] [&>button:hover]:bg-[var(--bg-2)] [&>button:disabled]:opacity-35" role="group" aria-label="Transport">
+          <Btn variant="subtle" size="small" iconOnly title="To the start (Home)" aria-label="To the start" onClick={() => seek(0)}>
+            <ArrowLeftToLine width={14} height={14} />
+          </Btn>
+          <Btn variant="subtle" size="small" iconOnly title="Previous colour block (Shift+←)" aria-label="Previous colour block" onClick={() => stepBlock(-1)}>
+            <BlockPrevious width={15} height={15} />
+          </Btn>
+          <Btn variant={playing ? "primary" : "secondary"} size="small" iconOnly className="-my-0.5 mx-0.5 h-7 w-8 rounded-[var(--r-full)]" title={playing ? "Pause" : "Play"} aria-label={playing ? "Pause" : "Play"} aria-pressed={playing} onClick={togglePlay}>
+            {playing ? <Pause width={14} height={14} /> : <Play width={14} height={14} />}
+          </Btn>
+          <Btn variant="subtle" size="small" iconOnly title="Next colour block (Shift+→)" aria-label="Next colour block" onClick={() => stepBlock(1)}>
+            <BlockNext width={15} height={15} />
+          </Btn>
+          <Btn variant="subtle" size="small" iconOnly title="To the end (End)" aria-label="To the end" onClick={() => seek(total)}>
+            <ArrowRightToLine width={14} height={14} />
+          </Btn>
         </div>
-        <div className="so-readout">
-          <span className="so-count" title="Stitches sewn so far">
-            <b>{sewn.toLocaleString()}</b>
-            <span> / {stitches.toLocaleString()}</span>
+        <div className="flex items-baseline gap-2.5 whitespace-nowrap tabular-nums @max-[460px]:hidden">
+          <span className="" title="Stitches sewn so far">
+            <b className="text-[length:var(--fs-lg)] font-semibold tracking-[var(--track-snug)]">{sewn.toLocaleString()}</b>
+            <span className="text-[length:var(--fs-sm)] text-[var(--muted)]"> / {stitches.toLocaleString()}</span>
           </span>
-          <span className="so-pct">{Math.round((100 * at) / total)}%</span>
-          <span className="so-clock" title={`Machine time at ${doc.machine.spm} stitches/min, including trims and colour changes`}>
+          <span className="rounded-[var(--r-full)] bg-[var(--accent-soft)] px-1.5 py-px text-[length:var(--fs-xs)] font-semibold text-[var(--accent-text)] @max-[980px]:hidden">{Math.round((100 * at) / total)}%</span>
+          <span className="font-mono text-[length:var(--fs-sm)] @max-[700px]:hidden" title={`Machine time at ${doc.machine.spm} stitches/min, including trims and colour changes`}>
             {fmtTime(tl.secondsAt[at])}
-            <span> / {fmtTime(tl.secondsAt[total])}</span>
+            <span className="text-[length:var(--fs-sm)] text-[var(--muted)]"> / {fmtTime(tl.secondsAt[total])}</span>
           </span>
-          {left > 0 && <span className="so-left">{fmtTime(left)} left</span>}
+          {left > 0 && <span className="text-[length:var(--fs-xs)] text-[var(--faint)] @max-[980px]:hidden">{fmtTime(left)} left</span>}
         </div>
         {block && (
-          <span className="so-now" title={block.title}>
-            <i style={{ background: block.color }} />
-            <span className="so-now-n">{cur + 1}</span>
-            <span className="so-now-name">{block.name}</span>
-            {block.gradient && <GradientTool size={12} className="so-grad" />}
+          <span className="inline-flex h-6 shrink-0 items-center gap-1.5 rounded-[var(--r-full)] bg-[var(--bg-2)] pr-2 pl-1.5 text-[length:var(--fs-sm)] whitespace-nowrap min-w-0 @max-[700px]:hidden" title={block.title}>
+            <i className="size-3 shrink-0 rounded-[var(--r-full)] shadow-[inset_0_0_0_1px_var(--swatch-edge)]" style={{ background: block.color}} />
+            <span className="tabular-nums text-[var(--muted)]">{cur + 1}</span>
+            <span className="truncate @max-[820px]:hidden">{block.name}</span>
+            {block.gradient && <GradientTool width={12} height={12} className="shrink-0 text-[var(--accent-text)]" />}
           </span>
         )}
-        <div className="spacer" />
-        <div className="so-zoom" role="group" aria-label="Timeline zoom">
-          <button title="Zoom out (Ctrl+wheel)" disabled={zoom <= 1} onClick={() => zoomTo(zoom / 2)}>
-            <ZoomOut size={13} />
-          </button>
-          <button className="so-zoom-v" title="Fit the whole stitch-out" onClick={() => zoomTo(1)}>
+        <div className="min-w-0 flex-1" />
+        <div className="@container inline-flex shrink-0 items-center gap-px rounded-[var(--r-full)] border border-[var(--border)] bg-[var(--bg-3)] p-0.5 [&>button]:h-6 [&>button]:w-[calc(var(--sp-unit)*6.5)] [&>button]:min-w-0 [&>button]:rounded-[var(--r-full)] [&>button]:border-0 [&>button]:bg-transparent [&>button]:p-0 [&>button]:text-[var(--text)] [&>button:hover]:bg-[var(--bg-2)] [&>button:disabled]:opacity-35 @max-[560px]:hidden @max-[460px]:inline-flex" role="group" aria-label="Timeline zoom">
+          <Btn variant="subtle" size="small" iconOnly title="Zoom out (Ctrl+wheel)" aria-label="Zoom out" disabled={zoom <= 1} onClick={() => zoomTo(zoom / 2)}>
+            <ZoomOut width={13} height={13} />
+          </Btn>
+          <Btn variant="subtle" size="small" className="w-auto min-w-[calc(var(--sp-unit)*8.5)] px-1 text-[length:var(--fs-xs)] font-semibold tabular-nums" title="Fit the whole stitch-out" onClick={() => zoomTo(1)}>
             {zoom === 1 ? "Fit" : `${zoom >= 10 ? Math.round(zoom) : zoom.toFixed(1).replace(/\.0$/, "")}×`}
-          </button>
-          <button title="Zoom in (Ctrl+wheel)" disabled={zoom >= MAX_ZOOM} onClick={() => zoomTo(zoom * 2)}>
-            <ZoomIn size={13} />
-          </button>
+          </Btn>
+          <Btn variant="subtle" size="small" iconOnly title="Zoom in (Ctrl+wheel)" aria-label="Zoom in" disabled={zoom >= MAX_ZOOM} onClick={() => zoomTo(zoom * 2)}>
+            <ZoomIn width={13} height={13} />
+          </Btn>
         </div>
-        <label className="so-speed" title="Playback speed (stitches per second)">
-          <Gauge size={13} />
+        <label className="inline-flex h-[calc(var(--sp-unit)*6.5)] shrink-0 items-center gap-1 rounded-[var(--r-full)] border border-[var(--border)] bg-[var(--bg-3)] pr-1 pl-2 text-[var(--muted)] @max-[460px]:hidden" title="Playback speed (stitches per second)">
+          <Gauge width={13} height={13} className="@max-[820px]:hidden" />
           <SelectBox value={String(speed)} onChange={(e) => set({ anim: { ...useStore.getState().anim, speed: +e.target.value } })}>
             {SPEEDS.map((v) => (
               <option key={v} value={v}>
@@ -653,108 +658,145 @@ export function StitchOutPanel() {
             ))}
           </SelectBox>
         </label>
-        <button
-          className={`icon-btn so-tog ${following ? "on" : ""}`}
+        <Btn
+          variant={following ? "primary" : "subtle"}
+          size="small"
+          iconOnly
           title="Follow the needle: keep it in view on the canvas"
+          aria-label="Follow the needle"
           aria-pressed={following}
           onClick={() => set({ anim: { ...useStore.getState().anim, follow: !following } })}
         >
-          <FollowNeedle size={15} />
-        </button>
-        <button className="icon-btn" title="Record a stitch-out video — plays from the start at this speed and saves it as a video file" onClick={recordVideo}>
-          <Video size={15} />
-        </button>
-        <button className="icon-btn" title="Close (Esc)" onClick={closePlayer}>
-          <X size={15} />
-        </button>
+          <FollowNeedle width={15} height={15} />
+        </Btn>
+        <Btn variant="subtle" size="small" iconOnly title="Record a stitch-out video — plays from the start at this speed and saves it as a video file" aria-label="Record a stitch-out video" onClick={recordVideo}>
+          <Video width={15} height={15} />
+        </Btn>
+        <Btn variant="subtle" size="small" iconOnly title="Close (Esc)" aria-label="Close" onClick={closePlayer}>
+          <X width={15} height={15} />
+        </Btn>
       </div>
-      <div className="so-body" ref={bodyRef} style={{ ["--rows" as string]: rows.length, gridTemplateColumns: `${LABEL_W}px ${trackW}px` }}>
-        <div className="so-labels">
-          <div className="so-corner">
-            <span title="Colour blocks, in sewing order: a new one starts at each colour change or stop">
+      <div className="grid min-h-0 overflow-auto overscroll-contain [scrollbar-width:thin]" ref={bodyRef} style={{ ["--rows" as string]: rows.length, gridTemplateColumns: `${LABEL_W}px ${trackW}px`}}>
+        <div className="sticky left-0 z-[6] border-r border-[var(--border)] bg-[var(--panel)]">
+          <div className="sticky top-0 z-[1] flex h-[calc(var(--sp-unit)*7.5)] items-center justify-between border-b border-[var(--border)] bg-[var(--panel)] pr-2.5 pl-3.5 text-[length:var(--fs-xs)] tabular-nums text-[var(--faint)]">
+            <span className="inline-flex items-center gap-1" title="Colour blocks, in sewing order: a new one starts at each colour change or stop">
               {rows.length} block{rows.length === 1 ? "" : "s"}
             </span>
-            <span title="Cuts: trims and colour changes">
-              <Trim size={11} /> {cuts}
+            <span className="inline-flex items-center gap-1" title="Cuts: trims and colour changes">
+              <Trim width={11} height={11} /> {cuts}
             </span>
           </div>
-          {rows.map(({ block: b, color, name, title, seconds, gradient }) => (
-            <button
-              key={b.index}
-              className={`so-label ${b.index === cur ? "on" : ""} ${b.index < cur ? "done" : ""}`}
-              title={`${title}\nClick: go to this block`}
-              onClick={() => seek(b.start)}
-            >
-              {gradient && <span className={`so-bracket ${gradient.first ? "first" : ""} ${gradient.last ? "last" : ""}`} aria-hidden />}
-              <i className="so-sw" style={{ background: color }} />
-              <span className="so-n">{b.index + 1}</span>
-              <span className="so-name">{name}</span>
-              {gradient && <GradientTool size={11} className="so-grad" />}
-              <span className="so-meta">
-                {b.stitches.toLocaleString()} · {fmtTime(seconds)}
-              </span>
-            </button>
-          ))}
+          {rows.map(({ block: b, color, name, title, seconds, gradient }) => {
+            const isSelectedBlock = b.index === cur;
+            const isDone = b.index < cur;
+            return (
+              <Btn
+                key={b.index}
+                variant="transparent"
+                size="small"
+                className={`relative flex h-[var(--so-row)] w-full items-center justify-start gap-2 rounded-[var(--r-md)] border-0 bg-transparent pr-2.5 pl-3.5 text-left text-[length:var(--fs-sm)] font-normal hover:bg-[var(--bg-2)] ${isSelectedBlock ? "bg-[var(--accent-soft)]" : "text-[var(--text)]"} ${isDone ? "text-[var(--muted)]" : ""}`}
+                title={`${title}\nClick: go to this block`}
+                onClick={() => seek(b.start)}
+              >
+                {gradient && (
+                  <span
+                    className={`absolute left-[calc(var(--sp-unit)*1.25)] bottom-0 w-1 border-l-[1.5px] border-[var(--select)] ${gradient.first ? "top-2 rounded-tl-[var(--r-sm)] border-t-[1.5px]" : "top-0"} ${gradient.last ? "bottom-2 rounded-bl-[var(--r-sm)] border-b-[1.5px]" : ""}`}
+                    aria-hidden
+                  />
+                )}
+                <i
+                  className="size-3 shrink-0 rounded-[var(--r-full)]"
+                  style={{
+                    background: color,
+                    boxShadow: isDone
+                      ? "inset 0 0 0 1px color-mix(in srgb, var(--text) 22%, transparent), 0 0 0 1.5px var(--panel), 0 0 0 2.5px color-mix(in srgb, var(--hoop) 75%, transparent)"
+                      : "inset 0 0 0 1px var(--swatch-edge)",
+                 }}
+                />
+                <span className="min-w-[var(--sp-3-5)] text-right text-[length:var(--fs-xs)] tabular-nums text-[var(--faint)]">{b.index + 1}</span>
+                <span className="min-w-0 flex-1 truncate">{name}</span>
+                {gradient && <GradientTool width={11} height={11} className="shrink-0 text-[var(--accent-text)]" />}
+                <span className="shrink-0 text-[length:var(--fs-xs)] tabular-nums text-[var(--faint)]">
+                  {b.stitches.toLocaleString()} · {fmtTime(seconds)}
+                </span>
+              </Btn>
+            );
+          })}
         </div>
-        <div className="so-track" onPointerDown={scrubFrom} onPointerMove={(e) => setHover(recordAt(e.clientX))} onPointerLeave={() => setHover(null)}>
+        <div className="relative min-w-0 cursor-col-resize touch-none select-none [--so-l:12px] [--so-r:20px]" onPointerDown={scrubFrom} onPointerMove={(e) => setHover(recordAt(e.clientX))} onPointerLeave={() => setHover(null)}>
           {/* the readout under the pointer: its own layer, above the ruler and the needle */}
-          <div className="so-tipbar">
+          <div className="pointer-events-none sticky top-0 z-[6] mr-[var(--so-r)] ml-[var(--so-l)] h-0">
             {hover != null && hoverRow && (
-              <div className={`readout-pill so-hover-tip ${hover / total > 0.7 ? "flip" : ""}`} style={{ left: pct(hover, total) }}>
-                <i style={{ background: hoverRow.color }} />
-                <b>{tl.stitchAt[hover].toLocaleString()}</b>
-                <span>{fmtTime(tl.secondsAt[hover])}</span>
-                {plan && doc.objects[plan.objects[hover]] && <span className="dim">{doc.objects[plan.objects[hover]].name}</span>}
+              <div
+                className={`pointer-events-none absolute top-[calc(var(--sp-unit)*1.25)] ml-2 flex h-5 items-center gap-1.5 rounded-[var(--r-full)] bg-[var(--inverse)] pr-2 pl-1.5 text-[length:var(--fs-xs)] leading-none whitespace-nowrap text-[var(--inverse-fg)] tabular-nums shadow-[var(--shadow-sm),0_0_0_1px_var(--inverse-edge)] ${hover / total > 0.7 ? "[transform:translateX(calc(-100%-18px))]" : ""}`}
+                style={{ left: pct(hover, total)}}
+              >
+                <i className="size-2 shrink-0 rounded-[var(--r-full)] shadow-[0_0_0_1px_color-mix(in_srgb,var(--inverse-fg)_40%,transparent)]" style={{ background: hoverRow.color}} />
+                <b className="font-semibold">{tl.stitchAt[hover].toLocaleString()}</b>
+                <span className="border-l border-[color-mix(in_srgb,var(--inverse-fg)_30%,transparent)] pl-1.5">{fmtTime(tl.secondsAt[hover])}</span>
+                {plan && doc.objects[plan.objects[hover]] && (
+                  <span className="max-w-[calc(var(--sp-unit)*40)] truncate border-l border-[color-mix(in_srgb,var(--inverse-fg)_30%,transparent)] pl-1.5 opacity-80">{doc.objects[plan.objects[hover]].name}</span>
+                )}
               </div>
             )}
           </div>
-          <div className="so-ruler">
-            <div className="so-scale">
+          <div className="sticky top-0 z-[4] h-[calc(var(--sp-unit)*7.5)] border-b border-[var(--border)] bg-[var(--panel)]">
+            <div className="absolute inset-y-0 right-[var(--so-r)] left-[var(--so-l)]">
               {ticks.map((t) => (
-                <span key={t.label} style={{ left: pct(t.at, total) }}>
+                <span
+                  key={t.label}
+                  className="pointer-events-none absolute top-0 h-[calc(var(--sp-unit)*5.5)] border-l border-[var(--ruler-line)] pt-1 pl-1 text-[length:var(--fs-2xs)] whitespace-nowrap text-[var(--ruler-text)] tabular-nums"
+                  style={{ left: pct(t.at, total)}}
+                >
                   {t.label.toLocaleString()}
                 </span>
               ))}
               {/* the colour sequence, sewn part in full colour */}
-              <div className="so-ribbon">
+              <div className="absolute right-0 bottom-1 left-0 h-1 rounded-[var(--r-2xs)] bg-[var(--bg-2)]">
                 {rows.map(({ block: b, color }) => (
                   <i
                     key={b.index}
+                    className="absolute top-0 bottom-0 first:rounded-l-[var(--r-2xs)] last:rounded-r-[var(--r-2xs)]"
                     style={{
                       left: pct(b.start, total),
                       width: pct(b.end - b.start, total),
                       ["--c" as string]: color,
                       ["--sewn" as string]: `${Math.max(0, Math.min(1, (at - b.start) / Math.max(1, b.end - b.start))) * 100}%`,
-                    }}
+                      background: "linear-gradient(90deg, var(--c) var(--sewn), color-mix(in srgb, var(--c) 35%, var(--panel)) var(--sewn))",
+                   }}
                   />
                 ))}
               </div>
             </div>
           </div>
-          <div className="so-rows" ref={rowsRef}>
+          <div className="relative h-[calc(var(--rows)*var(--so-row))] mr-[var(--so-r)] ml-[var(--so-l)]" ref={rowsRef}>
             {rows.map(({ block: b }) => (
-              <div key={b.index} className={`so-lane ${b.index === cur ? "on" : ""}`} style={{ top: ROW * b.index }} />
+              <div
+                key={b.index}
+                className={`absolute h-[var(--so-row)] left-[calc(-1*var(--so-l))] right-[calc(-1*var(--so-r))] even:bg-[color-mix(in_srgb,var(--text)_2.5%,transparent)] ${b.index === cur ? "bg-[var(--accent-soft)]" : ""}`}
+                style={{ top: ROW * b.index}}
+              />
             ))}
             <Tracks rows={rows} total={total} gap={gap} />
             {rows.map(({ block: b, color }) =>
               at > b.start ? (
                 <div
                   key={b.index}
-                  className={`so-fill ${b.index === cur && at < b.end ? "live" : ""}`}
+                  className={`pointer-events-none absolute top-[calc(50%-var(--so-bar)/2)] h-[var(--so-bar)] min-w-[calc(var(--sp-unit)*0.75)] rounded-[var(--r-md)] bg-[var(--c)] shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--text)_16%,transparent),inset_0_1px_0_var(--gloss)] ${b.index === cur && at < b.end ? "rounded-r-[var(--r-2xs)]" : ""}`}
                   style={{
                     top: ROW * b.index + (ROW - BAR) / 2,
                     left: pct(b.start, total),
                     width: pct(Math.min(at, b.end) - b.start, total),
                     ["--c" as string]: color,
-                  }}
+                 }}
                 />
               ) : null,
             )}
             <Segments rows={rows} spans={spans} total={total} inner={inner} tl={tl} />
-            {hover != null && <div className="so-hover" style={{ left: pct(hover, total) }} />}
+            {hover != null && <div className="pointer-events-none absolute top-0 bottom-0 z-[3] w-px bg-[color-mix(in_srgb,var(--text)_35%,transparent)]" style={{ left: pct(hover, total)}} />}
           </div>
-          <div className="so-needle" style={{ left: PAD_L + (at / total) * inner }}>
-            <span />
+          <div className="pointer-events-none absolute top-0 bottom-0 z-[5] -ml-px w-0.5 bg-[var(--select)]" style={{ left: PAD_L + (at / total) * inner}}>
+            <span className="sticky top-0 -ml-[calc(var(--sp-unit)*1.25)] block h-3.5 w-3 rounded-t-[var(--r-xs)] rounded-b-[var(--r-md)] bg-[var(--select)]" />
           </div>
         </div>
       </div>

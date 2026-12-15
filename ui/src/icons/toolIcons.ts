@@ -1,23 +1,23 @@
 // One icon per tool, shared by the tool rail, the Tools menu and the command
 // palette so they never disagree.
 
-import { Circle, Combine, Hand, MousePointer2, PenLine, PenTool, Ruler, Shapes, Spline, Type, Waypoints, type LucideIcon } from "lucide-react";
+import { ArrowUpLeft, Hand, ScalesBalanced, VectorSquare, Pencil, Route, PencilToLine, ChartBar, SlidersVertical, Shapes3, Circle, Text, Sparkles, MathUnionShape } from "@gravity-ui/icons";
 import type { Tool } from "../types";
-import { GradientTool, StitchAngle, StitchSatin } from "./stitch";
+import type { IconType } from "./iconTypes";
 
-export const TOOL_ICONS: Record<Tool, LucideIcon> = {
-  select: MousePointer2,
+export const TOOL_ICONS: Record<Tool, IconType> = {
+  select: ArrowUpLeft,
   pan: Hand,
-  ruler: Ruler,
-  node: Spline,
-  pen: PenTool,
-  curve: Waypoints,
-  freehand: PenLine,
-  satin: StitchSatin,
-  guides: StitchAngle,
-  rect: Shapes,
+  ruler: ScalesBalanced,
+  node: VectorSquare,
+  pen: Pencil,
+  curve: Route,
+  freehand: PencilToLine,
+  satin: ChartBar,
+  guides: SlidersVertical,
+  rect: Shapes3,
   ellipse: Circle,
-  text: Type,
-  gradient: GradientTool,
-  builder: Combine,
+  text: Text,
+  gradient: Sparkles,
+  builder: MathUnionShape,
 };

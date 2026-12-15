@@ -42,10 +42,15 @@ const threadColours = (doc: StitchDocument) => doc.threads.map((t) => t.color.to
 
 const sameColours = (a: string[], b: string[]) => a.length === b.length && a.every((c, i) => c === b[i]);
 
+const HINT = "text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]";
+const HINT_WARN = "text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--warning-text)]";
+const HL_N = "w-7 text-right text-[length:var(--fs-xs)] tabular-nums text-[var(--faint)]";
+const HL_TAG = "text-[length:var(--fs-2xs)] font-semibold uppercase tracking-[var(--track-label)] text-[var(--accent-text)]";
+
 function Swatches({ doc }: { doc: StitchDocument }) {
   return (
     <span
-      style={{ display: "inline-flex", gap: 3, flexWrap: "wrap", verticalAlign: "middle" }}
+      className="inline-flex flex-wrap gap-[calc(var(--sp-unit)*0.75)] align-middle"
       title={doc.threads.map((t) => t.name || t.color).join(" · ") || "No colours"}
     >
       {doc.threads.length ? (
@@ -53,11 +58,12 @@ function Swatches({ doc }: { doc: StitchDocument }) {
           <span
             key={`${t.id}-${i}`}
             title={`${t.name || "Colour"}${t.code ? ` · ${t.code}` : ""} · ${t.color}`}
-            style={{ width: 11, height: 11, borderRadius: 3, background: t.color, border: "1px solid rgba(0,0,0,.28)" }}
+            className="size-[calc(var(--sp-unit)*2.75)] rounded-[var(--r-xs)] border border-[var(--swatch-edge)]"
+            style={{ background: t.color}}
           />
         ))
       ) : (
-        <span className="hint">none</span>
+        <span className={HINT}>none</span>
       )}
     </span>
   );
@@ -65,11 +71,11 @@ function Swatches({ doc }: { doc: StitchDocument }) {
 
 function CompareLine({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div style={{ display: "flex", gap: 8, alignItems: "baseline", padding: "4px 0", borderBottom: "1px solid var(--border)" }}>
-      <span className="hint" style={{ width: 92, flex: "none" }}>
+    <div className="flex items-baseline gap-2 border-b border-[var(--border)] py-1">
+      <span className={`w-[calc(var(--sp-unit)*23)] flex-none ${HINT}`}>
         {label}
       </span>
-      <span style={{ flex: 1, minWidth: 0, overflowWrap: "anywhere" }}>{children}</span>
+      <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{children}</span>
     </div>
   );
 }
@@ -179,7 +185,7 @@ export function HistoryBody() {
 
   return (
     <>
-      <p className="hint" style={{ marginTop: 0 }}>
+      <p className={`${HINT} mt-0`}>
         {changes
           ? trimmed
             ? `The history holds the last ${HISTORY_LIMIT} steps in this editing session`
@@ -189,12 +195,13 @@ export function HistoryBody() {
             : "No changes yet"}{" "}
         · click a step to go to it; the steps after it stay available as Redo. Use Compare to see its stitching against Now.
       </p>
-      <ol className="hl">
+      <ol className="m-0 max-h-[62vh] list-none overflow-auto p-0">
         {rows.map((r) => (
-          <li key={r.at} className={r.now ? "hl-now" : r.undone ? "hl-undone" : ""} style={{ display: "flex", alignItems: "center", gap: 4 }}>
-            <button
-              className="hl-row"
-              style={{ flex: 1, minWidth: 0 }}
+          <li key={r.at} className="flex items-center gap-1">
+            <Btn
+              variant={r.now ? "secondary" : "subtle"}
+              size="small"
+              className={`min-w-0 flex-1 justify-start gap-2 font-normal${r.now ? " bg-[var(--accent-soft)]" : ""}${r.undone ? " text-[var(--muted)]" : ""}`}
               disabled={r.now}
               title={
                 r.now
@@ -205,11 +212,11 @@ export function HistoryBody() {
               }
               onClick={() => jump(r.at)}
             >
-              <span className="hl-n">{r.undone ? "↷" : r.at + 1}</span>
-              <span className="hl-what">{r.label}</span>
-              {r.now && <span className="hl-tag">Now</span>}
-              {r.undone && <span className="hl-tag">Redo</span>}
-            </button>
+              <span className={HL_N}>{r.undone ? "↷" : r.at + 1}</span>
+              <span className={`flex-1 text-[length:var(--fs-sm)]${r.undone ? " line-through decoration-[var(--border-strong)]" : ""}`}>{r.label}</span>
+              {r.now && <span className={HL_TAG}>Now</span>}
+              {r.undone && <span className={HL_TAG}>Redo</span>}
+            </Btn>
             {!r.now && (
               <Btn
                 size="small"
@@ -225,71 +232,71 @@ export function HistoryBody() {
       </ol>
 
       {compareAt != null && target && targetRow && (
-        <div style={{ marginTop: 12, padding: 12, border: "1px solid var(--border)", borderRadius: 8, background: "var(--bg)" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6, flexWrap: "wrap" }}>
-            <b style={{ flex: 1 }}>
-              {targetRow.undone ? "Redo version" : "Version"} {compareAt + 1} <span className="hint">vs Now</span>
+        <div className="mt-3 rounded-[var(--r-lg)] border border-[var(--border)] bg-[var(--bg)] p-3">
+          <div className="mb-1.5 flex flex-wrap items-center gap-2">
+            <b className="flex-1">
+              {targetRow.undone ? "Redo version" : "Version"} {compareAt + 1} <span className={HINT}>vs Now</span>
             </b>
             <Btn size="small" variant="subtle" onClick={() => setCompareAt(null)}>
               Done
             </Btn>
           </div>
           {pictures && (
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 10, marginBottom: 10 }}>
+            <div className="mb-2.5 grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-2.5">
               {[
                 { src: pictures.target, label: `Version ${compareAt + 1}` },
                 { src: pictures.now, label: "Now" },
               ].map((p) => (
-                <figure key={p.label} style={{ margin: 0, border: "1px solid var(--border)", borderRadius: 6, background: "#fff", overflow: "hidden" }}>
+                <figure key={p.label} className="m-0 overflow-hidden rounded-[var(--r-md)] border border-[var(--border)] bg-[var(--paper)]">
                   <img
                     src={p.src}
                     alt={`Stitches in ${p.label.toLowerCase()}`}
-                    style={{ display: "block", width: "100%", height: 150, objectFit: "contain" }}
+                    className="block h-[calc(var(--sp-unit)*37.5)] w-full object-contain"
                   />
-                  <figcaption className="hint" style={{ padding: "3px 7px", borderTop: "1px solid var(--border)" }}>
+                  <figcaption className={`${HINT} border-t border-[var(--border)] px-[calc(var(--sp-unit)*1.75)] py-[calc(var(--sp-unit)*0.75)]`}>
                     {p.label}
                   </figcaption>
                 </figure>
               ))}
             </div>
           )}
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: "0 16px" }}>
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-x-4">
             <div>
               <CompareLine label="Objects">
-                {target.objects.length} <span className="hint">({visibleCount(target)} visible)</span> → {doc.objects.length}{" "}
-                <span className="hint">({visibleCount(doc)} visible)</span>
+                {target.objects.length} <span className={HINT}>({visibleCount(target)} visible)</span> → {doc.objects.length}{" "}
+                <span className={HINT}>({visibleCount(doc)} visible)</span>
               </CompareLine>
               <CompareLine label="Stitching">
                 {typeSummary(target)} → {typeSummary(doc)}
               </CompareLine>
               <CompareLine label="Colours">
-                {target.threads.length} → {doc.threads.length} <span className="hint">{threadChanged ? "changed" : "same colours"}</span>
+                {target.threads.length} → {doc.threads.length} <span className={HINT}>{threadChanged ? "changed" : "same colours"}</span>
               </CompareLine>
               <CompareLine label="Colours">
-                <span style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+                <span className="flex flex-wrap items-center gap-1.5">
                   <Swatches doc={target} />
-                  <span className="hint">→</span>
+                  <span className={HINT}>→</span>
                   <Swatches doc={doc} />
                 </span>
               </CompareLine>
               <CompareLine label="Stitches">
                 {planning ? (
-                  <span className="hint">Planning both versions…</span>
+                  <span className={HINT}>Planning both versions…</span>
                 ) : planError ? (
-                  <span className="hint warn" title={planError}>
+                  <span className={HINT_WARN} title={planError}>
                     Could not plan the versions
                   </span>
                 ) : plans ? (
                   <>
                     {plans.target.stats.stitches.toLocaleString()} → {plans.now.stats.stitches.toLocaleString()}
-                    <span className="hint">
+                    <span className={HINT}>
                       {" "}
                       ({plans.now.stats.stitches - plans.target.stats.stitches >= 0 ? "+" : ""}
                       {(plans.now.stats.stitches - plans.target.stats.stitches).toLocaleString()})
                     </span>
                   </>
                 ) : (
-                  <span className="hint">—</span>
+                  <span className={HINT}>—</span>
                 )}
               </CompareLine>
               <CompareLine label="Size">
@@ -299,14 +306,14 @@ export function HistoryBody() {
                     {plans.now.stats.height.toFixed(1)} mm
                   </>
                 ) : (
-                  <span className="hint">—</span>
+                  <span className={HINT}>—</span>
                 )}
               </CompareLine>
             </div>
             <div>
               <CompareLine label="Name">
                 {target.name === doc.name ? (
-                  <span className="hint">{doc.name || "Untitled"}</span>
+                  <span className={HINT}>{doc.name || "Untitled"}</span>
                 ) : (
                   <>
                     {target.name || "Untitled"} → {doc.name || "Untitled"}
@@ -315,7 +322,7 @@ export function HistoryBody() {
               </CompareLine>
               <CompareLine label="Hoop">
                 {target.hoop.name === doc.hoop.name && target.hoop.width === doc.hoop.width && target.hoop.height === doc.hoop.height ? (
-                  <span className="hint">
+                  <span className={HINT}>
                     {doc.hoop.name} · {doc.hoop.width} × {doc.hoop.height} mm
                   </span>
                 ) : (
@@ -326,17 +333,17 @@ export function HistoryBody() {
               </CompareLine>
               <CompareLine label="Change">{describeChange(changesBetween(target, doc))}</CompareLine>
               <CompareLine label="Then">
-                <span className="hint">{targetRow.label}</span>
+                <span className={HINT}>{targetRow.label}</span>
               </CompareLine>
             </div>
           </div>
           {planError && (
-            <p className="hint warn" style={{ marginBottom: 0 }}>
+            <p className={`${HINT_WARN} mb-0`}>
               {planError}
             </p>
           )}
-          <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 10 }}>
-            <span className="hint" style={{ flex: 1 }}>
+          <div className="mt-[var(--sp-2-5)] flex items-center gap-2">
+            <span className={`flex-1 ${HINT}`}>
               Restoring keeps the current version in history{compareAt < past.length ? " as a redo step" : ""}.
             </span>
             <Btn

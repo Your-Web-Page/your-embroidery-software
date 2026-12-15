@@ -2,19 +2,7 @@
 // dialogs: Wreath · Kaleidoscope · Mirror-merge · Grid, Outlines & offsets, Colour
 // blending.
 
-import {
-  AlignCenterHorizontal,
-  AlignCenterVertical,
-  AlignEndHorizontal,
-  AlignEndVertical,
-  AlignHorizontalDistributeCenter,
-  AlignStartHorizontal,
-  AlignStartVertical,
-  AlignVerticalDistributeCenter,
-  Crosshair,
-  FlipHorizontal2,
-  FlipVertical2,
-} from "lucide-react";
+import { ArrowsExpandHorizontal as FlipHorizontal2, ArrowsExpandVertical as FlipVertical2, ObjectsAlignBottom as AlignEndHorizontal, ObjectsAlignCenterHorizontal as AlignCenterHorizontal, ObjectsAlignCenterVertical as AlignCenterVertical, ObjectsAlignJustifyHorizontal as AlignHorizontalDistributeCenter, ObjectsAlignJustifyVertical as AlignVerticalDistributeCenter, ObjectsAlignLeft as AlignStartVertical, ObjectsAlignRight as AlignEndVertical, ObjectsAlignTop as AlignStartHorizontal, Target as Crosshair } from "@gravity-ui/icons";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   align,
@@ -45,9 +33,9 @@ import { loadMerged, safeSetItem } from "../lib/storage";
 /** Align / distribute / mirror buttons for the context bar. */
 export function ArrangeButtons({ count }: { count: number }) {
   const b = (title: string, icon: React.ReactNode, run: () => void, disabled = false) => (
-    <button title={title} onClick={run} disabled={disabled}>
+    <Btn variant="subtle" size="small" iconOnly className="size-8 p-0" title={title} onClick={run} disabled={disabled}>
       {icon}
-    </button>
+    </Btn>
   );
   const mirror = (axis: "h" | "v") => {
     const s = useStore.getState();
@@ -58,24 +46,24 @@ export function ArrangeButtons({ count }: { count: number }) {
   const to = count > 1 ? "selection" : "hoop";
   return (
     <>
-      <div className="seg" role="group" aria-label="Align">
-        {b(`Align left edges to the ${to}`, <AlignStartVertical size={14} />, () => align("left"))}
-        {b(`Centre horizontally in the ${to}`, <AlignCenterVertical size={14} />, () => align("hcenter"))}
-        {b(`Align right edges to the ${to}`, <AlignEndVertical size={14} />, () => align("right"))}
-        {b(`Align top edges to the ${to}`, <AlignStartHorizontal size={14} />, () => align("top"))}
-        {b(`Centre vertically in the ${to}`, <AlignCenterHorizontal size={14} />, () => align("vcenter"))}
-        {b(`Align bottom edges to the ${to}`, <AlignEndHorizontal size={14} />, () => align("bottom"))}
+      <div className="flex items-center gap-1" role="group" aria-label="Align">
+        {b(`Align left edges to the ${to}`, <AlignStartVertical width={14} height={14} />, () => align("left"))}
+        {b(`Centre horizontally in the ${to}`, <AlignCenterVertical width={14} height={14} />, () => align("hcenter"))}
+        {b(`Align right edges to the ${to}`, <AlignEndVertical width={14} height={14} />, () => align("right"))}
+        {b(`Align top edges to the ${to}`, <AlignStartHorizontal width={14} height={14} />, () => align("top"))}
+        {b(`Centre vertically in the ${to}`, <AlignCenterHorizontal width={14} height={14} />, () => align("vcenter"))}
+        {b(`Align bottom edges to the ${to}`, <AlignEndHorizontal width={14} height={14} />, () => align("bottom"))}
       </div>
       {count > 2 && (
-        <div className="seg" role="group" aria-label="Distribute">
-          {b("Distribute horizontally with equal gaps", <AlignHorizontalDistributeCenter size={14} />, () => distribute("h"))}
-          {b("Distribute vertically with equal gaps", <AlignVerticalDistributeCenter size={14} />, () => distribute("v"))}
+        <div className="flex items-center gap-1" role="group" aria-label="Distribute">
+          {b("Distribute horizontally with equal gaps", <AlignHorizontalDistributeCenter width={14} height={14} />, () => distribute("h"))}
+          {b("Distribute vertically with equal gaps", <AlignVerticalDistributeCenter width={14} height={14} />, () => distribute("v"))}
         </div>
       )}
-      <div className="seg" role="group" aria-label="Mirror">
-        {b("Mirror horizontally — flips left-to-right in place", <FlipHorizontal2 size={14} />, () => mirror("h"))}
-        {b("Mirror vertically — flips top-to-bottom in place", <FlipVertical2 size={14} />, () => mirror("v"))}
-        {b("Centre the selection in the hoop", <Crosshair size={14} />, centerInHoop)}
+      <div className="flex items-center gap-1" role="group" aria-label="Mirror">
+        {b("Mirror horizontally — flips left-to-right in place", <FlipHorizontal2 width={14} height={14} />, () => mirror("h"))}
+        {b("Mirror vertically — flips top-to-bottom in place", <FlipVertical2 width={14} height={14} />, () => mirror("v"))}
+        {b("Centre the selection in the hoop", <Crosshair width={14} height={14} />, centerInHoop)}
       </div>
     </>
   );
@@ -106,11 +94,18 @@ function RepeatPreview({ mode, copies, center }: { mode: RepeatMode; copies: num
   const [x0, x1, y0, y1] = [Math.min(...xs, center[0]), Math.max(...xs, center[0]), Math.min(...ys, center[1]), Math.max(...ys, center[1])];
   const pad = Math.max(x1 - x0, y1 - y0) * 0.08 + 1;
   return (
-    <svg className="repeat-preview" viewBox={`${x0 - pad} ${y0 - pad} ${x1 - x0 + 2 * pad} ${y1 - y0 + 2 * pad}`}>
+    <svg className="size-[calc(var(--sp-unit)*50)] rounded-[var(--r-md)] border border-[var(--border)] bg-[var(--bg-2)]" viewBox={`${x0 - pad} ${y0 - pad} ${x1 - x0 + 2 * pad} ${y1 - y0 + 2 * pad}`}>
       {shapes.map((s, i) => (
-        <polygon key={i} points={s.pts.map((p) => p.join(",")).join(" ")} className={s.orig ? "orig" : ""} />
+        <polygon
+          key={i}
+          points={s.pts.map((p) => p.join(",")).join(" ")}
+          fill={s.orig ? "color-mix(in srgb, var(--accent) 45%, transparent)" : "color-mix(in srgb, var(--select) 18%, transparent)"}
+          stroke={s.orig ? "var(--accent)" : "var(--select)"}
+          strokeWidth={0.4}
+          vectorEffect="non-scaling-stroke"
+        />
       ))}
-      <circle cx={center[0]} cy={center[1]} r={pad * 0.25} />
+      <circle cx={center[0]} cy={center[1]} r={pad * 0.25} fill="var(--text)" />
     </svg>
   );
 }
@@ -125,15 +120,22 @@ function GridPreview({ rows, cols, gap, order, hoop, shift }: { rows: number; co
   const pad = Math.max(x1 - x0, y1 - y0) * 0.04 + 1;
   const numbered = rows * cols <= 60;
   return (
-    <svg className="repeat-preview" viewBox={`${x0 - pad} ${y0 - pad} ${x1 - x0 + 2 * pad} ${y1 - y0 + 2 * pad}`}>
-      <rect className="hoop" x={0} y={0} width={hoop[0]} height={hoop[1]} />
+    <svg className="size-[calc(var(--sp-unit)*50)] rounded-[var(--r-md)] border border-[var(--border)] bg-[var(--bg-2)]" viewBox={`${x0 - pad} ${y0 - pad} ${x1 - x0 + 2 * pad} ${y1 - y0 + 2 * pad}`}>
+      <rect fill="none" stroke="var(--muted)" strokeWidth={0.6} strokeDasharray="3 2" vectorEffect="non-scaling-stroke" x={0} y={0} width={hoop[0]} height={hoop[1]} />
       {gridCells(rows, cols, order).map(({ row, col }, k) => {
         const [x, y] = [box.x + shift[0] + col * (box.w + gap[0]), box.y + shift[1] + row * (box.h + gap[1])];
+        const orig = !(row || col);
         return (
           <g key={k}>
-            <polygon points={`${x},${y} ${x + box.w},${y} ${x + box.w},${y + box.h} ${x},${y + box.h}`} className={row || col ? "" : "orig"} />
+            <polygon
+              points={`${x},${y} ${x + box.w},${y} ${x + box.w},${y + box.h} ${x},${y + box.h}`}
+              fill={orig ? "color-mix(in srgb, var(--accent) 45%, transparent)" : "color-mix(in srgb, var(--select) 18%, transparent)"}
+              stroke={orig ? "var(--accent)" : "var(--select)"}
+              strokeWidth={0.4}
+              vectorEffect="non-scaling-stroke"
+            />
             {numbered && (
-              <text x={x + box.w / 2} y={y + box.h / 2} fontSize={Math.min(box.w, box.h) * 0.45} textAnchor="middle" dominantBaseline="central">
+              <text fill="var(--text)" x={x + box.w / 2} y={y + box.h / 2} fontSize={Math.min(box.w, box.h) * 0.45} textAnchor="middle" dominantBaseline="central">
                 {k + 1}
               </text>
             )}
@@ -190,12 +192,12 @@ export function RepeatDialog({ onClose }: { onClose: () => void }) {
       onClose={onClose}
       footer={
         <>
-          <span className="hint">
+          <span className="px-0.5 py-2.5 text-sm leading-normal text-[var(--muted)]">
             {grid
               ? `${total} pieces · ${changes[colours]} colour change${changes[colours] === 1 ? "" : "s"}`
               : `${total} objects in total (including the original)`}
           </span>
-          <div className="spacer" />
+          <div className="flex-1" />
           <Btn onClick={onClose}>Cancel</Btn>
           <Btn
             variant="primary"
@@ -212,9 +214,9 @@ export function RepeatDialog({ onClose }: { onClose: () => void }) {
         </>
       }
     >
-      {!box && <p className="hint warn">Select the objects to repeat first.</p>}
+      {!box && <p className="px-0.5 py-2.5 text-sm leading-normal text-[var(--warning-text)]">Select the objects to repeat first.</p>}
       <Seg
-        style={{ marginBottom: 10 }}
+        style={{ marginBottom: "var(--sp-2-5)"}}
         value={mode}
         options={
           [
@@ -228,7 +230,7 @@ export function RepeatDialog({ onClose }: { onClose: () => void }) {
         }
         onChange={(id) => setMode(id)}
       />
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 200px", gap: 16, alignItems: "start" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 200px", gap: "calc(var(--sp-unit) * 4)", alignItems: "start"}}>
         {grid ? (
           <div>
             <Row label="Rows">
@@ -278,11 +280,11 @@ export function RepeatDialog({ onClose }: { onClose: () => void }) {
             <Row label="Centre in hoop" title="Move the whole grid, the original too, into the middle of the hoop">
               <Toggle on={centred} onChange={setCentred} />
             </Row>
-            {tooMany && <p className="hint warn">Choose between 2 and {MAX_PIECES} pieces.</p>}
+            {tooMany && <p className="px-0.5 py-2.5 text-sm leading-normal text-[var(--warning-text)]">Choose between 2 and {MAX_PIECES} pieces.</p>}
             {!tooMany && beyond && (
-              <p className="hint warn">The grid goes beyond the hoop — use fewer rows or columns, or smaller gaps, so every piece fits.</p>
+              <p className="px-0.5 py-2.5 text-sm leading-normal text-[var(--warning-text)]">The grid goes beyond the hoop — use fewer rows or columns, or smaller gaps, so every piece fits.</p>
             )}
-            <p className="hint">
+            <p className="px-0.5 py-2.5 text-sm leading-normal text-[var(--muted)]">
               The selection stays as the first piece, top left. One colour at a time sews each colour on every piece before the next one, and every piece keeps
               its own layering.
             </p>
@@ -315,7 +317,7 @@ export function RepeatDialog({ onClose }: { onClose: () => void }) {
                 <Num value={radius} unit="mm" step={1} min={1} onChange={setRadius} />
               </Row>
             )}
-            <p className="hint">
+            <p className="px-0.5 py-2.5 text-sm leading-normal text-[var(--muted)]">
               {ring === "wreath" && "Copies rotate around the centre — rings, flowers and borders."}
               {ring === "kaleidoscope" && "Rotated copies plus their mirror images — snowflake-like symmetry."}
               {ring.startsWith("mirror") && "Mirror images joined across the centre line."} Fill angles follow every copy; mirrored lettering becomes shapes.
@@ -470,8 +472,8 @@ export function OutlineDialog({ onClose }: { onClose: () => void }) {
       onClose={onClose}
       footer={
         <>
-          <span className="stat">{ids.length ? (pieces ? `${pieces} outline${pieces > 1 ? "s" : ""}` : "Computing…") : ""}</span>
-          <div className="spacer" />
+          <span className="whitespace-nowrap text-sm tabular-nums text-[var(--muted)]">{ids.length ? (pieces ? `${pieces} outline${pieces > 1 ? "s" : ""}` : "Computing…") : ""}</span>
+          <div className="flex-1" />
           <Btn onClick={onClose}>Cancel</Btn>
           <Btn
             variant="primary"
@@ -484,23 +486,17 @@ export function OutlineDialog({ onClose }: { onClose: () => void }) {
         </>
       }
     >
-      {!ids.length && <p className="hint warn">Select the objects to outline first.</p>}
-      <div className="seg" style={{ marginBottom: 10, flexWrap: "wrap" }}>
-        {kinds.map(([id, label, title]) => (
-          <button
-            key={id}
-            title={title}
-            className={o.kind === id ? "on" : ""}
-            onClick={() => {
-              // patch borders: one border around the whole art by default
-              set(id === "satin" || id === "fill" || id === "applique" ? { kind: id, outerOnly: true, bridge: Math.max(o.bridge, 2) } : { kind: id });
-              setBehind(id === "fill" || id === "applique");
-            }}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      {!ids.length && <p className="px-0.5 py-2.5 text-sm leading-normal text-[var(--warning-text)]">Select the objects to outline first.</p>}
+      <Seg
+        value={o.kind}
+        options={kinds}
+        className="mb-2.5 flex-wrap"
+        onChange={(id) => {
+          // patch borders: one border around the whole art by default
+          set(id === "satin" || id === "fill" || id === "applique" ? { kind: id, outerOnly: true, bridge: Math.max(o.bridge, 2) } : { kind: id });
+          setBehind(id === "fill" || id === "applique");
+        }}
+      />
       <Row label="Offset" title="Distance outside the design — use a negative value to inset inside">
         <Num value={o.offset} unit="mm" step={0.5} min={-10} max={50} onChange={(v) => set({ offset: v })} />
       </Row>
@@ -517,7 +513,7 @@ export function OutlineDialog({ onClose }: { onClose: () => void }) {
         </Row>
       )}
       {o.kind === "satin" && (
-        <p className="hint" style={{ margin: "2px 0 6px" }}>
+        <p className="px-0.5 py-2.5 text-sm leading-normal text-[var(--muted)]" style={{ margin: "var(--sp-0-5) 0 var(--sp-1-5)"}}>
           Thickness is the width of the satin border. Offset 0 puts it on the shape's edge; a positive value moves it outside.
         </p>
       )}
@@ -547,24 +543,24 @@ export function OutlineDialog({ onClose }: { onClose: () => void }) {
         <Toggle on={behind} onChange={setBehind} />
       </Row>
       {o.kind === "satin" && o.relief === "raised" && (
-        <p className="hint">
+        <p className="px-0.5 py-2.5 text-sm leading-normal text-[var(--muted)]">
           Raised: inner layers under the border lift it off the fabric, so it needs at least {RAISED_MIN_WIDTH} mm of width to rise. Change the layers and their
           colour in the satin's 3D settings afterwards.
         </p>
       )}
       {o.kind === "satin" && o.relief === "foam" && (
-        <p className="hint">
+        <p className="px-0.5 py-2.5 text-sm leading-normal text-[var(--muted)]">
           Raised over foam: the machine stops first so you can lay a foam sheet, then sews a denser border over it. Sew it last, and tear the rest of the foam
           away afterwards.
         </p>
       )}
       {pieces > 1 && patchKind ? (
-        <p className="hint warn">
+        <p className="px-0.5 py-2.5 text-sm leading-normal text-[var(--warning-text)]">
           {pieces} separate outlines: parts of the art don't touch{o.outerOnly ? "" : " or have holes"}. For one patch border, raise Bridge gaps
           {o.outerOnly ? "" : " and turn on Outer edge only"}.
         </p>
       ) : (
-        <p className="hint">
+        <p className="px-0.5 py-2.5 text-sm leading-normal text-[var(--muted)]">
           Follows the combined outline of everything selected — lettering, satins and fills — so one border hugs the whole group. Pieces under 1 mm² are left
           out.
         </p>

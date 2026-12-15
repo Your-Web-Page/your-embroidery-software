@@ -5,6 +5,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { REGION_REASON, type DigitizePreview, type RegionEdit } from "../types";
+import { cssToken } from "../lib/cssToken";
 
 type Rgb = [number, number, number];
 const ALT_KEY = typeof navigator !== "undefined" && navigator.platform.toLowerCase().includes("mac") ? "⌥" : "Alt";
@@ -36,7 +37,7 @@ function hatch(ctx: CanvasRenderingContext2D, dpr: number) {
   const n = Math.round(9 * dpr);
   const t = canvasOf(n, n);
   const g = t.getContext("2d")!;
-  g.strokeStyle = "rgba(214, 48, 64, 0.85)";
+  g.strokeStyle = cssToken("--region-remove-soft", "rgba(214, 48, 64, 0.85)");
   g.lineWidth = 1.4 * dpr;
   g.beginPath();
   for (const o of [-n, 0, n]) {
@@ -165,19 +166,19 @@ export function RegionEditor({
       ctx.restore();
       layer(removed.mask, hatch(ctx, dpr));
     }
-    if (highlight) layer(highlight, getComputedStyle(cv).getPropertyValue("--select").trim() || "#3d93f0", 0.38);
+    if (highlight) layer(highlight, cssToken("--select", "#3d93f0"), 0.38);
     // where the user clicked
     for (const e of edits) {
       const x = rect.x + e.x * rect.w;
       const y = rect.y + e.y * rect.h;
       ctx.beginPath();
       ctx.arc(x, y, 6, 0, Math.PI * 2);
-      ctx.fillStyle = e.keep ? "#2e9d5b" : "#d63040";
-      ctx.strokeStyle = "#fff";
+      ctx.fillStyle = e.keep ? cssToken("--region-keep", "#2e9d5b") : cssToken("--region-remove", "#d63040");
+      ctx.strokeStyle = cssToken("--region-marker", "#fff");
       ctx.lineWidth = 2;
       ctx.fill();
       ctx.stroke();
-      ctx.strokeStyle = "#fff";
+      ctx.strokeStyle = cssToken("--region-marker", "#fff");
       ctx.lineWidth = 1.6;
       ctx.beginPath();
       if (e.keep) {
@@ -214,10 +215,11 @@ export function RegionEditor({
           : `${ALT_KEY}-click: stitch the whole colour`
         : `${REASON_TEXT[why]?.[1] ?? ""}${colour ? ` · ${ALT_KEY}-click: whole colour` : ""}`;
   return (
-    <div className="region-editor" style={{ width: w, height: h }}>
+    <div className="relative" style={{ width: w, height: h}}>
       <canvas
         ref={ref}
-        style={{ width: w, height: h, cursor: hover && why !== REGION_REASON.transparent ? "pointer" : "default" }}
+        className="block"
+        style={{ width: w, height: h, cursor: hover && why !== REGION_REASON.transparent ? "pointer" : "default"}}
         onPointerMove={(e) => {
           setAlt(e.altKey);
           const a = at(e);
@@ -232,13 +234,24 @@ export function RegionEditor({
         }}
       />
       {hover && (
-        <div className="region-tip" style={{ left: Math.min(hover.x + 14, w - 230), top: Math.min(hover.y + 14, h - 64) }}>
-          <div className="rt-head">
-            {colour ? <i style={{ background: colour.hex }} /> : <i className="none" />}
-            <b>{colour ? colour.name : label > p.colors.length ? "Gradient" : "Transparent"}</b>
-            <span className={`rt-state ${why === REGION_REASON.stitched ? "on" : "off"}`}>{REASON_TEXT[why]?.[0]}</span>
+        <div className="pointer-events-none absolute z-[2] flex max-w-[calc(var(--sp-unit)*57.5)] flex-col gap-[var(--sp-0-5)] rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--overlay)] px-[var(--sp-2)] py-[var(--sp-1-5)] text-[length:var(--fs-sm)] text-[var(--overlay-foreground)] shadow-[var(--shadow)]" style={{ left: Math.min(hover.x + 14, w - 230), top: Math.min(hover.y + 14, h - 64)}}>
+          <div className="flex min-w-0 items-center gap-[var(--sp-1-5)]">
+            <i
+              className="inline-block size-[var(--sp-3)] shrink-0 rounded-[var(--r-xs)] shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--text)_25%,transparent)]"
+              style={{ background: colour ? colour.hex : "repeating-conic-gradient(var(--bg-2) 0 25%, var(--bg-3) 0 50%) 0 0 / 6px 6px"}}
+            />
+            <b className="min-w-0">{colour ? colour.name : label > p.colors.length ? "Gradient" : "Transparent"}</b>
+            <span
+              className={`ml-auto flex-none whitespace-nowrap rounded-[var(--r-md)] px-[var(--sp-1-5)] text-[length:var(--fs-xs)] font-semibold leading-[16px] ${
+                why === REGION_REASON.stitched
+                  ? "bg-[color-mix(in_srgb,var(--success)_14%,transparent)] text-[var(--success-text)]"
+                  : "bg-[color-mix(in_srgb,var(--danger)_13%,transparent)] text-[var(--danger-text)]"
+              }`}
+            >
+              {REASON_TEXT[why]?.[0]}
+            </span>
           </div>
-          <span className="stat">{hint}</span>
+          <span className="whitespace-nowrap text-[length:var(--fs-sm)] tabular-nums text-[var(--muted)]">{hint}</span>
         </div>
       )}
     </div>

@@ -242,6 +242,22 @@ async function requireSignIn(req, res) {
 }
 
 async function api(req, res, url) {
+  // The Windows and Android apps call this API from their own origin
+  // (tauri://localhost), with the same session token as /cloud. There are no
+  // cookies on this API (the token is a header), so any page may call it and
+  // read only what its token allows.
+  const origin = String(req.headers.origin || "");
+  if (origin) {
+    res.setHeader("Access-Control-Allow-Origin", origin === "null" ? "*" : origin);
+    res.setHeader("Vary", "Origin");
+  }
+  if (req.method === "OPTIONS") {
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers", String(req.headers["access-control-request-headers"] || "Authorization, Content-Type, Accept"));
+    res.setHeader("Access-Control-Max-Age", "600");
+    res.writeHead(204);
+    return res.end();
+  }
   let parts;
   try {
     parts = url.pathname.slice("/api/".length).split("/").filter(Boolean).map(decodeURIComponent);

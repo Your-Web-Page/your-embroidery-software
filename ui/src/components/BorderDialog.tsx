@@ -85,10 +85,10 @@ export function BorderDialog({ onClose }: { onClose: () => void }) {
       onClose={onClose}
       footer={
         <>
-          <span className="hint">
+          <span className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">
             {Math.round(size.w * 10) / 10} × {Math.round(size.h * 10) / 10} mm · {pathCount} path{pathCount === 1 ? "" : "s"}
           </span>
-          <div className="spacer" />
+          <div className="flex-1" />
           <Btn onClick={onClose}>Cancel</Btn>
           <Btn variant="primary" disabled={!built.objects.length} onClick={apply} title="Add the frame as new stitch objects">
             Add frame
@@ -96,7 +96,7 @@ export function BorderDialog({ onClose }: { onClose: () => void }) {
         </>
       }
     >
-      <div className="dialog-split">
+      <div className="grid grid-cols-[minmax(260px,1fr)_230px] items-start gap-[var(--sp-4)] [&>*]:min-w-0 max-[700px]:grid-cols-[minmax(0,1fr)]">
         <div>
           <Row label="Style">
             <Seg value={style} options={STYLES} onChange={setStyle} full />
@@ -143,21 +143,21 @@ export function BorderDialog({ onClose }: { onClose: () => void }) {
           <Row label="Needle" title="The machine needle that sews the frame">
             <NeedleSelect value={safeNeedle} onChange={setNeedle} title="The machine needle that sews the frame" />
           </Row>
-          <p className="hint">
+          <p className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">
             {ids.length
               ? `Framing ${ids.length} selected object${ids.length === 1 ? "" : "s"}${content ? ` (${Math.round(content.w * 10) / 10} × ${Math.round(content.h * 10) / 10} mm)` : ""}.`
               : "Nothing is selected — the frame goes around the hoop."}{" "}
             The new frame is added above the design and selected, so you can move or change it. Dimensions include the stitched width and ornaments.
           </p>
           {built.clipped && (
-            <p className="hint warn">
+            <p className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--warning-text)]">
               The design is already close to the edge of the hoop. The frame was fitted inside the hoop; reduce the margin or the border width for more
               breathing room.
             </p>
           )}
         </div>
         <div>
-          <div style={{ border: "1px solid var(--line)", borderRadius: 8, background: "var(--canvas, var(--bg))", padding: 6 }}>
+          <div style={{ border: "1px solid var(--border)", borderRadius: "var(--r-lg)", background: "var(--canvas, var(--bg))", padding: "var(--sp-1-5)"}}>
             <svg
               viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`}
               width="100%"
@@ -172,7 +172,7 @@ export function BorderDialog({ onClose }: { onClose: () => void }) {
                 width={doc.hoop.width}
                 height={doc.hoop.height}
                 fill="transparent"
-                stroke="var(--muted, #888)"
+                stroke="var(--muted)"
                 strokeWidth={Math.max(0.25, Math.min(view.w, view.h) / 450)}
                 strokeDasharray={`${Math.max(0.8, Math.min(view.w, view.h) / 80)} ${Math.max(0.8, Math.min(view.w, view.h) / 80)}`}
               />
@@ -182,8 +182,8 @@ export function BorderDialog({ onClose }: { onClose: () => void }) {
                   y={content.y}
                   width={content.w}
                   height={content.h}
-                  fill="rgba(80,100,140,.09)"
-                  stroke="var(--muted, #888)"
+                  fill="var(--preview-fill)"
+                  stroke="var(--muted)"
                   strokeWidth={Math.max(0.2, Math.min(view.w, view.h) / 600)}
                 />
               )}
@@ -201,7 +201,7 @@ export function BorderDialog({ onClose }: { onClose: () => void }) {
               ))}
             </svg>
           </div>
-          <p className="hint" style={{ marginBottom: 0 }}>
+          <p className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]" style={{ marginBottom: "0"}}>
             Preview shows the stitched frame in the selected needle's colour. The dashed line is the hoop; the shaded box is the current selection.
           </p>
         </div>

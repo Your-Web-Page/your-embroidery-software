@@ -3,13 +3,13 @@
 // is the menu model itself, so the palette and the menus never disagree;
 // recently used commands come first.
 
-import { Search } from "lucide-react";
+import { Magnifier as Search } from "@gravity-ui/icons";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { commandScore as score } from "../lib/commandSearch";
 import { useStore } from "../store";
 import { buildMenus, flattenMenus, type MenuEntry } from "./menuModel";
 import { loadJson, safeSetItem } from "../lib/storage";
-import { trapTab, useModalFocus } from "./ui";
+import { Btn, TextInput, trapTab, useModalFocus } from "./ui";
 
 const RECENT_KEY = "yes.palette.recent";
 const recent = (): string[] => {
@@ -33,7 +33,7 @@ function Marked({ text, query }: { text: string; query: string }) {
     if (last && last.on === hit[i]) last.t += text[i];
     else parts.push({ t: text[i], on: hit[i] });
   }
-  return <>{parts.map((p, i) => (p.on ? <mark key={i}>{p.t}</mark> : <span key={i}>{p.t}</span>))}</>;
+  return <>{parts.map((p, i) => (p.on ? <mark className="bg-transparent font-bold text-inherit underline underline-offset-2" key={i}>{p.t}</mark> : <span key={i}>{p.t}</span>))}</>;
 }
 
 export function CommandPalette({ onClose }: { onClose: () => void }) {
@@ -57,7 +57,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
   // land on the first option that can run; a query may only match disabled ones
   useEffect(() => setAt(results.findIndex((c) => !c.item.disabled)), [results]);
   useEffect(() => {
-    list.current?.querySelector(".palette-item.on")?.scrollIntoView({ block: "nearest" });
+    list.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest" });
   }, [at]);
 
   // disabled options stay visible (they explain why) but the arrows step past them
@@ -84,13 +84,15 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
     c.item.run?.();
   };
 
+  const kbd = "rounded-[var(--r-sm)] border border-b-2 border-[var(--border)] bg-[var(--bg)] px-[var(--sp-1)] py-px [font-family:var(--mono)] text-[length:var(--fs-xs)]";
   return (
-    <div className="palette-back" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div ref={box} className="palette" role="dialog" aria-modal="true" aria-label="Command palette" onKeyDown={(e) => trapTab(e, box.current)}>
-        <div className="palette-input">
-          <Search size={16} />
-          <input
+    <div className="fixed inset-0 z-[var(--z-popover)] flex items-start justify-center bg-[var(--scrim-soft)] pt-[12vh]" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div ref={box} className="flex max-h-[64vh] w-[min(620px,calc(100vw-32px))] flex-col overflow-hidden rounded-[var(--r-lg)] border border-[var(--border)] bg-[var(--bg-3)] shadow-[var(--shadow)]" role="dialog" aria-modal="true" aria-label="Command palette" onKeyDown={(e) => trapTab(e, box.current)}>
+        <div className="flex items-center gap-[var(--sp-2-5)] border-b border-[var(--border)] px-[var(--sp-3-5)] py-[var(--sp-3)] text-[var(--muted)]">
+          <Search width={16} height={16} />
+          <TextInput
             ref={input}
+            className="w-full min-w-0 flex-1 border-0 bg-transparent text-[length:var(--fs-xl)] text-[var(--text)] shadow-none"
             value={q}
             placeholder="Find a command or menu…"
             role="combobox"
@@ -110,51 +112,55 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
             }}
           />
         </div>
-        <div className="palette-list" ref={list} id="palette-list" role="listbox" aria-label="Commands">
+        <div className="overflow-y-auto p-[var(--sp-1-5)]" ref={list} id="palette-list" role="listbox" aria-label="Commands">
           {results.length ? (
             results.map((c, i) => {
               const note = c.item.disabled && c.item.disabledHint ? c.item.disabledHint : c.item.hint;
               return (
-                <button
+                <Btn
                   key={c.key}
                   id={`palette-option-${i}`}
+                  variant={i === at ? "primary" : "subtle"}
+                  size="small"
                   role="option"
                   aria-selected={i === at}
-                  aria-disabled={c.item.disabled || undefined}
+                  disabled={c.item.disabled}
                   // the arrow keys move the active option (skipping disabled ones);
                   // the input keeps the focus
                   tabIndex={-1}
-                  className={`palette-item ${i === at ? "on" : ""}`}
+                  className="h-auto w-full justify-start gap-[var(--sp-2)] whitespace-normal px-[var(--sp-2-5)] py-[var(--sp-2)] text-left"
                   title={note}
                   onPointerMove={() => !c.item.disabled && setAt(i)}
                   onClick={() => run(c)}
                 >
-                  <span className="pl-icon">{c.item.icon && <c.item.icon size={15} />}</span>
-                  <span className="pl-label">
-                    <Marked text={c.item.label} query={q} />
-                    {c.item.checked ? " ✓" : ""}
+                  <span className="inline-flex shrink-0 opacity-80">{c.item.icon && <c.item.icon width={15} height={15} />}</span>
+                  <span className="flex min-w-0 flex-1 flex-col items-start gap-[var(--sp-0-5)]">
+                    <span className="text-[length:var(--fs-md)]">
+                      <Marked text={c.item.label} query={q} />
+                      {c.item.checked ? " ✓" : ""}
+                    </span>
+                    <span className="w-full truncate text-[length:var(--fs-xs)] opacity-80">
+                      {c.path.join(" ▸ ")}
+                      {note ? ` · ${note}` : ""}
+                    </span>
                   </span>
-                  <span className="pl-path">
-                    {c.path.join(" ▸ ")}
-                    {note ? ` · ${note}` : ""}
-                  </span>
-                  {c.item.kbd && <span className="kbd">{c.item.kbd}</span>}
-                </button>
+                  {c.item.kbd && <span className={`${kbd} flex-none text-[length:var(--fs-xs)] opacity-80`}>{c.item.kbd}</span>}
+                </Btn>
               );
             })
           ) : (
-            <div className="palette-empty">No command matches “{q}”.</div>
+            <div className="p-[var(--sp-4-5)] text-center text-[var(--muted)]">No command matches “{q}”.</div>
           )}
         </div>
-        <div className="palette-foot">
+        <div className="flex gap-[var(--sp-3-5)] border-t border-[var(--border)] px-[var(--sp-3-5)] py-[var(--sp-2)] text-[length:var(--fs-xs)] text-[var(--muted)]">
           <span>
-            <kbd>↑</kbd> <kbd>↓</kbd> Choose
+            <kbd className={kbd}>↑</kbd> <kbd className={kbd}>↓</kbd> Choose
           </span>
           <span>
-            <kbd>Enter</kbd> Run
+            <kbd className={kbd}>Enter</kbd> Run
           </span>
           <span>
-            <kbd>Esc</kbd> Close
+            <kbd className={kbd}>Esc</kbd> Close
           </span>
         </div>
       </div>

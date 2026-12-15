@@ -1,176 +1,97 @@
 /* ==========================================================================
-   Design tokens (ui/scripts/check-design.mjs keeps the stylesheet on them).
-   Components use these, never raw values: colour by role, type from the ramp,
-   space on the 4 px grid (2 px half-steps), corners, elevation, motion and
-   layers from their scales.
+   Design tokens.
 
-   The look is a boxy peach print studio: pale peach paper with a faint square
-   grid, cream sheets on crisp ink-brown frames, flat surfaces with no cast
-   shadows, a warm espresso command deck, and cherry-red thread accents.
+   The HeroUI theme values live in global.css (imported just before this file).
+   The aliases below map the app's role names to HeroUI's semantic variables,
+   so editing global.css changes colours, radius, spacing and font everywhere.
    ========================================================================== */
 
-/* ---- colour: light (pale peach and espresso ink) ---- */
-:root,
-[data-theme="light"] {
-  /* surfaces, back to front: desk, panel, sheet */
-  --bg: #f7d8bf;
-  --bg-2: #eec2a1;
-  --bg-3: #fff8f0;
-  --panel: #fde9d8;
-  --canvas: #f3decd;
-  /* the hoop's fabric as the canvas draws it in the dark theme; the light theme
-     shows the design's own fabric colour instead (canvas/render.ts) */
-  --fabric-canvas: #fbf0e0;
-  --border: #d2a082;
-  --border-strong: #9d6547;
-  /* a control's own edge (a field, a search box): 3:1 against its surface */
-  --border-control: #805033;
-  /* text: primary, secondary and tertiary all reach AA 4.5:1 on the surfaces */
-  --text: #2b1912;
-  --muted: #5f3f30;
-  --faint: #6d4835;
-  /* brand: cherry thread with an apricot and a teal second thread */
-  --accent: #b8283f;
-  --accent-hover: #9c1d32;
-  --accent-soft: rgba(184, 40, 63, 0.12);
-  --accent-fg: #ffffff;
-  --accent-text: #8f1d31;
-  --accent-2: #d96a3a;
-  --accent-3: #1f716b;
-  --select: #2a7f75;
-  --select-canvas: #2a7f75;
-  --select-soft: color-mix(in srgb, var(--select) 25%, transparent);
-  /* flat fills: a boxy button is one solid block of colour */
-  --accent-grad: var(--accent);
-  /* status: drawn from dye and thread */
-  --success: #1b6b4f;
-  --success-text: #155640;
-  --success-strong: #14523d;
-  --success-bright: #86e0b6;
-  --warning: #8a5510;
-  --warning-text: #7a4a0d;
-  --warning-bright: #ffc978;
-  --danger: #a82439;
-  --danger-text: #922033;
-  --danger-strong: #7c1a2b;
-  --info: #1c657f;
-  --info-text: #17556c;
-  /* cut: stitching that is removed (hidden stitching, fabric pulled in) */
-  --cut: #86368f;
-  --cut-text: #742c7c;
-  /* the digitizer's erase mask */
-  --erase: #6f48bb;
-  /* paper: specimens drawn black on white (font previews) */
-  --paper: #fffdf9;
-  --paper-text: #2b1912;
-  /* canvas */
-  --hoop: #2f7c69;
-  --grid: rgba(72, 39, 24, 0.06);
-  --grid-strong: rgba(72, 39, 24, 0.14);
-  --axis: rgba(72, 39, 24, 0.38);
-  --ruler: #fbe7d4;
-  --ruler-text: #5f3f30;
-  --ruler-line: #d2a082;
-  /* elevation: flat surfaces, no cast shadows (focus and selection rings are separate) */
-  --shadow-sm: 0 0 0 0 transparent;
-  --shadow-md: 0 0 0 0 transparent;
-  --shadow-lg: 0 0 0 0 transparent;
-  --shadow: var(--shadow-lg);
-  --shadow-accent: 0 0 0 0 transparent;
-  /* the inverse surface's outline: none needed on a light page */
-  --inverse-edge: transparent;
-  --is-dark: 0;
-  /* the warm espresso command deck (dark and solid in both themes) */
-  --chrome: #2a1813;
-  --chrome-2: #3a221a;
-  --chrome-fg: #fff1e5;
-  --chrome-muted: #d9bba5;
-  --chrome-border: rgba(255, 235, 218, 0.16);
-  --chrome-hover: rgba(255, 235, 218, 0.12);
-  --chrome-soft: rgba(255, 235, 218, 0.07);
-  /* sheets that float over the desk: solid blocks, not glass */
-  --glass: var(--bg-3);
-  --glass-strong: var(--bg-3);
-  color-scheme: light;
-}
-
-/* ---- colour: dark (dark cocoa) ---- */
-[data-theme="dark"] {
-  --bg: #17100e;
-  --bg-2: #251915;
-  --bg-3: #2c1d18;
-  --panel: #211612;
-  --canvas: #1a1210;
-  /* pale peach linen, not black: the stitch colours stay readable on it */
-  --fabric-canvas: #f2d8c4;
-  --border: #4e352b;
-  --border-strong: #906b57;
-  --border-control: #b2836c;
-  --text: #fcecdf;
-  --muted: #d8bcaa;
-  --faint: #b59682;
-  --accent: #ee8a8f;
-  --accent-hover: #f6a6aa;
-  --accent-soft: rgba(238, 138, 143, 0.18);
-  --accent-fg: #23110f;
-  --accent-text: #f6b4b8;
-  --accent-2: #ffb58c;
-  --accent-3: #6dd3c8;
-  --select: #6dd3c8;
-  --select-canvas: #2a7f75;
-  --select-soft: color-mix(in srgb, var(--select) 25%, transparent);
-  --accent-grad: var(--accent);
-  --success: #6fd6a8;
-  --success-text: #93e8c4;
-  --success-strong: #1d5c45;
-  --success-bright: #93e8c4;
-  --warning: #f5b860;
-  --warning-text: #f8ca85;
-  --warning-bright: #f8ca85;
-  --danger: #ff8b98;
-  --danger-text: #ffa9b3;
-  --danger-strong: #7d1f2e;
-  --info: #7cc7e8;
-  --info-text: #a6daf1;
-  --cut: #e6a0ef;
-  --cut-text: #f0c0f5;
-  --erase: #c8b0f5;
-  --paper: #1a1210;
-  --paper-text: #fcecdf;
-  --hoop: #72d8c1;
-  --grid: rgba(255, 232, 214, 0.06);
-  --grid-strong: rgba(255, 232, 214, 0.12);
-  --axis: rgba(255, 232, 214, 0.36);
-  --ruler: #211612;
-  --ruler-text: #d8bcaa;
-  --ruler-line: #4e352b;
-  --shadow-sm: 0 0 0 0 transparent;
-  --shadow-md: 0 0 0 0 transparent;
-  --shadow-lg: 0 0 0 0 transparent;
-  --shadow: var(--shadow-lg);
-  --shadow-accent: 0 0 0 0 transparent;
-  --inverse-edge: transparent;
-  --is-dark: 1;
-  --chrome: #1e130f;
-  --chrome-2: #2c1b15;
-  --chrome-fg: #fff1e5;
-  --chrome-muted: #d6b8a3;
-  --chrome-border: rgba(255, 235, 218, 0.14);
-  --chrome-hover: rgba(255, 235, 218, 0.12);
-  --chrome-soft: rgba(255, 235, 218, 0.07);
-  --glass: var(--bg-3);
-  --glass-strong: var(--bg-3);
-  color-scheme: dark;
-}
-
-/* ---- type, space, shape, size, motion, layers (both themes) ---- */
+/* ---- colour: app roles on top of the HeroUI theme ---- */
 :root {
-  --font: "Aptos", "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, Inter, ui-sans-serif, system-ui, sans-serif;
-  /* names, page titles and dialog headings: a crisp technical display face */
-  --display: "Bahnschrift", "DIN Alternate", "Aptos Display", "Segoe UI Variable Display", "Avenir Next", "Segoe UI", sans-serif;
+  /* pages, panels and sheets */
+  --bg: var(--background);
+  --bg-2: var(--background-secondary);
+  --bg-3: var(--surface);
+  --panel: var(--surface);
+  --canvas: var(--background-secondary);
+  --fabric-canvas: #d4d4d8;
+  /* ink */
+  --text: var(--foreground);
+  --faint: color-mix(in oklab, var(--muted) 68%, transparent);
+  --border-strong: color-mix(in oklab, var(--border) 72%, var(--foreground) 28%);
+  --border-control: var(--border);
+  /* brand and selection */
+  --accent-fg: var(--accent-foreground);
+  --accent-text: var(--accent-soft-foreground);
+  --accent-grad: var(--accent);
+  --accent-2: var(--warning);
+  --accent-3: var(--success);
+  --select: var(--accent);
+  --select-canvas: var(--accent);
+  --select-soft: color-mix(in oklab, var(--select) 25%, transparent);
+  /* status */
+  --success-text: var(--success);
+  --success-strong: var(--success);
+  --success-bright: var(--success);
+  --warning-text: var(--warning);
+  --warning-bright: var(--warning);
+  --danger-text: color-mix(in oklab, var(--danger) 78%, var(--foreground) 22%);
+  --danger-strong: var(--danger);
+  --info: oklch(0.68 0.15 240);
+  --info-text: color-mix(in oklab, var(--info) 78%, var(--foreground) 22%);
+  /* cut / erase */
+  --cut: oklch(0.7 0.16 315);
+  --cut-text: color-mix(in oklab, var(--cut) 78%, var(--foreground) 22%);
+  --erase: oklch(0.68 0.17 300);
+  /* paper: specimens drawn on the surface */
+  --paper: var(--surface-tertiary);
+  --paper-text: var(--foreground);
+  /* canvas guides and rulers */
+  --hoop: var(--accent);
+  --grid: color-mix(in oklab, var(--foreground) 6%, transparent);
+  --grid-strong: color-mix(in oklab, var(--foreground) 12%, transparent);
+  --axis: color-mix(in oklab, var(--foreground) 38%, transparent);
+  --ruler: var(--surface);
+  --ruler-text: var(--muted);
+  --ruler-line: var(--border);
+  /* elevation follows HeroUI's shadows */
+  --shadow-sm: var(--surface-shadow);
+  --shadow-md: var(--surface-shadow);
+  --shadow-lg: var(--overlay-shadow);
+  --shadow: var(--shadow-lg);
+  --shadow-accent: 0 0 0 0 transparent;
+  /* reverse surface: toasts, read-out pills */
+  --inverse: var(--overlay);
+  --inverse-fg: var(--overlay-foreground);
+  --inverse-edge: var(--border);
+  --is-dark: 0;
+  /* chrome bars */
+  --chrome: var(--surface-secondary);
+  --chrome-2: var(--surface);
+  --chrome-fg: var(--foreground);
+  --chrome-muted: var(--muted);
+  --chrome-border: var(--border);
+  --chrome-hover: var(--fill-hover);
+  --chrome-soft: var(--fill);
+  /* floating sheets */
+  --glass: var(--surface);
+  --glass-strong: var(--overlay);
+  --popover: var(--overlay);
+  --popover-fg: var(--overlay-foreground);
+}
+
+[data-theme="dark"] {
+  --is-dark: 1;
+}
+
+/* ---- type, space, shape, motion, layers ---- */
+:root {
+  --font-geist: "Geist", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font: var(--font-sans, var(--font-geist));
+  --display: var(--font);
   --mono: "Cascadia Mono", "Cascadia Code", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --font-mono: var(--mono);
-  /* type ramp: body is md (13 px) */
+  /* type ramp */
   --fs-3xs: 9px;
   --fs-2xs: 10px;
   --fs-xs: 11px;
@@ -187,44 +108,67 @@
   --fw-semibold: 600;
   --fw-bold: 700;
   --fw-semi: var(--fw-semibold);
-  /* space: the 4 px grid with 2 px half-steps (the name is the step: 2.5 = 10 px) */
-  --sp-0-5: 2px;
-  --sp-1: 4px;
-  --sp-1-5: 6px;
-  --sp-2: 8px;
-  --sp-2-5: 10px;
-  --sp-3: 12px;
-  --sp-3-5: 14px;
-  --sp-4: 16px;
-  --sp-4-5: 18px;
-  --sp-5: 20px;
-  --sp-6: 24px;
-  --sp-8: 32px;
-  --sp-10: 40px;
-  --sp-12: 48px;
-  /* corners: square blocks only, no soft pills */
-  --r-2xs: 0px;
-  --r-xs: 0px;
-  --r-sm: 0px;
-  --r-md: 0px;
-  --r-lg: 0px;
-  --r-xl: 0px;
-  --r-full: 0px;
+  /* space: the 4 px grid with 2 px half-steps, following HeroUI's spacing scale */
+  --sp-unit: var(--spacing, 0.25rem);
+  --sp-0-5: calc(var(--sp-unit) * 0.5);
+  --sp-1: var(--sp-unit);
+  --sp-1-5: calc(var(--sp-unit) * 1.5);
+  --sp-2: calc(var(--sp-unit) * 2);
+  --sp-2-5: calc(var(--sp-unit) * 2.5);
+  --sp-3: calc(var(--sp-unit) * 3);
+  --sp-3-5: calc(var(--sp-unit) * 3.5);
+  --sp-4: calc(var(--sp-unit) * 4);
+  --sp-4-5: calc(var(--sp-unit) * 4.5);
+  --sp-5: calc(var(--sp-unit) * 5);
+  --sp-6: calc(var(--sp-unit) * 6);
+  --sp-8: calc(var(--sp-unit) * 8);
+  --sp-10: calc(var(--sp-unit) * 10);
+  --sp-12: calc(var(--sp-unit) * 12);
+  /* corners follow HeroUI's --radius and --field-radius */
+  --r-2xs: calc(var(--radius) * 0.25);
+  --r-xs: calc(var(--radius) * 0.5);
+  --r-sm: calc(var(--radius) * 0.75);
+  --r-md: var(--field-radius, var(--radius));
+  --r-lg: calc(var(--radius) * 1.5);
+  --r-xl: calc(var(--radius) * 2);
+  --r-2xl: calc(var(--radius) * 3);
+  --r-3xl: calc(var(--radius) * 4);
+  --r-4xl: calc(var(--radius) * 5);
+  --r-full: 9999px;
+  /* line heights */
+  --lh-tightest: 1.03;
+  --lh-tight: 1.15;
+  --lh-heading: 1.25;
+  --lh-snug: 1.3;
+  --lh-ui: 1.35;
+  --lh-normal: 1.4;
+  --lh-copy: 1.45;
+  --lh-relaxed: 1.5;
+  --lh-loose: 1.55;
+  --lh-loose-plus: 1.65;
+  /* letter spacing */
+  --track-tight: -0.02em;
+  --track-snug: -0.01em;
+  --track-normal: 0em;
+  --track-wide: 0.01em;
+  --track-wider: 0.02em;
+  --track-label: 0.04em;
+  --track-caps: 0.05em;
+  --track-caps-wide: 0.06em;
+  --track-display: 0.14em;
   /* control heights */
   --control-sm: 28px;
   --control-md: 32px;
   --control-lg: 38px;
-  /* motion: a stamp press, quick and crisp */
+  /* motion */
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --dur-instant: 90ms;
   --dur-fast: 140ms;
   --dur-base: 220ms;
   --dur-slow: 420ms;
-  /* panels that slide open (the stitch-out player) */
   --dur-slide: 300ms;
-  /* hover intent: wait this long before revealing a hover-only affordance */
   --delay-intent: 250ms;
-  /* layers, bottom to top (1 to 9 stay local to a component) */
+  /* layers */
   --z-bar: 15;
   --z-drop: 20;
   --z-float: 30;
@@ -234,23 +178,19 @@
   --z-picker: 80;
   --z-toast: 90;
   --disabled: 0.45;
-  /* text and marks on any solid colour fill (accent, status, a thread swatch's badge) */
-  --on-solid: #ffffff;
-  /* text on a warning (amber) fill: white fails contrast there */
-  --on-warning: #2b1d02;
-  /* thread swatches and spools: their outline on any colour, the 3D shading of a spool */
-  --swatch-edge: rgba(43, 24, 16, 0.28);
-  --swatch-edge-soft: rgba(43, 24, 16, 0.16);
-  --swatch-shade: rgba(0, 0, 0, 0.12);
+  /* marks on solid fills */
+  --on-solid: var(--snow);
+  --on-warning: var(--warning-foreground);
+  --swatch-edge: color-mix(in oklab, var(--foreground) 28%, transparent);
+  --swatch-edge-soft: color-mix(in oklab, var(--foreground) 16%, transparent);
+  --swatch-shade: rgba(0, 0, 0, 0.2);
   --swatch-shine: transparent;
   --gloss: transparent;
-  /* behind a dialog (scrim) and a light one (the command palette) */
-  --scrim: rgba(31, 16, 10, 0.56);
-  --scrim-soft: rgba(31, 16, 10, 0.2);
-  /* a dark ring or halo that reads on any colour (gradient stops, handles) */
+  --scrim: var(--backdrop);
+  --scrim-soft: color-mix(in oklab, var(--backdrop) 40%, transparent);
   --ring-dark: rgba(0, 0, 0, 0.55);
   --halo-dark: rgba(0, 0, 0, 0.82);
-  /* marks drawn on pictures and previews: the digitizer's region kinds and what it removes */
+  /* picture marks */
   --mark-blue: rgb(59, 130, 246);
   --mark-green: rgb(34, 197, 94);
   --mark-amber: rgb(245, 158, 11);
@@ -259,18 +199,163 @@
   --mark-amber-strong: rgb(217, 119, 6);
   --mark-red-strong: rgb(220, 38, 38);
   --mark-removed: rgb(214, 48, 64);
-  /* inverse surface: toasts and readout pills (outlined by --inverse-edge) */
-  --inverse: #2a1813;
-  --inverse-fg: #fff1e5;
-  /* aliases used by a few older rules */
   --fg: var(--text);
-  /* platform chrome: the desktop window's close button */
-  --win-close: #d13b55;
-  --win-close-active: #b52c45;
+  --win-close: var(--danger);
+  --win-close-active: color-mix(in oklab, var(--danger) 85%, black);
 }
 
-[data-theme="dark"] {
-  /* toasts and readout pills flip to peach blocks with dark text on the dark page */
-  --inverse: #f5d8c2;
-  --inverse-fg: #2b1912;
+/* ---- UI preview, chart and canvas marks ---- */
+:root {
+  --preview-fill: color-mix(in oklab, var(--foreground) 8%, transparent);
+  --preview-fill-strong: color-mix(in oklab, var(--foreground) 12%, transparent);
+  --gradient-outline: rgba(0, 0, 0, 0.35);
+  --gradient-outline-light: rgba(255, 255, 255, 0.75);
+  --gradient-grid: rgba(0, 0, 0, 0.18);
+  --guide-gold: #f7b750;
+  --guide-tan: #c08457;
+  --stitch-underlay: rgba(160, 160, 170, 0.45);
+  --mockup-bg: #232325;
+  --mockup-shade: #18181b;
+  --mockup-shirt: #3f3f46;
+  --mockup-shadow: rgba(0, 0, 0, 0.45);
+  --mockup-line: rgba(255, 255, 255, 0.16);
+  --mockup-line-strong: rgba(255, 255, 255, 0.35);
+  --mockup-highlight: rgba(255, 255, 255, 0.2);
+  /* DST workshop preview and stitch-type chart */
+  --dst-canvas: var(--surface);
+  --dst-grid: rgba(255, 255, 255, 0.06);
+  --dst-axis: rgba(255, 255, 255, 0.24);
+  --dst-pen: #93c5fd;
+  --dst-jump: #fbbf24;
+  --dst-trim: #f87171;
+  --dst-change: #60a5fa;
+  --dst-stop: #c084fc;
+  --dst-guide: #2dd4bf;
+  --dst-select: #38bdf8;
+  --dst-select-soft: rgba(56, 189, 248, 0.35);
+  --dst-playhead: #38bdf8;
+  --dst-label: #a1a1aa;
+  --dst-label-bg: rgba(24, 24, 27, 0.86);
+  --dst-label-bg-strong: rgba(24, 24, 27, 0.92);
+  --dst-hotspot: #f87171;
+  /* digitizer region editor markers and font specimens */
+  --region-keep: #17c964;
+  --region-remove: #db3b3e;
+  --region-remove-soft: rgba(219, 59, 62, 0.85);
+  --region-marker: #ffffff;
+  --specimen-ink: #f4f4f5;
+  --preview-neutral: #71717a;
+  /* canvas overlay marks, handles, guides and tool read-outs */
+  --canvas-mark: #ffffff;
+  --canvas-mark-soft: rgba(255, 255, 255, 0.85);
+  --canvas-mark-strong: rgba(255, 255, 255, 0.95);
+  --canvas-mark-edge: rgba(0, 0, 0, 0.6);
+  --canvas-mark-ring: rgba(0, 0, 0, 0.7);
+  --canvas-mark-shadow: rgba(0, 0, 0, 0.45);
+  --canvas-mark-shadow-strong: rgba(0, 0, 0, 0.55);
+  --canvas-tip: rgba(24, 24, 27, 0.94);
+  --canvas-tip-fg: #ffffff;
+  --canvas-guide: #f472b6;
+  --canvas-issue-error: #db3b3e;
+  --canvas-issue-warning: #f7b750;
+  --canvas-issue-info: #0485f7;
+  --canvas-del-tint: #db3b3e;
+  --canvas-grid-dot: rgba(255, 255, 255, 0.55);
+  --canvas-jump: rgba(255, 255, 255, 0.5);
+  --canvas-cut: #e6e6e6;
+  --canvas-warning: #f7b750;
+  --canvas-hidden: rgba(248, 113, 113, 0.9);
+  --canvas-hidden-hatch: rgba(248, 113, 113, 0.7);
+  --canvas-thread-shadow: rgba(0, 0, 0, 0.28);
+  --canvas-fabric-dark: rgba(0, 0, 0, 0.045);
+  --canvas-fabric-light: rgba(255, 255, 255, 0.05);
+}
+
+/* light-theme preview adjustments (the dark values above are the default) */
+[data-theme="light"] {
+  --gradient-outline: rgba(0, 0, 0, 0.35);
+  --gradient-outline-light: rgba(255, 255, 255, 0.75);
+  --mockup-bg: #eef0f1;
+  --mockup-shade: #e2e5e7;
+  --mockup-shirt: #d6dee6;
+  --mockup-shadow: rgba(20, 25, 30, 0.18);
+  --mockup-line: rgba(20, 25, 30, 0.22);
+  --mockup-line-strong: rgba(20, 25, 30, 0.48);
+  --mockup-highlight: rgba(255, 255, 255, 0.22);
+  --dst-canvas: #fbfaf7;
+  --dst-grid: rgba(0, 0, 0, 0.06);
+  --dst-axis: rgba(0, 0, 0, 0.24);
+  --dst-pen: #1f2a56;
+  --dst-jump: #e58b16;
+  --dst-trim: #d73737;
+  --dst-change: #2e6dcc;
+  --dst-stop: #7b4bb7;
+  --dst-guide: #0b7a75;
+  --dst-select: #0067c0;
+  --dst-select-soft: rgba(0, 103, 192, 0.35);
+  --dst-playhead: #005a9e;
+  --dst-label: #5c5c5c;
+  --dst-label-bg: rgba(255, 255, 255, 0.86);
+  --dst-label-bg-strong: rgba(255, 255, 255, 0.9);
+  --dst-hotspot: #d33a29;
+  --region-keep: #2e9d5b;
+  --region-remove: #d63040;
+  --region-remove-soft: rgba(214, 48, 64, 0.85);
+  --region-marker: #ffffff;
+  --specimen-ink: #222222;
+  --preview-neutral: #888888;
+  --canvas-grid-dot: rgba(0, 0, 0, 0.45);
+  --canvas-jump: rgba(0, 0, 0, 0.45);
+  --canvas-cut: #303231;
+  --canvas-warning: #d98a1e;
+  --canvas-hidden: rgba(214, 64, 32, 0.85);
+  --canvas-hidden-hatch: rgba(214, 64, 32, 0.7);
+  --canvas-tip: rgba(30, 30, 30, 0.88);
+}
+
+/* ---- framework bindings: Tailwind/HeroUI utilities read these tokens ---- */
+:root {
+  --font-mono: var(--mono);
+  --font-display: var(--display);
+  --default-font-family: var(--font);
+  --default-mono-font-family: var(--mono);
+  --font-weight-normal: var(--fw-regular);
+  --font-weight-medium: var(--fw-medium);
+  --font-weight-semibold: var(--fw-semibold);
+  --font-weight-bold: var(--fw-bold);
+  --text-xs: var(--fs-xs);
+  --text-sm: var(--fs-sm);
+  --text-base: var(--fs-md);
+  --text-lg: var(--fs-lg);
+  --text-xl: var(--fs-xl);
+  --text-2xl: var(--fs-2xl);
+  --text-3xl: var(--fs-3xl);
+  --text-4xl: var(--fs-4xl);
+  --text-5xl: var(--fs-5xl);
+  /* line heights paired with Tailwind text-* and leading-* utilities */
+  --text-xs--line-height: var(--lh-ui);
+  --text-sm--line-height: var(--lh-normal);
+  --text-base--line-height: var(--lh-relaxed);
+  --text-lg--line-height: var(--lh-loose);
+  --text-xl--line-height: var(--lh-normal);
+  --text-2xl--line-height: var(--lh-ui);
+  --text-3xl--line-height: var(--lh-heading);
+  --text-4xl--line-height: var(--lh-tight);
+  --text-5xl--line-height: var(--lh-tightest);
+  --leading-none: 1;
+  --leading-tight: var(--lh-tight);
+  --leading-snug: var(--lh-snug);
+  --leading-normal: var(--lh-normal);
+  --leading-relaxed: var(--lh-relaxed);
+  --leading-loose: var(--lh-loose);
+  --tracking-tighter: var(--track-tight);
+  --tracking-tight: var(--track-snug);
+  --tracking-normal: var(--track-normal);
+  --tracking-wide: var(--track-wide);
+  --tracking-wider: var(--track-wider);
+  --tracking-widest: var(--track-caps-wide);
+  --default-transition-duration: var(--dur-fast);
+  --default-transition-timing-function: var(--ease);
+  --color-white: var(--on-solid);
+  --color-black: var(--text);
 }

@@ -1,35 +1,5 @@
-import {
-  Ban,
-  Brush,
-  Camera,
-  Clipboard,
-  Contrast,
-  Eye,
-  EyeOff,
-  Grid3x3,
-  Image as ImageIcon,
-  ImageUp,
-  Lock,
-  Maximize2,
-  MousePointerClick,
-  Palette,
-  PenLine,
-  Pipette,
-  RotateCcw,
-  ScanEye,
-  ScanLine,
-  ScanText,
-  Shapes,
-  Sparkle,
-  Sparkles,
-  Trash2,
-  Unlock,
-  Waves,
-  Rainbow,
-  Disc3,
-  Grid2x2,
-  type LucideIcon,
-} from "lucide-react";
+import { Aperture as ScanEye, ArrowRotateLeft as RotateCcw, ArrowUpFromSquare as ImageUp, ArrowsExpand as Maximize2, Ban, Brush, Camera, CircleDashed as Disc3, CircleFill as Contrast, Copy as Clipboard, Droplet as Pipette, Eye, EyeSlash as EyeOff, LayoutCells as Grid2x2, LayoutCellsLarge as Grid3x3, Lock, LockOpen as Unlock, Palette, Palette as Rainbow, PencilToLine as PenLine, Picture as ImageIcon, Pulse as Waves, Shapes3 as Shapes, Sparkles, Sparkles as Sparkle, SquareDashedText as ScanText, SquareLineHorizontal as ScanLine, TargetDart as MousePointerClick, TrashBin as Trash2 } from "@gravity-ui/icons";
+import type { IconType } from "../icons/iconTypes";
 import { StitchContour, StitchCross, StitchFill, StitchMeander, StitchRadial, StitchSatin, StitchSpiral } from "../icons/stitch";
 import { edgeMapImage, toBase64, type EdgeMapData, type SamPoint, type TextLine } from "../lib/mlUtil";
 import type { SamImage } from "../lib/ml";
@@ -81,9 +51,11 @@ import {
   type SegMask,
 } from "../types";
 import { RegionEditor, regionAt } from "./RegionEditor";
+import { ToggleButton as HeroToggleButton, ToggleButtonGroup as HeroToggleButtonGroup } from "@heroui/react";
 import { CheckBox, Dialog, fmtTime, Num, Row, Seg, Slider, Toggle, Btn, SelectBox } from "./ui";
 import { CameraCapture } from "./CameraCapture";
-import { loadMerged, safeSetItem } from "../lib/storage";
+import { loadMerged, safeSetItem, storedItem } from "../lib/storage";
+import { cssToken } from "../lib/cssToken";
 
 type Rgb = [number, number, number];
 const IS_MAC = typeof navigator !== "undefined" && navigator.platform.toLowerCase().includes("mac");
@@ -96,21 +68,21 @@ const DEFAULTS = DIGITIZE_DEFAULTS;
 /** What a colour becomes: decided from the picture, or chosen. */
 type Role = "auto" | "fill" | "line" | "omit";
 const ROLES: { id: Role; icon: ReactNode; label: string; hint: string }[] = [
-  { id: "auto", icon: <Sparkles size={12} />, label: "Auto", hint: "Decided from the picture: thin, long shapes and ink become lines, the rest fills" },
-  { id: "fill", icon: <StitchFill size={12} />, label: "Fill", hint: "Always a fill — never lines, also not as ink" },
-  { id: "line", icon: <PenLine size={12} />, label: "Line", hint: "Always lines along the centre (outlines, details), whatever their width" },
-  { id: "omit", icon: <EyeOff size={12} />, label: "Omit", hint: "Leave this colour out" },
+  { id: "auto", icon: <Sparkles width={12} height={12} />, label: "Auto", hint: "Decided from the picture: thin, long shapes and ink become lines, the rest fills" },
+  { id: "fill", icon: <StitchFill width={12} height={12} />, label: "Fill", hint: "Always a fill — never lines, also not as ink" },
+  { id: "line", icon: <PenLine width={12} height={12} />, label: "Line", hint: "Always lines along the centre (outlines, details), whatever their width" },
+  { id: "omit", icon: <EyeOff width={12} height={12} />, label: "Omit", hint: "Leave this colour out" },
 ];
 
 const PRESET_ICONS: Record<PresetId, ReactNode> = {
-  logo: <Shapes size={16} />,
-  illustration: <Brush size={16} />,
-  drawing: <PenLine size={16} />,
-  photo: <ImageIcon size={16} />,
-  pixel: <Grid3x3 size={16} />,
+  logo: <Shapes width={16} height={16} />,
+  illustration: <Brush width={16} height={16} />,
+  drawing: <PenLine width={16} height={16} />,
+  photo: <ImageIcon width={16} height={16} />,
+  pixel: <Grid3x3 width={16} height={16} />,
 };
 
-const FILL_METHODS: { id: FillMethod; icon: LucideIcon; label: string; hint: string }[] = [
+const FILL_METHODS: { id: FillMethod; icon: IconType; label: string; hint: string }[] = [
   { id: "tatami", icon: StitchFill, label: "Tatami", hint: "Staggered rows of stitches — the standard flat fill for solid areas" },
   { id: "flow", icon: Waves, label: "Flow", hint: "Rows curve along the picture's shading and contours" },
   { id: "curved", icon: Rainbow, label: "Curved", hint: "Rows bend to follow the outline of each shape" },
@@ -133,13 +105,13 @@ const DIRECTIONS: [Direction, string, string][] = [
 /** Lines added on top of the fills: colour edges or a line drawing of the picture. */
 type ExtraLines = "none" | "colour" | "coherent" | "edges" | "drawing";
 const EXTRA: [ExtraLines, ReactNode, string, string][] = [
-  ["none", <Ban key="n" size={15} />, "None", "Only the lines found in the picture itself (Lines in the picture)."],
-  ["colour", <Contrast key="c" size={15} />, "Colour edges", "A line along every edge between contrasting colours."],
-  ["coherent", <Waves key="w" size={15} />, "Coherent", "A line drawing that follows the picture's natural contours and flow."],
-  ["edges", <ScanLine key="e" size={15} />, "AI edges", "On-device AI edge detection: traces both sides of strong edges — previewed on the Original tab."],
+  ["none", <Ban key="n" width={15} height={15} />, "None", "Only the lines found in the picture itself (Lines in the picture)."],
+  ["colour", <Contrast key="c" width={15} height={15} />, "Colour edges", "A line along every edge between contrasting colours."],
+  ["coherent", <Waves key="w" width={15} height={15} />, "Coherent", "A line drawing that follows the picture's natural contours and flow."],
+  ["edges", <ScanLine key="e" width={15} height={15} />, "AI edges", "On-device AI edge detection: traces both sides of strong edges — previewed on the Original tab."],
   [
     "drawing",
-    <Brush key="d" size={15} />,
+    <Brush key="d" width={15} height={15} />,
     "AI drawing",
     "On-device AI line drawing: produces clean single lines for photos and illustrations — previewed on the Original tab.",
   ],
@@ -157,13 +129,13 @@ const MASK_MODES: [SegMask["mode"], string, string][] = [
 
 type Pane = "style" | "colours" | "shapes" | "lines" | "stitches" | "cross" | "ai";
 const PANES: { id: Pane; label: string; hint: string; icon: ReactNode }[] = [
-  { id: "style", label: "Style", hint: "Output, preset, the look and the size", icon: <Sparkles size={15} /> },
-  { id: "colours", label: "Colours", hint: "Palette and background", icon: <Palette size={15} /> },
-  { id: "shapes", label: "Shapes", hint: "Tracing and cleanup", icon: <Shapes size={15} /> },
-  { id: "lines", label: "Lines", hint: "Satin strokes, line art and outlines", icon: <StitchSatin size={15} /> },
-  { id: "stitches", label: "Stitches", hint: "Fill method, density and direction", icon: <StitchFill size={15} /> },
-  { id: "cross", label: "Crosses", hint: "Cell size, kind of cross and coverage", icon: <StitchCross size={15} /> },
-  { id: "ai", label: "AI", hint: "Select objects and find text (on-device)", icon: <ScanEye size={15} /> },
+  { id: "style", label: "Style", hint: "Output, preset, the look and the size", icon: <Sparkles width={15} height={15} /> },
+  { id: "colours", label: "Colours", hint: "Palette and background", icon: <Palette width={15} height={15} /> },
+  { id: "shapes", label: "Shapes", hint: "Tracing and cleanup", icon: <Shapes width={15} height={15} /> },
+  { id: "lines", label: "Lines", hint: "Satin strokes, line art and outlines", icon: <StitchSatin width={15} height={15} /> },
+  { id: "stitches", label: "Stitches", hint: "Fill method, density and direction", icon: <StitchFill width={15} height={15} /> },
+  { id: "cross", label: "Crosses", hint: "Cell size, kind of cross and coverage", icon: <StitchCross width={15} height={15} /> },
+  { id: "ai", label: "AI", hint: "Select objects and find text (on-device)", icon: <ScanEye width={15} height={15} /> },
 ];
 
 /** The tab of every remembered option (the compiler checks that none is missing). */
@@ -235,13 +207,13 @@ const CROSS_PRESET: Partial<Settings> = { photoZigzag: false, gradients: false, 
 
 function Group({ title, hint, extra, children }: { title: string; hint?: ReactNode; extra?: ReactNode; children: ReactNode }) {
   return (
-    <section className="dz-group">
-      <header>
-        <h4>{title}</h4>
+    <section className="flex flex-col gap-1 py-2.5 [&:not(:first-child)]:border-t [&:not(:first-child)]:border-[var(--border)]">
+      <header className="flex min-h-5 items-center gap-[var(--sp-1-5)]">
+        <h4 className="m-0 flex-1 text-[length:var(--fs-xs)] font-semibold uppercase tracking-[var(--track-caps)] text-[var(--muted)]">{title}</h4>
         {extra}
       </header>
       {children}
-      {hint && <p className="dz-hint">{hint}</p>}
+      {hint && <p className="m-0 text-[length:var(--fs-sm)] leading-[var(--lh-normal)] text-[var(--muted)]">{hint}</p>}
     </section>
   );
 }
@@ -280,10 +252,10 @@ function drawSam(
       const cy = y0 + (q.y / sam.h) * bmp.height * k;
       ctx.beginPath();
       ctx.arc(cx, cy, 6 * dpr, 0, Math.PI * 2);
-      ctx.fillStyle = q.label ? "#2e9d5b" : "#c8323c";
+      ctx.fillStyle = q.label ? cssToken("--region-keep", "#2e9d5b") : cssToken("--region-remove", "#c8323c");
       ctx.fill();
       ctx.lineWidth = 2 * dpr;
-      ctx.strokeStyle = "#fff";
+      ctx.strokeStyle = cssToken("--region-marker", "#fff");
       ctx.stroke();
     }
 }
@@ -291,7 +263,7 @@ function drawSam(
 const SETTINGS_KEY = DIGITIZE_KEYS.settings;
 const loadSettings = (): Settings => {
   try {
-    return migrateSettings(JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? "{}"));
+    return migrateSettings(JSON.parse(storedItem(SETTINGS_KEY) ?? "{}"));
   } catch {
     return DEFAULTS;
   }
@@ -339,7 +311,7 @@ function PreviewCanvas({ draw, w, h }: { draw: (ctx: CanvasRenderingContext2D, d
     c.height = Math.max(1, Math.round(h * dpr));
     draw(c.getContext("2d")!, dpr);
   }, [draw, w, h]);
-  return <canvas ref={ref} style={{ width: w, height: h }} />;
+  return <canvas ref={ref} style={{ width: w, height: h}} />;
 }
 
 /**
@@ -357,7 +329,7 @@ function useDigitize(onClose: () => void) {
   });
   const [settings, setSettings] = useState<Settings>(loadSettings);
   const [output, setOutputState] = useState<Output>(() => {
-    const o = pending.output ?? (localStorage.getItem(OUTPUT_KEY) as Output | null);
+    const o = pending.output ?? (storedItem(OUTPUT_KEY) as Output | null);
     pending.output = null;
     return o === "cross" ? "cross" : "shapes";
   });
@@ -417,7 +389,7 @@ function useDigitize(onClose: () => void) {
     setSettings((s) => ({ ...s, ...p }));
   };
   const [paneState, setPaneState] = useState<Pane>(() => {
-    const v = localStorage.getItem(PANE_KEY);
+    const v = storedItem(PANE_KEY);
     return PANES.some((p) => p.id === v) ? (v as Pane) : "style";
   });
   const panes = PANES.filter((p) => PANES_OF[output].includes(p.id));
@@ -824,9 +796,9 @@ function useDigitize(onClose: () => void) {
       : set({ edgeOutlines: "none", lineArt: v });
   const outlineColourRow = (
     <Row label="Colour" title="Colour for the colour edges and border">
-      <span className="dz-inline">
-        <input type="color" className="color-big" value={rgbToHex(settings.outlineColor)} onChange={(e) => set({ outlineColor: hexToRgb(e.target.value) })} />
-        <span className="stat mono">{rgbToHex(settings.outlineColor).toUpperCase()}</span>
+      <span className="flex min-w-0 items-center gap-[var(--sp-1-5)]">
+        <input type="color" className="h-[calc(var(--sp-unit)*6.5)] w-[calc(var(--sp-unit)*8.5)] rounded-[var(--r-md)] border border-[var(--border)] bg-transparent p-0" value={rgbToHex(settings.outlineColor)} onChange={(e) => set({ outlineColor: hexToRgb(e.target.value) })} />
+        <span className="whitespace-nowrap font-[family-name:var(--mono)] text-[length:var(--fs-sm)] tabular-nums text-[var(--muted)]">{rgbToHex(settings.outlineColor).toUpperCase()}</span>
       </span>
     </Row>
   );
@@ -1197,19 +1169,18 @@ export function DigitizeDialog({ onClose }: { onClose: () => void }) {
         xwide
         title="Auto-digitize image"
         onClose={onClose}
-        footerClass="dz-foot"
         footer={
           <>
             <Btn onClick={pick} title="Open a PNG, JPG, WebP, BMP or GIF image from your computer">
-              <ImageUp size={14} /> Choose image…
+              <ImageUp width={14} height={14} /> Choose image…
             </Btn>
             <Btn variant="subtle" onClick={pasteFromClipboard} title={`Paste an image from the clipboard (${PASTE_KEY} works too)`}>
-              <Clipboard size={14} /> Paste
+              <Clipboard width={14} height={14} /> Paste
             </Btn>
             <Btn variant="subtle" onClick={() => setCamera(true)} title="Take a photo with this device's camera">
-              <Camera size={14} /> Camera…
+              <Camera width={14} height={14} /> Camera…
             </Btn>
-            <div className="spacer" />
+            <div className="flex-1" />
             <SelectBox
               value={placement}
               onChange={(e) => setPlacement(e.target.value as "add" | "replace")}
@@ -1226,29 +1197,41 @@ export function DigitizeDialog({ onClose }: { onClose: () => void }) {
           </>
         }
       >
-        <div className="dz" onDragOver={(e) => e.preventDefault()} onDrop={onDrop}>
-          <div className="dz-side">
-            <div className="dz-steps" role="tablist">
+        <div className="grid h-[min(680px,calc(100vh-200px))] grid-cols-[340px_minmax(0,1fr)] gap-4 max-[720px]:h-[max(420px,calc(100dvh-190px))] max-[720px]:grid-cols-1 max-[720px]:grid-rows-[minmax(120px,30dvh)_minmax(0,1fr)] max-[720px]:gap-2" onDragOver={(e) => e.preventDefault()} onDrop={onDrop}>
+          <div className="flex min-h-0 flex-col overflow-hidden rounded-[var(--r-lg)] border border-[var(--border)] bg-[var(--bg-2)] max-[720px]:order-1">
+            <div className="grid grid-cols-6 gap-0.5 border-b border-[var(--border)] bg-[var(--bg)] p-1" role="tablist">
               {panes.map((p) => {
                 const n = paneChanges(p.id);
                 return (
-                  <button
+                  <Btn
                     key={p.id}
                     role="tab"
                     aria-selected={pane === p.id}
-                    className={pane === p.id ? "on" : ""}
+                    variant={pane === p.id ? "primary" : "subtle"}
+                    size="small"
+                    className="relative h-auto w-full flex-col items-center gap-0.5 px-0 pb-1 pt-1.5 text-[length:var(--fs-xs)]"
                     title={p.hint}
                     onClick={() => setPane(p.id)}
                   >
                     {p.icon}
                     <span>{p.label}</span>
-                    {n > 0 && <i className={p.id === "ai" ? "count" : "dot"}>{p.id === "ai" ? n : ""}</i>}
-                  </button>
+                    {n > 0 && (
+                      <i
+                        className={
+                          p.id === "ai"
+                            ? "absolute right-[calc(50%-20px)] top-[var(--sp-0-5)] block h-[var(--sp-3-5)] min-w-[var(--sp-3-5)] rounded-[var(--r-md)] bg-[var(--accent)] px-1 text-center text-[length:var(--fs-3xs)] font-bold not-italic leading-[var(--lh-normal)] text-[var(--accent-fg)]"
+                            : "absolute right-[calc(50%-16px)] top-[var(--sp-1)] block h-[var(--sp-1-5)] w-[var(--sp-1-5)] rounded-[var(--r-full)] bg-[var(--select)] not-italic"
+                        }
+                      >
+                        {p.id === "ai" ? n : ""}
+                      </i>
+                    )}
+                  </Btn>
                 );
               })}
             </div>
 
-            <div className="dz-pane" key={pane}>
+            <div className="min-h-0 flex-1 overflow-y-auto bg-[var(--bg-3)] px-3 pb-2 pt-1" key={pane}>
               {pane === "style" && <StylePane v={v} />}
 
               {pane === "colours" && <ColoursPane v={v} />}
@@ -1264,7 +1247,7 @@ export function DigitizeDialog({ onClose }: { onClose: () => void }) {
               {pane === "ai" && <AiPane v={v} />}
             </div>
 
-            <div className="dz-side-foot">
+            <div className="flex items-center gap-[var(--sp-1-5)] border-t border-[var(--border)] bg-[var(--bg)] px-2 py-1">
               <Btn
                 variant="subtle"
                 size="small"
@@ -1272,17 +1255,17 @@ export function DigitizeDialog({ onClose }: { onClose: () => void }) {
                 onClick={() => resetPane(pane)}
                 title="Reset settings on this tab back to defaults"
               >
-                <RotateCcw size={12} /> Reset {PANES.find((p) => p.id === pane)?.label.toLowerCase()}
+                <RotateCcw width={12} height={12} /> Reset {PANES.find((p) => p.id === pane)?.label.toLowerCase()}
               </Btn>
-              <div className="spacer" />
+              <div className="flex-1" />
               <Btn variant="subtle" size="small" onClick={() => setSettings(presetSettings("logo"))} title="Reset all digitizer settings back to defaults">
                 Reset all
               </Btn>
             </div>
           </div>
 
-          <div className="dz-main">
-            <div className="dz-tabs">
+          <div className="grid min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)_auto] gap-2 max-[720px]:order-0">
+            <div className="flex items-center gap-2 max-[720px]:flex-wrap max-[720px]:gap-y-1">
               <Seg value={tab} options={PREVIEW_TABS} onChange={(id) => setTab(id)} />
               {tab === "stitches" && (
                 <Seg
@@ -1296,32 +1279,32 @@ export function DigitizeDialog({ onClose }: { onClose: () => void }) {
                   onChange={(v) => setStitchLook(v)}
                 />
               )}
-              <div className="spacer" />
+              <div className="flex-1" />
               {busy && (
-                <span className="stat" style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                  <span className="dot-pulse" /> {busy}
+                <span className="flex items-center gap-1.5 whitespace-nowrap text-[length:var(--fs-sm)] tabular-nums text-[var(--muted)]">
+                  <span className="block h-[calc(var(--sp-unit)*1.75)] w-[calc(var(--sp-unit)*1.75)] animate-pulse rounded-[var(--r-full)] bg-[var(--accent)]" /> {busy}
                 </span>
               )}
             </div>
-            <div ref={boxRef} className={`dz-box ${tab === "colours" ? "checker" : ""}`}>
+            <div ref={boxRef} className={`relative grid min-h-0 place-items-center overflow-hidden rounded-[var(--r-lg)] border border-[var(--border)] ${tab === "colours" ? "bg-[var(--bg-3)] bg-[repeating-conic-gradient(var(--bg-2)_0%_25%,var(--bg-3)_0%_50%)] bg-[length:16px_16px]" : "bg-[var(--canvas)]"}`}>
               {pickRole && img && (tab === "original" || tab === "colours") && (
-                <div className="dz-pickbar">
-                  <Pipette size={13} /> Click colours to make them <b>{ROLES.find((r) => r.id === pickRole)?.label.toLowerCase()}</b>
+                <div className="absolute left-1/2 top-2 z-[5] flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-[var(--r-full)] border border-[var(--border)] bg-[var(--bg-3)] py-1 pl-2.5 pr-1.5 text-[length:var(--fs-sm)] shadow-[var(--shadow)]">
+                  <Pipette width={13} height={13} /> Click colours to make them <b>{ROLES.find((r) => r.id === pickRole)?.label.toLowerCase()}</b>
                   <Btn size="small" onClick={() => setPickRole(null)}>
                     Done
                   </Btn>
                 </div>
               )}
               {!img ? (
-                <button className="dz-empty" onClick={pick}>
-                  <ImageUp size={28} />
+                <Btn variant="secondary" size="large" className="h-auto w-full flex-col items-center gap-1 py-6" onClick={pick}>
+                  <ImageUp width={28} height={28} />
                   <b>Drop, paste or choose an image</b>
                   <span>PNG, JPG, WebP, BMP or GIF — logos and flat artwork work best</span>
-                </button>
+                </Btn>
               ) : error ? (
-                <div className="hint" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8, padding: 16, textAlign: "center" }}>
-                  <span style={{ color: "var(--accent)" }}>{error}</span>
-                  <span style={{ display: "flex", gap: 6 }}>
+                <div className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "var(--sp-2)", padding: "calc(var(--sp-unit) * 4)", textAlign: "center"}}>
+                  <span style={{ color: "var(--accent)"}}>{error}</span>
+                  <span style={{ display: "flex", gap: "var(--sp-1-5)"}}>
                     <Btn size="small" onClick={() => (setError(null), setRetryKey((k) => k + 1))}>
                       Try again
                     </Btn>
@@ -1354,7 +1337,7 @@ export function DigitizeDialog({ onClose }: { onClose: () => void }) {
                   src={img.url}
                   alt={img.name}
                   onClick={onOriginalClick}
-                  style={{ cursor: eyedropper ? "crosshair" : "default", maxWidth: "100%", maxHeight: "100%" }}
+                  style={{ cursor: eyedropper ? "crosshair" : "default", maxWidth: "100%", maxHeight: "100%"}}
                 />
               ) : tab === "colours" ? (
                 preview && <RegionEditor preview={preview} overrides={overrides} edits={regionEdits} w={pw} h={ph} onToggle={toggleRegion} />
@@ -1363,7 +1346,7 @@ export function DigitizeDialog({ onClose }: { onClose: () => void }) {
                   <DesignView doc={previewDoc} plan={plan} mode={stitchLook} fabricColor={fabricColor} />
                 ) : (
                   !busy && (
-                    <span className="hint" style={{ padding: 16, textAlign: "center" }}>
+                    <span className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]" style={{ padding: "calc(var(--sp-unit) * 4)", textAlign: "center"}}>
                       {colors.every((c) => c.background)
                         ? "Nothing to stitch — every colour is left out. Turn a colour back on under Colours."
                         : output === "cross"
@@ -1379,31 +1362,31 @@ export function DigitizeDialog({ onClose }: { onClose: () => void }) {
               )}
             </div>
             {tab === "colours" && preview && (
-              <div className="dz-legend">
-                <span>
-                  <i className="hatch" /> left out
+              <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[length:var(--fs-sm)]">
+                <span className="inline-flex items-center gap-1">
+                  <i className="inline-block h-3.5 w-3.5 rounded-[var(--r-xs)] border border-[color-mix(in_srgb,var(--mark-removed)_60%,transparent)] bg-[repeating-linear-gradient(135deg,color-mix(in_srgb,var(--mark-removed)_85%,transparent)_0_1.5px,transparent_1.5px_5px)]" /> left out
                 </span>
-                <span>
-                  <i className="keep" /> you stitched
+                <span className="inline-flex items-center gap-1">
+                  <i className="inline-block h-3 w-3 bg-[var(--success)] ring-1 ring-[var(--on-solid)] outline outline-1 outline-offset-1 outline-[color-mix(in_srgb,var(--text)_20%,transparent)]" /> you stitched
                 </span>
-                <span>
-                  <i className="drop" /> you left out
+                <span className="inline-flex items-center gap-1">
+                  <i className="inline-block h-3 w-3 bg-[var(--danger)] ring-1 ring-[var(--on-solid)] outline outline-1 outline-offset-1 outline-[color-mix(in_srgb,var(--text)_20%,transparent)]" /> you left out
                 </span>
-                <span className="stat">Click an area to flip it · {ALT_KEY}-click: the whole colour</span>
+                <span className="whitespace-nowrap text-[length:var(--fs-sm)] tabular-nums text-[var(--muted)]">Click an area to flip it · {ALT_KEY}-click: the whole colour</span>
               </div>
             )}
-            <div className="dz-stats">
+            <div className="flex min-h-5 flex-wrap gap-x-4 gap-y-1 text-[length:var(--fs-md)]">
               {preview && removedShare > 0.002 && tab !== "colours" && (
-                <button className="dz-notice" onClick={() => setTab("colours")} title="Show what is left out and edit it">
+                <Btn variant="subtle" size="small" className="h-auto" onClick={() => setTab("colours")} title="Show what is left out and edit it">
                   <b>{(removedShare * 100).toFixed(0)}%</b> left out · review
-                </button>
+                </Btn>
               )}
               {result && (
                 <>
                   <span>
                     <b>{result.objects.length}</b> object{result.objects.length === 1 ? "" : "s"}
                   </span>
-                  <span className="stat">
+                  <span className="whitespace-nowrap text-[length:var(--fs-sm)] tabular-nums text-[var(--muted)]">
                     {output === "cross" && crossed
                       ? `${crossed.crosses.toLocaleString()} cross${crossed.crosses === 1 ? "" : "es"} · ${crossed.cols} × ${crossed.rows} cells`
                       : `${counts.fill} fill${counts.fill === 1 ? "" : "s"} · ${counts.satin} satin${counts.satin === 1 ? "" : "s"} · ${counts.running} running`}
@@ -1424,7 +1407,7 @@ export function DigitizeDialog({ onClose }: { onClose: () => void }) {
                 </>
               )}
               {preview && (
-                <span className={tooBig ? "warn" : ""} title={tooBig ? `Larger than the ${doc.hoop.name} hoop` : undefined}>
+                <span className={tooBig ? "text-[var(--accent-text)]" : ""} title={tooBig ? `Larger than the ${doc.hoop.name} hoop` : undefined}>
                   <b>
                     {widthMm.toFixed(0)} × {heightMm.toFixed(0)}
                   </b>{" "}
@@ -1484,11 +1467,13 @@ function StylePane({ v }: { v: Digitize }) {
       </Group>
       {output === "shapes" && !settings.photoZigzag && (
         <Group title="Preset" hint={DIGITIZE_PRESETS.find((p) => p.id === preset)?.hint ?? "Custom settings — pick a preset to start from"}>
-          <div className="dz-presets">
+          <div className="grid grid-cols-3 gap-1">
             {DIGITIZE_PRESETS.map((p) => (
-              <button
+              <Btn
                 key={p.id}
-                className={preset === p.id ? "on" : ""}
+                variant={preset === p.id ? "primary" : "secondary"}
+                size="small"
+                className="h-auto flex-col gap-1 p-2"
                 title={p.hint}
                 aria-pressed={preset === p.id}
                 // a preset starts from the defaults: nothing leaks from the last one
@@ -1496,7 +1481,7 @@ function StylePane({ v }: { v: Digitize }) {
               >
                 {PRESET_ICONS[p.id]}
                 <span>{p.label}</span>
-              </button>
+              </Btn>
             ))}
           </div>
         </Group>
@@ -1585,23 +1570,23 @@ function StylePane({ v }: { v: Digitize }) {
         title="Size"
         extra={
           preview && (
-            <span className={`badge ${tooBig ? "warn" : ""}`} title={tooBig ? `Larger than the ${doc.hoop.name} hoop` : `Fits the ${doc.hoop.name} hoop`}>
+            <span className={`inline-flex items-center rounded-[var(--r-full)] border px-2 py-0.5 text-xs ${tooBig ? "border-[var(--warning)] bg-[color-mix(in_srgb,var(--warning)_14%,transparent)] text-[var(--warning-text)]" : "border-[var(--border)] bg-[var(--bg-2)] text-[var(--muted)]"}`} title={tooBig ? `Larger than the ${doc.hoop.name} hoop` : `Fits the ${doc.hoop.name} hoop`}>
               {tooBig ? "larger than hoop" : "fits hoop"}
             </span>
           )
         }
       >
-        <div className="dz-size">
-          <label title="Target width of the digitized design in millimetres (height scales proportionally)">
+        <div className="grid grid-cols-[1fr_1fr_auto] items-center gap-[var(--sp-1-5)]">
+          <label className="flex min-w-0 items-center gap-1 text-[length:var(--fs-sm)] text-[var(--muted)]" title="Target width of the digitized design in millimetres (height scales proportionally)">
             <span>W</span>
             <Num value={widthMm} unit="mm" step={5} min={10} max={1000} digits={1} onChange={setWidthMm} />
           </label>
-          <label title="Target height of the digitized design in millimetres (width scales proportionally)">
+          <label className="flex min-w-0 items-center gap-1 text-[length:var(--fs-sm)] text-[var(--muted)]" title="Target height of the digitized design in millimetres (width scales proportionally)">
             <span>H</span>
             <Num value={heightMm} unit="mm" step={5} min={10} max={1000} digits={1} onChange={(v) => setWidthMm(v / Math.max(aspect, 1e-6))} />
           </label>
           <Btn size="small" onClick={fitHoop} disabled={!preview} title={!preview ? "Load an image first" : `Scale to 90% of the ${doc.hoop.name} hoop`}>
-            <Maximize2 size={12} /> Fit hoop
+            <Maximize2 width={12} height={12} /> Fit hoop
           </Btn>
         </div>
       </Group>
@@ -1648,8 +1633,8 @@ function ColoursPane({ v }: { v: Digitize }) {
       <Group title="Palette">
         <Row label="Colours" title="Maximum number of colours to reduce the picture to">
           {fixedColors.length ? (
-            <span className="badge" title="The palette is locked so colour regions stay fixed — unlock below to re-pick colours automatically">
-              <Lock size={11} /> Locked · {fixedColors.length}
+            <span className="inline-flex items-center gap-1 rounded-[var(--r-full)] border border-[var(--border)] bg-[var(--bg-2)] px-2 py-0.5 text-xs text-[var(--muted)]" title="The palette is locked so colour regions stay fixed — unlock below to re-pick colours automatically">
+              <Lock width={11} height={11} /> Locked · {fixedColors.length}
             </span>
           ) : (
             <Slider min={2} max={16} step={1} digits={0} value={settings.colors} onChange={(v) => set({ colors: v })} />
@@ -1684,25 +1669,26 @@ function ColoursPane({ v }: { v: Digitize }) {
             ["everywhere", "Everywhere"],
           ]}
         />
-        <div className="dz-removed">
+        <div className="mt-0.5 flex flex-col gap-[var(--sp-1-5)] rounded-[var(--r-md)] bg-[var(--bg-2)] px-2 py-2 text-[length:var(--fs-sm)]">
           <span>
             <b>{(removedShare * 100).toFixed(removedShare < 0.1 ? 1 : 0)}%</b> of the picture left out
             {regionEdits.length > 0 && (
-              <span className="stat">
+              <span className="whitespace-nowrap text-[length:var(--fs-sm)] tabular-nums text-[var(--muted)]">
                 {" "}
                 · {regionEdits.length} area{regionEdits.length === 1 ? "" : "s"} edited
               </span>
             )}
           </span>
-          <div className="dz-inline">
-            <button
-              className={`btn sm ${tab === "colours" ? "primary" : ""}`}
+          <div className="flex min-w-0 items-center gap-[var(--sp-1-5)]">
+            <Btn
+              variant={tab === "colours" ? "primary" : "secondary"}
+              size="small"
               disabled={!preview}
               onClick={() => setTab("colours")}
               title={!preview ? "Load an image first" : "Show what is left out — click areas to stitch them or leave them out"}
             >
-              <Eye size={12} /> Review
-            </button>
+              <Eye width={12} height={12} /> Review
+            </Btn>
             {regionEdits.length > 0 && (
               <Btn variant="subtle" size="small" onClick={() => setRegionEdits([])} title="Forget the areas you clicked">
                 Clear
@@ -1714,73 +1700,93 @@ function ColoursPane({ v }: { v: Digitize }) {
       <Group
         title={`Colours${colors.length ? ` · ${colors.filter((c) => !c.background).length} stitched` : ""}`}
         extra={
-          <span className="dz-head-actions">
-            <button
-              className="icon-btn"
+          <span className="flex gap-0.5">
+            <Btn
+              variant="subtle"
+              size="small"
+              iconOnly
               title={fixedColors.length ? "Unlock palette — re-pick colours automatically" : "Lock this palette — keep regions fixed while recolouring"}
               onClick={fixedColors.length ? () => (setFixedColors([]), setOverrides({})) : lockPalette}
               disabled={!colors.length}
             >
-              {fixedColors.length ? <Lock size={13} /> : <Unlock size={13} />}
-            </button>
-            <button className="icon-btn" title="Reset colour edits" onClick={resetColours}>
-              <RotateCcw size={13} />
-            </button>
+              {fixedColors.length ? <Lock width={13} height={13} /> : <Unlock width={13} height={13} />}
+            </Btn>
+            <Btn variant="subtle" size="small" iconOnly title="Reset colour edits" onClick={resetColours}>
+              <RotateCcw width={13} height={13} />
+            </Btn>
           </span>
         }
       >
-        <div className="dz-pick">
-          <span className="dz-pick-label">
-            <Pipette size={12} /> Pick on picture
+        <div className="mb-[var(--sp-1-5)] flex items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1 text-[length:var(--fs-sm)] text-[var(--muted)]">
+            <Pipette width={12} height={12} /> Pick on picture
           </span>
-          <div className="seg" role="group" aria-label="Pick a colour on the picture as">
+          <HeroToggleButtonGroup
+            aria-label="Pick a colour on the picture as"
+            selectionMode="single"
+            isDisabled={!img}
+            selectedKeys={pickRole ? [pickRole] : []}
+            onSelectionChange={(keys) => {
+              const next = [...keys][0] as Exclude<Role, "auto"> | undefined;
+              setPickRole(next ?? null);
+              if (next && tab !== "original" && tab !== "colours") setTab("original");
+            }}
+          >
             {ROLES.filter((r) => r.id !== "auto").map((r) => (
-              <button
+              <HeroToggleButton
                 key={r.id}
-                className={pickRole === r.id ? "on" : ""}
-                disabled={!img}
-                title={
-                  !img ? "Load an image first" : `Click colours in the picture (or in Regions) to make them: ${r.label.toLowerCase()} — click again to stop`
-                }
-                onClick={() => {
-                  const next = pickRole === r.id ? null : (r.id as Exclude<Role, "auto">);
-                  setPickRole(next);
-                  if (next && tab !== "original" && tab !== "colours") setTab("original");
+                id={r.id}
+                size="sm"
+                isDisabled={!img}
+                {...{
+                  title: !img
+                    ? "Load an image first"
+                    : `Click colours in the picture (or in Regions) to make them: ${r.label.toLowerCase()} — click again to stop`,
                 }}
               >
                 {r.icon} {r.label}
-              </button>
+              </HeroToggleButton>
             ))}
-          </div>
+          </HeroToggleButtonGroup>
         </div>
-        <div className="dz-colours">
+        <div className="mt-0 grid gap-0.5">
           {colors.map((c, i) => (
-            <div key={i} className={`dz-colour ${c.background ? "off" : ""}`}>
-              <input type="color" value={overrides[c.hex] ?? c.hex} onChange={(e) => editColour(i, e.target.value)} title="Choose the colour for this region" />
-              <span className="dz-cname" title={c.code ? `${c.name} ${c.code}` : c.name}>
+            <div key={i} className={`grid h-[calc(var(--sp-unit)*6.5)] grid-cols-[26px_minmax(0,1fr)_46px_auto_auto_16px] items-center gap-[var(--sp-1-5)] rounded-[var(--r-sm)] px-1 hover:bg-[var(--bg-2)]${c.background ? " [&_input]:opacity-40" : ""}`}>
+              <input type="color" className="h-5 w-6 rounded-[var(--r-sm)] border border-[var(--border)] bg-transparent p-0" value={overrides[c.hex] ?? c.hex} onChange={(e) => editColour(i, e.target.value)} title="Choose the colour for this region" />
+              <span className={`truncate text-[length:var(--fs-sm)]${c.background ? " line-through opacity-40" : ""}`} title={c.code ? `${c.name} ${c.code}` : c.name}>
                 {overrides[c.hex] ? overrides[c.hex].toUpperCase() : c.name}
-                {c.code && <span className="stat"> {c.code}</span>}
-                {c.background && c.coverage - (c.removed ?? 0) > 0.0005 && <span className="stat"> · partly stitched</span>}
-                {roleOf(c) === "auto" && (c.lines ?? 0) > 0.5 * Math.max(1e-9, c.coverage - (c.removed ?? 0)) && <span className="dz-auto"> lines</span>}
+                {c.code && <span className="whitespace-nowrap text-[length:var(--fs-sm)] tabular-nums text-[var(--muted)]"> {c.code}</span>}
+                {c.background && c.coverage - (c.removed ?? 0) > 0.0005 && <span className="whitespace-nowrap text-[length:var(--fs-sm)] tabular-nums text-[var(--muted)]"> · partly stitched</span>}
+                {roleOf(c) === "auto" && (c.lines ?? 0) > 0.5 * Math.max(1e-9, c.coverage - (c.removed ?? 0)) && <span className="ml-1 rounded-[var(--r-sm)] bg-[color-mix(in_srgb,var(--select)_14%,transparent)] px-1 text-[length:var(--fs-2xs)] font-semibold text-[var(--text)]"> lines</span>}
               </span>
               <span
-                className="dz-cover"
+                className="relative block h-3.5 overflow-hidden rounded-[var(--r-xs)] bg-[color-mix(in_srgb,var(--text)_7%,transparent)]"
                 title={`${((c.coverage - (c.removed ?? 0)) * 100).toFixed(1)}% of the picture stitched${c.removed ? `, ${(c.removed * 100).toFixed(1)}% left out` : ""}`}
               >
-                <i style={{ width: `${Math.min(100, c.coverage * 100)}%` }} className="all" />
-                <i style={{ width: `${Math.min(100, Math.max(0, c.coverage - (c.removed ?? 0)) * 100)}%` }} />
-                <b>{(c.coverage * 100).toFixed(c.coverage < 0.1 ? 1 : 0)}%</b>
+                <i style={{ width: `${Math.min(100, c.coverage * 100)}%`}} className="absolute inset-y-0 left-0 bg-[repeating-linear-gradient(135deg,color-mix(in_srgb,var(--mark-removed)_50%,transparent)_0_1.5px,transparent_1.5px_4px)]" />
+                <i style={{ width: `${Math.min(100, Math.max(0, c.coverage - (c.removed ?? 0)) * 100)}%`}} className="absolute inset-y-0 left-0 bg-[color-mix(in_srgb,var(--select)_28%,transparent)]" />
+                <b className="relative block pr-1 text-right text-[length:var(--fs-2xs)] font-medium leading-[var(--lh-normal)] tabular-nums text-[var(--muted)]">{(c.coverage * 100).toFixed(c.coverage < 0.1 ? 1 : 0)}%</b>
               </span>
-              <div className="dz-role" role="group" aria-label={`${c.name}: sew as`}>
+              <div className="inline-flex overflow-hidden rounded-[var(--r-md)] border border-[var(--border)] [&_button]:h-5 [&_button]:w-5 [&_button]:min-w-0 [&_button]:rounded-none [&_button]:p-0 [&>button+button]:border-l [&>button+button]:border-[var(--border)]" role="group" aria-label={`${c.name}: sew as`}>
                 {ROLES.map((r) => (
-                  <button key={r.id} className={roleOf(c) === r.id ? "on" : ""} title={`${r.label} — ${r.hint}`} onClick={() => setRole(c, r.id)}>
+                  <Btn
+                    key={r.id}
+                    variant={roleOf(c) === r.id ? "primary" : "subtle"}
+                    size="small"
+                    iconOnly
+                    title={`${r.label} — ${r.hint}`}
+                    aria-pressed={roleOf(c) === r.id}
+                    onClick={() => setRole(c, r.id)}
+                  >
                     {r.icon}
-                  </button>
+                  </Btn>
                 ))}
               </div>
-              <div className="dz-role" role="group">
-                <button
-                  className={hasEdge(c) ? "on" : ""}
+              <div className="inline-flex overflow-hidden rounded-[var(--r-md)] border border-[var(--border)] [&_button]:h-5 [&_button]:w-5 [&_button]:min-w-0 [&_button]:rounded-none [&_button]:p-0 [&>button+button]:border-l [&>button+button]:border-[var(--border)]" role="group">
+                <Btn
+                  variant={hasEdge(c) ? "primary" : "subtle"}
+                  size="small"
+                  iconOnly
                   disabled={c.background}
                   aria-pressed={hasEdge(c)}
                   aria-label={`${c.name}: satin edge`}
@@ -1791,19 +1797,19 @@ function ColoursPane({ v }: { v: Digitize }) {
                   }
                   onClick={() => toggleEdge(c)}
                 >
-                  <StitchSatin size={12} />
-                </button>
+                  <StitchSatin width={12} height={12} />
+                </Btn>
               </div>
               {fixedColors.length > 2 ? (
-                <button className="mini" onClick={() => removeColour(i)} title="Merge into the nearest remaining colour">
+                <Btn variant="transparent" size="small" iconOnly onClick={() => removeColour(i)} title="Merge into the nearest remaining colour">
                   ×
-                </button>
+                </Btn>
               ) : (
                 <span />
               )}
             </div>
           ))}
-          {!colors.length && <div className="hint">Colours appear here after loading an image.</div>}
+          {!colors.length && <div className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]">Colours appear here after loading an image.</div>}
         </div>
       </Group>
       {output === "shapes" && (result?.threads.length ?? 0) > 1 && (
@@ -1813,37 +1819,41 @@ function ColoursPane({ v }: { v: Digitize }) {
           extra={
             colorOrder.length ? (
               <Btn variant="subtle" size="small" onClick={() => setColorOrder([])} title="Back to the digitizer's order (largest colour first)">
-                <RotateCcw size={12} /> Auto
+                <RotateCcw width={12} height={12} /> Auto
               </Btn>
             ) : undefined
           }
         >
-          <ol className="dz-order" aria-label="Sew order">
+          <ol className="m-0 grid list-none gap-0.5 p-0" aria-label="Sew order">
             {(recoloured ?? result)!.threads.map((t, i, all) => (
-              <li key={t.id}>
-                <span className="dz-order-n">{i + 1}</span>
-                <i className="dz-order-sw" style={{ background: t.color }} />
-                <span className="dz-cname" title={t.name}>
+              <li className="grid h-[calc(var(--sp-unit)*6.5)] grid-cols-[16px_16px_minmax(0,1fr)_auto_auto] items-center gap-[var(--sp-1-5)] rounded-[var(--r-sm)] px-1 hover:bg-[var(--bg-2)]" key={t.id}>
+                <span className="text-right font-[family-name:var(--mono)] text-[length:var(--fs-xs)] text-[var(--faint)]">{i + 1}</span>
+                <i className="inline-block h-3.5 w-3.5 flex-none rounded-[var(--r-sm)] border border-[var(--swatch-edge)] p-0" style={{ background: t.color}} />
+                <span className="truncate text-[length:var(--fs-sm)]" title={t.name}>
                   {t.name}
                 </span>
-                <button
-                  className="mini"
+                <Btn
+                  variant="transparent"
+                  size="small"
+                  iconOnly
                   disabled={i === 0}
                   onClick={() => moveThread(i, -1)}
                   aria-label={`Sew ${t.name} earlier`}
                   title="Sew earlier (underneath)"
                 >
                   ↑
-                </button>
-                <button
-                  className="mini"
+                </Btn>
+                <Btn
+                  variant="transparent"
+                  size="small"
+                  iconOnly
                   disabled={i === all.length - 1}
                   onClick={() => moveThread(i, 1)}
                   aria-label={`Sew ${t.name} later`}
                   title="Sew later (on top)"
                 >
                   ↓
-                </button>
+                </Btn>
               </li>
             ))}
           </ol>
@@ -1957,7 +1967,7 @@ function LinesPane({ v }: { v: Digitize }) {
               <Slider min={0} max={60} step={5} digits={0} unit="°" value={settings.lineContinuity} onChange={(v) => set({ lineContinuity: v })} />
             </Row>
             <Row label="Outline width" title="Sew dark lines (outlines, ink) as satin of one even width — off: each line keeps its drawn width">
-              <span className="dz-inline">
+              <span className="flex min-w-0 items-center gap-[var(--sp-1-5)]">
                 <Toggle on={settings.outlineLineMm > 0} onChange={(v) => set({ outlineLineMm: v ? OUTLINE_DEFAULT_MM : 0 })} />
                 {settings.outlineLineMm > 0 && (
                   <Num value={settings.outlineLineMm} unit="mm" step={0.1} min={0.5} max={4} digits={1} onChange={(v) => set({ outlineLineMm: v })} />
@@ -1996,22 +2006,22 @@ function LinesPane({ v }: { v: Digitize }) {
       </Group>
       <Group title="Stitch types" hint="Lines narrower than the hairline width become running stitch; wider ones become satin columns.">
         <Row label="Satin strokes" title="Turn narrow, elongated shapes into satin columns along their centre line">
-          <span className="dz-inline">
+          <span className="flex min-w-0 items-center gap-[var(--sp-1-5)]">
             <Toggle on={settings.allowSatin} onChange={(v) => set({ allowSatin: v })} />
             {settings.allowSatin && (
               <>
-                <span className="stat">up to</span>
+                <span className="whitespace-nowrap text-[length:var(--fs-sm)] tabular-nums text-[var(--muted)]">up to</span>
                 <Num value={settings.satinMaxWidthMm} unit="mm" step={0.5} min={1} max={12} onChange={(v) => set({ satinMaxWidthMm: v })} />
               </>
             )}
           </span>
         </Row>
         <Row label="Hairlines" title="Turn very thin strokes into running stitch">
-          <span className="dz-inline">
+          <span className="flex min-w-0 items-center gap-[var(--sp-1-5)]">
             <Toggle on={settings.allowRunning} onChange={(v) => set({ allowRunning: v })} />
             {settings.allowRunning && (
               <>
-                <span className="stat">up to</span>
+                <span className="whitespace-nowrap text-[length:var(--fs-sm)] tabular-nums text-[var(--muted)]">up to</span>
                 <Num value={settings.runningMaxWidthMm} unit="mm" step={0.1} min={0.2} max={3} onChange={(v) => set({ runningMaxWidthMm: v })} />
               </>
             )}
@@ -2019,17 +2029,25 @@ function LinesPane({ v }: { v: Digitize }) {
         </Row>
       </Group>
       <Group title="Extra lines" hint={EXTRA.find((x) => x[0] === extra)?.[3]}>
-        <div className="dz-sources" role="radiogroup" aria-label="Extra lines">
+        <HeroToggleButtonGroup
+          aria-label="Extra lines"
+          selectionMode="single"
+          selectedKeys={extra ? [extra] : []}
+          onSelectionChange={(keys) => {
+            const id = [...keys][0];
+            if (id != null) chooseExtra(String(id) as (typeof EXTRA)[number][0]);
+          }}
+        >
           {EXTRA.map(([id, icon, label, hint]) => (
-            <button key={id} role="radio" aria-checked={extra === id} className={extra === id ? "on" : ""} title={hint} onClick={() => chooseExtra(id)}>
+            <HeroToggleButton key={id} id={id} size="sm" {...{ title: hint }}>
               {icon}
               <span>{label}</span>
-            </button>
+            </HeroToggleButton>
           ))}
-        </div>
+        </HeroToggleButtonGroup>
         {extra === "colour" && (
           <>
-            {!settings.seamless && <p className="dz-hint warn">Colour edges need seamless tracing — turn it on under Shapes.</p>}
+            {!settings.seamless && <p className="m-0 text-[length:var(--fs-sm)] leading-[var(--lh-normal)] text-[var(--accent-text)]">Colour edges need seamless tracing — turn it on under Shapes.</p>}
             <Row label="Contrast" title="Only outline edges between colours at least this different (ΔE) — higher draws fewer lines">
               <Slider min={5} max={80} step={1} digits={0} unit="ΔE" value={settings.edgeContrast} onChange={(v) => set({ edgeContrast: v })} />
             </Row>
@@ -2056,7 +2074,7 @@ function LinesPane({ v }: { v: Digitize }) {
             <Slider min={0} max={1} step={0.05} value={settings.lineStrength} onChange={(v) => set({ lineStrength: v })} />
           </Row>
         )}
-        {extra !== "none" && <p className="dz-hint">One line per place: the lines in the picture come first, then the border, then these.</p>}
+        {extra !== "none" && <p className="m-0 text-[length:var(--fs-sm)] leading-[var(--lh-normal)] text-[var(--muted)]">One line per place: the lines in the picture come first, then the border, then these.</p>}
       </Group>
     </>
   );
@@ -2069,7 +2087,7 @@ function CrossPane({ v }: { v: Digitize }) {
     <>
       <Group title="Cells" hint="One cross per cell; the cells line up with the canvas grid so crosses of different colours meet cleanly.">
         <Row label="Cell" title="Size of each cross-stitch cell">
-          <span className="dz-inline">
+          <span className="flex min-w-0 items-center gap-[var(--sp-1-5)]">
             <Num value={cross.cell} step={0.1} min={0.8} max={12} unit="mm" onChange={(v) => setCross({ cell: v })} />
             {!cross.square && <Num value={cross.cellY} step={0.1} min={0.8} max={12} unit="mm" onChange={(v) => setCross({ cellY: v })} />}
             <Toggle on={cross.square} onChange={(v) => setCross({ square: v, cellY: cross.cell })} title="Keep cross cells square" />
@@ -2079,7 +2097,7 @@ function CrossPane({ v }: { v: Digitize }) {
           <Slider min={10} max={100} step={5} digits={0} unit="%" value={Math.round(cross.coverage * 100)} onChange={(v) => setCross({ coverage: v / 100 })} />
         </Row>
         {crossed && (
-          <p className="dz-hint">
+          <p className="m-0 text-[length:var(--fs-sm)] leading-[var(--lh-normal)] text-[var(--muted)]">
             {crossed.cols} × {crossed.rows} cells · <b>{crossed.crosses.toLocaleString()}</b> cross{crossed.crosses === 1 ? "" : "es"} in{" "}
             {crossed.threads.length} colour{crossed.threads.length === 1 ? "" : "s"}
           </p>
@@ -2101,22 +2119,26 @@ function StitchesPane({ v }: { v: Digitize }) {
   return (
     <>
       <Group title="Fill" hint={FILL_METHODS.find((m) => m.id === settings.fillMethod)?.hint}>
-        <div className="dz-methods">
+        <HeroToggleButtonGroup
+          aria-label="Fill method"
+          selectionMode="single"
+          selectedKeys={[settings.fillMethod]}
+          onSelectionChange={(keys) => {
+            const id = [...keys][0];
+            if (id == null) return;
+            const method = FILL_METHODS.find((m) => m.id === id);
+            if (!method) return;
+            const d = fillMethodDefaults(method.id);
+            set({ fillMethod: d.method!, rowSpacing: d.rowSpacing ?? settings.rowSpacing, underlay: d.underlay ?? settings.underlay });
+          }}
+        >
           {FILL_METHODS.map((m) => (
-            <button
-              key={m.id}
-              className={settings.fillMethod === m.id ? "on" : ""}
-              title={m.hint}
-              onClick={() => {
-                const d = fillMethodDefaults(m.id);
-                set({ fillMethod: d.method!, rowSpacing: d.rowSpacing ?? settings.rowSpacing, underlay: d.underlay ?? settings.underlay });
-              }}
-            >
-              <m.icon size={15} />
+            <HeroToggleButton key={m.id} id={m.id} size="sm" {...{ title: m.hint }}>
+              <m.icon width={15} height={15} />
               {m.label}
-            </button>
+            </HeroToggleButton>
           ))}
-        </div>
+        </HeroToggleButtonGroup>
         <Row label="Density" title="Distance between fill rows — smaller is denser and covers more fabric; larger is lighter">
           <Slider
             min={0.15}
@@ -2201,13 +2223,14 @@ function AiPane({ v }: { v: Digitize }) {
   } = v;
   return (
     <>
-      <p className="dz-hint">
-        <span className="badge">on-device</span> Everything runs locally on this computer — nothing is uploaded.
+      <p className="m-0 text-[length:var(--fs-sm)] leading-[var(--lh-normal)] text-[var(--muted)]">
+        <span className="mr-1 inline-flex items-center rounded-[var(--r-full)] border border-[var(--border)] bg-[var(--bg-2)] px-2 py-0.5 text-xs text-[var(--muted)]">on-device</span> Everything runs locally on this computer — nothing is uploaded.
       </p>
       <Group title="Objects" hint="Click an object in the picture to keep, remove, erase or separate it.">
-        <button
-          className={`btn sm ${samMode ? "primary" : ""}`}
-          style={{ width: "100%" }}
+        <Btn
+          variant={samMode ? "primary" : "secondary"}
+          size="small"
+          className="w-full"
           disabled={!bmp}
           title={
             !bmp
@@ -2218,22 +2241,23 @@ function AiPane({ v }: { v: Digitize }) {
           }
           onClick={() => (samMode ? setSamMode(false) : startSam())}
         >
-          <MousePointerClick size={13} /> {samMode ? "Done selecting" : "Select objects"}
-        </button>
+          <MousePointerClick width={13} height={13} /> {samMode ? "Done selecting" : "Select objects"}
+        </Btn>
         {samMode && (
           <>
-            <p className="dz-hint">Click to add · {ALT_KEY}- or right-click to exclude a part.</p>
-            <div className="dz-mask-actions">
+            <p className="m-0 text-[length:var(--fs-sm)] leading-[var(--lh-normal)] text-[var(--muted)]">Click to add · {ALT_KEY}- or right-click to exclude a part.</p>
+            <div className="grid grid-cols-[repeat(5,auto)] gap-1">
               {MASK_MODES.map(([mode, label, hint]) => (
-                <button
+                <Btn
                   key={mode}
-                  className={`btn sm ${mode}`}
+                  variant="secondary"
+                  size="small"
                   disabled={!curMask}
                   onClick={() => applyMask(mode)}
                   title={!curMask ? "Click on an object in the picture first" : hint}
                 >
                   {label}
-                </button>
+                </Btn>
               ))}
               <Btn
                 variant="subtle"
@@ -2248,13 +2272,13 @@ function AiPane({ v }: { v: Digitize }) {
           </>
         )}
         {masks.length > 0 && (
-          <div className="dz-masks">
+          <div className="my-1 flex flex-wrap gap-1">
             {masks.map((m, i) => (
-              <span key={i} className={`chip ${m.mode}`} title={MASK_MODES.find((x) => x[0] === m.mode)?.[2]}>
+              <span key={i} className={`inline-flex items-center gap-1 rounded-[var(--r-sm)] border bg-[var(--bg)] px-1.5 py-0.5 text-[length:var(--fs-xs)] ${m.mode === "keep" ? "border-[var(--success)] text-[var(--success-text)]" : m.mode === "remove" ? "border-[var(--danger)] text-[var(--danger-text)]" : m.mode === "erase" ? "border-[var(--erase)] text-[var(--erase)]" : "border-[var(--warning)] text-[var(--warning-text)]"}`} title={MASK_MODES.find((x) => x[0] === m.mode)?.[2]}>
                 {MASK_MODES.find((x) => x[0] === m.mode)?.[1]} {i + 1}
-                <button className="mini" onClick={() => setMasks(masks.filter((_, k) => k !== i))} title="Remove this mask">
-                  <Trash2 size={11} />
-                </button>
+                <Btn variant="transparent" size="small" iconOnly onClick={() => setMasks(masks.filter((_, k) => k !== i))} title="Remove this mask">
+                  <Trash2 width={11} height={11} />
+                </Btn>
               </span>
             ))}
           </div>
@@ -2263,25 +2287,25 @@ function AiPane({ v }: { v: Digitize }) {
       <Group title="Text" hint="Ticked text lines are erased from the picture and added as real editable lettering.">
         <Btn
           size="small"
-          style={{ width: "100%" }}
+          style={{ width: "100%"}}
           disabled={!img || !!busy}
           title={!img ? "Load an image first to find text" : busy ? busy : "Detect text in the picture so you can replace it with crisp embroidery lettering"}
           onClick={runOcr}
         >
-          <ScanText size={13} /> {textLines ? "Find text again" : "Find text"}
+          <ScanText width={13} height={13} /> {textLines ? "Find text again" : "Find text"}
         </Btn>
         {textLines && textLines.length > 0 && (
-          <div className="dz-text">
+          <div className="mt-1 flex flex-col gap-0.5">
             {textLines.map((l, i) => (
-              <label key={i} className="dz-textline" title={`${Math.round(l.confidence)}% confidence`}>
+              <label key={i} className="flex items-center gap-[var(--sp-1-5)] text-[length:var(--fs-sm)]" title={`${Math.round(l.confidence)}% confidence`}>
                 <CheckBox checked={!!textPick[i]} onChange={(_, d) => setTextPick(textPick.map((v, k) => (k === i ? !!d.checked : v)))} />
-                <span>{l.text}</span>
-                <i className="stat">{Math.round(l.confidence)}%</i>
+                <span className="min-w-0 flex-1 truncate">{l.text}</span>
+                <i className="whitespace-nowrap text-[length:var(--fs-sm)] tabular-nums text-[var(--muted)]">{Math.round(l.confidence)}%</i>
               </label>
             ))}
           </div>
         )}
-        {textLines && !textLines.length && <p className="dz-hint">No text found.</p>}
+        {textLines && !textLines.length && <p className="m-0 text-[length:var(--fs-sm)] leading-[var(--lh-normal)] text-[var(--muted)]">No text found.</p>}
       </Group>
     </>
   );
@@ -2330,7 +2354,7 @@ function SamCanvas({
   return (
     <canvas
       ref={ref}
-      style={{ width: w, height: h, cursor: sam ? "crosshair" : "progress" }}
+      style={{ width: w, height: h, cursor: sam ? "crosshair" : "progress"}}
       onClick={(e) => click(e, false)}
       onContextMenu={(e) => {
         e.preventDefault();

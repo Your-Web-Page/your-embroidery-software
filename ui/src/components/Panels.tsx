@@ -2,47 +2,13 @@
 // layers & issues, and the properties. How they behave:
 //  · Panels are fixed to the window but resizable (floating panels slow
 //    people down); Ctrl+\ hides them for room.
-//  · A column of section tabs beside the properties, a search that opens
-//    matching sections and greys out the rest, Ctrl+click on a header to
-//    open only that one; the tabs follow the selection.
+//  · A search that opens matching sections and greys out the rest, Ctrl+click
+//    on a header to open only that one; the tabs follow the selection.
 //  · The object properties stay docked and modeless.
 //  · The layout is remembered and can be reset.
 
-import {
-  ALargeSmall,
-  Copy,
-  Flag,
-  Info,
-  Move,
-  PanelLeftClose,
-  PanelLeftOpen,
-  PanelRightClose,
-  PanelRightOpen,
-  Search,
-  Shapes,
-  Stamp,
-  Shirt,
-  Timer,
-  Type,
-  Waves,
-  X,
-  type LucideIcon,
-  Layers2,
-} from "lucide-react";
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import {
-  Applique,
-  BatchLettering,
-  EmbroideryMachine,
-  Fabric as FabricIcon,
-  Hoop,
-  LockStitch,
-  StitchFill,
-  StitchProcessing,
-  StitchRunning,
-  StitchSatin,
-  TextArc,
-} from "../icons/stitch";
+import { ChevronsCollapseHorizontal as PanelLeftClose, ChevronsCollapseHorizontal as PanelRightClose, LayoutSideContentLeft as PanelLeftOpen, LayoutSideContentRight as PanelRightOpen, Magnifier as Search, Xmark as X } from "@gravity-ui/icons";
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import { clamp, DEFAULT_LAYOUT, LIMITS, type Layout } from "../lib/layout";
 import { useStore } from "../store";
 import { PropertiesPanel, ScenePanel } from "./Dock";
@@ -53,7 +19,11 @@ import { ElementInfoSection } from "./ElementInfo";
 import { useScrollHint } from "../lib/useScrollHint";
 import { setPanel } from "../lib/panelActions";
 import { overlayOpen } from "../lib/overlay";
-import { followPointer, openSection, SectionScope, Btn } from "./ui";
+import { followPointer, SectionScope, Btn, TextInput } from "./ui";
+
+function Mini({ className = "", variant = "transparent", ...props }: ComponentProps<typeof Btn>) {
+  return <Btn variant={variant} size="small" iconOnly className={`size-7 min-w-7 shrink-0 p-0 ${className}`} {...props} />;
+}
 
 const isMac = typeof navigator !== "undefined" && navigator.platform.toLowerCase().includes("mac");
 
@@ -79,7 +49,7 @@ export function Workspace({ rail, center }: { rail: ReactNode; center: ReactNode
   const both = showOutline && showInspector;
   return (
     <div
-      className={`main${stacked ? " stacked" : ""}`}
+      className={`grid min-h-0 gap-2${stacked ? " min-h-0" : ""}`}
       ref={mainRef}
       style={style}
       id="design-workspace"
@@ -91,7 +61,7 @@ export function Workspace({ rail, center }: { rail: ReactNode; center: ReactNode
     >
       {rail}
       {!stacked && showOutline && <OutlinePanel side="left" mainRef={mainRef} />}
-      <div className="center-wrap">
+      <div className="relative grid min-h-0 min-w-0 overflow-hidden rounded-[var(--r-xl)] border border-[var(--border)] bg-[var(--canvas)]">
         {center}
         {!showOutline && (
           <PanelEdge side={stacked ? "right" : "left"} label="Show layers" onOpen={() => setPanel("outline", true)} offset={stacked && showInspector} />
@@ -99,7 +69,7 @@ export function Workspace({ rail, center }: { rail: ReactNode; center: ReactNode
         {!showInspector && <PanelEdge side="right" label="Show properties" onOpen={() => setPanel("inspector", true)} />}
       </div>
       {stacked && (showOutline || showInspector) && (
-        <div className={`side-stack${both ? " both" : ""}`}>
+        <div data-side-stack className={`relative grid min-h-0 min-w-0 overflow-hidden rounded-[var(--r-xl)] border border-[var(--border)] bg-[var(--panel)] ${both ? "grid-rows-[var(--split)_6px_minmax(0,1fr)]" : "grid-rows-[minmax(0,1fr)]"}`}>
           <WidthSash prop="inspectorW" edge="left" mainRef={mainRef} />
           {showOutline && <OutlinePanel side="right" mainRef={mainRef} />}
           {both && <SplitSash mainRef={mainRef} />}
@@ -129,7 +99,7 @@ function WidthSash({ prop, edge, mainRef }: { prop: "outlineW" | "inspectorW"; e
   return (
     <Sash
       orientation="vertical"
-      className={`sash-${edge}`}
+      className={edge === "right" ? "right-[-4px]" : "left-[-4px]"}
       label={prop === "outlineW" ? "Resize the layers panel" : "Resize the properties panel"}
       tip="Drag to resize · drag past minimum to hide · double-click for default width"
       value={value}
@@ -152,7 +122,7 @@ function WidthSash({ prop, edge, mainRef }: { prop: "outlineW" | "inspectorW"; e
 function SplitSash({ mainRef }: { mainRef: MainRef }) {
   const split = useStore((s) => s.layout.split);
   const set = (v: number) => useStore.getState().setLayout({ split: clamp(v, LIMITS.split) });
-  const height = () => mainRef.current?.querySelector(".side-stack")?.clientHeight || 600;
+  const height = () => mainRef.current?.querySelector("[data-side-stack]")?.clientHeight || 600;
   return (
     <Sash
       orientation="horizontal"
@@ -210,7 +180,7 @@ function Sash({
       aria-valuemax={max}
       tabIndex={0}
       title={tip ?? `${label} — double-click for default size`}
-      className={`sash ${orientation} ${className} ${drag ? "dragging" : ""} ${drag === "collapse" ? "collapse" : ""}`}
+      className={`z-[6] touch-none ${orientation === "vertical" ? "absolute inset-y-0 w-[calc(var(--sp-unit)*1.75)] cursor-col-resize" : "relative -mt-1 h-[calc(var(--sp-unit)*1.75)] cursor-row-resize"} ${className} ${drag ? "bg-[color-mix(in_srgb,var(--select)_35%,transparent)]" : ""} ${drag === "collapse" ? "opacity-60" : ""}`}
       onDoubleClick={onReset}
       onKeyDown={(e) => {
         const back = orientation === "vertical" ? "ArrowLeft" : "ArrowUp";
@@ -229,12 +199,14 @@ function Sash({
         const y0 = e.clientY;
         let v = value;
         setDrag("on");
-        document.body.classList.add(orientation === "vertical" ? "resizing-x" : "resizing-y");
+        document.body.style.cursor = orientation === "vertical" ? "col-resize" : "row-resize";
+        document.body.style.userSelect = "none";
         const move = (ev: PointerEvent) => {
           v = onDrag(value, ev.clientX - x0, ev.clientY - y0, (c) => setDrag(c ? "collapse" : "on"));
         };
         followPointer(el, move, () => {
-          document.body.classList.remove("resizing-x", "resizing-y");
+          document.body.style.cursor = "";
+          document.body.style.userSelect = "";
           setDrag("");
           if (v !== value) onCommit(v);
         });
@@ -247,14 +219,17 @@ function Sash({
 function PanelEdge({ side, label, onOpen, offset }: { side: "left" | "right"; label: string; onOpen: () => void; offset?: boolean }) {
   const Icon = side === "left" ? PanelLeftOpen : PanelRightOpen;
   return (
-    <button
-      className={`panel-edge ${side}${offset ? " offset" : ""}`}
+    <Btn
+      variant="secondary"
+      size="small"
+      iconOnly
+      className={`absolute top-1/2 z-10 size-8 -translate-y-1/2 p-0${side === "left" ? " left-0" : " right-0"}${offset ? " hidden" : ""}`}
       title={`${label} (${isMac ? "⌘" : "Ctrl+"}\\ toggles all panels)`}
       aria-label={label}
       onClick={onOpen}
     >
-      <Icon size={14} />
-    </button>
+      <Icon width={14} height={14} />
+    </Btn>
   );
 }
 
@@ -284,17 +259,18 @@ function PanelTabs<T extends string>({
     document.getElementById(`${idPrefix}-${t.id}-tab`)?.focus();
   };
   return (
-    <div className="ptabs">
-      <div className="ptabs-list" role="tablist" aria-label={label}>
+    <div className="flex h-12 items-center gap-1 overflow-hidden border-b border-[var(--border)] bg-[var(--panel)] px-2.5">
+      <div className="flex h-8 min-w-0 items-center gap-0.5 overflow-x-auto overflow-y-hidden rounded-[var(--r-md)] bg-[var(--bg-2)] p-0.5 [scrollbar-width:none]" role="tablist" aria-label={label}>
         {tabs.map((t, i) => (
-          <button
+          <Btn
             key={t.id}
             id={`${idPrefix}-${t.id}-tab`}
             role="tab"
             aria-selected={value === t.id}
             aria-controls={value === t.id ? `${idPrefix}-${t.id}-panel` : undefined}
             tabIndex={value === t.id ? 0 : -1}
-            className={`ptab${value === t.id ? " on" : ""}`}
+            variant={value === t.id ? "secondary" : "transparent"}
+            size="small"
             title={t.title}
             onClick={() => onChange(t.id)}
             onKeyDown={(e) => {
@@ -307,10 +283,10 @@ function PanelTabs<T extends string>({
             }}
           >
             {t.label}
-          </button>
+          </Btn>
         ))}
       </div>
-      {actions ? <div className="ptabs-actions">{actions}</div> : null}
+      {actions ? <div className="ml-auto flex flex-none items-center gap-0.5">{actions}</div> : null}
     </div>
   );
 }
@@ -322,7 +298,7 @@ function OutlinePanel({ side, mainRef }: { side: "left" | "right"; mainRef: Main
   const count = useStore((s) => s.doc.objects.length);
   const attachBody = useScrollHint<HTMLDivElement>();
   return (
-    <section className={`side-panel outline ${side}`} aria-label="Layers and issues">
+    <section className={`relative grid min-h-0 min-w-0 grid-rows-[48px_minmax(0,1fr)] overflow-hidden rounded-[var(--r-xl)] border border-[var(--border)] bg-[var(--panel)] ${side === "left" ? "border-r-[var(--border)]" : ""}`} aria-label="Layers and issues">
       <PanelTabs
         label="Layers and issues"
         idPrefix="outline"
@@ -331,12 +307,12 @@ function OutlinePanel({ side, mainRef }: { side: "left" | "right"; mainRef: Main
         tabs={[
           {
             id: "layers",
-            label: <>Layers{count > 0 && <span className="ptab-n">{count}</span>}</>,
+            label: <>Layers{count > 0 && <span className="ml-1 text-[length:var(--fs-xs)] tabular-nums text-[var(--faint)]">{count}</span>}</>,
             title: "Every object in stitch order — the bottom of the list sews first, the top sews last and lies on top",
           },
           {
             id: "issues",
-            label: <>Issues{issues > 0 && <span className="count">{issues}</span>}</>,
+            label: <>Issues{issues > 0 && <span className="ml-1 rounded-[var(--r-full)] bg-[var(--warning-bright)] px-1 text-[length:var(--fs-xs)] font-bold text-[var(--on-warning)]">{issues}</span>}</>,
             title: "Checks for potential sewing problems — warning markers appear on the canvas while this tab is open",
           },
         ]}
@@ -344,13 +320,13 @@ function OutlinePanel({ side, mainRef }: { side: "left" | "right"; mainRef: Main
           <>
             {tab === "layers" && <FoldAllGroups />}
             {tab === "layers" && <SewingDetailsToggle />}
-            <button className="icon-btn" aria-label="Hide layers panel" title="Hide the Layers panel" onClick={() => setPanel("outline", false)}>
-              <PanelLeftClose size={14} />
-            </button>
+            <Mini aria-label="Hide layers panel" title="Hide the Layers panel" onClick={() => setPanel("outline", false)}>
+              <PanelLeftClose width={14} height={14} />
+            </Mini>
           </>
         }
       />
-      <div className="panel-body" ref={attachBody} id={`outline-${tab}-panel`} role="tabpanel" aria-labelledby={`outline-${tab}-tab`} tabIndex={0}>
+      <div className="min-h-0 overflow-y-auto focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--select)]" ref={attachBody} id={`outline-${tab}-panel`} role="tabpanel" aria-labelledby={`outline-${tab}-tab`} tabIndex={0}>
         <PanelBoundary key={tab} label={tab === "layers" ? "Layers list" : "Issues list"}>
           {tab === "layers" ? <LayersPanel /> : <IssuesPanel />}
         </PanelBoundary>
@@ -362,42 +338,14 @@ function OutlinePanel({ side, mainRef }: { side: "left" | "right"; mainRef: Main
 
 /* ---------------- properties ---------------- */
 
-const SECTION_ICONS: Record<string, LucideIcon> = {
-  Transform: Move,
-  "Stitch patterns": Stamp,
-  "Stitch pattern": Stamp,
-  Clone: Copy,
-  Commands: Flag,
-  "Element info": Info,
-  "Design info": Info,
-  "Ripple guide": Waves,
-  Text: Type,
-  "On a path": TextArc,
-  Shape: Shapes,
-  Stitches: StitchSatin,
-  Font: ALargeSmall,
-  "Batch lettering": BatchLettering,
-  Hoop: Hoop,
-  Fabric: FabricIcon,
-  "Stitch processing": StitchProcessing,
-  "Hidden stitching": Layers2,
-  Machine: EmbroideryMachine,
-  "Stitch-out": LockStitch,
-  "Time estimates": Timer,
-  "Fabric look": Shirt,
-};
-const TYPE_ICONS: Record<string, LucideIcon> = { running: StitchRunning, manual: StitchRunning, satin: StitchSatin, fill: StitchFill, applique: Applique };
-
 function Inspector({ mainRef, stacked }: { mainRef: MainRef; stacked?: boolean }) {
   const tab = useStore((s) => s.inspectorTab);
   const set = useStore((s) => s.set);
   const nSel = useStore((s) => s.selection.length);
-  const stitchType = useStore((s) => (s.selection.length ? s.doc.objects.find((o) => o.id === s.selection[0])?.stitch.type : undefined));
   const [query, setQuery] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const attachBody = useScrollHint<HTMLDivElement>(bodyRef);
-  const attachRail = useScrollHint<HTMLElement>(undefined, "x");
 
   // the tabs follow the selection; an object already selected when the panel
   // opens (an import, or back from the start screen) opens on its settings
@@ -423,33 +371,33 @@ function Inspector({ mainRef, stacked }: { mainRef: MainRef; stacked?: boolean }
   }, []);
 
   const sections = useSections(bodyRef, query, tab);
-  const icons: Record<string, LucideIcon> = { ...SECTION_ICONS, "Stitch options": (stitchType && TYPE_ICONS[stitchType]) || StitchRunning };
   const otherTab = tab === "selection" ? "Design" : "Selection";
   return (
-    <section className="side-panel inspector" aria-label="Properties">
+    <section className="relative grid min-h-0 min-w-0 grid-rows-[48px_auto_minmax(0,1fr)] overflow-hidden rounded-[var(--r-xl)] border border-[var(--border)] bg-[var(--panel)]" aria-label="Properties">
       <PanelTabs
         label="Properties"
         idPrefix="inspector"
         value={tab}
         onChange={(v) => set({ inspectorTab: v })}
         tabs={[
-          { id: "selection", label: <>Selection{nSel > 1 && <span className="ptab-n">{nSel}</span>}</>, title: "Settings for the currently selected objects" },
+          { id: "selection", label: <>Selection{nSel > 1 && <span className="ml-1 text-[length:var(--fs-xs)] tabular-nums text-[var(--faint)]">{nSel}</span>}</>, title: "Settings for the currently selected objects" },
           { id: "design", label: "Design", title: "Hoop, fabric, machine and stitch-out settings — saved with the design" },
         ]}
         actions={
-          <button className="icon-btn" aria-label="Hide properties panel" title="Hide the Properties panel" onClick={() => setPanel("inspector", false)}>
-            <PanelRightClose size={14} />
-          </button>
+          <Mini aria-label="Hide properties panel" title="Hide the Properties panel" onClick={() => setPanel("inspector", false)}>
+            <PanelRightClose width={14} height={14} />
+          </Mini>
         }
       />
       <>
-        <div className="insp-search">
-          <Search size={13} aria-hidden />
-          <input
+        <div className="mx-2.5 mb-2 mt-2.5 flex h-9 items-center gap-1.5 rounded-[var(--r-md)] border border-[var(--border-control)] bg-[var(--bg-3)] px-1.5 pl-2.5 text-[var(--faint)] focus-within:border-[var(--select)] focus-within:shadow-[0_0_0_3px_var(--select-soft)]">
+          <Search width={13} height={13} aria-hidden />
+          <TextInput
             ref={searchRef}
             type="search"
             placeholder="Search properties…"
             aria-label="Search properties"
+            className="h-8 min-w-0 flex-1"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => {
@@ -460,63 +408,41 @@ function Inspector({ mainRef, stacked }: { mainRef: MainRef; stacked?: boolean }
             }}
           />
           {query ? (
-            <button className="icon-btn" aria-label="Clear search" title="Clear search (Esc)" onClick={() => setQuery("")}>
-              <X size={13} />
-            </button>
+            <Mini aria-label="Clear search" title="Clear search (Esc)" onClick={() => setQuery("")}>
+              <X width={13} height={13} />
+            </Mini>
           ) : (
-            <kbd className="insp-kbd">{isMac ? "⌘F" : "Ctrl+F"}</kbd>
+            <kbd className="inline-flex h-5 items-center rounded-[var(--r-xs)] bg-[var(--bg-2)] px-1.5 text-[length:var(--fs-2xs)] font-medium">{isMac ? "⌘F" : "Ctrl+F"}</kbd>
           )}
         </div>
-        <div className="insp">
-          <nav className="sec-rail" aria-label="Sections" ref={attachRail}>
-            {sections.list.map((s) => {
-              const Icon = icons[s.title.replace(/ \(\d+\)$/, "")];
-              return (
-                <button
-                  key={s.title}
-                  className={`sec-tab${sections.active === s.title ? " on" : ""}${s.dim ? " dim" : ""}`}
-                  title={s.dim ? `${s.title} — no matching properties for “${query}”` : s.title}
-                  aria-label={s.title}
-                  disabled={s.dim}
-                  onClick={() => {
-                    openSection(tab, s.title);
-                    sections.go(s.title);
-                  }}
-                >
-                  {Icon ? <Icon size={15} /> : <span className="sec-letter">{s.title[0]}</span>}
-                </button>
-              );
-            })}
-          </nav>
-          <div
-            className={`panel-body insp-body${query ? " filtering" : ""}`}
-            ref={attachBody}
-            id={`inspector-${tab}-panel`}
-            role="tabpanel"
-            aria-labelledby={`inspector-${tab}-tab`}
-            tabIndex={0}
-          >
-            <SectionScope.Provider value={{ scope: tab, query }}>
-              {tab === "selection" ? (
-                <PropertiesPanel />
-              ) : (
-                <>
-                  <ScenePanel />
-                  <div className="props" style={{ paddingTop: 0 }}>
-                    <ElementInfoSection ids={[]} title="Design info" />
-                  </div>
-                </>
-              )}
-            </SectionScope.Provider>
-            {query && sections.none && (
-              <div className="hint insp-none">
-                No property in {tab === "selection" ? "Selection" : "Design"} matches “{query}”.{" "}
-                <Btn variant="subtle" size="small" style={{ marginTop: 6 }} onClick={() => set({ inspectorTab: tab === "selection" ? "design" : "selection" })}>
-                  Check {otherTab} tab
-                </Btn>
-              </div>
+        <div
+          className={`min-h-0 overflow-x-hidden overflow-y-auto bg-[var(--panel)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--select)]`}
+          ref={attachBody}
+          id={`inspector-${tab}-panel`}
+          role="tabpanel"
+          aria-labelledby={`inspector-${tab}-tab`}
+          tabIndex={0}
+        >
+          <SectionScope.Provider value={{ scope: tab, query }}>
+            {tab === "selection" ? (
+              <PropertiesPanel />
+            ) : (
+              <>
+                <ScenePanel />
+                <div className="px-3 pb-5 pt-0" style={{ paddingTop: "0"}}>
+                  <ElementInfoSection ids={[]} title="Design info" />
+                </div>
+              </>
             )}
-          </div>
+          </SectionScope.Provider>
+          {query && sections.none && (
+            <div className="p-3 text-[length:var(--fs-sm)] leading-normal text-[var(--muted)]">
+              No property in {tab === "selection" ? "Selection" : "Design"} matches “{query}”.{" "}
+              <Btn variant="subtle" size="small" style={{ marginTop: "var(--sp-1-5)"}} onClick={() => set({ inspectorTab: tab === "selection" ? "design" : "selection" })}>
+                Check {otherTab} tab
+              </Btn>
+            </div>
+          )}
         </div>
       </>
       {!stacked && <WidthSash prop="inspectorW" edge="left" mainRef={mainRef} />}
@@ -525,69 +451,39 @@ function Inspector({ mainRef, stacked }: { mainRef: MainRef; stacked?: boolean }
 }
 
 /**
- * The top-level sections in the panel body, which one is in view (scroll
- * spy) and the search filter: rows whose label matches stay, sections whose
- * title matches stay whole, the rest hide.
+ * The search filter for the panel body: rows whose label matches stay,
+ * sections whose title matches stay whole, the rest hide. Also reports when
+ * a search leaves no visible section.
  */
 function useSections(bodyRef: React.RefObject<HTMLDivElement | null>, query: string, tab: string) {
-  const [state, setState] = useState<{ list: { title: string; dim: boolean }[]; active: string | null; none: boolean }>({
-    list: [],
-    active: null,
-    none: false,
-  });
+  const [none, setNone] = useState(false);
   const q = query.trim().toLowerCase();
-  // a section picked on the rail stays lit while the panel scrolls to it
-  const pin = useRef<{ title: string; until: number } | null>(null);
-  const go = (title: string) => {
-    pin.current = { title, until: performance.now() + 900 };
-    setState((s) => ({ ...s, active: title }));
-    const scroll = (behavior: ScrollBehavior) => {
-      const body = bodyRef.current;
-      const el = body?.querySelector<HTMLElement>(`.section[data-depth="0"][data-section="${CSS.escape(title)}"]`);
-      if (body && el) body.scrollTo({ top: el.offsetTop, behavior });
-    };
-    requestAnimationFrame(() => scroll("smooth"));
-    // the section may still be growing (it was closed): land on it once it has
-    setTimeout(() => scroll("auto"), 420);
-  };
   useLayoutEffect(() => {
     const body = bodyRef.current;
     if (!body) return;
     let raf = 0;
-    const spy = () => {
-      if (pin.current && performance.now() < pin.current.until) return;
-      pin.current = null;
-      const tops = [...body.querySelectorAll<HTMLElement>('.section[data-depth="0"]:not([data-filtered])')];
-      let active: string | null = tops[0]?.dataset.section ?? null;
-      for (const el of tops) if (el.offsetTop - body.scrollTop <= 24) active = el.dataset.section ?? null;
-      setState((s) => (s.active === active ? s : { ...s, active }));
-    };
     const scan = () => {
       raf = 0;
       filter(body, q);
-      const tops = [...body.querySelectorAll<HTMLElement>('.section[data-depth="0"]')];
-      const list = tops.map((el) => ({ title: el.dataset.section ?? "", dim: el.hasAttribute("data-filtered") }));
-      const none = !!q && list.every((x) => x.dim);
-      setState((s) => (JSON.stringify(s.list) === JSON.stringify(list) && s.none === none ? s : { ...s, list, none }));
-      spy();
+      const tops = [...body.querySelectorAll<HTMLElement>('[data-section][data-depth="0"]')];
+      const next = !!q && tops.every((el) => el.hasAttribute("data-filtered"));
+      setNone(next);
     };
     scan();
-    // only a change of the sections themselves moves the list (values changing
+    // only a change of the sections themselves moves the filter (values changing
     // inside them do not); while searching every text change can, so then all
-    const sections = (n: Node) => n instanceof Element && (n.matches(".section") || !!n.querySelector(".section"));
+    const sections = (n: Node) => n instanceof Element && (n.matches("[data-section]") || !!n.querySelector("[data-section]"));
     const mo = new MutationObserver((recs) => {
       if (raf) return;
       if (q || recs.some((r) => [...r.addedNodes, ...r.removedNodes].some(sections))) raf = requestAnimationFrame(scan);
     });
     mo.observe(body, { childList: true, subtree: true, characterData: true });
-    body.addEventListener("scroll", spy, { passive: true });
     return () => {
       mo.disconnect();
       cancelAnimationFrame(raf);
-      body.removeEventListener("scroll", spy);
     };
   }, [bodyRef, q, tab]);
-  return { ...state, go };
+  return { none };
 }
 
 /** Visible words of an element: labels and text, not the options of a list or the content of fields. */
@@ -601,30 +497,46 @@ function wordsOf(el: Element): string {
   return out.toLowerCase();
 }
 
+function setFiltered(el: Element, hidden: boolean) {
+  if (hidden) el.setAttribute("data-filtered", "");
+  else el.removeAttribute("data-filtered");
+  (el as HTMLElement).style.display = hidden ? "none" : "";
+}
+
+function setHit(el: Element, on: boolean) {
+  if (on) el.setAttribute("data-hit", "");
+  else el.removeAttribute("data-hit");
+  (el as HTMLElement).style.color = on ? "var(--accent)" : "";
+}
+
 function filter(body: HTMLElement, q: string) {
-  body.querySelectorAll("[data-filtered]").forEach((e) => e.removeAttribute("data-filtered"));
-  body.querySelectorAll(".hit").forEach((e) => e.classList.remove("hit"));
+  body.querySelectorAll("[data-filtered]").forEach((e) => setFiltered(e, false));
+  body.querySelectorAll("[data-hit]").forEach((e) => setHit(e, false));
   if (!q) return;
   // deepest first: a section knows whether its inner sections kept anything
-  const secs = [...body.querySelectorAll<HTMLElement>(".section")].reverse();
+  const secs = [...body.querySelectorAll<HTMLElement>("[data-section]")].reverse();
   for (const sec of secs) {
     if ((sec.dataset.section ?? "").toLowerCase().includes(q)) {
-      sec.querySelectorAll("[data-filtered]").forEach((e) => e.removeAttribute("data-filtered"));
-      sec.querySelector(":scope > .section-head")?.classList.add("hit");
+      sec.querySelectorAll("[data-filtered]").forEach((e) => setFiltered(e, false));
+      const head = sec.querySelector(":scope > div:first-child");
+      if (head) setHit(head, true);
       continue;
     }
     let any = false;
     for (const child of [...sec.children]) {
-      if (child.classList.contains("section-head")) continue;
-      const keep = child.classList.contains("section") ? !child.hasAttribute("data-filtered") : wordsOf(child).includes(q);
+      if (child === sec.firstElementChild) continue;
+      const keep = child.hasAttribute("data-section") ? !child.hasAttribute("data-filtered") : wordsOf(child).includes(q);
       if (keep) {
         any = true;
-        child.querySelectorAll(":scope label, :scope .row > :first-child").forEach((l) => {
-          if (wordsOf(l).includes(q)) l.classList.add("hit");
+        child.querySelectorAll(":scope label, :scope .grid > :first-child").forEach((l) => {
+          if (wordsOf(l).includes(q)) setHit(l, true);
         });
-        if (!child.classList.contains("section") && wordsOf(child).includes(q) && child.matches(".row")) child.querySelector("label")?.classList.add("hit");
-      } else child.setAttribute("data-filtered", "");
+        if (!child.hasAttribute("data-section") && wordsOf(child).includes(q) && child.matches(".grid")) {
+          const label = child.querySelector("label");
+          if (label) setHit(label, true);
+        }
+      } else setFiltered(child, true);
     }
-    if (!any) sec.setAttribute("data-filtered", "");
+    if (!any) setFiltered(sec, true);
   }
 }

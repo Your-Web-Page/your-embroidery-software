@@ -22,25 +22,11 @@
 # editor runs on — so a second build is minutes shorter than the first.
 
 # The stitch engine is compiled to WebAssembly before the editor can be built,
-# so this stage needs Rust and wasm-bindgen as well as Node.
-FROM node:22.23.5-bookworm AS build
-
-RUN apt-get update \
- && apt-get install -y --no-install-recommends ca-certificates curl libssl-dev pkg-config \
- && rm -rf /var/lib/apt/lists/*
-
-# Rust (stable, with the WebAssembly target)
-RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
-  | sh -s -- -y --profile minimal --default-toolchain stable --target wasm32-unknown-unknown
-ENV PATH="/root/.cargo/bin:${PATH}"
-
-# the version must match wasm-bindgen in Cargo.lock; the release ships this
-# binary already built (musl, so it runs here too), where `cargo install` would
-# spend minutes compiling it
-ARG WASM_BINDGEN=0.2.130
-RUN curl -fsSL "https://github.com/rustwasm/wasm-bindgen/releases/download/${WASM_BINDGEN}/wasm-bindgen-${WASM_BINDGEN}-x86_64-unknown-linux-musl.tar.gz" \
-  | tar -xzC /usr/local/bin --strip-components=1 \
- && wasm-bindgen --version
+# so this stage needs Rust and wasm-bindgen as well as Node. Those come from the
+# CI's toolchain image (docker/ci-builder.Dockerfile, pushed by the builder job
+# in .github/workflows/ci.yml), so the build does not install them again.
+ARG BUILDER_IMAGE=ghcr.io/your-web-page/your-embroidery-software-builder:latest
+FROM ${BUILDER_IMAGE} AS build
 
 WORKDIR /app
 

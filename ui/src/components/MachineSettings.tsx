@@ -3,7 +3,7 @@
 // with the design, so it lives in the Design tab of the dock (each part is
 // a collapsible section there).
 
-import { RotateCcw } from "lucide-react";
+import { ArrowRotateLeft as RotateCcw } from "@gravity-ui/icons";
 import type { ReactNode } from "react";
 import { cutterOf } from "../lib/cuts";
 import { currentPreset, DST_DEFAULTS, presetById } from "../lib/machines";
@@ -17,7 +17,7 @@ function Section({ title, hint, children }: { title: string; hint?: ReactNode; c
   return (
     <DockSection title={title} defaultOpen={false}>
       {children}
-      {hint && <p className="hint">{hint}</p>}
+      {hint && <p className="text-[length:var(--fs-sm)] leading-normal text-[var(--muted)]">{hint}</p>}
     </DockSection>
   );
 }
@@ -49,7 +49,7 @@ export function MachineSettings() {
         hint={`${setup.name}: ${setup.needles} ${needleWord} and ${setup.hoops.length} ${hoopWord}. Change the machine, its hoops and the needles in Machine settings.`}
       >
         <Row label="Machine & hoop" title="The machine, its hoops and the needles are set in one place">
-          <span className="dz-inline">
+          <span className="flex min-w-0 items-center gap-1.5">
             <b>{setup.name}</b>
             <Btn size="small" onClick={() => useStore.getState().setDialog("needles")} title="Choose the machine, its hoop and the needle colours">
               Machine settings…
@@ -57,26 +57,26 @@ export function MachineSettings() {
           </span>
         </Row>
         <Row label="Settings preset" title="Sets the stitch-out and time settings below; saved with the design">
-          <span className="dz-inline">
+          <span className="flex min-w-0 items-center gap-1.5">
             <SelectBox value={preset?.id ?? "custom"} onChange={(e) => apply(e.target.value)}>
               {!preset && <option value="custom">Custom</option>}
               <SettingsPresetOptions />
             </SelectBox>
             {preset && modified && (
               <>
-                <span className="badge warn" title="Changed since the preset was applied">
+                <span className="inline-flex items-center rounded-[var(--r-full)] bg-[color-mix(in_srgb,var(--warning)_12%,transparent)] px-1.5 text-[length:var(--fs-2xs)] font-semibold text-[var(--warning-text)]" title="Changed since the preset was applied">
                   edited
                 </span>
                 <Btn size="small" onClick={() => apply(preset.id)} title={`Back to the ${preset.name} settings`}>
-                  <RotateCcw size={12} /> Reset
+                  <RotateCcw width={12} height={12} /> Reset
                 </Btn>
               </>
             )}
           </span>
         </Row>
         {profile && (
-          <div className="mc-card">
-            <dl className="mc-facts">
+          <div className="mt-1 flex flex-col gap-2.5 rounded-[var(--r-lg)] border border-[var(--border)] bg-[var(--bg-2)] px-3 py-2.5">
+            <dl className="m-0 grid grid-cols-[repeat(auto-fill,minmax(110px,1fr))] gap-x-3 gap-y-2 [&_dt]:text-[length:var(--fs-xs)] [&_dt]:uppercase [&_dt]:tracking-[var(--track-label)] [&_dt]:text-[var(--muted)] [&_dd]:mx-0 [&_dd]:mb-0 [&_dd]:mt-px [&_dd]:text-[length:var(--fs-md)] [&_dd]:font-semibold [&_dd]:tabular-nums">
               <div title="Number of needles — single-needle machines pause so you can rethread at every colour change">
                 <dt>Needles</dt>
                 <dd>{setup.needles}</dd>
@@ -106,7 +106,7 @@ export function MachineSettings() {
                 </div>
               )}
             </dl>
-            <p className="hint">Hoops: {setup.hoops.length ? setup.hoops.map((h) => h.name).join(", ") : "none yet — add one in Machine settings"}.</p>
+            <p className="m-0 text-[length:var(--fs-sm)] leading-normal text-[var(--muted)]">Hoops: {setup.hoops.length ? setup.hoops.map((h) => h.name).join(", ") : "none yet — add one in Machine settings"}.</p>
           </div>
         )}
       </Section>

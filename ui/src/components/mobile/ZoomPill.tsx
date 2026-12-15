@@ -2,12 +2,13 @@
 // the whole hoop one tap away, what the design will sew, the tool selector and
 // the canvas menu for the view modes. Undo and redo in the top bar step through
 // while held, as the zoom buttons did before.
-import { ZoomIn, ZoomOut } from "lucide-react";
+import { MagnifierMinus as ZoomOut, MagnifierPlus as ZoomIn } from "@gravity-ui/icons";
+import { Button } from "@heroui/react";
 import type { RefObject } from "react";
 import { TOOL_ICONS } from "../../icons/toolIcons";
 import { KEY_ZOOM, actualZoom, fit, zoomBy, zoomPercent } from "../../lib/zoom";
 import { useStore } from "../../store";
-import { fmtTime } from "../ui";
+import { Btn, fmtTime } from "../ui";
 import { CanvasMenu } from "./CanvasMenu";
 import { TOOL_INFO } from "./tools";
 
@@ -24,33 +25,37 @@ export function ZoomPill({
   const pct = useStore((s) => zoomPercent(actualZoom(s.view.scale, s.prefs.screenPxPerMm)));
   const tool = useStore((s) => s.tool);
   const ToolIcon = TOOL_ICONS[tool];
+  const toolTitle = { title: `Tools — ${TOOL_INFO[tool].label}. Tap to choose another.` };
   return (
-    <div className="mzoom" role="toolbar" aria-label="Zoom, tools and canvas view">
-      <button className="mzoom-btn" onClick={() => zoomBy(1 / KEY_ZOOM)} aria-label="Zoom out" title="Zoom out">
-        <ZoomOut size={17} />
-      </button>
-      <button className="mzoom-pct" onClick={() => fit("hoop")} aria-label={`Zoom ${pct} — fit the hoop`} title="Fit the hoop — the whole frame on screen">
+    <div className="absolute bottom-2 right-2 z-[2] flex items-center gap-0.5 rounded-[var(--r-md)] border border-[var(--border)] bg-[var(--bg-3)] p-0.5 shadow-[var(--shadow)]" role="toolbar" aria-label="Zoom, tools and canvas view">
+      <Btn variant="subtle" size="small" iconOnly className="size-11 shrink-0" onClick={() => zoomBy(1 / KEY_ZOOM)} aria-label="Zoom out" title="Zoom out">
+        <ZoomOut width={17} height={17} />
+      </Btn>
+      <Btn variant="subtle" size="small" className="h-11 min-w-14 shrink-0 px-2 text-xs tabular-nums" onClick={() => fit("hoop")} aria-label={`Zoom ${pct} — fit the hoop`} title="Fit the hoop — the whole frame on screen">
         {pct}
-      </button>
-      <button className="mzoom-btn" onClick={() => zoomBy(KEY_ZOOM)} aria-label="Zoom in" title="Zoom in">
-        <ZoomIn size={17} />
-      </button>
-      <span className="mzoom-sep" aria-hidden />
-      <button className="mzoom-fit" onClick={() => fit("design")} aria-label="Fit the design" title="Fit the design — the whole design on screen">
+      </Btn>
+      <Btn variant="subtle" size="small" iconOnly className="size-11 shrink-0" onClick={() => zoomBy(KEY_ZOOM)} aria-label="Zoom in" title="Zoom in">
+        <ZoomIn width={17} height={17} />
+      </Btn>
+      <span className="mx-1 h-6 w-px bg-separator" aria-hidden />
+      <Btn variant="secondary" size="small" className="h-11 shrink-0 px-3" onClick={() => fit("design")} aria-label="Fit the design" title="Fit the design — the whole design on screen">
         Fit
-      </button>
-      <span className="mzoom-sep" aria-hidden />
-      <button
+      </Btn>
+      <span className="mx-1 h-6 w-px bg-separator" aria-hidden />
+      <Button
         ref={toolButtonRef}
-        className="mzoom-btn mzoom-tool"
+        variant="ghost"
+        isIconOnly
+        size="sm"
+        className="size-11 shrink-0"
         aria-haspopup="dialog"
         aria-expanded={toolsOpen}
         aria-label={`Tools — ${TOOL_INFO[tool].label}`}
-        title={`Tools — ${TOOL_INFO[tool].label}. Tap to choose another.`}
+        {...toolTitle}
         onClick={onTools}
       >
-        <ToolIcon size={17} />
-      </button>
+        <ToolIcon width={17} height={17} />
+      </Button>
       <CanvasMenu />
     </div>
   );
@@ -61,7 +66,7 @@ export function SizeReadout() {
   const stats = useStore((s) => s.plan?.stats);
   if (!stats?.stitches) return null;
   return (
-    <span className="msize" title="Total stitches, the size the design will sew and the estimated sewing time">
+    <span className="pointer-events-none absolute bottom-2 left-2 z-[1] max-[430px]:bottom-[calc(var(--sp-unit)*15.5)] whitespace-nowrap rounded-[var(--r-sm)] bg-[color-mix(in_srgb,var(--bg-3)_88%,transparent)] px-1.5 py-0.5 text-[length:var(--fs-xs)] tabular-nums text-[var(--muted)]" title="Total stitches, the size the design will sew and the estimated sewing time">
       {stats.stitches.toLocaleString()} stitches · {stats.width.toFixed(0)} × {stats.height.toFixed(0)} mm · {fmtTime(stats.seconds)}
     </span>
   );

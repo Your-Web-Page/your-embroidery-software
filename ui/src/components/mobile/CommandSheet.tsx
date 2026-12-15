@@ -2,12 +2,12 @@
 // opens on the menus, a menu opens its commands, a command runs and the sheet
 // closes. It reads the same menu model the menu bar reads, so every command,
 // every check mark and every disabled state is the desktop's.
-import { Boxes, ChevronLeft, ChevronRight, CircleHelp, Eye, FolderOpen, PenTool, Search, Sparkles, Spline, Undo2, X } from "lucide-react";
+import { ArrowUturnCcwLeft as Undo2, Boxes3 as Boxes, ChevronLeft, ChevronRight, CircleQuestion as CircleHelp, Eye, FolderOpen, Magnifier as Search, Pencil as PenTool, Sparkles, VectorSquare as Spline, Xmark as X } from "@gravity-ui/icons";
 import { useEffect, useMemo, useRef } from "react";
 import { StitchSatin } from "../../icons/stitch";
 import { flattenMenuTree, menuAt } from "../../lib/menuTree";
 import type { MenuItem } from "../menuModel";
-import { trapTab, useModalFocus } from "../ui";
+import { Btn, TextInput, trapTab, useModalFocus } from "../ui";
 import { Mark, type MenuIcon } from "./Mark";
 
 interface Command {
@@ -162,7 +162,7 @@ export function CommandSheet({
   return (
     <div
       ref={box}
-      className="msheet cmdsheet"
+      className="fixed inset-x-0 bottom-0 z-[var(--z-menu)] flex max-h-[calc(100dvh_-_56px)] flex-col rounded-t-[var(--r-lg)] border-t border-[var(--border)] bg-[var(--panel)] pb-[env(safe-area-inset-bottom)] shadow-[var(--shadow)] focus:outline-none"
       role="dialog"
       aria-modal="true"
       aria-label="Menu"
@@ -179,18 +179,18 @@ export function CommandSheet({
         trapTab(e, box.current);
       }}
     >
-      <div className="msheet-head">
-        <button className="mbtn" onClick={back} aria-label={menu ? "Back" : "Close"}>
-          {menu ? <ChevronLeft size={19} /> : <X size={18} />}
-        </button>
-        <b className="msheet-title">{title}</b>
-        <span className="mstat">{q ? `${found.length} found` : menu ? `${countIn(here)}` : `${all.length}`}</span>
+      <div className="flex min-h-12 flex-none items-center gap-2 border-b border-[var(--border)] px-2">
+        <Btn variant="subtle" size="small" iconOnly className="size-10 shrink-0" onClick={back} aria-label={menu ? "Back" : "Close"} title={menu ? "Back" : "Close"}>
+          {menu ? <ChevronLeft width={19} height={19} /> : <X width={18} height={18} />}
+        </Btn>
+        <b className="min-w-0 flex-1 truncate [font-family:var(--display)] text-lg font-semibold">{title}</b>
+        <span className="text-xs text-muted">{q ? `${found.length} found` : menu ? `${countIn(here)}` : `${all.length}`}</span>
       </div>
-      <div className="msheet-search">
-        <Search size={16} aria-hidden />
-        <input
+      <div className="mx-2 my-2 flex flex-none items-center gap-2 text-[var(--muted)]">
+        <Search width={16} height={16} aria-hidden />
+        <TextInput
           ref={searchRef}
-          className="msearch"
+          className="w-full"
           type="text"
           enterKeyHint="search"
           value={search}
@@ -203,55 +203,61 @@ export function CommandSheet({
           }}
         />
         {search ? (
-          <button className="mbtn tiny" onClick={() => onSearch("")} aria-label="Clear the search">
+          <Btn variant="secondary" size="small" className="shrink-0" onClick={() => onSearch("")} aria-label="Clear the search" title="Clear the search">
             Clear
-          </button>
+          </Btn>
         ) : null}
       </div>
-      <div className="msheet-scroll">
+      <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain p-2.5">
         {q ? (
           found.length ? (
             found.map(({ path, command }) => (
-              <button
+              <Btn
                 key={`${path}.${command.id}`}
-                className="mitem"
+                variant="transparent"
+                size="small"
+                className="flex h-auto min-h-12 w-full shrink-0 items-center justify-start gap-3 whitespace-normal px-3 py-2 text-left"
                 disabled={command.disabled}
                 aria-pressed={command.checked === undefined ? undefined : command.checked}
                 title={command.disabled && command.disabledHint ? command.disabledHint : command.hint}
                 onClick={() => run(command)}
               >
                 <Mark checked={command.checked} icon={command.icon} />
-                <span className="mitem-label">
-                  <span className="mitem-name">{command.label}</span>
-                  <small>{command.disabled && command.disabledHint ? `${path} — ${command.disabledHint}` : path}</small>
+                <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5 text-left">
+                  <span className="text-sm font-medium">{command.label}</span>
+                  <small className="text-xs text-muted">{command.disabled && command.disabledHint ? `${path} — ${command.disabledHint}` : path}</small>
                 </span>
-              </button>
+              </Btn>
             ))
           ) : (
-            <p className="mhint">No command has “{search.trim()}” in its name or menu.</p>
+            <p className="px-3 py-4 text-center text-sm text-[var(--muted)]">No command has “{search.trim()}” in its name or menu.</p>
           )
         ) : menu ? (
           <>
             {commands.map((c) => (
-              <button
+              <Btn
                 key={c.id}
-                className="mitem"
+                variant="transparent"
+                size="small"
+                className="flex h-auto min-h-12 w-full shrink-0 items-center justify-start gap-3 whitespace-normal px-3 py-2 text-left"
                 disabled={c.disabled}
                 aria-pressed={c.checked === undefined ? undefined : c.checked}
                 title={c.disabled && c.disabledHint ? c.disabledHint : c.hint}
                 onClick={() => run(c)}
               >
                 <Mark checked={c.checked} icon={c.icon} />
-                <span className="mitem-label">
-                  <span className="mitem-name">{c.label}</span>
-                  {c.disabled && c.disabledHint ? <small>{c.disabledHint}</small> : c.hint ? <small>{c.hint}</small> : null}
+                <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5 text-left">
+                  <span className="text-sm font-medium">{c.label}</span>
+                  {c.disabled && c.disabledHint ? <small className="text-xs text-muted">{c.disabledHint}</small> : c.hint ? <small className="text-xs text-muted">{c.hint}</small> : null}
                 </span>
-              </button>
+              </Btn>
             ))}
             {subs.map((s) => (
-              <button
+              <Btn
                 key={s.label}
-                className="mitem"
+                variant="transparent"
+                size="small"
+                className="flex h-auto min-h-12 w-full shrink-0 items-center justify-start gap-3 whitespace-normal px-3 py-2 text-left"
                 disabled={s.disabled}
                 aria-haspopup="menu"
                 aria-expanded={false}
@@ -259,34 +265,42 @@ export function CommandSheet({
                 onClick={() => onMenu([...path, s.label].join(" › "))}
               >
                 <Mark />
-                <span className="mitem-label">
-                  <span className="mitem-name">{s.label}</span>
-                  {s.disabled && s.disabledHint ? <small>{s.disabledHint}</small> : null}
+                <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5 text-left">
+                  <span className="text-sm font-medium">{s.label}</span>
+                  {s.disabled && s.disabledHint ? <small className="text-xs text-muted">{s.disabledHint}</small> : null}
                 </span>
-                <small className="mstat">{countIn(s.items)}</small>
-                <ChevronRight size={15} className="mitem-glyph" />
-              </button>
+                <small className="ml-auto text-xs text-muted">{countIn(s.items)}</small>
+                <ChevronRight width={15} height={15} className="shrink-0" />
+              </Btn>
             ))}
           </>
         ) : (
-          <div className="mmenu-grid">
+          <div className="grid grid-cols-2 gap-2">
             {Object.keys(entries).map((name) => {
               const card = MENU_CARDS[name];
               const Icon = card?.icon;
               return (
-                <button key={name} className="mmenu-card" aria-label={card ? `${name} — ${card.hint}` : name} onClick={() => onMenu(name)}>
-                  <span className="mmenu-card-top">
-                    <span className="mmenu-card-icon" aria-hidden="true">
-                      {Icon ? <Icon size={19} /> : name.slice(0, 1)}
+                <Btn
+                  key={name}
+                  variant="secondary"
+                  size="small"
+                  className="flex h-full min-h-24 w-full shrink-0 flex-col items-start gap-2 whitespace-normal rounded-[var(--r-lg)] border border-[var(--border)] bg-[var(--bg-3)] p-2.5 text-left text-[var(--text)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-2)]"
+                  aria-label={card ? `${name} — ${card.hint}` : name}
+                  title={card ? `${name} — ${card.hint}` : name}
+                  onClick={() => onMenu(name)}
+                >
+                  <span className="flex w-full items-center justify-between">
+                    <span className="inline-flex size-9 items-center justify-center rounded-[var(--r-md)] bg-[var(--accent-soft)] text-[var(--accent-text)]" aria-hidden="true">
+                      {Icon ? <Icon width={19} height={19} /> : name.slice(0, 1)}
                     </span>
-                    <span className="mmenu-card-meta">
-                      <small className="mstat">{countIn(entries[name])}</small>
-                      <ChevronRight size={14} className="mmenu-card-arrow" aria-hidden="true" />
+                    <span className="ml-auto flex items-center gap-1">
+                      <small className="text-xs text-muted">{countIn(entries[name])}</small>
+                      <ChevronRight width={14} height={14} className="shrink-0" aria-hidden="true" />
                     </span>
                   </span>
-                  <span className="mmenu-card-name">{name}</span>
-                  {card && <span className="mmenu-card-hint">{card.hint}</span>}
-                </button>
+                  <span className="font-semibold">{name}</span>
+                  {card && <span className="text-xs text-muted">{card.hint}</span>}
+                </Btn>
               );
             })}
           </div>

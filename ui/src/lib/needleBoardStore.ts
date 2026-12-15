@@ -6,7 +6,7 @@
 import type { StitchDocument, Thread } from "../types";
 import { useStore } from "../store";
 import { uid } from "./geometry";
-import { needleRecolour, partThreadIds, recolouredThreads } from "./needleBoard";
+import { assignedToNeedle, needleRecolour, partThreadIds, recolouredThreads } from "./needleBoard";
 import { ownMachineCopy, rememberSetup, saveMachineSetup, setupOfDesign, spoolsOf } from "./needleSetup";
 
 /** The threads that changed and how many parts use them. */
@@ -17,27 +17,24 @@ export interface AssignResult {
 
 /**
  * Put the given design threads (colours) on the needle at `index` (0-based).
- * Every part of a colour follows its thread, and the first colour becomes the
- * active colour for new parts. Returns null when the machine has no such needle.
+ * They take the colour loaded in that needle, every part of each colour
+ * follows its thread, and the first colour becomes the active colour for new
+ * parts. Returns null when the machine has no such needle.
  */
 export function assignColoursToNeedle(threadIds: readonly string[], index: number): AssignResult | null {
   const s = useStore.getState();
   const before = s.doc;
   const spools = spoolsOf(setupOfDesign(before.machine.profile), before.threads);
-  if (!spools[index]) return null;
+  const spool = spools[index];
+  if (!spool) return null;
   const have = new Set(before.threads.map((t) => t.id));
   const ids = [...new Set(threadIds.filter((id) => have.has(id)))];
   if (!ids.length) return null;
   const targets = new Set(ids);
   const count = before.objects.filter((o) => partThreadIds(o).some((id) => targets.has(id))).length;
   s.commit((d) => {
-    let changed = false;
-    const threads = d.threads.map((t) => {
-      if (!targets.has(t.id) || t.needle === index) return t;
-      changed = true;
-      return { ...t, needle: index };
-    });
-    return changed ? { ...d, threads } : d;
+    const threads = assignedToNeedle(d.threads, ids, index, spool);
+    return threads === d.threads ? d : { ...d, threads };
   });
   useStore.getState().set({ activeThread: ids[0] });
   return { threadIds: ids, count };
@@ -45,8 +42,9 @@ export function assignColoursToNeedle(threadIds: readonly string[], index: numbe
 
 /**
  * Put the colours of the selected parts on the needle at `index` (0-based).
- * All parts of each selected colour follow it; no part's colour is changed.
- * With nothing selected, the needle becomes the active needle for new parts.
+ * All parts of each selected colour follow it and take the colour loaded in
+ * the needle. With nothing selected, the needle becomes the active needle for
+ * new parts.
  */
 export function assignToNeedle(ids: readonly string[], index: number): AssignResult | null {
   const s = useStore.getState();

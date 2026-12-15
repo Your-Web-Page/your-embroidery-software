@@ -13,8 +13,9 @@ import { followGuides } from "./lib/satinSides";
 import { followPins } from "./lib/pins";
 import { repairLayers } from "./lib/fillLayers";
 import { HISTORY_LIMIT } from "./lib/history";
-import { loadJson, safeRemoveItem, safeSetItem } from "./lib/storage";
-import { accountScope, adoptLegacyKeys } from "./lib/accountScope";
+import { loadJson, safeRemoveItem, safeSetItem, storedItem } from "./lib/storage";
+import { applyTheme, parseTheme, type ThemePref } from "./lib/theme";
+import { accountScope } from "./lib/accountScope";
 import * as cloudSync from "./lib/cloudSync";
 import { checkDoc, DOC_VERSION } from "./lib/docCheck";
 import { assignNeedlesForSetup } from "./lib/needleBoard";
@@ -123,8 +124,8 @@ export const DEFAULT_TOOL_OPTIONS: ToolOptions = {
 };
 function loadToolOptions(): ToolOptions {
   try {
-    const raw = JSON.parse(localStorage.getItem(TOOL_OPTS_KEY) ?? "{}");
-    const legacyWidth = parseFloat(localStorage.getItem("yes.satinWidth") ?? "");
+    const raw = JSON.parse(storedItem(TOOL_OPTS_KEY) ?? "{}");
+    const legacyWidth = parseFloat(storedItem("yes.satinWidth") ?? "");
     return {
       pen: { ...DEFAULT_TOOL_OPTIONS.pen, ...raw.pen },
       freehand: { ...DEFAULT_TOOL_OPTIONS.freehand, ...raw.freehand },
@@ -149,7 +150,7 @@ export interface State {
   selection: string[];
   tool: Tool;
   viewMode: ViewMode;
-  theme: "light" | "dark";
+  theme: ThemePref;
   view: View;
   plan: PlanData | null;
   planning: boolean;
@@ -266,7 +267,7 @@ export interface State {
   select: (ids: string[]) => void;
   setTool: (t: Tool) => void;
   setViewMode: (m: ViewMode) => void;
-  setTheme: (t: "light" | "dark") => void;
+  setTheme: (t: ThemePref) => void;
   setView: (v: Partial<View>) => void;
   /** Changes one object or several (`id` a list): `patch` the same for all, or worked out for each. */
   updateObject: (id: string | string[], patch: Partial<DesignObject> | ((o: DesignObject) => Partial<DesignObject>)) => void;
@@ -300,7 +301,8 @@ function settled(next: StitchDocument, prev: StitchDocument): StitchDocument {
   return followPins(followGuides(settleTexts(syncClones(next, prev), prev)), prev);
 }
 
-const THEME_KEY = "yes.theme";
+const THEME_KEY = "yes.theme.v2";
+const loadTheme = (): ThemePref => parseTheme(storedItem(THEME_KEY));
 /** The last checkpoint, so a drag that changed nothing can take it back. */
 let pendingCheckpoint: { doc: StitchDocument; future: StitchDocument[]; saved: boolean; historyTrimmed: boolean } | null = null;
 
@@ -343,14 +345,8 @@ let autosaveOwner = "";
 export function setAutosaveOwner(id: string | null): void {
   const clean = id ? accountScope(id) : "";
   autosaveOwner = clean ? `.${clean}` : "";
-  if (id && clean) adoptLegacyOwnerKeys(id, clean);
   // the start screen's recents belong to the account too
   useStore.setState({ recent: loadRecent() });
-}
-
-/** Take over what an older version saved for this account (lib/accountScope: adoptLegacyKeys). */
-function adoptLegacyOwnerKeys(key: string, scope: string): void {
-  adoptLegacyKeys(localStorage, [DOC_KEY, DIRTY_KEY, EDITED_KEY, RECENT_KEY], key, scope);
 }
 const docKey = () => `${DOC_KEY}${autosaveOwner}`;
 const dirtyKey = () => `${DIRTY_KEY}${autosaveOwner}`;
@@ -360,14 +356,14 @@ const EDITED_KEY = "yes.autosave.edited.";
 const editedKey = () => `${EDITED_KEY}${autosaveOwner}`;
 /** When this device last wrote the signed-in account's recovery copy (0: never). */
 export function autosaveEditedAt(): number {
-  const at = Number(localStorage.getItem(editedKey()));
+  const at = Number(storedItem(editedKey()));
   return Number.isFinite(at) && at > 0 ? at : 0;
 }
 /** The stitch-out player's speed and follow setting, remembered between sessions. */
 const PLAYER_KEY = "yes.player";
 function playerPrefs(): { speed: number; follow: boolean } {
   try {
-    const p = JSON.parse(localStorage.getItem(PLAYER_KEY) ?? "{}");
+    const p = JSON.parse(storedItem(PLAYER_KEY) ?? "{}");
     return { speed: typeof p.speed === "number" && p.speed >= 0 ? p.speed : 0, follow: p.follow === true };
   } catch {
     return { speed: 0, follow: false };
@@ -509,7 +505,7 @@ export const useStore = create<State>((set, get) => ({
   selection: [],
   tool: "select",
   viewMode: "vector",
-  theme: (localStorage.getItem(THEME_KEY) as "light" | "dark") ?? "light",
+  theme: loadTheme(),
   view: { scale: 5, ox: 100, oy: 60 },
   plan: null,
   planning: false,
@@ -558,7 +554,7 @@ export const useStore = create<State>((set, get) => ({
   fabricAll: true,
   fabricWeave: true,
   prefs: loadPrefs(),
-  settingsTab: "appearance",
+  settingsTab: "canvas",
   drafting: false,
   live: null,
   ...savedView,
@@ -816,6 +812,7 @@ export const useStore = create<State>((set, get) => ({
   setTheme: (theme) => {
     safeSetItem(THEME_KEY, theme);
     set({ theme });
+    applyTheme(theme);
   },
   setView: (v) => set({ view: { ...get().view, ...v } }),
   updateObject: (id, patch) => get().commit((d) => mapObjects(d, id, (o) => ({ ...o, ...(typeof patch === "function" ? patch(o) : patch) }))),
@@ -936,6 +933,29 @@ export const useStore = create<State>((set, get) => ({
     set({ toolOptions });
   },
 }));
+
+/**
+ * Read the saved settings again and put them into the open editor. Called after
+ * settings came from the server (on unlock, and when another device changed
+ * them): preferences, appearance, layout, view toggles, tool options and the
+ * stitch-out player's settings follow the stored copy.
+ */
+export function reloadSettings(): void {
+  const s = useStore.getState();
+  const savedView = loadJson<Partial<Pick<State, (typeof VIEW_FIELDS)[number]>>>(VIEW_KEY, {});
+  const next: Partial<State> = {
+    theme: loadTheme(),
+    prefs: loadPrefs(),
+    layout: loadLayout(),
+    toolOptions: loadToolOptions(),
+    anim: { ...s.anim, ...playerPrefs() },
+  };
+  for (const k of VIEW_FIELDS) {
+    if (k in savedView) (next as Record<string, unknown>)[k] = savedView[k];
+  }
+  useStore.setState(next);
+  applyTheme(useStore.getState().theme);
+}
 
 // Re-plan whenever the document changes (latest wins inside the client). A task
 // rather than an animation frame: a background tab throttles or stops rAF,
@@ -1058,7 +1078,7 @@ export function flushAutosave(): boolean {
   }
   // Quota: the start screen's snapshots give way to the design being edited.
   // They are snapshots of files, so nothing is lost that a file does not hold.
-  if (localStorage.getItem(recentKey()) != null) {
+  if (storedItem(recentKey()) != null) {
     safeRemoveItem(recentKey());
     useStore.setState({ recent: [] });
     if (safeSetItem(docKey(), JSON.stringify({ active: s.activeTab, tabs }))) {
@@ -1114,14 +1134,14 @@ export function discardAutosave() {
 /** The autosaved designs (checked), and which one was shown. */
 export function loadAutosave(): { tabs: TabSave[]; active: string | null } | null {
   try {
-    const raw = localStorage.getItem(docKey());
+    const raw = storedItem(docKey());
     if (!raw) return null;
     const parsed: unknown = JSON.parse(raw);
     const held = parsed && typeof parsed === "object" && Array.isArray((parsed as { tabs?: unknown }).tabs);
     // an autosave from when one design was kept on its own
     const saved: { id?: unknown; doc?: unknown; dirty?: unknown; filePath?: unknown; recentId?: unknown }[] = held
       ? (parsed as { tabs: { id?: unknown; doc?: unknown; dirty?: unknown; filePath?: unknown; recentId?: unknown }[] }).tabs
-      : [{ doc: parsed, dirty: localStorage.getItem(dirtyKey()) === "1" }];
+      : [{ doc: parsed, dirty: storedItem(dirtyKey()) === "1" }];
     const tabs: TabSave[] = [];
     for (const t of saved) {
       const checked = checkDoc(t.doc, emptyDoc());
@@ -1180,7 +1200,7 @@ export function dropPlaceholderTab(before: State): void {
 
 function loadRecent(): RecentDesign[] {
   try {
-    const raw = localStorage.getItem(recentKey());
+    const raw = storedItem(recentKey());
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];

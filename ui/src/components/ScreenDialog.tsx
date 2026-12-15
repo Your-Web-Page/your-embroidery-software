@@ -2,7 +2,7 @@
 // ruler (or a bank card) held against the glass, or type what a ruler reads
 // along it. Then 100% on the canvas is the size the design is sewn at.
 
-import { RotateCcw } from "lucide-react";
+import { ArrowRotateLeft as RotateCcw } from "@gravity-ui/icons";
 import { useState } from "react";
 import { CARD_WIDTH_MM, CSS_PX_PER_MM, calibrationFrom, dpiOf, pxPerMm, validCalibration } from "../lib/screen";
 import { fit } from "../lib/zoom";
@@ -40,10 +40,10 @@ export function ScreenDialog({ onClose }: { onClose: () => void }) {
   const ticks = [];
   for (let k = 0; k <= RULER_MM; k++) {
     const h = k % 10 === 0 ? 18 : k % 5 === 0 ? 12 : 7;
-    ticks.push(<line key={k} x1={k * px} x2={k * px} y1={0} y2={h} />);
+    ticks.push(<line key={k} x1={k * px} x2={k * px} y1={0} y2={h} stroke="var(--text)" strokeWidth={1} shapeRendering="crispEdges" />);
     if (k % 10 === 0)
       ticks.push(
-        <text key={`t${k}`} x={k * px} y={30}>
+        <text key={`t${k}`} x={k * px} y={30} fill="var(--muted)" style={{ fontSize: "var(--fs-xs)"}} textAnchor="middle">
           {k === RULER_MM ? `${k / 10} cm` : k / 10}
         </text>,
       );
@@ -58,10 +58,10 @@ export function ScreenDialog({ onClose }: { onClose: () => void }) {
         <>
           {validCalibration(saved) && (
             <Btn variant="subtle" onClick={reset} title="Go back to the 96 dpi that browsers assume — 100% may no longer match real size">
-              <RotateCcw size={14} /> Forget the calibration
+              <RotateCcw width={14} height={14} /> Forget the calibration
             </Btn>
           )}
-          <span className="spacer" />
+          <span className="flex-1" />
           <Btn onClick={onClose}>Cancel</Btn>
           <Btn variant="primary" onClick={save}>
             Save
@@ -69,23 +69,23 @@ export function ScreenDialog({ onClose }: { onClose: () => void }) {
         </>
       }
     >
-      <div className="screen-cal">
-        <p>Hold a ruler against the screen and stretch the ruler below until its centimetres match. A bank card works too: it is {CARD_WIDTH_MM} mm wide.</p>
-        <div className="screen-cal-ruler" style={{ width: fitsWindow ? width + 2 * PAD : undefined }}>
-          <svg width={width + 2 * PAD} height={36} aria-label="Ruler, 10 cm">
+      <div>
+        <p className="m-0 mb-[var(--sp-3)]">Hold a ruler against the screen and stretch the ruler below until its centimetres match. A bank card works too: it is {CARD_WIDTH_MM} mm wide.</p>
+        <div className="max-w-full overflow-x-auto py-[var(--sp-2)]" style={{ width: fitsWindow ? width + 2 * PAD : undefined}}>
+          <svg className="block" width={width + 2 * PAD} height={36} aria-label="Ruler, 10 cm">
             <g transform={`translate(${PAD},0)`}>{ticks}</g>
           </svg>
           <div
-            className="screen-cal-card"
-            style={{ width: CARD_WIDTH_MM * px, height: 53.98 * px, marginLeft: PAD }}
+            className="mt-[var(--sp-2)] flex items-end rounded-[var(--r-md)] border border-dashed border-[var(--muted)] p-[var(--sp-2)] text-[length:var(--fs-xs)] text-[var(--muted)]"
+            style={{ width: CARD_WIDTH_MM * px, height: 53.98 * px, marginLeft: PAD}}
             title="A bank card at this scale — hold a real card against it to check"
           >
             <span>Bank card</span>
           </div>
         </div>
-        <label className="screen-cal-stretch">
+        <label className="my-[var(--sp-2)] flex items-center gap-[var(--sp-2)]">
           <span>Stretch</span>
-          <RangeSlider aria-label="Ruler stretch" min={MIN_PX} max={MAX_PX} step={0.005} value={px} onChange={(_, d) => setPx(d.value)} />
+          <RangeSlider className="min-w-0 flex-1" aria-label="Ruler stretch" min={MIN_PX} max={MAX_PX} step={0.005} value={px} onChange={(_, d) => setPx(d.value)} />
           <Btn variant="subtle" size="small" onClick={() => setPx((v) => Math.max(MIN_PX, v - 0.005))} title="Shrink the ruler a little">
             −
           </Btn>
@@ -93,7 +93,7 @@ export function ScreenDialog({ onClose }: { onClose: () => void }) {
             +
           </Btn>
         </label>
-        <div className="screen-cal-measure">
+        <div className="my-[var(--sp-2)] flex items-center gap-[var(--sp-2)]">
           <span>Or measure it: the ruler above is</span>
           <Num
             value={RULER_MM}
@@ -109,7 +109,7 @@ export function ScreenDialog({ onClose }: { onClose: () => void }) {
           />
           <span>long on my ruler</span>
         </div>
-        <p className="hint">
+        <p className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">
           {dpiOf(px)} dpi
           {validCalibration(saved) ? ` · saved: ${dpiOf(pxPerMm(saved))} dpi` : " · not calibrated yet: Yes assumes 96 dpi, like the browser"}. Kept for this
           computer; calibrate again after changing the screen.

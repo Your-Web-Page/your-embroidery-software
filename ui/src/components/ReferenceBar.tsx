@@ -1,7 +1,7 @@
 // Floating bar while a reference picture is adjusted on the canvas: opacity,
 // behind / over the stitches, grey, mirror, size, fit, lock, digitize, delete.
 
-import { Check, FlipHorizontal2, Lock, Maximize, RotateCcw, Trash2 } from "lucide-react";
+import { ArrowRotateLeft as RotateCcw, ArrowsExpand as Maximize, ArrowsExpandHorizontal as FlipHorizontal2, Check, Lock, TrashBin as Trash2 } from "@gravity-ui/icons";
 import { Digitize } from "../icons/stitch";
 import { pending } from "../lib/actions";
 import { fitReferenceToHoop, referenceBytes, removeReference, updateReference } from "../lib/references";
@@ -19,17 +19,18 @@ export function ReferenceBar({ id }: { id: string }) {
   const aspect = r.width / r.height;
   return (
     <div
-      className="ref-bar"
+      className="absolute top-[calc(var(--sp-unit)*8.5)] left-[calc(var(--sp-unit)*8.5)] z-[15] flex max-w-[calc(100%-150px)] items-center gap-1.5 overflow-x-auto rounded-[var(--r-full)] border border-[var(--border)] bg-[var(--bg-3)] px-1.5 py-1 pl-3 text-xs whitespace-nowrap shadow-[var(--shadow)]"
       onPointerDown={(e) => e.stopPropagation()}
-      style={{ transform: mv.moved ? `translate(${mv.off[0]}px, ${mv.off[1]}px)` : undefined }}
+      style={{ transform: mv.moved ? `translate(${mv.off[0]}px, ${mv.off[1]}px)` : undefined}}
       data-movable
     >
       <Grip grip={mv.grip} vertical />
-      <span className="ref-name" title={r.name}>
+      <span className="max-w-[calc(var(--sp-unit)*35)] overflow-hidden font-semibold text-ellipsis" title={r.name}>
         {r.name}
       </span>
-      <label className="ref-field" title="Reference opacity — lower it so your stitches stand out clearly while tracing">
+      <label className="inline-flex items-center gap-1 text-[var(--muted)]" title="Reference opacity — lower it so your stitches stand out clearly while tracing">
         <RangeSlider
+          className="w-[calc(var(--sp-unit)*19)]"
           min={5}
           max={100}
           step={1}
@@ -44,7 +45,7 @@ export function ReferenceBar({ id }: { id: string }) {
           onKeyUp={() => useStore.getState().dropCheckpoint()}
           onChange={(_, d) => opacityLive(d.value)}
         />
-        <span className="stat">{Math.round(r.opacity * 100)}%</span>
+        <span className="text-[length:var(--fs-xs)] whitespace-nowrap text-[var(--muted)] tabular-nums">{Math.round(r.opacity * 100)}%</span>
       </label>
       <Seg
         label="Placement"
@@ -57,26 +58,30 @@ export function ReferenceBar({ id }: { id: string }) {
         }
         onChange={(v) => set({ placement: v })}
       />
-      <button
-        className={`icon-btn ${r.grayscale ? "on" : ""}`}
+      <Btn
+        variant={r.grayscale ? "primary" : "subtle"}
+        size="small"
+        iconOnly
         aria-label="Greyscale"
         aria-pressed={!!r.grayscale}
         onClick={() => set({ grayscale: !r.grayscale })}
         title="Show in greyscale — helps coloured threads stand out while tracing"
       >
-        <span className="ref-grey" />
-      </button>
-      <button
-        className={`icon-btn ${r.flip ? "on" : ""}`}
+        <span className="block size-3.5 rounded-[var(--r-full)] border-[1.5px] border-current bg-[linear-gradient(90deg,currentColor_50%,transparent_50%)]" />
+      </Btn>
+      <Btn
+        variant={r.flip ? "primary" : "subtle"}
+        size="small"
+        iconOnly
         aria-label="Mirror horizontally"
         aria-pressed={!!r.flip}
         onClick={() => set({ flip: !r.flip })}
         title="Mirror the reference picture horizontally"
       >
-        <FlipHorizontal2 size={15} />
-      </button>
-      <div className="vsep" />
-      <label className="ref-field" title="Reference width — height scales in proportion">
+        <FlipHorizontal2 width={15} height={15} />
+      </Btn>
+      <div className="h-[var(--sp-4-5)] w-px bg-[var(--border)]" />
+      <label className="inline-flex items-center gap-1 text-[var(--muted)]" title="Reference width — height scales in proportion">
         W
         <Num
           value={r.width}
@@ -87,7 +92,7 @@ export function ReferenceBar({ id }: { id: string }) {
           onChange={(w) => set({ width: w, height: w / aspect, x: r.x + (r.width - w) / 2, y: r.y + (r.height - w / aspect) / 2 })}
         />
       </label>
-      <label className="ref-field" title="Reference height — width scales in proportion">
+      <label className="inline-flex items-center gap-1 text-[var(--muted)]" title="Reference height — width scales in proportion">
         H
         <Num
           value={r.height}
@@ -98,21 +103,25 @@ export function ReferenceBar({ id }: { id: string }) {
           onChange={(h) => set({ height: h, width: h * aspect, x: r.x + (r.width - h * aspect) / 2, y: r.y + (r.height - h) / 2 })}
         />
       </label>
-      <button className="icon-btn" aria-label="Fit to hoop" onClick={() => fitReferenceToHoop(id)} title="Scale and centre the picture inside the hoop">
-        <Maximize size={15} />
-      </button>
-      <button
-        className="icon-btn"
+      <Btn variant="subtle" size="small" iconOnly aria-label="Fit to hoop" onClick={() => fitReferenceToHoop(id)} title="Scale and centre the picture inside the hoop">
+        <Maximize width={15} height={15} />
+      </Btn>
+      <Btn
+        variant="subtle"
+        size="small"
+        iconOnly
         aria-label="Straighten"
         onClick={() => set({ rotation: 0 })}
         disabled={!r.rotation}
         title={r.rotation ? `Reset rotation from ${r.rotation}° back to 0°` : "Picture is already straight (0°)"}
       >
-        <RotateCcw size={15} />
-      </button>
-      <div className="vsep" />
-      <button
-        className="icon-btn"
+        <RotateCcw width={15} height={15} />
+      </Btn>
+      <div className="h-[var(--sp-4-5)] w-px bg-[var(--border)]" />
+      <Btn
+        variant="subtle"
+        size="small"
+        iconOnly
         aria-label="Auto-digitize"
         title="Auto-digitize this picture into embroidery stitches"
         onClick={async () => {
@@ -121,10 +130,12 @@ export function ReferenceBar({ id }: { id: string }) {
           useStore.getState().setDialog("digitize");
         }}
       >
-        <Digitize size={15} />
-      </button>
-      <button
-        className="icon-btn"
+        <Digitize width={15} height={15} />
+      </Btn>
+      <Btn
+        variant="subtle"
+        size="small"
+        iconOnly
         aria-label="Lock picture"
         title="Lock the picture in place so you can't move it by accident (unlock in Layers ▸ References)"
         onClick={() => {
@@ -132,13 +143,13 @@ export function ReferenceBar({ id }: { id: string }) {
           done();
         }}
       >
-        <Lock size={15} />
-      </button>
-      <button className="icon-btn" aria-label="Remove picture" title="Remove this reference picture from the design (Del)" onClick={() => removeReference(id)}>
-        <Trash2 size={15} />
-      </button>
+        <Lock width={15} height={15} />
+      </Btn>
+      <Btn variant="subtle" size="small" iconOnly aria-label="Remove picture" title="Remove this reference picture from the design (Del)" onClick={() => removeReference(id)}>
+        <Trash2 width={15} height={15} />
+      </Btn>
       <Btn variant="primary" size="small" onClick={done} title="Finish adjusting the reference picture (Enter)">
-        <Check size={14} /> Done
+        <Check width={14} height={14} /> Done
       </Btn>
     </div>
   );

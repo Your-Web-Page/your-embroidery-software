@@ -12,6 +12,7 @@
 // what you see, not the copy this device held. Edits made on this device after
 // that are never overwritten by an older one.
 
+import { memGet, memRemove, memSet } from "./memory";
 import { projectBytes } from "./projectFile";
 import { CloudAuthError, cloudAutosaved, cloudDownload, cloudMarkAutosaved, cloudProjects, cloudUpload, cloudWrite, type CloudProject } from "./cloud";
 import { claimCloudAutosave, cloudAutosaveOpen, cloudAutosaveTab, cloudAutosaveTitle, cloudOwner, cloudPath, forgetCloudAutosave } from "./cloudAutosave";
@@ -36,7 +37,7 @@ let timer: ReturnType<typeof setTimeout> | null = null;
 
 function loadRecord(): Record | null {
   try {
-    const r = JSON.parse(localStorage.getItem(KEY) || "null") as Record | null;
+    const r = JSON.parse(memGet(KEY) || "null") as Record | null;
     return r && typeof r.id === "string" && typeof r.editedAt === "number" ? r : null;
   } catch {
     return null;
@@ -46,8 +47,8 @@ function loadRecord(): Record | null {
 function writeRecord(next: Record | null): void {
   record = next;
   try {
-    if (next) localStorage.setItem(KEY, JSON.stringify(next));
-    else localStorage.removeItem(KEY);
+    if (next) memSet(KEY, JSON.stringify(next));
+    else memRemove(KEY);
   } catch {
     // a blocked storage: this launch still keeps it in memory
   }
@@ -267,7 +268,7 @@ export function cloudOpened(project: CloudProject): void {
   claimCloudAutosave(project.title);
   useStore.setState({ filePath: cloudPath(project.title), saved: true });
   if (!s.prefs.autosave) {
-    useStore.getState().toast(`Auto-save is off: “${project.title}” is kept on this device until you save it again`, "info");
+    useStore.getState().toast(`Auto-save is off: “${project.title}” is only in memory until you save it again`, "info");
     return;
   }
   writeRecord({ owner, id: project.id, updatedAt: project.updatedAt, editedAt: Date.now() });

@@ -8,6 +8,7 @@
 // This module keeps the rules and remembers which tab is auto-saved; the
 // writing and loading are cloudSync.ts, so the two don't import each other.
 
+import { memGet } from "./memory";
 import { useStore } from "../store";
 import { CLOUD_AUTH_KEY } from "./cloudAuth";
 
@@ -18,7 +19,7 @@ export const isCloudPath = (path: string | null | undefined): path is string => 
 /** The account signed in on this device, in the server|id form lib/cloudAuth uses. */
 export function cloudOwner(): string | null {
   try {
-    const auth = JSON.parse(localStorage.getItem(CLOUD_AUTH_KEY) || "null") as { user?: { id?: unknown }; server?: unknown } | null;
+    const auth = JSON.parse(memGet(CLOUD_AUTH_KEY) || "null") as { user?: { id?: unknown }; server?: unknown } | null;
     if (auth?.user?.id == null) return null;
     return `${typeof auth.server === "string" ? auth.server : ""}|${auth.user.id}`;
   } catch {

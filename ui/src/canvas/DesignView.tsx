@@ -4,7 +4,7 @@
 // shading, thread widths and fabric as the canvas. Wheel zooms around the
 // pointer, dragging pans, double-click fits.
 
-import { Maximize2 } from "lucide-react";
+import { ArrowsExpand as Maximize2 } from "@gravity-ui/icons";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { objectBounds, unionBoxes, type Box } from "../lib/geometry";
 import { threadWidth } from "../lib/materials";
@@ -15,6 +15,7 @@ import { StitchGL } from "./gl";
 import { readTheme, Renderer, type Theme } from "./render";
 import { fitBox, zoomAt } from "../lib/view";
 import { planBounds } from "../lib/planBounds";
+import { Btn } from "../components/ui";
 
 /** What a design covers: its stitches in the stitch views, else its shapes. */
 function contentBox(doc: StitchDocument, plan: PlanData | null, mode: ViewMode): Box | null {
@@ -179,6 +180,15 @@ export function DesignView({ doc, plan, mode, fabricColor, showUnderlay = true, 
     draw();
   });
 
+  useEffect(() => {
+    const onTheme = () => {
+      theme.current = null;
+      draw();
+    };
+    window.addEventListener("yes:theme", onTheme);
+    return () => window.removeEventListener("yes:theme", onTheme);
+  }, [draw]);
+
   // give the GL context back when the preview goes
   useEffect(
     () => () => {
@@ -209,7 +219,11 @@ export function DesignView({ doc, plan, mode, fabricColor, showUnderlay = true, 
 
   const drag = useRef<{ x: number; y: number; ox: number; oy: number } | null>(null);
   return (
-    <div ref={wrap} className={`design-view ${className ?? ""}`} style={style}>
+    <div
+      ref={wrap}
+      className={`relative h-full min-h-[calc(var(--sp-unit)*30)] w-full overflow-hidden rounded-[var(--r-md)] [&>canvas]:absolute [&>canvas]:inset-0 [&>canvas]:block [&>canvas]:h-full [&>canvas]:w-full [&>canvas:last-of-type]:cursor-grab [&>canvas:last-of-type:active]:cursor-grabbing ${className ?? ""}`}
+      style={style}
+    >
       <canvas ref={bgRef} />
       <canvas ref={glCanvas} />
       <canvas
@@ -230,9 +244,9 @@ export function DesignView({ doc, plan, mode, fabricColor, showUnderlay = true, 
         title="Scroll to zoom · drag to pan · double-click to fit"
       />
       {userView.current && (
-        <button className="icon-btn design-view-fit" onClick={fit} title="Fit the design (double-click)">
-          <Maximize2 size={14} />
-        </button>
+        <Btn variant="subtle" size="small" iconOnly className="absolute bottom-2 right-2 size-7 p-0" onClick={fit} title="Fit the design (double-click)">
+          <Maximize2 width={14} height={14} />
+        </Btn>
       )}
     </div>
   );

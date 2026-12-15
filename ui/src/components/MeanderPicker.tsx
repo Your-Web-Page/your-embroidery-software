@@ -2,10 +2,11 @@
 // (bundled in the engine). Previews are drawn from the tiles' segments,
 // repeated along their two repeat vectors.
 
-import { ChevronDown, Search, X } from "lucide-react";
+import { ChevronDown, Magnifier as Search, Xmark as X } from "@gravity-ui/icons";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Grip, placeNear, useDismiss, useMovable, TextInput } from "./ui";
+import { Button as HeroButton } from "@heroui/react";
+import { Btn, Grip, placeNear, useDismiss, useMovable, TextInput } from "./ui";
 import { engine } from "../engine/client";
 import type { MeanderPattern, MeanderTile } from "../types";
 
@@ -98,7 +99,7 @@ export function TilePreview({ tile, size = 44 }: { tile: MeanderTile; size?: num
     return { path: parts.join(""), half };
   }, [tile]);
   return (
-    <svg className="tile-preview" width={size} height={size} viewBox={`${-d.half} ${-d.half} ${2 * d.half} ${2 * d.half}`} aria-hidden>
+    <svg className="block flex-none rounded-[var(--r-sm)] bg-[var(--bg-2)] text-[var(--text)]" width={size} height={size} viewBox={`${-d.half} ${-d.half} ${2 * d.half} ${2 * d.half}`} aria-hidden>
       <path d={d.path} fill="none" stroke="currentColor" strokeWidth={1.1} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
     </svg>
   );
@@ -120,17 +121,18 @@ export function MeanderPicker({
   const cur: MeanderTile | undefined = tile ? tiles?.find((t) => t.id === tile) : LATTICES.find((l) => l.pattern === (pattern ?? "square"));
   return (
     <>
-      <button
-        type="button"
+      <HeroButton
         ref={btn}
-        className={`meander-pick ${open ? "on" : ""}`}
-        title="Choose a meander quilting pattern — basic grids or decorative tiles"
-        onClick={() => setOpen((v) => !v)}
+        variant={open ? "primary" : "secondary"}
+        className="justify-between gap-2"
+        onPress={() => setOpen((v) => !v)}
       >
-        {cur ? <TilePreview tile={cur} size={26} /> : <span className="tile-preview" style={{ width: 26, height: 26 }} />}
-        <span className="mp-name">{cur?.name ?? tile ?? "Square"}</span>
-        <ChevronDown size={13} />
-      </button>
+        <span className="inline-flex items-center gap-2">
+          {cur ? <TilePreview tile={cur} size={26} /> : <span className="block flex-none rounded-[var(--r-sm)] bg-[var(--bg-2)] text-[var(--text)]" style={{ width: "calc(var(--sp-unit) * 6.5)", height: "calc(var(--sp-unit) * 6.5)"}} />}
+          <span>{cur?.name ?? tile ?? "Square"}</span>
+        </span>
+        <ChevronDown width={13} height={13} />
+      </HeroButton>
       {open && btn.current && (
         <MeanderMenu
           anchor={btn.current}
@@ -177,62 +179,64 @@ function MeanderMenu({
   const lattices = LATTICES.filter((l) => !s || l.name.toLowerCase().includes(s));
   return createPortal(
     <div
-      className="popover meander-menu"
+      className="fixed z-[var(--z-popover)] flex w-[calc(var(--sp-unit)*84)] flex-col gap-2 overflow-hidden rounded-[var(--r-md)] border border-[var(--border)] bg-[var(--overlay)] p-2 text-[var(--overlay-foreground)] shadow-[var(--shadow-md)]"
       ref={ref}
-      style={{ ...pos, transform: mv.moved ? `translate(${mv.off[0]}px, ${mv.off[1]}px)` : undefined }}
+      style={{ ...pos, transform: mv.moved ? `translate(${mv.off[0]}px, ${mv.off[1]}px)` : undefined}}
       data-movable
     >
       <Grip grip={mv.grip} label="Meander pattern" />
-      <label className="chart-search">
-        <Search size={13} />
+      <label className="flex flex-1 items-center gap-1 rounded-[var(--r-md)] border border-[var(--border)] bg-[var(--field-background)] py-0 pr-1 pl-2 text-[var(--field-placeholder)] focus-within:border-[var(--select)]">
+        <Search width={13} height={13} />
         <TextInput autoFocus placeholder={`Search ${tiles.length + LATTICES.length} patterns`} value={q} onChange={(e) => setQ(e.target.value)} />
         {q && (
-          <button type="button" className="icon-btn" onClick={() => setQ("")} title="Clear search" aria-label="Clear search">
-            <X size={12} />
-          </button>
+          <Btn variant="subtle" size="small" iconOnly onClick={() => setQ("")} title="Clear search" aria-label="Clear search">
+            <X width={12} height={12} />
+          </Btn>
         )}
       </label>
-      <div className="mm-scroll">
+      <div className="mx-[-4px] min-h-0 flex-1 overflow-y-auto px-1">
         {lattices.length > 0 && (
           <>
-            <div className="cm-head">Basic grids</div>
-            <div className="mm-grid">
+            <div className="sticky top-0 z-[1] bg-[var(--overlay)] px-1.5 pt-1.5 pb-1 text-[length:var(--fs-xs)] font-semibold tracking-[var(--track-label)] text-[var(--muted)] uppercase">Basic grids</div>
+            <div className="grid grid-cols-5 gap-1 px-0.5 pt-0.5 pb-1.5">
               {lattices.map((l) => (
-                <button
-                  type="button"
+                <Btn
                   key={l.id}
+                  variant={!tile && (pattern ?? "square") === l.pattern ? "primary" : "secondary"}
+                  size="small"
+                  className="h-auto min-w-0 flex-col gap-1 rounded-[var(--r-md)] border border-transparent bg-transparent p-2 text-[length:var(--fs-2xs)] font-normal text-[var(--muted)] hover:bg-[var(--bg-2)] hover:text-[var(--text)]"
                   title={l.title}
-                  className={!tile && (pattern ?? "square") === l.pattern ? "on" : ""}
                   onClick={() => onPick({ pattern: l.pattern, tile: undefined })}
                 >
                   <TilePreview tile={l} />
-                  <span>{l.name}</span>
-                </button>
+                  <span className="max-w-full truncate">{l.name}</span>
+                </Btn>
               ))}
             </div>
           </>
         )}
         {shown.length > 0 && (
           <>
-            <div className="cm-head">Decorative tiles · {shown.length}</div>
-            <div className="mm-grid">
+            <div className="sticky top-0 z-[1] bg-[var(--overlay)] px-1.5 pt-1.5 pb-1 text-[length:var(--fs-xs)] font-semibold tracking-[var(--track-label)] text-[var(--muted)] uppercase">Decorative tiles · {shown.length}</div>
+            <div className="grid grid-cols-5 gap-1 px-0.5 pt-0.5 pb-1.5">
               {shown.map((t) => (
-                <button
-                  type="button"
+                <Btn
                   key={t.id}
+                  variant={tile === t.id ? "primary" : "secondary"}
+                  size="small"
+                  className="h-auto min-w-0 flex-col gap-1 rounded-[var(--r-md)] border border-transparent bg-transparent p-2 text-[length:var(--fs-2xs)] font-normal text-[var(--muted)] hover:bg-[var(--bg-2)] hover:text-[var(--text)]"
                   title={`${t.name} — decorative meander tile`}
-                  className={tile === t.id ? "on" : ""}
                   onClick={() => onPick({ tile: t.id })}
                 >
                   <TilePreview tile={t} />
-                  <span>{t.name}</span>
-                </button>
+                  <span className="max-w-full truncate">{t.name}</span>
+                </Btn>
               ))}
             </div>
           </>
         )}
         {!shown.length && !lattices.length && (
-          <p className="hint" style={{ padding: "6px 10px" }}>
+          <p className="px-2.5 py-1.5 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">
             No pattern matches “{q}”.
           </p>
         )}

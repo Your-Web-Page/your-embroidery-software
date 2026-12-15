@@ -51,9 +51,12 @@ check(!files.includes("threadlist") && !files.includes("targetBytes"), "the expo
 
 const settings = src("src/components/SettingsDialog.tsx");
 check(
-  ["Appearance", "Editing", "Digitizer", "Files & data", "Keyboard"].every((label) => settings.includes(`label: "${label}"`)),
-  "Preferences has its five tabs",
+  ["Editing", "Digitizer", "Files & data", "Keyboard"].every((label) => settings.includes(`label: "${label}"`)),
+  "Preferences has its four tabs",
 );
+check(!settings.includes('label: "Appearance"'), "Preferences has no Appearance tab");
+check(!settings.includes("Highlight colour"), "Preferences has no highlight colour choices");
+check(settings.includes(">Theme<"), "Preferences keeps the theme switch");
 check(!settings.includes('label: "Machine"') && !settings.includes('label: "Export"'), "Preferences has no Machine or Export tab");
 
 const menu = src("src/components/menuModel.ts");

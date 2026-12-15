@@ -7,7 +7,7 @@
 import { useSyncExternalStore } from "react";
 import { MACHINES, machineById, type Frame, type MachineProfile } from "./machines";
 import { LAST_HOOP_KEY, LAST_MACHINE_KEY, MACHINES_KEY } from "./machineData";
-import { loadJson, safeSetItem } from "./storage";
+import { loadJson, safeSetItem, storedItem } from "./storage";
 import type { Hoop } from "../types";
 
 /** The colour loaded in one needle. */
@@ -306,7 +306,7 @@ export function rememberSetup(id: string) {
 
 /** The machine the last design was set up on, if it is still here. */
 export function lastSetup(): MachineSetup | undefined {
-  return setupById(localStorage.getItem(LAST_KEY) ?? undefined);
+  return setupById(storedItem(LAST_KEY) ?? undefined);
 }
 
 /** Keep this hoop for the next new design. */

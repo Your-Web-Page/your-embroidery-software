@@ -15,6 +15,7 @@ import { gateOpen, holdDroppedFile, setGateOpen, takeDroppedFile } from "./lib/p
 import { isTauri } from "./lib/platform";
 import { listenAndroidBack } from "./lib/androidBack";
 import { overlayOpen } from "./lib/overlay";
+import { applyTheme } from "./lib/theme";
 
 // New objects start from the fabric's pull compensation, the design's preset,
 // if one is on, and the fabric's calibrated numbers on top (Calibrate fabric…).
@@ -65,7 +66,7 @@ if (isTauri)
         e.preventDefault();
     }),
   );
-document.documentElement.dataset.theme = useStore.getState().theme;
+applyTheme(useStore.getState().theme);
 
 // Android's Back closes what is in front (a sheet, a dialog, a tool) before it
 // leaves the app — see lib/androidBack.ts.
@@ -124,7 +125,7 @@ function Root() {
       live = false;
     };
   }, []);
-  if (accounts === null) return <div className="boot-splash" aria-hidden="true" />;
+  if (accounts === null) return <div className="h-screen bg-[var(--bg)]" aria-hidden="true" />;
   return accounts ? <AuthGate /> : <App />;
 }
 

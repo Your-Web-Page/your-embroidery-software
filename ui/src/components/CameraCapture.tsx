@@ -3,7 +3,7 @@
 // (the desktop app, or localhost/https in a browser); the caller keeps the
 // dialog open behind this overlay so Cancel returns to it.
 
-import { Camera, X } from "lucide-react";
+import { Camera, Xmark as X } from "@gravity-ui/icons";
 import { useEffect, useRef, useState } from "react";
 import { Btn } from "./ui";
 
@@ -92,28 +92,28 @@ export function CameraCapture({ onCapture, onClose }: { onCapture: (bytes: Uint8
   };
 
   return (
-    <div className="dz-camera" role="dialog" aria-modal="true" aria-label="Camera" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="dz-camera-panel">
-        <div className="dz-camera-head">
-          <h3>Camera</h3>
-          <Btn variant="subtle" size="small" className="dialog-close" onClick={onClose} title="Close the camera" aria-label="Close the camera">
-            <X size={16} />
+    <div className="fixed inset-0 z-[calc(var(--z-dialog)_+_5)] grid place-items-center bg-[var(--scrim)] p-[var(--sp-4)] max-[760px]:p-0" role="dialog" aria-modal="true" aria-label="Camera" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="flex max-h-[calc(100vh_-_48px)] w-[min(720px,calc(100vw_-_32px))] flex-col gap-[var(--sp-3)] rounded-[var(--r-lg)] border border-[var(--border)] bg-[var(--bg-3)] p-[var(--sp-4)] shadow-[var(--shadow)] max-[760px]:h-dvh max-[760px]:max-h-dvh max-[760px]:w-screen max-[760px]:rounded-none max-[760px]:border-0 max-[760px]:pb-[calc(var(--sp-4)_+_env(safe-area-inset-bottom))] max-[760px]:pt-[calc(var(--sp-4)_+_env(safe-area-inset-top))]">
+        <div className="flex items-center gap-[var(--sp-2)]">
+          <h3 className="m-0 text-[length:var(--fs-xl)] font-semibold">Camera</h3>
+          <Btn variant="subtle" size="small" className="ml-auto" onClick={onClose} title="Close the camera" aria-label="Close the camera">
+            <X width={16} height={16} />
           </Btn>
         </div>
         {error ? (
-          <p className="hint dz-camera-error" role="alert">
+          <p className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--danger-text)]" role="alert">
             {error}
           </p>
         ) : (
-          <video ref={video} className="dz-camera-video" autoPlay playsInline muted aria-label="Camera preview" onPlaying={() => setReady(true)} />
+          <video ref={video} className="aspect-[4/3] max-h-[min(56vh,440px)] w-full rounded-[var(--r-md)] bg-[var(--inverse)] object-contain max-[760px]:max-h-none max-[760px]:flex-1" autoPlay playsInline muted aria-label="Camera preview" onPlaying={() => setReady(true)} />
         )}
-        <p className="hint">
+        <p className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">
           Fill the frame with the artwork, keep the camera square to it and avoid shadows. The photo goes through the same digitizer as a file.
         </p>
-        <div className="dz-camera-actions">
+        <div className="flex justify-end gap-[var(--sp-2)]">
           <Btn onClick={onClose}>Cancel</Btn>
           <Btn variant="primary" disabled={!ready || !!error} onClick={takePicture} title="Use this frame as the artwork">
-            <Camera size={14} /> Take picture
+            <Camera width={14} height={14} /> Take picture
           </Btn>
         </div>
       </div>

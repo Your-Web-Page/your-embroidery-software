@@ -4,15 +4,16 @@
 // dialog in the style of Shape effects: pick a conversion, tune it while the
 // result previews on the canvas, Apply commits one undo step.
 
-import { ArrowRightLeft, ChevronDown } from "lucide-react";
+import { ArrowRightArrowLeft as ArrowRightLeft, Boxes3, ChartLine, CheckDouble, ChevronDown, Link, PencilToLine, Route, Shapes4, Sparkles, SquareLineHorizontal } from "@gravity-ui/icons";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useStore } from "../store";
 import type { DesignObject, SubPath, Vec2 } from "../types";
+import type { IconType } from "../icons/iconTypes";
 import { flattenSubPath } from "../lib/bezier";
 import { patternSatin, SATIN_PATTERNS, type SatinPattern, type ZigzagPattern } from "../lib/convert";
 import { applies, applyPlan, DEFAULT_CONVERT, planConversion, UNDERLAYS, type ConvertId, type ConvertOptions, type ConvertPlan } from "../lib/convertActions";
 import { Dialog, Num, placeNear, Row, Seg, Slider, Toggle, useDismiss, Btn } from "./ui";
-import { safeSetItem } from "../lib/storage";
+import { safeSetItem, storedItem } from "../lib/storage";
 import { defaultSatin } from "../lib/geometry";
 
 // v2: a new fill → satin conversion starts from the fabric's pull compensation
@@ -25,87 +26,16 @@ export function openConvert(id: ConvertId) {
   useStore.getState().setDialog("convert");
 }
 
-type Icon = { d: string; fill?: boolean; thin?: boolean }[];
-
-export const CONVERSIONS: { id: ConvertId; label: string; menu: string; title: string; icon: Icon }[] = [
-  {
-    id: "fillToSatin",
-    label: "Fill → satin",
-    menu: "Fill to satin…",
-    title: "Turn a fill shape into satin columns using cross-lines (rungs) — the shape's outline becomes the two outer edges (rails)",
-    icon: [
-      { d: "M5 9 C9 3 23 3 27 9 L27 23 C23 29 9 29 5 23 Z", fill: true },
-      { d: "M2 12 L30 12 M2 20 L30 20", thin: true },
-    ],
-  },
-  {
-    id: "fillToStroke",
-    label: "Centre line",
-    menu: "Fill to centre line…",
-    title: "Trace the centre line of a fill shape as a running stitch or a satin column matching the shape's width",
-    icon: [
-      { d: "M4 22 C6 8 12 6 16 6 C22 6 28 12 28 18 L22 20 C21 15 19 12 16 12 C13 12 10 16 10 24 Z", fill: true },
-      { d: "M7 23 C8 13 12 9 16 9 C21 9 24 14 25 19", thin: true },
-    ],
-  },
-  {
-    id: "satinToStroke",
-    label: "Satin → run",
-    menu: "Satin to centre line…",
-    title: "Extract a running stitch down the middle of a satin column",
-    icon: [
-      { d: "M4 20 C10 8 22 8 28 20 L24 23 C20 14 12 14 8 23 Z", fill: true },
-      { d: "M6 21.5 C11 11 21 11 26 21.5", thin: true },
-    ],
-  },
-  {
-    id: "satinToRails",
-    label: "Centre → rails",
-    menu: "Satin centre line to rails…",
-    title: "Convert a single-line satin (or plain line) into two editable outer edges (rails) with cross-lines (rungs)",
-    icon: [{ d: "M4 20 C10 8 22 8 28 20 M8 23 C12 14 20 14 24 23 M7 15 L10 19 M16 9 L16 15 M25 15 L22 19", thin: true }],
-  },
-  {
-    id: "zigzagToSatin",
-    label: "Zig-zag → satin",
-    menu: "Zig-zag line to satin…",
-    title: "Convert a line drawn back and forth across a column into a two-rail satin stitch",
-    icon: [{ d: "M4 22 L4 10 L10 10 L10 22 L16 22 L16 10 L22 10 L22 22 L28 22 L28 10", thin: true }],
-  },
-  {
-    id: "patternSatin",
-    label: "Patterned satin",
-    menu: "Patterned satin along a line…",
-    title: "Build a decorative satin column along a line in pearls, diamonds, squares, triangles, waves or arches",
-    icon: [{ d: "M3 16 L8 11 L13 16 L8 21 Z M13 16 L18 11 L23 16 L18 21 Z M23 16 L28 11 L33 16 L28 21 Z", fill: true }],
-  },
-  {
-    id: "breakApart",
-    label: "Break apart",
-    menu: "Break apart fill…",
-    title: "Repair a fill with crossing outlines or stray loops and split it into separate clean shapes",
-    icon: [
-      { d: "M4 6 L14 6 L14 16 L4 16 Z M18 16 L28 16 L28 26 L18 26 Z", fill: true },
-      { d: "M14 6 L28 26", thin: true },
-    ],
-  },
-  {
-    id: "dedupe",
-    label: "Duplicates",
-    menu: "Remove duplicated points…",
-    title: "Remove anchor points that repeat or sit almost on top of an earlier point along the path",
-    icon: [
-      { d: "M4 24 L12 8 L20 20 L28 6", thin: true },
-      { d: "M10.5 6.5 h3 v3 h-3 Z M18.5 18.5 h3 v3 h-3 Z", fill: true },
-    ],
-  },
-  {
-    id: "connectLines",
-    label: "Connect lines",
-    menu: "Connect lines…",
-    title: "Join loose line pieces into as few continuous lines as possible, so the machine sews them with fewer jumps and trims",
-    icon: [{ d: "M4 22 L11 10", thin: true }, { d: "M13 9 L20 21", thin: true }, { d: "M22 21 L28 9", thin: true }, { d: "M4 26 L11 14 L20 25 L28 13" }],
-  },
+export const CONVERSIONS: { id: ConvertId; label: string; menu: string; title: string; icon: IconType }[] = [
+  { id: "fillToSatin", label: "Fill → satin", menu: "Fill to satin…", title: "Turn a fill shape into satin columns using cross-lines (rungs) — the shape's outline becomes the two outer edges (rails)", icon: Shapes4 },
+  { id: "fillToStroke", label: "Centre line", menu: "Fill to centre line…", title: "Trace the centre line of a fill shape as a running stitch or a satin column matching the shape's width", icon: PencilToLine },
+  { id: "satinToStroke", label: "Satin → run", menu: "Satin to centre line…", title: "Extract a running stitch down the middle of a satin column", icon: Route },
+  { id: "satinToRails", label: "Centre → rails", menu: "Satin centre line to rails…", title: "Convert a single-line satin (or plain line) into two editable outer edges (rails) with cross-lines (rungs)", icon: SquareLineHorizontal },
+  { id: "zigzagToSatin", label: "Zig-zag → satin", menu: "Zig-zag line to satin…", title: "Convert a line drawn back and forth across a column into a two-rail satin stitch", icon: ChartLine },
+  { id: "patternSatin", label: "Patterned satin", menu: "Patterned satin along a line…", title: "Build a decorative satin column along a line in pearls, diamonds, squares, triangles, waves or arches", icon: Sparkles },
+  { id: "breakApart", label: "Break apart", menu: "Break apart fill…", title: "Repair a fill with crossing outlines or stray loops and split it into separate clean shapes", icon: Boxes3 },
+  { id: "dedupe", label: "Duplicates", menu: "Remove duplicated points…", title: "Remove anchor points that repeat or sit almost on top of an earlier point along the path", icon: CheckDouble },
+  { id: "connectLines", label: "Connect lines", menu: "Connect lines…", title: "Join loose line pieces into as few continuous lines as possible, so the machine sews them with fewer jumps and trims", icon: Link },
 ];
 
 const NEEDS: Record<ConvertId, string> = {
@@ -132,23 +62,13 @@ const PATTERN_TITLES: Record<SatinPattern, string> = {
 
 function loadOptions(): ConvertOptions {
   try {
-    const raw = JSON.parse(localStorage.getItem(KEY) ?? "{}");
+    const raw = JSON.parse(storedItem(KEY) ?? "{}");
     const out = { ...DEFAULT_CONVERT } as Record<string, unknown>;
     for (const k of Object.keys(DEFAULT_CONVERT)) out[k] = { ...(DEFAULT_CONVERT as unknown as Record<string, object>)[k], ...(raw[k] ?? {}) };
     return out as unknown as ConvertOptions;
   } catch {
     return DEFAULT_CONVERT;
   }
-}
-
-function IconSvg({ icon, size = 52 }: { icon: Icon; size?: number }) {
-  return (
-    <svg viewBox="0 0 32 32" style={{ width: size, height: size }}>
-      {icon.map((p, i) => (
-        <path key={i} d={p.d} style={p.thin ? { fill: "none" } : p.fill ? undefined : { fill: "none" }} />
-      ))}
-    </svg>
-  );
 }
 
 const outlineOf = (paths: SubPath[]) => {
@@ -220,7 +140,7 @@ export function ConvertDialog({ onClose }: { onClose: () => void }) {
     return s.doc.objects.filter((o) => s.selection.includes(o.id) && !o.locked);
   }, []);
   const first = CONVERSIONS.find((c) => applies(c.id, sel))?.id ?? "fillToSatin";
-  const last = localStorage.getItem(KEY + ".last") as ConvertId | null;
+  const last = storedItem(KEY + ".last") as ConvertId | null;
   const [id, setId] = useState<ConvertId>(pending ?? (last && CONVERSIONS.some((c) => c.id === last) && applies(last, sel) ? last : first));
   const [opts, setOpts] = useState<ConvertOptions>(loadOptions);
   const [preview, setPreview] = useState(true);
@@ -307,11 +227,11 @@ export function ConvertDialog({ onClose }: { onClose: () => void }) {
       wide
       footer={
         <>
-          <label className="fx-preview" title="Preview the converted result live on the canvas before applying">
+          <label className="inline-flex items-center gap-[var(--sp-1-5)] text-[length:var(--fs-md)]" title="Preview the converted result live on the canvas before applying">
             <Toggle on={preview} onChange={setPreview} /> Preview
           </label>
-          <span className="stat">{busy ? "Working…" : error ? "" : plan?.summary}</span>
-          <div className="spacer" />
+          <span className="whitespace-nowrap text-[length:var(--fs-sm)] tabular-nums text-[var(--muted)]">{busy ? "Working…" : error ? "" : plan?.summary}</span>
+          <div className="flex-1" />
           <Btn onClick={onClose}>Cancel</Btn>
           <Btn
             variant="primary"
@@ -325,34 +245,37 @@ export function ConvertDialog({ onClose }: { onClose: () => void }) {
       }
     >
       {!sel.length && (
-        <p className="hint warn" style={{ marginTop: 0 }}>
+        <p className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--accent-text)]" style={{ marginTop: "0"}}>
           Select one or more unlocked shapes first to preview and run a conversion.
         </p>
       )}
-      <div className="fx">
-        <div className="fx-list">
+      <div className="grid grid-cols-[300px_minmax(0,1fr)] gap-4 max-[760px]:grid-cols-1">
+        <div className="grid grid-cols-3 content-start gap-[var(--sp-1-5)]">
           {CONVERSIONS.map((c) => {
             const ok = applies(c.id, sel);
             return (
-              <button
+              <Btn
                 key={c.id}
-                className={`fx-card ${id === c.id ? "on" : ""} ${ok ? "" : "dim"}`}
+                variant={id === c.id ? "primary" : "secondary"}
+                size="large"
+                className={`h-auto flex-col gap-2 p-3${ok ? "" : " opacity-40"}`}
+                aria-pressed={id === c.id}
                 title={ok ? c.title : `${c.title}\nDoesn't apply to current selection — ${NEEDS[c.id]}`}
                 onClick={() => choose(c.id)}
               >
-                <IconSvg icon={c.icon} />
+                <c.icon width={52} height={52} aria-hidden />
                 <span>{c.label}</span>
-              </button>
+              </Btn>
             );
           })}
         </div>
-        <div className="fx-params">
+        <div className="min-w-0">
           <h3>{conv.menu.replace("…", "")}</h3>
-          <p className="hint">{conv.title}.</p>
-          {error && sel.length > 0 && <p className="hint warn">{error}</p>}
+          <p className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]">{conv.title}.</p>
+          {error && sel.length > 0 && <p className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--accent-text)]">{error}</p>}
           {id === "fillToSatin" && (
             <>
-              <p className="hint">
+              <p className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]">
                 Select a fill shape together with open lines drawn right across it (rungs): each rung crosses the outline twice to set stitch direction, while
                 the outline becomes the two outer edges (rails). Where more than two paths meet, the satin stops.
               </p>
@@ -360,13 +283,11 @@ export function ConvertDialog({ onClose }: { onClose: () => void }) {
                 <Toggle on={o.fillToSatin.skipEndSection} onChange={(v) => set("fillToSatin", { skipEndSection: v })} />
               </Row>
               <Row label="Underlay" title="Foundation stitches sewn first beneath the satin to steady the fabric and stop it showing through">
-                <div className="seg">
-                  {UNDERLAYS.map(([k, label, , title]) => (
-                    <button key={k} title={title} className={o.fillToSatin.underlay === k ? "on" : ""} onClick={() => set("fillToSatin", { underlay: k })}>
-                      {label}
-                    </button>
-                  ))}
-                </div>
+                <Seg
+                  value={o.fillToSatin.underlay}
+                  options={UNDERLAYS.map(([k, label, , title]) => [k, label, title] as const)}
+                  onChange={(underlay) => set("fillToSatin", { underlay })}
+                />
               </Row>
               <Row label="Pull compensation" title="Stitches the satin columns slightly wider to counter thread tension pulling the fabric inwards">
                 <Num
@@ -422,7 +343,7 @@ export function ConvertDialog({ onClose }: { onClose: () => void }) {
                   <Toggle on={o.fillToStroke.closeGaps} onChange={(v) => set("fillToStroke", { closeGaps: v })} />
                 </Row>
               )}
-              <p className="hint">
+              <p className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]">
                 {hasCutLines
                   ? "The selected lines cut the shape apart first — use them to split crossings or set where lines end."
                   : "Tip: select open lines with the shape to cut it apart first where lines should end or cross."}
@@ -436,7 +357,7 @@ export function ConvertDialog({ onClose }: { onClose: () => void }) {
           )}
           {id === "satinToRails" && (
             <>
-              <p className="hint">
+              <p className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]">
                 Keeps the satin's width and settings, placing cross-lines (rungs) away from sharp corners. Edit the two outer edges (rails) and rungs with the
                 Node tool (A).
               </p>
@@ -449,19 +370,22 @@ export function ConvertDialog({ onClose }: { onClose: () => void }) {
           )}
           {id === "zigzagToSatin" && (
             <>
-              <div className="fx-warps">
+              <div className="mb-2 grid grid-cols-5 gap-1">
                 {ZIGZAGS.map((z) => (
-                  <button
+                  <Btn
                     key={z.id}
+                    variant={o.zigzagToSatin.pattern === z.id ? "primary" : "secondary"}
+                    size="large"
+                    className="h-auto flex-col gap-2 p-3"
+                    aria-pressed={o.zigzagToSatin.pattern === z.id}
                     title={z.title}
-                    className={o.zigzagToSatin.pattern === z.id ? "on" : ""}
                     onClick={() => set("zigzagToSatin", { pattern: z.id })}
                   >
                     <svg viewBox="0 0 30 32">
-                      <path d={polyline(z.pts)} style={{ fill: "none" }} />
+                      <path d={polyline(z.pts)} style={{ fill: "none"}} />
                     </svg>
                     <span>{z.label}</span>
-                  </button>
+                  </Btn>
                 ))}
               </div>
               <Row label="Smoothing" title="Fit smooth curves along the two outer edges (rails) — double a point when drawing to keep a sharp corner">
@@ -479,12 +403,15 @@ export function ConvertDialog({ onClose }: { onClose: () => void }) {
           )}
           {id === "patternSatin" && (
             <>
-              <div className="fx-warps">
+              <div className="mb-2 grid grid-cols-5 gap-1">
                 {SATIN_PATTERNS.map((p) => (
-                  <button
+                  <Btn
                     key={p.id}
+                    variant={o.patternSatin.pattern === p.id ? "primary" : "secondary"}
+                    size="large"
+                    className="h-auto flex-col gap-2 p-3"
+                    aria-pressed={o.patternSatin.pattern === p.id}
                     title={PATTERN_TITLES[p.id]}
-                    className={o.patternSatin.pattern === p.id ? "on" : ""}
                     onClick={() => set("patternSatin", { pattern: p.id as SatinPattern })}
                   >
                     <svg viewBox="0 0 32 32">
@@ -498,7 +425,7 @@ export function ConvertDialog({ onClose }: { onClose: () => void }) {
                       />
                     </svg>
                     <span>{p.label}</span>
-                  </button>
+                  </Btn>
                 ))}
               </div>
               <Row label="Min width" title="Narrowest width of the patterned satin column">
@@ -540,7 +467,7 @@ export function ConvertDialog({ onClose }: { onClose: () => void }) {
               <Row label="Remove smaller than" title="Drop tiny fragments and holes smaller than this area so they don't stitch as dense clumps">
                 <Num value={o.breakApart.minArea} unit="mm²" step={0.5} min={0.05} max={100} onChange={(v) => set("breakApart", { minArea: v })} />
               </Row>
-              <p className="hint">A shape that is already one clean outline with holes is left as it is.</p>
+              <p className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]">A shape that is already one clean outline with holes is left as it is.</p>
             </>
           )}
           {id === "connectLines" && (
@@ -560,7 +487,7 @@ export function ConvertDialog({ onClose }: { onClose: () => void }) {
               <Row label="Leave out doubled" title="Leave out pieces lying on top of another piece, so the same line isn't sewn twice">
                 <Toggle on={o.connectLines.dropDoubled} onChange={(v) => set("connectLines", { dropDoubled: v })} />
               </Row>
-              <p className="hint">
+              <p className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]">
                 Lines of one colour and stitch are connected together. Each piece is sewn once: a network that branches needs a line per pair of loose ends.
               </p>
             </>
@@ -588,14 +515,14 @@ export function ConvertDialog({ onClose }: { onClose: () => void }) {
 export function ConvertMenuButton({ objects }: { objects: DesignObject[] }) {
   const [at, setAt] = useState<{ x: number; y: number } | null>(null);
   const items = CONVERSIONS.filter((c) => applies(c.id, objects));
-  useDismiss(!!at, () => setAt(null), [".convert-menu", ".convert-btn"]);
+  useDismiss(!!at, () => setAt(null), ["[data-convert-menu]", "[data-convert-btn]"]);
   if (!items.length) return null;
   return (
     <>
       <Btn
+        data-convert-btn
         variant="subtle"
         size="small"
-        className="convert-btn"
         title="Convert the selection — fill ↔ satin, centre lines, editable rails, patterned satins or repair"
         onClick={(e) => {
           const r = e.currentTarget.getBoundingClientRect();
@@ -604,23 +531,26 @@ export function ConvertMenuButton({ objects }: { objects: DesignObject[] }) {
           setAt(at ? null : { x: p.left, y: p.top });
         }}
       >
-        <ArrowRightLeft size={13} /> Convert <ChevronDown size={11} />
+        <ArrowRightLeft width={13} height={13} /> Convert <ChevronDown width={11} height={11} />
       </Btn>
       {at && (
-        <div className="menu convert-menu" style={{ left: at.x, top: at.y }}>
+        <div data-convert-menu className="fixed z-[var(--z-menu)] min-w-[calc(var(--sp-unit)*59.5)] max-h-[calc(100vh-8px)] overflow-y-auto overscroll-contain rounded-[var(--r-lg)] border border-[var(--border)] bg-[var(--overlay)] p-[var(--sp-1-5)] text-[var(--overlay-foreground)] shadow-[var(--shadow-lg)]" style={{ left: at.x, top: at.y}}>
           {items.map((c) => (
-            <button
+            <Btn
               key={c.id}
-              className="menu-item"
+              role="menuitem"
+              variant="transparent"
+              size="small"
+              className="h-auto w-full justify-start gap-2 px-2 py-1.5"
               title={c.title}
               onClick={() => {
                 setAt(null);
                 openConvert(c.id);
               }}
             >
-              <span className="check" />
+              <span className="inline-flex w-[calc(var(--sp-unit)*3.75)] shrink-0 justify-center" />
               {c.menu}
-            </button>
+            </Btn>
           ))}
         </div>
       )}

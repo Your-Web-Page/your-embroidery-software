@@ -6,6 +6,7 @@ import { needleOfThread } from "../lib/needleBoard";
 import { ensureNeedleThread } from "../lib/needleBoardStore";
 import { setupOfDesign, spoolsOf, useMachineSetups } from "../lib/needleSetup";
 import { useStore } from "../store";
+import { Btn } from "./ui";
 
 export function NeedleColourPicker({
   value,
@@ -23,15 +24,18 @@ export function NeedleColourPicker({
   const spools = spoolsOf(setupOfDesign(doc.machine.profile), doc.threads);
   const current = needleOfThread(doc.threads.find((t) => t.id === value));
   return (
-    <div className="needle-chips needle-colour-pick" role="group" aria-label={label}>
+    <div className="flex flex-wrap gap-1" role="group" aria-label={label}>
       {spools.map((sp, i) => {
         const name = sp.name || sp.color.toUpperCase();
         return (
-          <button
+          <Btn
             key={i}
             type="button"
-            className={`needle-chip ${current === i ? "on" : ""}`}
-            style={{ background: sp.color, color: inkOn(sp.color) }}
+            variant={current === i ? "primary" : "secondary"}
+            size="small"
+            iconOnly
+            className="size-8 rounded-[var(--r-full)]"
+            style={{ background: sp.color, color: inkOn(sp.color)}}
             disabled={disabled}
             aria-label={`Needle ${i + 1}: ${name}`}
             aria-pressed={current === i}
@@ -43,7 +47,7 @@ export function NeedleColourPicker({
             }}
           >
             {i + 1}
-          </button>
+          </Btn>
         );
       })}
     </div>

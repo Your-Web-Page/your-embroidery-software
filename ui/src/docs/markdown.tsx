@@ -10,7 +10,11 @@ import { docImage, pageById } from "./pages";
 /** A page's text as blocks. */
 export function Markdown({ text, onPage }: { text: string; onPage: (id: string) => void }) {
   const blocks = useMemo(() => blocksOf(text, onPage), [text, onPage]);
-  return <>{blocks}</>;
+  return (
+    <div className="text-[length:var(--fs-md)] leading-[var(--lh-loose)] text-[var(--text)] [&_a]:text-[var(--accent-text)] [&_a]:no-underline [&_a:hover]:underline [&_blockquote]:mb-[var(--sp-3)] [&_blockquote]:rounded-[var(--r-sm)] [&_blockquote]:border-l-2 [&_blockquote]:border-[var(--select)] [&_blockquote]:bg-[var(--accent-soft)] [&_blockquote]:px-[var(--sp-3)] [&_blockquote]:py-[var(--sp-2)] [&_code]:rounded-[var(--r-xs)] [&_code]:bg-[var(--bg-2)] [&_code]:px-[var(--sp-1)] [&_code]:py-px [&_code]:text-[length:var(--fs-sm)] [&_hr]:my-[var(--sp-4)] [&_hr]:border-0 [&_hr]:border-t [&_hr]:border-[var(--border)] [&_img]:max-w-full [&_img]:rounded-[var(--r-sm)] [&_img]:border [&_img]:border-[var(--border)] [&_kbd]:rounded-[var(--r-xs)] [&_kbd]:border [&_kbd]:border-b-2 [&_kbd]:border-[var(--border)] [&_kbd]:bg-[var(--bg-3)] [&_kbd]:px-[var(--sp-1)] [&_kbd]:py-px [&_kbd]:font-mono [&_kbd]:text-[length:var(--fs-2xs)] [&_kbd]:text-[var(--muted)] [&_li]:mb-[var(--sp-1)] [&_ol]:mb-[var(--sp-2-5)] [&_ol]:list-decimal [&_ol]:pl-[var(--sp-5)] [&_p]:mb-[var(--sp-2-5)] [&_pre]:mb-[var(--sp-3)] [&_pre]:overflow-auto [&_pre]:rounded-[var(--r-sm)] [&_pre]:border [&_pre]:border-[var(--border)] [&_pre]:bg-[var(--bg-2)] [&_pre]:px-[var(--sp-2-5)] [&_pre]:py-[var(--sp-2)] [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_table]:mb-[var(--sp-3)] [&_table]:border-collapse [&_table]:text-[length:var(--fs-sm)] [&_td]:border [&_td]:border-[var(--border)] [&_td]:px-[var(--sp-1-5)] [&_td]:py-[var(--sp-1)] [&_td]:text-left [&_td]:align-top [&_th]:border [&_th]:border-[var(--border)] [&_th]:bg-[var(--bg-2)] [&_th]:px-[var(--sp-1-5)] [&_th]:py-[var(--sp-1)] [&_th]:text-left [&_th]:align-top [&_th]:font-semibold [&_ul]:mb-[var(--sp-2-5)] [&_ul]:list-disc [&_ul]:pl-[var(--sp-5)]">
+      {blocks}
+    </div>
+  );
 }
 
 const heading = /^(#{1,4})\s+(.*)$/;
@@ -56,8 +60,16 @@ function blocksOf(text: string, onPage: (id: string) => void): ReactNode[] {
     if (h) {
       const id = slug(h[2]);
       const H = `h${h[1].length}` as "h1" | "h2" | "h3" | "h4";
+      const headingClass =
+        H === "h1"
+          ? "mt-0 mb-[var(--sp-1-5)] text-[length:var(--fs-2xl)] leading-[var(--lh-heading)]"
+          : H === "h2"
+            ? "mt-[var(--sp-4)] mb-[var(--sp-1-5)] text-[length:var(--fs-xl)] leading-[var(--lh-heading)]"
+            : H === "h3"
+              ? "mt-[var(--sp-4)] mb-[var(--sp-1-5)] text-[length:var(--fs-lg)] leading-[var(--lh-heading)]"
+              : "mt-[var(--sp-4)] mb-[var(--sp-1-5)] text-[length:var(--fs-md)] leading-[var(--lh-heading)]";
       out.push(
-        <H key={k()} id={id} className={`md-${H}`}>
+        <H key={k()} id={id} className={headingClass}>
           {inline(h[2], onPage, `h${key}`)}
         </H>,
       );
@@ -137,12 +149,12 @@ function blocksOf(text: string, onPage: (id: string) => void): ReactNode[] {
       const src = docImage(pic[2]);
       out.push(
         src ? (
-          <figure key={k()} className="md-figure">
+          <figure key={k()} className="mb-[var(--sp-3)]">
             <img src={src} alt={pic[1]} loading="lazy" />
-            {pic[1] && <figcaption>{pic[1]}</figcaption>}
+            {pic[1] && <figcaption className="mt-[var(--sp-1)] text-[length:var(--fs-xs)] text-[var(--muted)]">{pic[1]}</figcaption>}
           </figure>
         ) : (
-          <p key={k()} className="md-missing">
+          <p key={k()} className="italic text-[var(--faint)]">
             [{pic[1] || "picture"}]
           </p>
         ),
@@ -211,7 +223,7 @@ function listAt(lines: string[], start: number, indent: number, onPage: (id: str
   const rows = items.map((it, n) => (
     <li key={n}>
       {inline(it.text, onPage, `li${start}-${n}`)}
-      {it.sub.length ? <div className="md-sub">{it.sub}</div> : null}
+      {it.sub.length ? <div className="mt-[var(--sp-1)]">{it.sub}</div> : null}
     </li>
   ));
   return [ordered ? <ol key="l">{rows}</ol> : <ul key="l">{rows}</ul>, i];

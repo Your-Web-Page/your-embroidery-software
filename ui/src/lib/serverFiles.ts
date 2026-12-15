@@ -4,10 +4,12 @@
 // else has no /api, and files go through the browser's own pickers (lib/platform).
 //
 // The folder belongs to the server, so the server asks for the Yes Cloud
-// sign-in for it. The token is the one kept by lib/cloud; the desktop app never
-// reaches this API because its page origin has no /api.
+// sign-in for it. The token is the one kept by lib/cloud. The Windows and
+// Android apps reach the same API on the server they unlocked against, so the
+// same designs show in the browser and in the apps.
 
-import { storedCloudToken } from "./cloudAuth";
+import { CLOUD_SERVER_KEY, DEFAULT_SERVER, storedCloudToken } from "./cloudAuth";
+import { memGet } from "./memory";
 
 export interface StoredFile {
   name: string;
@@ -26,8 +28,25 @@ export interface StoredListing {
   files: StoredFile[];
 }
 
-/** Where the API is, relative to the page, so a subpath works too. */
-const base = () => new URL("api/", document.baseURI);
+export interface StoredEntry extends StoredFile {
+  /** Its path relative to the folder, folders included. */
+  path: string;
+}
+
+/** The Tauri shell's page has no API of its own: it calls the server it unlocked against. */
+const isShell = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+
+/**
+ * Where the API is: relative to the page when the page is served by Yes, or on
+ * the server the app unlocked against (its saved choice, the build's own, or
+ * the default).
+ */
+function base(): URL {
+  const saved = (memGet(CLOUD_SERVER_KEY) || "").trim();
+  const built = String(import.meta.env.VITE_YES_CLOUD_URL || "").trim();
+  const server = (saved || built || (isShell ? DEFAULT_SERVER : "")).replace(/\/+$/, "");
+  return server ? new URL(`${server}/api/`) : new URL("api/", document.baseURI);
+}
 
 /** A folder-relative path as API parts: each name is encoded, so the slashes stay. */
 const rel = (path: string) => path.split("/").filter(Boolean).map(encodeURIComponent).join("/");
@@ -52,7 +71,7 @@ export function serverAvailable(): Promise<boolean> {
     // a host that neither answers nor refuses (a proxy holding the request)
     // must not keep the editor from starting
     const stop = new AbortController();
-    const timer = setTimeout(() => stop.abort(), 2000);
+    const timer = setTimeout(() => stop.abort(), 4000);
     try {
       const r = await fetch(new URL("health", base()), { headers: { Accept: "application/json" }, signal: stop.signal });
       const body = r.ok ? await r.json() : null;
@@ -85,6 +104,19 @@ export async function storedListing(path = ""): Promise<StoredListing> {
     folders: Array.isArray(body.folders) ? body.folders : [],
     files: Array.isArray(body.files) ? body.files : [],
   };
+}
+
+/**
+ * Every file in the folder and its subfolders (up to four levels deep), with
+ * folder-relative paths. The start screen lists the designs from it.
+ */
+export async function storedFiles(path = "", depth = 0): Promise<StoredEntry[]> {
+  const listing = await storedListing(path);
+  const join = (name: string) => (path ? `${path}/${name}` : name);
+  const here = listing.files.map((f) => ({ ...f, path: join(f.name) }));
+  if (depth >= 4) return here;
+  const below = await Promise.all(listing.folders.map((d) => storedFiles(join(d.name), depth + 1)));
+  return [...here, ...below.flat()];
 }
 
 /** A small JSON request to the folder API. */

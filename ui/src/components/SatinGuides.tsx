@@ -1,7 +1,7 @@
 // Satin direction guides: the actions shared by the Properties panel and the
 // stitch direction tool's context bar.
 
-import { Sparkles, Trash2 } from "lucide-react";
+import { Sparkles, TrashBin as Trash2 } from "@gravity-ui/icons";
 import { StitchAngle } from "../icons/stitch";
 import { autoGuides, selectedSatin, setGuides } from "../lib/satinGuides";
 import { clearOrientation, freeSides, orientationLines } from "../lib/satinSides";
@@ -14,7 +14,7 @@ export function GuideActions({ compact = false }: { compact?: boolean }) {
   useStore((s) => s.doc);
   const tool = useStore((s) => s.tool);
   const o = selectedSatin();
-  if (!o) return <span className="stat">{compact ? "Choose a satin column" : ""}</span>;
+  if (!o) return <span className="whitespace-nowrap text-[length:var(--fs-sm)] tabular-nums text-[var(--muted)]">{compact ? "Choose a satin column" : ""}</span>;
   const { lines, pairs } = orientationLines(o);
   const n = lines.length;
   const replace = (next: typeof o) => useStore.getState().commit((d) => replaceObject(d, o.id, next));
@@ -29,9 +29,9 @@ export function GuideActions({ compact = false }: { compact?: boolean }) {
     }
   };
   return (
-    <div className="guide-actions">
+    <div className="flex flex-wrap items-center gap-[var(--sp-1-5)] [&>.stat]:min-w-[calc(var(--sp-unit)*13)]">
       <span
-        className="stat"
+        className="whitespace-nowrap text-[length:var(--fs-sm)] tabular-nums text-[var(--muted)]"
         title={
           pairs
             ? "Matching points on the two sides set the stitch angle along this column"
@@ -44,7 +44,7 @@ export function GuideActions({ compact = false }: { compact?: boolean }) {
       </span>
       {!compact && tool !== "guides" && (
         <Btn size="small" title="Add, move or rotate direction guides on the canvas (D)" onClick={() => useStore.getState().setTool("guides")}>
-          <StitchAngle size={12} /> Edit
+          <StitchAngle width={12} height={12} /> Edit
         </Btn>
       )}
       <Btn
@@ -53,7 +53,7 @@ export function GuideActions({ compact = false }: { compact?: boolean }) {
         title="Add diagonal direction guides at every corner sharper than 30° so stitches fan smoothly round the turn — replaces any existing guides"
         onClick={auto}
       >
-        <Sparkles size={12} /> Corners
+        <Sparkles width={12} height={12} /> Corners
       </Btn>
       {n > 0 && (
         <Btn
@@ -63,7 +63,7 @@ export function GuideActions({ compact = false }: { compact?: boolean }) {
           aria-label={pairs ? "Remove all point pairs" : "Remove all direction guides"}
           onClick={() => replace(clearOrientation(o))}
         >
-          <Trash2 size={12} />
+          <Trash2 width={12} height={12} />
         </Btn>
       )}
     </div>

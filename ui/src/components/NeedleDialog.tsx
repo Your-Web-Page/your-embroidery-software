@@ -4,8 +4,8 @@
 // colour in the design. A machine is a device: its needles keep their colours
 // for every design you open here. A new design opens this screen first.
 
+import { Plus, TrashBin as Trash2 } from "@gravity-ui/icons";
 import { useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
 import { activeThreadOf, useStore } from "../store";
 import { profileValues } from "../lib/machines";
 import { fieldShape, fieldShapeRadius, type FieldShape } from "../lib/materials";
@@ -276,10 +276,10 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
       title="Machine settings"
       wide
       onClose={onClose}
-      footerClass="nd-foot"
+      footerClass="max-[700px]:grid max-[700px]:grid-cols-1 max-[700px]:gap-1.5"
       footer={
         <>
-          <div className="spacer" />
+          <div className="flex-1 max-[700px]:hidden" />
           <Btn variant="primary" onClick={onClose}>
             {fresh ? "Start designing" : "Done"}
           </Btn>
@@ -287,17 +287,17 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
       }
     >
       {fresh && (
-        <p className="nd-intro">
+        <p className="mb-3 mt-0 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">
           {mine.length === 0 ? "Add your machine first: " : "Choose the machine, its hoop and the needle for each colour. "}
           Hoops belong to the machine, so add as many as you use. You can change all of it later.
         </p>
       )}
-      <section className="nd-top" aria-label="Machine and hoop">
-        <div className="nd-row">
-          <label className="nd-label" htmlFor="nd-machine">
+      <section className="grid gap-2 rounded-[var(--r-lg)] border border-[var(--border)] bg-[var(--bg-3)] p-3" aria-label="Machine and hoop">
+        <div className="grid grid-cols-[96px_minmax(0,1fr)] items-center gap-2 max-[700px]:grid-cols-1 max-[700px]:gap-1">
+          <label className="text-[length:var(--fs-sm)] font-semibold text-[var(--muted)]" htmlFor="nd-machine">
             Machine
           </label>
-          <div className="nd-control">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
             <SelectBox id="nd-machine" value={setup.id} onChange={(e) => pickMachine(e.target.value)} title="The machine you sew on — its needles and hoops">
               {mine.length > 0 && (
                 <optgroup label="My machines">
@@ -319,7 +319,7 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
               )}
               {setup.id === "doc" && <option value="doc">Generic (design hoop)</option>}
             </SelectBox>
-            <Btn size="small" icon={<Plus size={13} />} onClick={() => setAdding((v) => !v)} title="Add a machine of your own, with its own hoops and needles">
+            <Btn size="small" icon={<Plus width={13} height={13} />} onClick={() => setAdding((v) => !v)} title="Add a machine of your own, with its own hoops and needles">
               Add machine
             </Btn>
             {setup.mine && (
@@ -337,22 +337,22 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
             )}
           </div>
         </div>
-        <p className="nd-facts">{facts}</p>
+        <p className="m-0 pl-[calc(var(--sp-unit)*26)] text-[length:var(--fs-xs)] text-[var(--muted)] max-[700px]:pl-0">{facts}</p>
 
         {adding && (
           <form
-            className="nd-add"
+            className="flex flex-wrap items-end gap-2 rounded-[var(--r-md)] border border-[var(--border)] bg-[var(--bg-2)] p-2"
             aria-label="Add a machine"
             onSubmit={(e) => {
               e.preventDefault();
               addMachine();
             }}
           >
-            <label className="nd-field">
+            <label className="grid min-w-0 flex-[1_1_160px] gap-1 text-[length:var(--fs-xs)] text-[var(--muted)]">
               <span>Name</span>
               <TextInput autoFocus value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="My machine" aria-label="Machine name" />
             </label>
-            <label className="nd-field nd-field-n">
+            <label className="grid min-w-0 flex-[0_0_96px] gap-1 text-[length:var(--fs-xs)] text-[var(--muted)]">
               <span>Needles</span>
               <Num value={newNeedles} onChange={setNewNeedles} min={1} max={MAX_NEEDLES} step={1} digits={0} label="Needles" live />
             </label>
@@ -367,13 +367,13 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
 
         {renaming && setup.mine && (
           <form
-            className="nd-add"
+            className="flex flex-wrap items-end gap-2 rounded-[var(--r-md)] border border-[var(--border)] bg-[var(--bg-2)] p-2"
             onSubmit={(e) => {
               e.preventDefault();
               renameMachine();
             }}
           >
-            <label className="nd-field">
+            <label className="grid min-w-0 flex-[1_1_160px] gap-1 text-[length:var(--fs-xs)] text-[var(--muted)]">
               <span>Name</span>
               <TextInput autoFocus value={renameName} onChange={(e) => setRenameName(e.target.value)} aria-label="Machine name" />
             </label>
@@ -386,11 +386,11 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
           </form>
         )}
 
-        <div className="nd-row">
-          <label className="nd-label" htmlFor="nd-hoop">
+        <div className="grid grid-cols-[96px_minmax(0,1fr)] items-center gap-2 max-[700px]:grid-cols-1 max-[700px]:gap-1">
+          <label className="text-[length:var(--fs-sm)] font-semibold text-[var(--muted)]" htmlFor="nd-hoop">
             Hoop
           </label>
-          <div className="nd-control">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
             <SelectBox
               id="nd-hoop"
               value={current ? String(hoops.indexOf(current)) : "custom"}
@@ -419,19 +419,19 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
         </div>
 
         {hoopsOpen && (
-          <div className="nd-hoop-panel">
-            <ul className="nd-hoop-list" aria-label={`Hoops on ${setup.name}`}>
+          <div className="ml-[calc(var(--sp-unit)*26)] grid gap-2 max-[700px]:ml-0">
+            <ul className="m-0 grid list-none gap-1 p-0 [&_li]:flex [&_li]:items-center [&_li]:gap-2 [&_li]:text-[length:var(--fs-sm)]" aria-label={`Hoops on ${setup.name}`}>
               {hoops.map((h, i) => (
                 <li key={i}>
-                  <span className="nd-hoop-name">{h.name}</span>
-                  <span className="nd-hoop-size">
+                  <span className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap">{h.name}</span>
+                  <span className="text-[length:var(--fs-xs)] tabular-nums text-[var(--muted)]">
                     {formatMm(h)}
                     {shapeWord(h) ? ` · ${shapeWord(h)}` : ""}
                   </span>
                   <Btn
                     size="small"
                     variant="subtle"
-                    icon={<Trash2 size={12} />}
+                    icon={<Trash2 width={12} height={12} />}
                     onClick={() => removeHoopAt(i)}
                     disabled={hoops.length <= 1}
                     title={hoops.length <= 1 ? "A machine keeps at least one hoop" : `Remove ${h.name} from this machine`}
@@ -442,13 +442,13 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
               ))}
             </ul>
             <form
-              className="nd-add"
+              className="flex flex-wrap items-end gap-2 rounded-[var(--r-md)] border border-[var(--border)] bg-[var(--bg-2)] p-2"
               onSubmit={(e) => {
                 e.preventDefault();
                 addHoop();
               }}
             >
-              <label className="nd-field">
+              <label className="grid min-w-0 flex-[1_1_160px] gap-1 text-[length:var(--fs-xs)] text-[var(--muted)]">
                 <span>Name</span>
                 <TextInput
                   value={newHoopName}
@@ -457,15 +457,15 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
                   aria-label="Hoop name"
                 />
               </label>
-              <label className="nd-field nd-field-n">
+              <label className="grid min-w-0 flex-[0_0_96px] gap-1 text-[length:var(--fs-xs)] text-[var(--muted)]">
                 <span>Width</span>
                 <Num value={newW} onChange={setNewW} min={20} max={2000} step={5} digits={0} unit="mm" label="Hoop width" live />
               </label>
-              <label className="nd-field nd-field-n">
+              <label className="grid min-w-0 flex-[0_0_96px] gap-1 text-[length:var(--fs-xs)] text-[var(--muted)]">
                 <span>Height</span>
                 <Num value={newH} onChange={setNewH} min={20} max={2000} step={5} digits={0} unit="mm" label="Hoop height" live />
               </label>
-              <label className="nd-field">
+              <label className="grid min-w-0 flex-[1_1_160px] gap-1 text-[length:var(--fs-xs)] text-[var(--muted)]">
                 <span>Shape</span>
                 <SelectBox
                   value={newShape}
@@ -488,13 +488,13 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
           </div>
         )}
 
-        <div className="nd-row">
-          <span className="nd-label">Needles</span>
-          <div className="nd-control">
+        <div className="grid grid-cols-[96px_minmax(0,1fr)] items-center gap-2 max-[700px]:grid-cols-1 max-[700px]:gap-1">
+          <span className="text-[length:var(--fs-sm)] font-semibold text-[var(--muted)]">Needles</span>
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
             <Num value={setup.needles} onChange={setNeedles} min={1} max={MAX_NEEDLES} step={1} digits={0} label="Needles on the machine" />
             <Btn
               size="small"
-              icon={<Plus size={13} />}
+              icon={<Plus width={13} height={13} />}
               onClick={() => setNeedles(setup.needles + 1)}
               disabled={setup.needles >= MAX_NEEDLES}
               title={setup.needles >= MAX_NEEDLES ? `This editor holds up to ${MAX_NEEDLES} needles` : `Add needle ${setup.needles + 1}`}
@@ -510,12 +510,12 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
             >
               Remove needle
             </Btn>
-            <span className="nd-hint">Add the needles this machine has. Changing a listed machine makes your own copy.</span>
+            <span className="flex-[1_1_100%] text-[length:var(--fs-xs)] text-[var(--muted)]">Add the needles this machine has. Changing a listed machine makes your own copy.</span>
           </div>
         </div>
       </section>
 
-      <div className="nd-board-head">
+      <div className="mt-4 flex flex-wrap items-baseline gap-1 max-[700px]:grid [&_h3]:m-0 [&_h3]:text-[length:var(--fs-md)] [&_h3]:font-semibold [&_p]:m-0 [&_p]:flex-[1_1_240px] [&_p]:text-[length:var(--fs-xs)] [&_p]:text-[var(--muted)] max-[700px]:[&_p]:flex-none">
         <h3>Needle board</h3>
         <p>
           {fresh
@@ -526,7 +526,7 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
         </p>
       </div>
 
-      <div className="nd-board" role="list">
+      <div className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(158px,1fr))] gap-2 max-[700px]:grid-cols-2" role="list">
         {spools.map((spool, i) => {
           const parts = partsOf(i);
           const on =
@@ -539,31 +539,31 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
           const named = spool.name && spool.name.toUpperCase() !== spool.color.toUpperCase();
           const meta = [spool.brand, spool.code].filter(Boolean).join(" ") || (named ? spool.color.toUpperCase() : "");
           return (
-            <div className={`nd-card ${on ? "on" : ""}`} role="listitem" key={i}>
-              <div className="nd-card-top">
-                <span className="nd-no" title={`Needle ${i + 1}`}>
+            <div className={`grid gap-1.5 rounded-[var(--r-lg)] border p-2 shadow-[var(--shadow-sm)] max-[700px]:p-1.5 ${on ? "border-[var(--text)] bg-[var(--accent-soft)]" : "border-[var(--border)] bg-[var(--bg-3)]"}`} role="listitem" key={i}>
+              <div className="flex min-w-0 items-center gap-1.5">
+                <span className={`grid size-[calc(var(--sp-unit)*5.5)] flex-none place-items-center rounded-[var(--r-full)] border text-[length:var(--fs-xs)] font-semibold ${on ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]" : "border-[var(--border)] bg-[var(--bg-2)]"}`} title={`Needle ${i + 1}`}>
                   {i + 1}
                 </span>
-                <span className="nd-name">{spool.name || spool.color.toUpperCase()}</span>
+                <span className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap text-[length:var(--fs-sm)] font-semibold">{spool.name || spool.color.toUpperCase()}</span>
                 {!fresh && !selectionCount && i === activeNeedle && (
-                  <span className="nd-active" title="The needle new parts use">
+                  <span className="flex-none rounded-[var(--r-full)] bg-[var(--accent)] px-1.5 py-px text-[length:var(--fs-xs)] font-semibold leading-[var(--lh-normal)] text-[var(--accent-fg)]" title="The needle new parts use">
                     Active
                   </span>
                 )}
                 <input
                   type="color"
-                  className="nd-swatch"
+                  className="size-[calc(var(--sp-unit)*6.5)] flex-none cursor-pointer appearance-none rounded-[var(--r-full)] border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--select)] max-[700px]:size-[calc(var(--sp-unit)*8.5)] [&::-webkit-color-swatch]:rounded-[var(--r-full)] [&::-webkit-color-swatch]:border [&::-webkit-color-swatch]:border-[var(--swatch-edge)] [&::-webkit-color-swatch-wrapper]:p-0 [&::-moz-color-swatch]:rounded-[var(--r-full)] [&::-moz-color-swatch]:border [&::-moz-color-swatch]:border-[var(--swatch-edge)]"
                   value={spool.color}
                   aria-label={`Colour in needle ${i + 1}`}
                   title="Choose the colour in this needle — the colour loaded in it changes too"
                   onChange={(e) => setSpool(i, e.target.value)}
                 />
               </div>
-              <p className="nd-meta" title={meta || spool.color.toUpperCase()}>
+              <p className="m-0 min-h-3.5 overflow-hidden text-ellipsis whitespace-nowrap text-[length:var(--fs-2xs)] text-[var(--muted)]" title={meta || spool.color.toUpperCase()}>
                 {meta || spool.color.toUpperCase()}
               </p>
               {!fresh && (
-                <div className="nd-card-actions">
+                <div className="flex items-center gap-1 max-[700px]:grid max-[700px]:grid-cols-1 [&>*]:min-w-0 [&>*]:flex-1 max-[700px]:[&>*]:min-h-11">
                   <Btn
                     size="small"
                     variant={on ? "primary" : "secondary"}
@@ -578,15 +578,16 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
                   >
                     {selectionCount ? `Sew selection` : i === activeNeedle ? "Active needle" : `Use needle ${i + 1}`}
                   </Btn>
-                  <button
+                  <Btn
                     type="button"
-                    className="nd-parts"
+                    variant="subtle"
+                    size="small"
                     onClick={() => showNeedleParts(i)}
                     disabled={!parts.length}
                     title="Select every part sewn with this needle"
                   >
                     {parts.length ? `${parts.length} part${parts.length === 1 ? "" : "s"}` : "No parts"}
-                  </button>
+                  </Btn>
                 </div>
               )}
             </div>
@@ -595,25 +596,25 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
       </div>
 
       {!fresh && colours.length > 0 && (
-        <section className="nd-parts-sec" aria-label="Colours">
-          <div className="nd-board-head">
+        <section className="mt-4" aria-label="Colours">
+          <div className="mt-4 flex flex-wrap items-baseline gap-1 max-[700px]:grid [&_h3]:m-0 [&_h3]:text-[length:var(--fs-md)] [&_h3]:font-semibold [&_p]:m-0 [&_p]:flex-[1_1_240px] [&_p]:text-[length:var(--fs-xs)] [&_p]:text-[var(--muted)] max-[700px]:[&_p]:flex-none">
             <h3>Colours</h3>
             <p>Pick the needle that sews each colour in the design. Every part of a colour follows it; tap a colour to select its parts.</p>
           </div>
-          <ul className="nd-parts-list">
+          <ul className="m-0 mt-2 grid max-h-[34vh] list-none gap-1 overflow-auto p-0 [&_li]:grid [&_li]:grid-cols-[minmax(0,1fr)_190px] [&_li]:items-center [&_li]:gap-2 [&_li]:rounded-[var(--r-md)] [&_li]:border [&_li]:border-[var(--border)] [&_li]:bg-[var(--bg-3)] [&_li]:px-2 [&_li]:py-1 max-[700px]:[&_li]:grid-cols-1">
             {colours.map(({ thread: t, parts }) => {
               const i = needleOfThread(t);
               const name = t.name || t.color.toUpperCase();
               const selected = selection.some((id) => doc.objects.some((o) => o.id === id && partThreadIds(o).includes(t.id)));
               return (
-                <li key={t.id} className={selected ? "sel" : ""}>
-                  <button type="button" className="nd-part" onClick={() => showColourParts(t.id)} title={`Select every part of ${name}`}>
-                    <span className="nd-dot" style={{ background: t.color }} />
-                    <span className="nd-part-name">{name}</span>
-                    <span className="nd-part-tag">
+                <li key={t.id} className={selected ? "!border-[var(--text)] !bg-[var(--accent-soft)]" : ""}>
+                  <Btn type="button" variant="subtle" size="small" className="w-full justify-start gap-2" onClick={() => showColourParts(t.id)} title={`Select every part of ${name}`}>
+                    <span className="size-4 shrink-0 rounded-[var(--r-full)]" style={{ background: t.color}} />
+                    <span className="truncate">{name}</span>
+                    <span className="ml-auto text-xs text-muted">
                       {parts} part{parts === 1 ? "" : "s"}
                     </span>
-                  </button>
+                  </Btn>
                   <SelectBox
                     value={String(i >= 0 && i < spools.length ? i : "")}
                     onChange={(e) => {
@@ -637,8 +638,8 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
       )}
 
       {setup.mine && (
-        <div className="nd-forget">
-          <Btn size="small" variant="subtle" icon={<Trash2 size={13} />} onClick={forgetMachine} title="Remove this machine from this device">
+        <div className="mt-3 flex justify-start">
+          <Btn size="small" variant="subtle" icon={<Trash2 width={13} height={13} />} onClick={forgetMachine} title="Remove this machine from this device">
             Forget this machine
           </Btn>
         </div>

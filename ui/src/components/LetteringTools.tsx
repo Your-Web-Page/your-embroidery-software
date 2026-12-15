@@ -2,7 +2,7 @@
 // from a list of texts), the font section (sample sheet, font info) and the
 // font editor (metadata, spacing, kerning) with a live preview.
 
-import { FileArchive, FileJson, LayoutGrid, Trash2 } from "lucide-react";
+import { FileCode as FileJson, FileZipper as FileArchive, LayoutCells as LayoutGrid, TrashBin as Trash2 } from "@gravity-ui/icons";
 import { useEffect, useMemo, useState } from "react";
 import { fontLabel, inkFontInfo, loadFont, removeInkFont, saveInkFontInfo, type EmbroideryFont } from "../lib/fonts";
 import { batchTexts, FONT_INFO_DEFAULTS, fontJsonText, kerningRows, withFontInfo } from "../lib/letteringTools";
@@ -16,7 +16,8 @@ import { emptyDoc, useStore } from "../store";
 import type { DesignObject, Thread } from "../types";
 import { DesignView } from "../canvas/DesignView";
 import { Dialog, Num, Row, Section, Seg, Toggle, SelectBox, Btn, TextArea, TextInput } from "./ui";
-import { safeSetItem } from "../lib/storage";
+import { safeSetItem, storedItem } from "../lib/storage";
+import { cssToken } from "../lib/cssToken";
 
 /** Stitch directions of embroidery font variants. */
 export const VARIANT_LABELS: Record<string, { arrow: string; name: string }> = {
@@ -39,7 +40,7 @@ const SEPARATORS: [string, string][] = [
 
 function loadBatch(): { text: string; separator: string } {
   try {
-    const v = JSON.parse(localStorage.getItem(BATCH_KEY) ?? "{}");
+    const v = JSON.parse(storedItem(BATCH_KEY) ?? "{}");
     return { text: v.text ?? "", separator: v.separator ?? "" };
   } catch {
     return { text: "", separator: "" };
@@ -81,13 +82,13 @@ export function BatchSection({ group, spec }: { group: string; spec: TextSpec })
       : `Export ${texts.length} text${texts.length === 1 ? "" : "s"} as ${total} numbered DST file${total === 1 ? "" : "s"} in a ZIP (e.g. 000-Anna.dst, 001-Ben.dst)`;
   return (
     <Section title="Batch lettering" defaultOpen={false}>
-      <p className="hint" style={{ paddingTop: 2 }}>
+      <p className="px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]" style={{ paddingTop: "var(--sp-0-5)"}}>
         Export one DST per text — ideal for names, numbers or team lists. Each entry replaces this lettering using its font, size, spacing, colours
         {spec.path ? " and path" : ""}; the rest of the design is included.
       </p>
       <TextArea
         aria-label="Texts for batch lettering"
-        style={{ width: "100%", height: 84, fontSize: "var(--fs-md)" }}
+        style={{ width: "100%", height: "calc(var(--sp-unit) * 21)", fontSize: "var(--fs-md)"}}
         placeholder={state.separator ? `Anna${state.separator}Ben${state.separator}Cleo` : "Anna\nBen\nCleo"}
         value={state.text}
         onChange={(e) => patch({ text: e.target.value })}
@@ -96,7 +97,7 @@ export function BatchSection({ group, spec }: { group: string; spec: TextSpec })
         label="Separator"
         title="How entries in the list are separated. When using a character other than New line, type \n inside an entry to insert a line break"
       >
-        <SelectBox style={{ width: "100%" }} value={state.separator} onChange={(e) => patch({ separator: e.target.value })}>
+        <SelectBox style={{ width: "100%"}} value={state.separator} onChange={(e) => patch({ separator: e.target.value })}>
           {SEPARATORS.map(([v, l]) => (
             <option key={v} value={v}>
               {l}
@@ -107,8 +108,8 @@ export function BatchSection({ group, spec }: { group: string; spec: TextSpec })
       <Row label="Format" title="Every file in the batch is a DST">
         <b>{EXPORT_FORMAT_LABEL}</b>
       </Row>
-      <Btn size="small" style={{ width: "100%", marginTop: 6 }} disabled={!total || busy !== null} onClick={run} title={exportTitle}>
-        <FileArchive size={13} />
+      <Btn size="small" style={{ width: "100%", marginTop: "var(--sp-1-5)"}} disabled={!total || busy !== null} onClick={run} title={exportTitle}>
+        <FileArchive width={13} height={13} />
         {busy !== null
           ? ` Exporting ${busy}…`
           : total
@@ -124,7 +125,7 @@ export function BatchSection({ group, spec }: { group: string; spec: TextSpec })
 
 /** The Font section of an embroidery-font lettering. */
 export function FontSection({ spec, font }: { spec: TextSpec; font: EmbroideryFont | null }) {
-  const [width, setWidth] = useState(() => Number(localStorage.getItem("yes.sampleWidth")) || 180);
+  const [width, setWidth] = useState(() => Number(storedItem("yes.sampleWidth")) || 180);
   const sample = async () => {
     safeSetItem("yes.sampleWidth", String(width));
     const g = await insertFontSample(spec.font, { size: spec.size, maxWidth: width, variant: spec.variant });
@@ -136,7 +137,7 @@ export function FontSection({ spec, font }: { spec: TextSpec; font: EmbroideryFo
   const variants = (font?.variants ?? []).map((v) => VARIANT_LABELS[v]?.arrow ?? v).join(" ");
   return (
     <Section title="Font" defaultOpen={false}>
-      <p className="hint" style={{ paddingTop: 2 }}>
+      <p className="px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]" style={{ paddingTop: "var(--sp-0-5)"}}>
         {font ? (
           <>
             {font.name} · {font.names.size} character{font.names.size === 1 ? "" : "s"} · {font.size.toFixed(0)} mm at 100%
@@ -151,7 +152,7 @@ export function FontSection({ spec, font }: { spec: TextSpec; font: EmbroideryFo
         <Num value={width} unit="mm" step={10} min={20} max={1000} digits={0} onChange={setWidth} />
       </Row>
       <Btn size="small" onClick={sample} title="Insert every character of this font as a new lettering at this size to check letters, spacing and kerning">
-        <LayoutGrid size={12} /> Insert sample sheet
+        <LayoutGrid width={12} height={12} /> Insert sample sheet
       </Btn>
     </Section>
   );
@@ -273,27 +274,23 @@ export function FontInfoDialog({ fontKey, onClose }: { fontKey: string; onClose:
     onClose();
   };
   const field = (label: string, k: string, title?: string, area?: boolean) => (
-    <label className="field" title={title}>
-      <span>{label}</span>
+    <label className="my-3 grid gap-1.5" title={title}>
+      <span className="text-[length:var(--fs-sm)] font-medium text-[var(--muted)]">{label}</span>
       {area ? (
-        <TextArea style={{ width: "100%", height: 54 }} value={str(info[k])} onChange={(e) => set(k, e.target.value)} />
+        <TextArea style={{ width: "100%", height: "calc(var(--sp-unit) * 13.5)"}} value={str(info[k])} onChange={(e) => set(k, e.target.value)} />
       ) : (
         <TextInput value={str(info[k])} onChange={(e) => set(k, e.target.value)} />
       )}
     </label>
   );
   const seg = (k: string, opts: [string, string][], title?: string) => (
-    <div className="seg" title={title}>
-      {opts.map(([v, l]) => (
-        <button key={v} className={str(info[k]) === v ? "on" : ""} onClick={() => set(k, v)}>
-          {l}
-        </button>
-      ))}
+    <div title={title}>
+      <Seg value={str(info[k])} onChange={(v) => set(k, v)} options={opts} />
     </div>
   );
   const kernRow = (key: string, left: string, right: string) => (
-    <div key={key} className="row" style={{ gridTemplateColumns: "70px 1fr 28px" }}>
-      <label className="mono" style={{ fontSize: "var(--fs-lg)" }}>
+    <div key={key} className="grid min-h-8 grid-cols-[70px_1fr_28px] items-center gap-2">
+      <label className="font-mono text-[length:var(--fs-lg)]" style={{ fontSize: "var(--fs-lg)"}}>
         {left} {right}
       </label>
       <span title="Positive pulls the right character closer; negative pushes it further apart (font units, px)">
@@ -306,13 +303,16 @@ export function FontInfoDialog({ fontKey, onClose }: { fontKey: string; onClose:
         />
       </span>
       {kern[key] !== undefined || kern[left + right] !== undefined ? (
-        <button
-          className="icon-btn"
+        <Btn
+          variant="subtle"
+          size="small"
+          iconOnly
           title="Remove this kerning pair"
+          aria-label="Remove this kerning pair"
           onClick={() => setIn("kerning_pairs", kern[key] !== undefined ? key : left + right, null)}
         >
-          <Trash2 size={12} />
-        </button>
+          <Trash2 width={12} height={12} />
+        </Btn>
       ) : (
         <span />
       )}
@@ -327,12 +327,12 @@ export function FontInfoDialog({ fontKey, onClose }: { fontKey: string; onClose:
       footer={
         <>
           <Btn onClick={exportJson} title="Save a font.json file with these settings to place alongside the font's SVG files">
-            <FileJson size={13} /> Save font.json…
+            <FileJson width={13} height={13} /> Save font.json…
           </Btn>
           <Btn variant="subtle" onClick={remove} title="Remove this font from your installed fonts">
-            <Trash2 size={13} /> Remove font
+            <Trash2 width={13} height={13} /> Remove font
           </Btn>
-          <div className="spacer" />
+          <div className="min-w-0 flex-1" />
           <Btn onClick={onClose}>Cancel</Btn>
           <Btn variant="primary" onClick={apply} title="Save these changes and update every lettering using this font">
             Apply
@@ -340,10 +340,10 @@ export function FontInfoDialog({ fontKey, onClose }: { fontKey: string; onClose:
         </>
       }
     >
-      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) 300px", gap: 14 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) 300px", gap: "var(--sp-3-5)"}}>
         <div>
           <Seg
-            style={{ marginBottom: 8 }}
+            style={{ marginBottom: "var(--sp-2)"}}
             value={tab}
             options={
               [
@@ -360,8 +360,8 @@ export function FontInfoDialog({ fontKey, onClose }: { fontKey: string; onClose:
               {field("Name", "name", "Display name shown in the font picker")}
               {field("Description", "description", "Short summary of the font style or best uses", true)}
               {field("Licence", "font_license", "Licence terms shown in the font picker and licence list")}
-              <label className="field" title="Comma-separated tags used as quick filter chips in the font picker">
-                <span>Keywords</span>
+              <label className="my-3 grid gap-1.5" title="Comma-separated tags used as quick filter chips in the font picker">
+                <span className="text-[length:var(--fs-sm)] font-medium text-[var(--muted)]">Keywords</span>
                 <TextInput
                   value={Array.isArray(info.keywords) ? (info.keywords as string[]).join(", ") : str(info.keywords)}
                   onChange={(e) =>
@@ -385,19 +385,19 @@ export function FontInfoDialog({ fontKey, onClose }: { fontKey: string; onClose:
                 <Num value={baseSize} unit="mm" step={0.5} min={0} digits={1} onChange={(v) => set("size", v)} />
               </Row>
               <Row label="Min scale" title="Smallest recommended scale (1 = 100%) — warns when lettering is shrunk below this size">
-                <span className="dz-inline">
+                <span className="flex min-w-0 flex-wrap items-center gap-1.5">
                   <Num value={minScale} step={0.05} min={0.05} max={10} digits={2} onChange={(v) => set("min_scale", v)} />
-                  {baseSize > 0 && <span className="stat">{(baseSize * minScale).toFixed(1)} mm</span>}
+                  {baseSize > 0 && <span className="whitespace-nowrap text-[length:var(--fs-sm)] tabular-nums text-[var(--muted)]">{(baseSize * minScale).toFixed(1)} mm</span>}
                 </span>
               </Row>
               <Row label="Max scale" title="Largest recommended scale (1 = 100%) — warns when lettering is enlarged above this size">
-                <span className="dz-inline">
+                <span className="flex min-w-0 flex-wrap items-center gap-1.5">
                   <Num value={maxScale} step={0.05} min={0.05} max={10} digits={2} onChange={(v) => set("max_scale", v)} />
-                  {baseSize > 0 && <span className="stat">{(baseSize * maxScale).toFixed(1)} mm</span>}
+                  {baseSize > 0 && <span className="whitespace-nowrap text-[length:var(--fs-sm)] tabular-nums text-[var(--muted)]">{(baseSize * maxScale).toFixed(1)} mm</span>}
                 </span>
               </Row>
               <Row label="Default direction" title="Stitching direction used by default unless a lettering selects another">
-                <SelectBox style={{ width: "100%" }} value={str(info.default_variant, "ltr")} onChange={(e) => set("default_variant", e.target.value)}>
+                <SelectBox style={{ width: "100%"}} value={str(info.default_variant, "ltr")} onChange={(e) => set("default_variant", e.target.value)}>
                   {(font?.variants ?? ["ltr"]).map((v) => (
                     <option key={v} value={v}>
                       {VARIANT_LABELS[v]?.arrow} {VARIANT_LABELS[v]?.name ?? v}
@@ -422,7 +422,7 @@ export function FontInfoDialog({ fontKey, onClose }: { fontKey: string; onClose:
                 label="Default character"
                 title="Fallback character shown when typed text includes a character missing from this font (a space leaves a blank gap)"
               >
-                <TextInput style={{ width: 60 }} value={str(info.default_glyph, "\uFFFD")} onChange={(e) => set("default_glyph", e.target.value)} />
+                <TextInput style={{ width: "calc(var(--sp-unit) * 15)"}} value={str(info.default_glyph, "\uFFFD")} onChange={(e) => set("default_glyph", e.target.value)} />
               </Row>
               <Row label="Back and forth" title="Allow letterings to stitch every second line in reverse to reduce travel stitches">
                 <Toggle on={info.reversible !== false} onChange={(v) => set("reversible", v)} />
@@ -444,7 +444,7 @@ export function FontInfoDialog({ fontKey, onClose }: { fontKey: string; onClose:
                 label="Advance"
                 title="Default horizontal step from one character to the next in font units (px). When off, each character uses its own width"
               >
-                <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                <div style={{ display: "flex", gap: "var(--sp-1-5)", alignItems: "center"}}>
                   <Toggle
                     on={advDefault !== null}
                     onChange={(v) => set("horiz_adv_x_default", v ? 50 : null)}
@@ -453,21 +453,21 @@ export function FontInfoDialog({ fontKey, onClose }: { fontKey: string; onClose:
                   {advDefault !== null ? (
                     <Num value={advDefault} unit="px" step={0.5} digits={1} onChange={(v) => set("horiz_adv_x_default", v)} />
                   ) : (
-                    <span className="hint" style={{ padding: 0 }}>
+                    <span className="p-0 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">
                       Character width
                     </span>
                   )}
                 </div>
               </Row>
-              <p className="hint">Per-character advances — 0 px uses the default. Enter a value to override a character's spacing.</p>
+              <p className="px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">Per-character advances — 0 px uses the default. Enter a value to override a character's spacing.</p>
               <TextInput
                 placeholder="Filter characters"
                 title="Filter the character list by typing one or more letters"
                 value={filter}
                 onChange={(e) => setFilter(e.target.value)}
-                style={{ width: "100%", marginBottom: 6 }}
+                style={{ width: "100%", marginBottom: "var(--sp-1-5)"}}
               />
-              <div style={{ maxHeight: 220, overflow: "auto", display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(130px, 1fr))", gap: "2px 10px" }}>
+              <div style={{ maxHeight: "calc(var(--sp-unit) * 55)", overflow: "auto", display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(130px, 1fr))", gap: "var(--sp-0-5) var(--sp-2-5)"}}>
                 {glyphs
                   .filter((g) => !q || g.includes(q))
                   .map((g) => {
@@ -475,15 +475,15 @@ export function FontInfoDialog({ fontKey, onClose }: { fontKey: string; onClose:
                     return (
                       <div
                         key={g}
-                        className="row"
-                        style={{ gridTemplateColumns: "34px 1fr" }}
+                        className="grid min-h-8 grid-cols-[34px_1fr] items-center gap-2"
+                        style={{ gridTemplateColumns: "34px 1fr"}}
                         title={
                           v === undefined
                             ? "Using the default advance — enter a value to change this character's spacing"
                             : "Custom advance — set to 0 px to go back to the default"
                         }
                       >
-                        <label className="mono" style={{ fontSize: "var(--fs-lg)" }}>
+                        <label className="font-mono text-[length:var(--fs-lg)]" style={{ fontSize: "var(--fs-lg)"}}>
                           {g}
                         </label>
                         <Num value={v ?? 0} unit="px" step={0.5} digits={1} onChange={(n) => setIn("horiz_adv_x", g, n || null)} />
@@ -495,10 +495,10 @@ export function FontInfoDialog({ fontKey, onClose }: { fontKey: string; onClose:
           )}
           {tab === "kerning" && (
             <>
-              <p className="hint" style={{ paddingTop: 0 }}>
+              <p className="px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]" style={{ paddingTop: "0"}}>
                 Kerning nudges the right character of a pair closer (positive, px) or further away (negative). Pairs from the preview text appear first.
               </p>
-              <div style={{ maxHeight: 150, overflow: "auto" }}>
+              <div style={{ maxHeight: "calc(var(--sp-unit) * 37.5)", overflow: "auto"}}>
                 {textPairs(text)
                   .filter((k) => k.split(" ").every((c) => font?.names.has(c)))
                   .map((k) => {
@@ -506,9 +506,9 @@ export function FontInfoDialog({ fontKey, onClose }: { fontKey: string; onClose:
                     return kernRow(k, l, r);
                   })}
               </div>
-              <div style={{ display: "flex", gap: 6, margin: "8px 0", alignItems: "center" }}>
+              <div style={{ display: "flex", gap: "var(--sp-1-5)", margin: "var(--sp-2) 0", alignItems: "center"}}>
                 <TextInput
-                  style={{ width: 44 }}
+                  style={{ width: "calc(var(--sp-unit) * 11)"}}
                   placeholder="A"
                   aria-label="Left character"
                   title="Left character of the kerning pair"
@@ -516,7 +516,7 @@ export function FontInfoDialog({ fontKey, onClose }: { fontKey: string; onClose:
                   onChange={(e) => setPair([e.target.value, pair[1]])}
                 />
                 <TextInput
-                  style={{ width: 44 }}
+                  style={{ width: "calc(var(--sp-unit) * 11)"}}
                   placeholder="V"
                   aria-label="Right character"
                   title="Right character of the kerning pair"
@@ -542,28 +542,28 @@ export function FontInfoDialog({ fontKey, onClose }: { fontKey: string; onClose:
                   title="Filter saved kerning pairs by character"
                   value={filter}
                   onChange={(e) => setFilter(e.target.value)}
-                  style={{ flex: 1 }}
+                  style={{ flex: 1}}
                 />
               </div>
-              <div style={{ maxHeight: 180, overflow: "auto" }}>
+              <div style={{ maxHeight: "calc(var(--sp-unit) * 45)", overflow: "auto"}}>
                 {filteredKern.slice(0, 400).map((r) => kernRow(r.key, r.left, r.right))}
                 {filteredKern.length > 400 && (
-                  <p className="hint">Showing first 400 of {filteredKern.length.toLocaleString()} pairs — type in Filter pairs to narrow the list.</p>
+                  <p className="px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">Showing first 400 of {filteredKern.length.toLocaleString()} pairs — type in Filter pairs to narrow the list.</p>
                 )}
-                {!Object.keys(kern).length && <p className="hint">No kerning pairs yet — adjust any pair from the preview above or add one below.</p>}
+                {!Object.keys(kern).length && <p className="px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">No kerning pairs yet — adjust any pair from the preview above or add one below.</p>}
               </div>
             </>
           )}
         </div>
         <div>
-          <label className="field" title="Type sample words or letter pairs to inspect spacing and kerning live">
-            <span>Preview</span>
-            <TextArea style={{ width: "100%", height: 48 }} value={text} onChange={(e) => setText(e.target.value)} />
+          <label className="my-3 grid gap-1.5" title="Type sample words or letter pairs to inspect spacing and kerning live">
+            <span className="text-[length:var(--fs-sm)] font-medium text-[var(--muted)]">Preview</span>
+            <TextArea style={{ width: "100%", height: "var(--sp-12)"}} value={text} onChange={(e) => setText(e.target.value)} />
           </label>
-          <div style={{ height: 224, borderRadius: "var(--r-md)", border: "1px solid var(--border)" }}>
-            <DesignView doc={previewDoc} plan={null} mode="vector" fabricColor="#ffffff" pad={10} />
+          <div style={{ height: "calc(var(--sp-unit) * 56)", borderRadius: "var(--r-md)", border: "1px solid var(--border)"}}>
+            <DesignView doc={previewDoc} plan={null} mode="vector" fabricColor={cssToken("--paper", "#ffffff")} pad={10} />
           </div>
-          <p className="hint">Live outlines at the font's designed size — Apply updates every lettering using this font.</p>
+          <p className="px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">Live outlines at the font's designed size — Apply updates every lettering using this font.</p>
         </div>
       </div>
     </Dialog>

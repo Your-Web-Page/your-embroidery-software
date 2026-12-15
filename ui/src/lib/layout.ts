@@ -1,7 +1,7 @@
 // The workspace layout: two docked side panels (fixed but resizable panels
 // are faster to work in than floating ones), their widths, which side the
 // layers sit on and which panels are shown. Remembered across sessions.
-import { safeSetItem } from "./storage";
+import { safeSetItem, storedItem } from "./storage";
 
 export interface Layout {
   /** Layers & issues panel width (px). */
@@ -39,7 +39,7 @@ const KEY = "yes.layout";
 
 export function loadLayout(): Layout {
   try {
-    const l = { ...DEFAULT_LAYOUT, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") } as Layout;
+    const l = { ...DEFAULT_LAYOUT, ...JSON.parse(storedItem(KEY) ?? "{}") } as Layout;
     return { ...l, outlineW: clamp(l.outlineW, LIMITS.outlineW), inspectorW: clamp(l.inspectorW, LIMITS.inspectorW), split: clamp(l.split, LIMITS.split) };
   } catch {
     return DEFAULT_LAYOUT;

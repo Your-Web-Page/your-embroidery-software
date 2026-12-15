@@ -1,12 +1,12 @@
 // The open designs, files and the cloud account: one drawer from the design's
 // name in the top bar.
-import { Cloud, FilePlus, FolderOpen, House, Pencil, Save, X } from "lucide-react";
+import { Cloud, FilePlus, FloppyDisk as Save, FolderOpen, House, Pencil, Xmark as X } from "@gravity-ui/icons";
 import { useEffect, useRef, useState } from "react";
 import { newDocument, saveDocument } from "../../lib/actions";
 import { browseStoredFiles } from "../../lib/filesDialog";
 import { useScrollHint } from "../../lib/useScrollHint";
 import { tabName, useStore } from "../../store";
-import { trapTab, useModalFocus } from "../ui";
+import { Btn, TextInput, trapTab, useModalFocus } from "../ui";
 import { Mark } from "./Mark";
 
 export function DocumentsSheet({ onClose }: { onClose: () => void }) {
@@ -44,7 +44,7 @@ export function DocumentsSheet({ onClose }: { onClose: () => void }) {
   return (
     <div
       ref={box}
-      className="msheet"
+      className="fixed inset-x-0 bottom-0 z-[var(--z-menu)] flex max-h-[calc(100dvh_-_56px)] flex-col rounded-t-[var(--r-lg)] border-t border-[var(--border)] bg-[var(--panel)] pb-[env(safe-area-inset-bottom)] shadow-[var(--shadow)] focus:outline-none"
       role="dialog"
       aria-modal="true"
       aria-label="Designs"
@@ -59,19 +59,21 @@ export function DocumentsSheet({ onClose }: { onClose: () => void }) {
         trapTab(e, box.current);
       }}
     >
-      <div className="msheet-head">
-        <button className="mbtn" onClick={onClose} aria-label="Close">
-          <X size={18} />
-        </button>
-        <b className="msheet-title">Designs</b>
-        <span className="mstat">{tabs.length} open</span>
+      <div className="flex min-h-12 flex-none items-center gap-2 border-b border-[var(--border)] px-2">
+        <Btn variant="subtle" size="small" iconOnly className="size-10 shrink-0" onClick={onClose} aria-label="Close" title="Close">
+          <X width={18} height={18} />
+        </Btn>
+        <b className="min-w-0 flex-1 truncate [font-family:var(--display)] text-lg font-semibold">Designs</b>
+        <span className="text-xs text-muted">{tabs.length} open</span>
       </div>
-      <div className="msheet-scroll" ref={attach}>
-        <div className="msheet-label">Open designs</div>
+      <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-2 py-1.5" ref={attach}>
+        <div className="px-2 pb-1 pt-1.5 text-[length:var(--fs-xs)] font-semibold text-[var(--muted)]">Open designs</div>
         {tabs.map((id) => (
-          <button
+          <Btn
             key={id}
-            className={`mitem${id === active ? " on" : ""}`}
+            variant={id === active ? "secondary" : "transparent"}
+            size="small"
+            className="flex h-auto min-h-12 w-full shrink-0 items-center justify-start gap-3 whitespace-normal px-3 py-2 text-left"
             aria-current={id === active ? "true" : undefined}
             onClick={() => {
               st.switchTab(id);
@@ -80,40 +82,46 @@ export function DocumentsSheet({ onClose }: { onClose: () => void }) {
             title="Show this design"
           >
             <Mark checked={id === active} />
-            <span className="mitem-label">
-              <span className="mitem-name">{tabName(st, id)}</span>
-              {id === active && <small>Shown now</small>}
+            <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5 text-left">
+              <span className="text-sm font-medium">{tabName(st, id)}</span>
+              {id === active && <small className="text-xs text-muted">Shown now</small>}
             </span>
-          </button>
+          </Btn>
         ))}
-        <div className="mchips wide">
-          <button className="mchip" onClick={() => leave(() => st.showStart())} title="Recent designs, and ways to start or open one">
-            <House size={15} /> Start screen
-          </button>
-          <button
-            className="mchip"
+        <div className="flex flex-wrap items-center gap-1.5 border-b border-[var(--border)] p-2">
+          <Btn variant="secondary" size="small" className="shrink-0" onClick={() => leave(() => st.showStart())} title="Recent designs, and ways to start or open one">
+            <House width={15} height={15} /> Start screen
+          </Btn>
+          <Btn
+            variant="secondary"
+            size="small"
+            className="shrink-0"
             onClick={() => {
               newDocument();
               onClose();
             }}
             title="Start a blank design — choose the machine and hoop first"
           >
-            <FilePlus size={15} /> New design
-          </button>
+            <FilePlus width={15} height={15} /> New design
+          </Btn>
           {!renaming && (
-            <button className="mchip" onClick={beginRename} title="Rename this design">
-              <Pencil size={15} /> Rename
-            </button>
+            <Btn variant="secondary" size="small" className="shrink-0" onClick={beginRename} title="Rename this design">
+              <Pencil width={15} height={15} /> Rename
+            </Btn>
           )}
-          <button
-            className="mchip"
+          <Btn
+            variant="secondary"
+            size="small"
+            className="shrink-0"
             onClick={() => leave(() => void saveDocument(saved))}
             title={saved ? "Save a copy of this design under another name" : "Save this design to a file"}
           >
-            <Save size={15} /> {saved ? "Save a copy" : "Save"}
-          </button>
-          <button
-            className="mchip"
+            <Save width={15} height={15} /> {saved ? "Save a copy" : "Save"}
+          </Btn>
+          <Btn
+            variant="secondary"
+            size="small"
+            className="shrink-0"
             disabled={tabs.length < 2}
             title={tabs.length < 2 ? "The last open design stays open" : "Close this design without saving"}
             onClick={() => {
@@ -122,13 +130,13 @@ export function DocumentsSheet({ onClose }: { onClose: () => void }) {
               if (tabs.length < 2) onClose();
             }}
           >
-            <X size={15} /> Close this design
-          </button>
+            <X width={15} height={15} /> Close this design
+          </Btn>
         </div>
         {renaming && (
-          <div className="mrename" role="group" aria-label="Rename this design">
-            <input
-              className="mrename-input"
+          <div className="flex flex-wrap items-center gap-1.5 px-2 pb-2" role="group" aria-label="Rename this design">
+            <TextInput
+              className="min-w-[calc(var(--sp-unit)*37.5)] flex-1"
               value={draft}
               autoFocus
               onChange={(e) => setDraft(e.target.value)}
@@ -142,29 +150,41 @@ export function DocumentsSheet({ onClose }: { onClose: () => void }) {
               }}
               aria-label="Design name"
             />
-            <button className="mchip" onClick={commitRename} disabled={!draft.trim()} title="Keep this name">
+            <Btn variant="secondary" size="small" className="shrink-0" onClick={commitRename} disabled={!draft.trim()} title="Keep this name">
               Save name
-            </button>
-            <button className="mchip" onClick={() => setRenaming(false)} title="Leave the name as it was">
+            </Btn>
+            <Btn variant="subtle" size="small" className="shrink-0" onClick={() => setRenaming(false)} title="Leave the name as it was">
               Cancel
-            </button>
+            </Btn>
           </div>
         )}
-        <div className="msheet-sep" />
-        <button className="mitem" onClick={() => leave(() => browseStoredFiles())} title="Every file in the editor's folder — tap one to open it">
-          <FolderOpen size={18} />
-          <span className="mitem-label">
-            <span className="mitem-name">Files</span>
-            <small>The editor's folder — open a design from it</small>
+        <div className="mx-1 my-1.5 h-px bg-[var(--border)]" />
+        <Btn
+          variant="transparent"
+          size="small"
+          className="flex h-auto min-h-12 w-full shrink-0 items-center justify-start gap-3 whitespace-normal px-3 py-2 text-left"
+          onClick={() => leave(() => browseStoredFiles())}
+          title="Every file in the editor's folder — tap one to open it"
+        >
+          <FolderOpen width={18} height={18} />
+          <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5 text-left">
+            <span className="text-sm font-medium">Files</span>
+            <small className="text-xs text-muted">The editor's folder — open a design from it</small>
           </span>
-        </button>
-        <button className="mitem" onClick={() => leave(() => useStore.getState().setDialog("cloud"))} title="Sign in to keep designs on your server">
-          <Cloud size={18} />
-          <span className="mitem-label">
-            <span className="mitem-name">Yes Cloud</span>
-            <small>Sign in to keep designs on your server</small>
+        </Btn>
+        <Btn
+          variant="transparent"
+          size="small"
+          className="flex h-auto min-h-12 w-full shrink-0 items-center justify-start gap-3 whitespace-normal px-3 py-2 text-left"
+          onClick={() => leave(() => useStore.getState().setDialog("cloud"))}
+          title="Sign in to keep designs on your server"
+        >
+          <Cloud width={18} height={18} />
+          <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5 text-left">
+            <span className="text-sm font-medium">Yes Cloud</span>
+            <small className="text-xs text-muted">Sign in to keep designs on your server</small>
           </span>
-        </button>
+        </Btn>
       </div>
     </div>
   );

@@ -1,22 +1,8 @@
 // Context bar while a drawing tool is active: what the tool will create and
 // how it behaves.
 
-import {
-  AlignHorizontalJustifyCenter,
-  ChevronDown,
-  Combine,
-  AlignVerticalJustifyCenter,
-  CircleDashed,
-  Link2,
-  PenLine,
-  PenTool,
-  Scissors,
-  Shapes,
-  Spline,
-  Trash2,
-} from "lucide-react";
+import { ArrowsExpandHorizontal as MoveHorizontal, ChevronDown, CircleDashed, CircleMinus, Cubes3Overlap, Link as Link2, MathIntersectionShape, MathUnionShape as Combine, NodesUp, ObjectsAlignCenterHorizontal as AlignHorizontalJustifyCenter, ObjectsAlignCenterVertical as AlignVerticalJustifyCenter, Pencil as PenTool, PencilToLine as PenLine, Pulse, Scissors, Shapes3 as Shapes, Sliders, SquareLineHorizontal, TrashBin as Trash2, VectorSquare as Spline } from "@gravity-ui/icons";
 import { useState } from "react";
-import { MoveHorizontal } from "lucide-react";
 import { GradientTool, StitchAngle, StitchLength, StitchSatin } from "../icons/stitch";
 import { alignSelected, breakNodes, deleteNodes, joinSelected, nodeType, segmentType, toggleClosedSelected } from "../lib/nodeActions";
 import { combineShapes } from "../lib/arrange";
@@ -37,9 +23,22 @@ const isMac = typeof navigator !== "undefined" && navigator.platform.toLowerCase
 const modName = isMac ? "⌘" : "Ctrl";
 const altName = isMac ? "⌥" : "Alt";
 
+const barClass = "flex min-h-11 w-max min-w-full flex-[1_0_auto] items-center gap-2.5 overflow-visible px-3.5 text-[length:var(--fs-md)] text-[var(--muted)]";
+const nameClass =
+  "flex min-w-0 max-w-[calc(var(--sp-unit)*55)] items-center gap-2 text-xs font-semibold text-[var(--text)] max-[480px]:max-w-[calc(var(--sp-unit)*30)] [&>svg]:shrink-0 [&>svg]:text-[var(--accent-text)]";
+const helpClass = "min-w-0 flex-1 truncate text-xs text-[var(--muted)] [font-family:var(--font)]";
+const fieldClass =
+  "inline-flex h-8 items-center gap-1.5 border border-[var(--border-control)] bg-[var(--bg-3)] px-2.5 text-[var(--muted)] focus-within:border-[var(--select)] focus-within:shadow-[0_0_0_3px_var(--select-soft)] [&>svg]:shrink-0 [&>svg]:text-[var(--muted)]";
+const groupClass = "inline-flex items-center gap-[inherit] whitespace-nowrap";
+const labelClass = "ml-1 text-xs text-[var(--muted)]";
+const titleClass =
+  "inline-flex flex-none items-center gap-1.5 font-semibold text-[var(--text)] whitespace-nowrap [&>svg]:shrink-0 [&>svg]:text-[var(--muted)]";
+const sepClass = "h-5 w-px bg-[var(--border)]";
+const valClass = "min-w-8 text-right text-[var(--text)] tabular-nums";
+
 function HelpLine({ text }: { text: string }) {
   return (
-    <span className="ctx-help" title={text}>
+    <span className={helpClass} title={text}>
       {text}
     </span>
   );
@@ -50,10 +49,10 @@ export function ToolOptionsBar({ tool }: { tool: DrawTool }) {
   const set = useStore((s) => s.setToolOptions);
   if (tool === "pen" || tool === "curve")
     return (
-      <div className="contextbar">
-        <span className="obj-name">
-          {tool === "curve" ? <Spline size={14} /> : <PenTool size={14} />}
-          <span>{tool === "curve" ? "Curvature" : "Pen"}</span>
+      <div className={barClass}>
+        <span className={nameClass}>
+          {tool === "curve" ? <Spline width={14} height={14} /> : <PenTool width={14} height={14} />}
+          <span className="truncate">{tool === "curve" ? "Curvature" : "Pen"}</span>
         </span>
         <Seg
           label="Stitch"
@@ -64,13 +63,13 @@ export function ToolOptionsBar({ tool }: { tool: DrawTool }) {
           ]}
           onChange={(v) => set("pen", { stitch: v })}
         />
-        <label className="ctx-field" title="Running stitch length — shorter follows tight curves better, longer sews faster">
-          <StitchLength size={13} />
+        <label className={fieldClass} title="Running stitch length — shorter follows tight curves better, longer sews faster">
+          <StitchLength width={13} height={13} />
           <span className="sr-only">Stitch length</span>
           <Num value={opts.pen.length} unit="mm" step={0.1} min={0.5} max={8} onChange={(v) => set("pen", { length: v })} />
         </label>
-        <span className="ctx-group">
-          <span className="ctx-label">Closed shapes</span>
+        <span className={groupClass}>
+          <span className={labelClass}>Closed shapes</span>
           <Seg
             label="Closed shapes"
             value={opts.pen.closed}
@@ -92,10 +91,10 @@ export function ToolOptionsBar({ tool }: { tool: DrawTool }) {
     );
   if (tool === "freehand")
     return (
-      <div className="contextbar">
-        <span className="obj-name">
-          <PenLine size={14} />
-          <span>Freehand</span>
+      <div className={barClass}>
+        <span className={nameClass}>
+          <PenLine width={14} height={14} />
+          <span className="truncate">Freehand</span>
         </span>
         <Seg
           label="Output"
@@ -108,15 +107,16 @@ export function ToolOptionsBar({ tool }: { tool: DrawTool }) {
           onChange={(v) => set("freehand", { output: v })}
         />
         {opts.freehand.output === "satin" && (
-          <label className="ctx-field" title="Satin column width — keep under ~8 mm so stitches don't snag">
-            <MoveHorizontal size={13} />
+          <label className={fieldClass} title="Satin column width — keep under ~8 mm so stitches don't snag">
+            <MoveHorizontal width={13} height={13} />
             <span className="sr-only">Column width</span>
             <Num value={opts.freehand.width} unit="mm" step={0.1} min={0.5} max={12} onChange={(v) => set("freehand", { width: v })} />
           </label>
         )}
-        <label className="ctx-field ctx-slider" title="Stroke smoothing — higher values steady hand wobble and produce cleaner curves">
+        <label className={fieldClass} title="Stroke smoothing — higher values steady hand wobble and produce cleaner curves">
           Smoothing
           <RangeSlider
+            className="w-[calc(var(--sp-unit)*22.5)]"
             aria-label="Freehand smoothing"
             min={0}
             max={1}
@@ -124,9 +124,9 @@ export function ToolOptionsBar({ tool }: { tool: DrawTool }) {
             value={opts.freehand.smoothing}
             onChange={(_, d) => set("freehand", { smoothing: d.value })}
           />
-          <span className="ctx-val">{Math.round(opts.freehand.smoothing * 100)}%</span>
+          <span className={valClass}>{Math.round(opts.freehand.smoothing * 100)}%</span>
         </label>
-        <label className="ctx-field" title="Sharp-corner angle — turns sharper than this stay corners instead of rounding out">
+        <label className={fieldClass} title="Sharp-corner angle — turns sharper than this stay corners instead of rounding out">
           Corners
           <Num value={opts.freehand.corners ?? 65} unit="°" step={5} min={10} max={170} digits={0} onChange={(v) => set("freehand", { corners: v })} />
         </label>
@@ -136,8 +136,8 @@ export function ToolOptionsBar({ tool }: { tool: DrawTool }) {
           checked={opts.freehand.lines ?? true}
           onChange={(_, d) => set("freehand", { lines: !!d.checked })}
         />
-        <span className="ctx-group">
-          <span className="ctx-label">Closed shapes</span>
+        <span className={groupClass}>
+          <span className={labelClass}>Closed shapes</span>
           <Seg
             label="Closed shapes"
             value={opts.freehand.closed}
@@ -152,13 +152,13 @@ export function ToolOptionsBar({ tool }: { tool: DrawTool }) {
       </div>
     );
   return (
-    <div className="contextbar">
-      <span className="obj-name">
-        <StitchSatin size={14} />
-        <span>Satin column</span>
+    <div className={barClass}>
+      <span className={nameClass}>
+        <StitchSatin width={14} height={14} />
+        <span className="truncate">Satin column</span>
       </span>
-      <label className="ctx-field" title="Width for the next point you place (adjust on the fly with scroll wheel or [ ])">
-        <MoveHorizontal size={13} />
+      <label className={fieldClass} title="Width for the next point you place (adjust on the fly with scroll wheel or [ ])">
+        <MoveHorizontal width={13} height={13} />
         <span className="sr-only">Width of the next point</span>
         <Num value={opts.satin.width} unit="mm" step={0.1} min={0.3} max={15} onChange={(v) => set("satin", { width: v })} />
       </label>
@@ -216,10 +216,10 @@ export function GradientToolBar() {
         ? `Click the shape to add a colour point · Drag points to move · Drag the outer ring to adjust its reach · ${altName}-click / Del removes it`
         : `Drag the ends to steer · Drag stops along the line · Click the line to add a stop · ${altName}-click a stop to remove it`;
   return (
-    <div className="contextbar">
-      <span className="obj-name">
-        <GradientTool size={14} />
-        <span>Gradient</span>
+    <div className={barClass}>
+      <span className={nameClass}>
+        <GradientTool width={14} height={14} />
+        <span className="truncate">Gradient</span>
       </span>
       {modeSeg}
       {sg ? (
@@ -229,8 +229,8 @@ export function GradientToolBar() {
         </>
       ) : (
         <>
-          <span className="ctx-group">
-            <span className="ctx-label">New</span>
+          <span className={groupClass}>
+            <span className={labelClass}>New</span>
             <KindPicker value={mode} compact onChange={(k) => setOpts("gradient", { kind: k })} />
           </span>
           <HelpLine
@@ -256,22 +256,22 @@ export function ShapeToolBar() {
   const [picking, setPicking] = useState(false);
   const counted = o.kind === "polygon" || o.kind === "star" || o.kind === "gear" || o.kind === "flower";
   return (
-    <div className="contextbar">
-      <span className="obj-name">
-        <Shapes size={14} />
-        <span>Shape</span>
+    <div className={barClass}>
+      <span className={nameClass}>
+        <Shapes width={14} height={14} />
+        <span className="truncate">Shape</span>
       </span>
-      <span className="ctx-group">
-        <span className="ctx-label">Shape</span>
+      <span className={groupClass}>
+        <span className={labelClass}>Shape</span>
         <Btn size="small" title="Pick the shape to draw — then drag on the canvas to place it" aria-haspopup="dialog" onClick={() => setPicking(true)}>
           <ShapeGlyph kind={o.kind} size={14} />
           {SHAPE_KINDS.find((s) => s.kind === o.kind)?.name ?? "Shape"}
-          <ChevronDown size={12} />
+          <ChevronDown width={12} height={12} />
         </Btn>
       </span>
       {counted && (
         <label
-          className="ctx-field"
+          className={fieldClass}
           title={
             o.kind === "star"
               ? "Number of star points"
@@ -287,12 +287,12 @@ export function ShapeToolBar() {
         </label>
       )}
       {o.kind === "star" && (
-        <label className="ctx-field" title="How deep the star's valleys dip inwards — smaller values make sharper spikes">
+        <label className={fieldClass} title="How deep the star's valleys dip inwards — smaller values make sharper spikes">
           Inner
           <Num value={Math.round(o.inner * 100)} min={5} max={95} step={5} digits={0} unit="%" onChange={(v) => up({ inner: v / 100 })} />
         </label>
       )}
-      <label className="ctx-field" title="Corner rounding radius — 0 mm leaves crisp sharp corners">
+      <label className={fieldClass} title="Corner rounding radius — 0 mm leaves crisp sharp corners">
         Corners
         <Num value={o.radius} min={0} max={50} step={0.5} unit="mm" onChange={(v) => up({ radius: Math.max(0, v) })} />
       </label>
@@ -302,42 +302,10 @@ export function ShapeToolBar() {
   );
 }
 
-/** Small node-type icons (lucide has none for these). */
+/** Node-type and boolean-operation glyphs from @gravity-ui/icons. */
 function NodeIcon({ kind }: { kind: "corner" | "smooth" | "symmetric" | "line" | "curve" }) {
-  const st = { fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
-  return (
-    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden>
-      {kind === "corner" && (
-        <>
-          <path d="M2 13 L8 4 L14 13" {...st} />
-          <rect x="6" y="2" width="4" height="4" fill="currentColor" />
-        </>
-      )}
-      {(kind === "smooth" || kind === "symmetric") && (
-        <>
-          <path d="M2 13 C4 4 12 4 14 13" {...st} />
-          <path d={kind === "symmetric" ? "M3 6.3 H13" : "M5 6.3 H14.5"} {...st} strokeWidth={1} />
-          <circle cx={kind === "symmetric" ? 8 : 9.5} cy="6.3" r="2" fill="currentColor" />
-          <circle cx={kind === "symmetric" ? 3 : 5} cy="6.3" r="1.1" fill="currentColor" />
-          <circle cx={kind === "symmetric" ? 13 : 14.5} cy="6.3" r="1.1" fill="currentColor" />
-        </>
-      )}
-      {kind === "line" && (
-        <>
-          <path d="M3 12 L13 4" {...st} />
-          <rect x="1.5" y="10.5" width="3" height="3" fill="currentColor" />
-          <rect x="11.5" y="2.5" width="3" height="3" fill="currentColor" />
-        </>
-      )}
-      {kind === "curve" && (
-        <>
-          <path d="M3 12 C3 4 13 12 13 4" {...st} />
-          <rect x="1.5" y="10.5" width="3" height="3" fill="currentColor" />
-          <rect x="11.5" y="2.5" width="3" height="3" fill="currentColor" />
-        </>
-      )}
-    </svg>
-  );
+  const Icon = kind === "corner" ? Spline : kind === "smooth" ? Pulse : kind === "symmetric" ? Sliders : kind === "line" ? SquareLineHorizontal : NodesUp;
+  return <Icon width={16} height={16} aria-hidden />;
 }
 
 /** Node tool: what the selected points become. */
@@ -362,18 +330,18 @@ export function NodeToolBar() {
   }) => {
     const off = disabled ?? none;
     return (
-      <button className="icon-btn" title={off ? (disabledTitle ?? "Select one or more points first") : title} onClick={onClick} disabled={off}>
+      <Btn variant="subtle" size="small" iconOnly title={off ? (disabledTitle ?? "Select one or more points first") : title} onClick={onClick} disabled={off}>
         {children}
-      </button>
+      </Btn>
     );
   };
   return (
-    <div className="contextbar">
-      <span className="obj-name">
-        <Spline size={14} />
-        <span>{n ? `${n} point${n > 1 ? "s" : ""}` : selection.length ? "Points" : "Edit nodes"}</span>
+    <div className={barClass}>
+      <span className={nameClass}>
+        <Spline width={14} height={14} />
+        <span className="truncate">{n ? `${n} point${n > 1 ? "s" : ""}` : selection.length ? "Points" : "Edit nodes"}</span>
       </span>
-      <div className="vsep" />
+      <div className={sepClass} />
       <B title="Corner point — sharp turn with independent handles (Shift+C)" onClick={() => nodeType("corner")}>
         <NodeIcon kind="corner" />
       </B>
@@ -383,7 +351,7 @@ export function NodeToolBar() {
       <B title="Symmetric point — keeps both curve handles equal and mirrored (Shift+Y)" onClick={() => nodeType("symmetric")}>
         <NodeIcon kind="symmetric" />
       </B>
-      <div className="vsep" />
+      <div className={sepClass} />
       <B
         title="Straighten segments between the selected points (Shift+L)"
         disabled={n < 2}
@@ -400,9 +368,9 @@ export function NodeToolBar() {
       >
         <NodeIcon kind="curve" />
       </B>
-      <div className="vsep" />
+      <div className={sepClass} />
       <B title="Split the path apart at the selected points (Shift+B)" onClick={breakNodes}>
-        <Scissors size={15} />
+        <Scissors width={15} height={15} />
       </B>
       <B
         title="Join two selected end points into one continuous path (Shift+J)"
@@ -410,19 +378,19 @@ export function NodeToolBar() {
         disabledTitle="Select exactly 2 open end points to join them"
         onClick={joinSelected}
       >
-        <Link2 size={15} />
+        <Link2 width={15} height={15} />
       </B>
       <B title="Close an open path, or open a closed shape at the selected point" onClick={toggleClosedSelected}>
-        <CircleDashed size={15} />
+        <CircleDashed width={15} height={15} />
       </B>
-      <div className="vsep" />
+      <div className={sepClass} />
       <B
         title="Align the selected points horizontally along one row"
         disabled={n < 2}
         disabledTitle="Select at least 2 points to align"
         onClick={() => alignSelected("h")}
       >
-        <AlignVerticalJustifyCenter size={15} />
+        <AlignVerticalJustifyCenter width={15} height={15} />
       </B>
       <B
         title="Align the selected points vertically along one column"
@@ -430,11 +398,11 @@ export function NodeToolBar() {
         disabledTitle="Select at least 2 points to align"
         onClick={() => alignSelected("v")}
       >
-        <AlignHorizontalJustifyCenter size={15} />
+        <AlignHorizontalJustifyCenter width={15} height={15} />
       </B>
-      <div className="vsep" />
+      <div className={sepClass} />
       <B title="Delete selected points while preserving the curve (Del) · Shift+Del removes them directly" onClick={() => deleteNodes(true)}>
-        <Trash2 size={15} />
+        <Trash2 width={15} height={15} />
       </B>
       <HelpLine
         text={
@@ -465,14 +433,14 @@ function RampToolBar({ modeSeg }: { modeSeg: React.ReactNode }) {
     if (o) updateRamp(o.id, patch);
   };
   return (
-    <div className="contextbar">
-      <span className="obj-name">
-        <GradientTool size={14} />
-        <span>Gradient</span>
+    <div className={barClass}>
+      <span className={nameClass}>
+        <GradientTool width={14} height={14} />
+        <span className="truncate">Gradient</span>
       </span>
       {modeSeg}
-      <div className="vsep" />
-      <label className="ctx-field" title="How quickly the stitch spacing opens up from dense to light">
+      <div className={sepClass} />
+      <label className={fieldClass} title="How quickly the stitch spacing opens up from dense to light">
         Profile
         <SelectBox value={profile} onChange={(e) => change({ profile: e.target.value as typeof profile })}>
           {RAMP_PROFILES.map((p) => (
@@ -482,18 +450,18 @@ function RampToolBar({ modeSeg }: { modeSeg: React.ReactNode }) {
           ))}
         </SelectBox>
       </label>
-      <label className="ctx-field" title="Row spacing at the densest end — smaller means fuller coverage">
+      <label className={fieldClass} title="Row spacing at the densest end — smaller means fuller coverage">
         Dense
         <Num value={dense} unit="mm" step={0.05} min={0.1} max={2} onChange={(v) => change({ dense: v })} />
       </label>
-      <label className="ctx-field" title="Row spacing at the lightest end — larger lets more fabric or the second colour show">
+      <label className={fieldClass} title="Row spacing at the lightest end — larger lets more fabric or the second colour show">
         Open
         <Num value={sparse} unit="mm" step={0.1} min={0.3} max={8} onChange={(v) => change({ sparse: v })} />
       </label>
       {o && <RowStylePicker objects={members} />}
       {o && (
         <Btn variant="subtle" size="small" title="Convert back to a plain even fill (a blend keeps its first colour)" onClick={() => removeRamp(o.id)}>
-          <Trash2 size={13} /> Remove
+          <Trash2 width={13} height={13} /> Remove
         </Btn>
       )}
       <HelpLine
@@ -509,30 +477,17 @@ function RampToolBar({ modeSeg }: { modeSeg: React.ReactNode }) {
   );
 }
 
-/** Boolean icons: two overlapping squares, the result filled. */
 function BoolIcon({ op }: { op: "unite" | "minusFront" | "intersect" | "exclude" | "divide" }) {
-  const a = "M2 2 H10 V10 H2 Z";
-  const b = "M6 6 H14 V14 H6 Z";
-  const st = { stroke: "currentColor", strokeWidth: 1.2, fill: "none" };
-  return (
-    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden>
-      {op === "unite" && <path d="M2 2 H10 V6 H14 V14 H6 V10 H2 Z" fill="currentColor" />}
-      {op === "minusFront" && <path d="M2 2 H10 V6 H6 V10 H2 Z" fill="currentColor" />}
-      {op === "intersect" && <path d="M6 6 H10 V10 H6 Z" fill="currentColor" />}
-      {op === "exclude" && <path d="M2 2 H10 V6 H6 V10 H2 Z M10 6 H14 V14 H6 V10 H10 Z" fill="currentColor" />}
-      {op === "divide" && <path d="M2 2 H10 V10 H2 Z M6 6 H14 V14 H6 Z" fill="none" stroke="currentColor" strokeWidth="1.2" strokeDasharray="1.6 1" />}
-      <path d={a} {...st} opacity={op === "divide" ? 0 : 0.6} />
-      <path d={b} {...st} opacity={op === "divide" ? 0 : 0.6} />
-    </svg>
-  );
+  const Icon = op === "unite" ? Combine : op === "minusFront" ? CircleMinus : op === "intersect" ? MathIntersectionShape : op === "exclude" ? Cubes3Overlap : Scissors;
+  return <Icon width={16} height={16} aria-hidden />;
 }
 
 /** Stitch direction: the selected satin's guides — auto at corners, clear. */
 export function GuidesToolBar() {
   return (
-    <div className="contextbar">
-      <span className="ctx-title">
-        <StitchAngle size={13} /> Stitch direction
+    <div className={barClass}>
+      <span className={titleClass}>
+        <StitchAngle width={13} height={13} /> Stitch direction
       </span>
       <GuideActions compact />
       <HelpLine
@@ -556,10 +511,10 @@ export function BuilderToolBar() {
     ["exclude", "Exclude — keep non-overlapping areas and punch holes where shapes overlap"],
   ];
   return (
-    <div className="contextbar">
-      <span className="obj-name">
-        <Combine size={14} />
-        <span>{n ? `Shape builder · ${n} shape${n > 1 ? "s" : ""}` : "Shape builder"}</span>
+    <div className={barClass}>
+      <span className={nameClass}>
+        <Combine width={14} height={14} />
+        <span className="truncate">{n ? `Shape builder · ${n} shape${n > 1 ? "s" : ""}` : "Shape builder"}</span>
       </span>
       <Seg
         label="Drag across regions to"
@@ -572,25 +527,29 @@ export function BuilderToolBar() {
         }
         onChange={(v) => set("builder", { mode: v })}
       />
-      <div className="vsep" />
-      <button
-        className="icon-btn"
+      <div className={sepClass} />
+      <Btn
+        variant="subtle"
+        size="small"
+        iconOnly
         title={n < 1 ? "Select a shape first to divide its overlapping pieces" : "Divide — split every overlapping region into its own separate shape"}
         disabled={n < 1}
         onClick={() => void divideSelection()}
       >
         <BoolIcon op="divide" />
-      </button>
+      </Btn>
       {ops.map(([op, title]) => (
-        <button
+        <Btn
           key={op}
-          className="icon-btn"
+          variant="subtle"
+          size="small"
+          iconOnly
           title={n < 2 ? "Select at least 2 overlapping shapes to combine them" : title}
           disabled={n < 2}
           onClick={() => void combineShapes(op)}
         >
           <BoolIcon op={op as "unite"} />
-        </button>
+        </Btn>
       ))}
       <HelpLine
         text={

@@ -20,7 +20,7 @@ export { hexToRgb, rgbToHex, normHex, lab, deltaE } from "./colorMath";
 export type { Lab } from "./colorMath";
 import { hexToRgb, rgbToHex, normHex, lab, deltaE, type Lab } from "./colorMath";
 import { remapThreads, threadsOf } from "./copies";
-import { loadJson, safeSetItem } from "./storage";
+import { loadJson, safeSetItem, storedItem } from "./storage";
 import { bySewOrder, chartIdFor, ownedKey, paletteBrand, similarMerges, spoolsOfPalette, type ParsedPalette } from "./threadTools";
 export { colourEdit, ownedKey } from "./threadTools";
 
@@ -393,7 +393,7 @@ export function removeUnused(): number {
 const MERGE_KEY = "yes.mergeDeltaE";
 /** How close two thread colours must be to merge (ΔE), remembered; one value for the menu and Thread colours. */
 export function mergeTolerance(): number {
-  const v = Number(localStorage.getItem(MERGE_KEY));
+  const v = Number(storedItem(MERGE_KEY));
   return v >= 1 && v <= 30 ? v : 6;
 }
 export function setMergeTolerance(v: number) {
@@ -516,7 +516,7 @@ export interface FitReport {
 const MATCH_KEY = "yes.match";
 export function loadMatchOptions(): MatchOptions {
   try {
-    const o = JSON.parse(localStorage.getItem(MATCH_KEY) ?? "{}");
+    const o = JSON.parse(storedItem(MATCH_KEY) ?? "{}");
     return { ...DEFAULT_MATCH, ...o, weights: { ...DEFAULT_MATCH.weights, ...(o.weights ?? {}) } };
   } catch {
     return DEFAULT_MATCH;

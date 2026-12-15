@@ -3,7 +3,7 @@
 // cross stitch in Auto-digitize (Cross stitch output), which shares the colour
 // work of every other style.
 
-import { ImageUp } from "lucide-react";
+import { ArrowUpFromSquare as ImageUp } from "@gravity-ui/icons";
 import { useState } from "react";
 import { crossParams, gridOver, pixelate } from "../lib/crossStitch";
 import { ringsToPaths } from "../lib/regions";
@@ -92,9 +92,9 @@ export function CrossStitchDialog({ onClose }: { onClose: () => void }) {
               openDigitizer("cross");
             }}
           >
-            <ImageUp size={14} /> From a picture…
+            <ImageUp width={14} height={14} /> From a picture…
           </Btn>
-          <div className="spacer" />
+          <div className="flex-1" />
           <Btn onClick={onClose}>Cancel</Btn>
           <Btn
             variant="primary"
@@ -111,21 +111,21 @@ export function CrossStitchDialog({ onClose }: { onClose: () => void }) {
         </>
       }
     >
-      {!fills.length && <p className="hint">Select one or more closed fill shapes to stitch as crosses — or convert a picture in Auto-digitize.</p>}
+      {!fills.length && <p className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]">Select one or more closed fill shapes to stitch as crosses — or convert a picture in Auto-digitize.</p>}
       <Row label="Cell size" title="Physical width and height of one cross-stitch cell in millimetres — larger cells use fewer, bolder crosses">
-        <span className="dz-inline">
+        <span className="flex min-w-0 items-center gap-[var(--sp-1-5)]">
           <span title={square ? "Width and height of each square cross cell" : "Cell width (horizontal size of each cross)"}>
             <Num value={sx} step={0.1} min={0.8} max={12} unit="mm" onChange={setSx} />
           </span>
           {!square && (
             <>
-              <span className="stat">×</span>
+              <span className="whitespace-nowrap text-[length:var(--fs-sm)] tabular-nums text-[var(--muted)]">×</span>
               <span title="Cell height (vertical size of each cross)">
                 <Num value={sy} step={0.1} min={0.8} max={12} unit="mm" onChange={setSy} />
               </span>
             </>
           )}
-          <span className="stat" title="Lock cell width and height together for square crosses">
+          <span className="whitespace-nowrap text-[length:var(--fs-sm)] tabular-nums text-[var(--muted)]" title="Lock cell width and height together for square crosses">
             Square
           </span>
           <Toggle on={square} onChange={setSquare} title="Lock cell width and height together for square crosses" />
@@ -134,7 +134,7 @@ export function CrossStitchDialog({ onClose }: { onClose: () => void }) {
       <Row label="Stitches" title="Cross stitch pattern — denser styles cover more fabric and use more thread">
         <Seg value={kind} options={CROSS_KINDS} onChange={(k) => setKind(k)} />
       </Row>
-      <p className="hint" style={{ margin: "2px 0 4px" }}>
+      <p className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]" style={{ margin: "var(--sp-0-5) 0 var(--sp-1)"}}>
         {CROSS_KINDS.find(([k]) => k === kind)?.[2]}
       </p>
       <Row

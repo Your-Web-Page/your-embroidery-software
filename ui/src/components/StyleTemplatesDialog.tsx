@@ -18,6 +18,9 @@ import {
 import { Btn, Dialog, Row, TextInput, Toggle } from "./ui";
 
 const kindLabel = (type: keyof typeof STITCH_KIND_LABEL) => STITCH_KIND_LABEL[type];
+const HINT = "text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]";
+const HINT_WARN = "text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--warning-text)]";
+const PANEL = "mb-3 rounded-[var(--r-lg)] border border-[var(--border)] bg-[var(--bg)] p-[var(--sp-2-5)]";
 
 export function StyleTemplatesDialog({ onClose }: { onClose: () => void }) {
   const doc = useStore((s) => s.doc);
@@ -88,12 +91,12 @@ export function StyleTemplatesDialog({ onClose }: { onClose: () => void }) {
       onClose={onClose}
       footer={
         <>
-          <span className="hint">
+          <span className={HINT}>
             {selectedObjects.length
               ? `${selectedObjects.length} object${selectedObjects.length === 1 ? "" : "s"} selected`
               : "Select objects to save or apply a style"}
           </span>
-          <div className="spacer" />
+          <div className="flex-1" />
           <Btn onClick={onClose}>Close</Btn>
           <Btn
             variant="primary"
@@ -116,20 +119,20 @@ export function StyleTemplatesDialog({ onClose }: { onClose: () => void }) {
         </>
       }
     >
-      <p className="hint" style={{ marginTop: 0 }}>
+      <p className={`${HINT} mt-0`}>
         A style keeps every stitch setting, lettering style and colour of the selected objects in layer order. Applying it to a repeat order keeps the new
         shapes, font and layout where they are, and reuses the nearest colour when it is nearly identical; other colours are added once.
       </p>
 
-      <div style={{ padding: 10, marginBottom: 12, border: "1px solid var(--border)", borderRadius: 8, background: "var(--bg)" }}>
+      <div className={PANEL}>
         <Row label="Save selection as" title="The selected objects' stitching, lettering style, names and colours are copied into the style">
-          <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+          <div className="flex flex-wrap items-center gap-2">
             <TextInput
+              className="min-w-[calc(var(--sp-unit)*45)] flex-[1_1_220px]"
               value={name}
               placeholder={selectedObjects[0]?.name || "e.g. Club logo — gold satin"}
               onChange={(_, v) => setName(v.value)}
               onKeyDown={(e) => e.key === "Enter" && save()}
-              style={{ flex: "1 1 220px", minWidth: 180 }}
             />
             <Btn
               variant="primary"
@@ -141,7 +144,7 @@ export function StyleTemplatesDialog({ onClose }: { onClose: () => void }) {
             </Btn>
           </div>
         </Row>
-        <p className="hint" style={{ margin: "4px 0 0" }}>
+        <p className={`${HINT} mb-0 mt-1`}>
           {canSave
             ? `${selectedObjects.length} object${selectedObjects.length === 1 ? "" : "s"} · ${selectedObjects.map((o) => kindLabel(o.stitch.type)).join(" · ")}`
             : "Select the finished lettering or logo whose recipe you want to reuse."}
@@ -149,44 +152,45 @@ export function StyleTemplatesDialog({ onClose }: { onClose: () => void }) {
       </div>
 
       {!templates.length ? (
-        <p className="hint warn">No saved styles yet. Select a finished lettering or logo, give it a name above, and save it here.</p>
+        <p className={HINT_WARN}>No saved styles yet. Select a finished lettering or logo, give it a name above, and save it here.</p>
       ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        <div className="flex flex-col gap-2">
           {templates.map((t) => {
             const on = t.id === selectedId;
             return (
               <div key={t.id}>
-                <button
-                  className={`fmt${on ? " on" : ""}`}
-                  style={{ display: "block", width: "100%", cursor: "pointer" }}
+                <Btn
+                  variant={on ? "primary" : "secondary"}
+                  className="mb-1.5 flex h-auto w-full flex-col items-stretch gap-1 px-3 py-2 text-left whitespace-normal"
                   onClick={() => {
                     setSelectedId(t.id);
                     setEditingName(false);
                   }}
                   title={`${t.objects.length} object${t.objects.length === 1 ? "" : "s"} · ${styleKinds(t)}`}
                 >
-                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <b style={{ flex: 1 }}>{t.name}</b>
-                    <span className="hint" style={{ flex: "none" }}>
+                  <div className="flex items-center gap-2">
+                    <b className="flex-1">{t.name}</b>
+                    <span className={`${HINT} flex-none`}>
                       {t.objects.length} object{t.objects.length === 1 ? "" : "s"}
                     </span>
                   </div>
-                  <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 4, flexWrap: "wrap" }}>
+                  <div className="mt-1 flex flex-wrap items-center gap-2">
                     <span>{styleKinds(t)}</span>
-                    <span className="hint">{new Date(t.updatedAt).toLocaleDateString()}</span>
-                    <span style={{ display: "flex", gap: 3 }} title="Saved colours">
+                    <span className={HINT}>{new Date(t.updatedAt).toLocaleDateString()}</span>
+                    <span className="flex gap-[calc(var(--sp-unit)*0.75)]" title="Saved colours">
                       {styleThreads(t)
                         .slice(0, 10)
                         .map((thread) => (
                           <span
                             key={thread.id}
                             title={`${thread.name}${thread.code ? ` · ${thread.code}` : ""}`}
-                            style={{ width: 12, height: 12, borderRadius: 3, background: thread.color, border: "1px solid rgba(0,0,0,.25)" }}
+                            className="size-3 rounded-[var(--r-xs)] border border-[var(--swatch-edge-soft)]"
+                            style={{ background: thread.color}}
                           />
                         ))}
                     </span>
                   </div>
-                </button>
+                </Btn>
               </div>
             );
           })}
@@ -194,16 +198,16 @@ export function StyleTemplatesDialog({ onClose }: { onClose: () => void }) {
       )}
 
       {selected && (
-        <div style={{ marginTop: 14, padding: 12, border: "1px solid var(--border)", borderRadius: 8, background: "var(--bg)" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-            <b style={{ flex: 1 }}>Selected style · {selected.name}</b>
+        <div className="mt-[var(--sp-3-5)] rounded-[var(--r-lg)] border border-[var(--border)] bg-[var(--bg)] p-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <b className="flex-1">Selected style · {selected.name}</b>
             {editingName ? (
               <>
                 <TextInput
+                  className="min-w-[calc(var(--sp-unit)*40)] flex-[1_1_200px]"
                   value={rename}
                   onChange={(_, v) => setRename(v.value)}
                   onKeyDown={(e) => e.key === "Enter" && renameNow()}
-                  style={{ flex: "1 1 200px", minWidth: 160 }}
                   aria-label="Style name"
                 />
                 <Btn size="small" variant="primary" onClick={renameNow} disabled={!rename.trim()}>
@@ -236,7 +240,7 @@ export function StyleTemplatesDialog({ onClose }: { onClose: () => void }) {
           >
             <Toggle on={applyNames} onChange={setApplyNames} />
           </Row>
-          <p className="hint" style={{ marginBottom: 0 }}>
+          <p className={`${HINT} mb-0`}>
             {selectedObjects.length
               ? `${selected.objects.length} saved style${selected.objects.length === 1 ? "" : "s"} → ${restylable} selected object${restylable === 1 ? "" : "s"}. ${
                   selected.objects.length === 1

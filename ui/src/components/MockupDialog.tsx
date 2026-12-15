@@ -8,6 +8,7 @@ import { cleanFileName } from "../lib/machines";
 import { openFile, saveFile } from "../lib/platform";
 import { renderPicture } from "../lib/planImage";
 import { Btn, Dialog, Num, Row, Slider } from "./ui";
+import { cssToken } from "../lib/cssToken";
 
 const W = 1200;
 const H = 900;
@@ -15,9 +16,9 @@ const CANVAS_STYLE = {
   width: "100%",
   height: "auto",
   display: "block",
-  borderRadius: 8,
+  borderRadius: "var(--r-lg)",
   border: "1px solid var(--border)",
-  background: "#eef0f1",
+  background: "var(--mockup-bg)",
   touchAction: "none",
 } as const;
 
@@ -82,7 +83,7 @@ function paintShirt(ctx: CanvasRenderingContext2D, color: string) {
   const armpit = shoulder + H * 0.135;
 
   ctx.save();
-  ctx.shadowColor = "rgba(20, 25, 30, 0.18)";
+  ctx.shadowColor = cssToken("--mockup-shadow", "rgba(20, 25, 30, 0.18)");
   ctx.shadowBlur = 20;
   ctx.shadowOffsetY = 10;
   ctx.beginPath();
@@ -105,7 +106,7 @@ function paintShirt(ctx: CanvasRenderingContext2D, color: string) {
   ctx.fillStyle = color;
   ctx.fill();
   ctx.shadowColor = "transparent";
-  ctx.strokeStyle = "rgba(20, 25, 30, 0.22)";
+  ctx.strokeStyle = cssToken("--mockup-line", "rgba(20, 25, 30, 0.22)");
   ctx.lineWidth = 2;
   ctx.stroke();
   ctx.restore();
@@ -114,9 +115,9 @@ function paintShirt(ctx: CanvasRenderingContext2D, color: string) {
   ctx.save();
   ctx.beginPath();
   ctx.ellipse(cx, shoulder + H * 0.04, halfNeck * 1.02, H * 0.034, 0, 0, Math.PI * 2);
-  ctx.fillStyle = "#eef0f1";
+  ctx.fillStyle = cssToken("--mockup-bg", "#eef0f1");
   ctx.fill();
-  ctx.strokeStyle = "rgba(20, 25, 30, 0.2)";
+  ctx.strokeStyle = cssToken("--mockup-line", "rgba(20, 25, 30, 0.22)");
   ctx.lineWidth = 2;
   ctx.stroke();
   ctx.beginPath();
@@ -124,7 +125,7 @@ function paintShirt(ctx: CanvasRenderingContext2D, color: string) {
   ctx.quadraticCurveTo(cx - halfBody * 0.35, H * 0.58, cx - halfBody * 0.44, hem - 16);
   ctx.moveTo(cx + halfBody * 0.52, armpit + 28);
   ctx.quadraticCurveTo(cx + halfBody * 0.38, H * 0.63, cx + halfBody * 0.46, hem - 24);
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
+  ctx.strokeStyle = cssToken("--mockup-highlight", "rgba(255, 255, 255, 0.22)");
   ctx.lineWidth = 6;
   ctx.stroke();
   ctx.restore();
@@ -136,12 +137,12 @@ function paintMockup(canvas: HTMLCanvasElement, scene: Scene, guides: boolean) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   ctx.clearRect(0, 0, W, H);
-  ctx.fillStyle = "#eef0f1";
+  ctx.fillStyle = cssToken("--mockup-bg", "#eef0f1");
   ctx.fillRect(0, 0, W, H);
 
   if (scene.photo) {
     const box = contain(scene.photo.naturalWidth, scene.photo.naturalHeight, W, H);
-    ctx.fillStyle = "#e2e5e7";
+    ctx.fillStyle = cssToken("--mockup-shade", "#e2e5e7");
     ctx.fillRect(box.x, box.y, box.w, box.h);
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
@@ -159,7 +160,7 @@ function paintMockup(canvas: HTMLCanvasElement, scene: Scene, guides: boolean) {
   ctx.imageSmoothingQuality = "high";
   ctx.drawImage(scene.design, -f.w / 2, -f.h / 2, f.w, f.h);
   if (guides) {
-    ctx.strokeStyle = "rgba(20, 25, 30, 0.48)";
+    ctx.strokeStyle = cssToken("--mockup-line-strong", "rgba(20, 25, 30, 0.48)");
     ctx.lineWidth = 1.5;
     ctx.setLineDash([7, 6]);
     ctx.strokeRect(-f.w / 2, -f.h / 2, f.w, f.h);
@@ -211,7 +212,7 @@ export function MockupDialog({ onClose }: { onClose: () => void }) {
   const [xPct, setXPct] = useState(50);
   const [yPct, setYPct] = useState(42);
   const [rotation, setRotation] = useState(0);
-  const [shirtColor, setShirtColor] = useState(storeFabric && storeFabric !== "#f4f1ea" ? storeFabric : "#d6dee6");
+  const [shirtColor, setShirtColor] = useState(storeFabric && storeFabric !== "#f4f1ea" ? storeFabric : cssToken("--mockup-shirt", "#d6dee6"));
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -376,11 +377,11 @@ export function MockupDialog({ onClose }: { onClose: () => void }) {
       onClose={onClose}
       footer={
         <>
-          <span className="hint">
+          <span className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">
             {photoMode ? "Garment photo" : "Built-in shirt"} · design {designCm.toFixed(1)} cm
             {designAspect ? ` · ${(designCm * designAspect).toFixed(1)} cm high` : ""}
           </span>
-          <div className="spacer" />
+          <div className="flex-1" />
           <Btn onClick={onClose} disabled={saving}>
             Close
           </Btn>
@@ -395,32 +396,32 @@ export function MockupDialog({ onClose }: { onClose: () => void }) {
         </>
       }
     >
-      <p className="hint" style={{ marginTop: 0 }}>
+      <p className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]" style={{ marginTop: "0"}}>
         Show a customer how the finished embroidery will look on a shirt. Open their garment photo, then drag the design or use the sliders to place it. Photos
         stay on this computer and are never uploaded.
       </p>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 14, alignItems: "start" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: "calc(var(--sp-unit) * 3.5)", alignItems: "start"}}>
         <div>
           <canvas
             ref={canvasRef}
             width={W}
             height={H}
             aria-label="Garment mockup preview"
-            style={{ ...CANVAS_STYLE, cursor: design ? "grab" : "default" }}
+            style={{ ...CANVAS_STYLE, cursor: design ? "grab" : "default"}}
             onPointerDown={down}
             onPointerMove={move}
             onPointerUp={up}
             onPointerCancel={up}
           />
-          <p className="hint" style={{ margin: "6px 0 0" }}>
+          <p className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]" style={{ margin: "var(--sp-1-5) 0 0"}}>
             {design ? "Drag the design on the preview to move it." : planning ? "The stitches are being planned…" : "The design has no stitches yet."}
           </p>
         </div>
 
         <div>
           <Row label="Garment" title="Use the built-in shirt or a customer photo">
-            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+            <div style={{ display: "flex", gap: "var(--sp-1-5)", flexWrap: "wrap"}}>
               <Btn size="small" variant={photoMode ? "secondary" : "primary"} onClick={useShirt} disabled={!photoMode || photoBusy}>
                 Shirt
               </Btn>
@@ -429,10 +430,10 @@ export function MockupDialog({ onClose }: { onClose: () => void }) {
               </Btn>
             </div>
           </Row>
-          {photoError && <p className="hint warn">{photoError}</p>}
+          {photoError && <p className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--warning-text)]">{photoError}</p>}
           {photoMode && (
             <Row label="Photo fit" title="The whole photo is fitted inside the preview without cropping">
-              <span className="hint">Contain</span>
+              <span className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">Contain</span>
             </Row>
           )}
           {!photoMode && (
@@ -442,7 +443,7 @@ export function MockupDialog({ onClose }: { onClose: () => void }) {
                 value={shirtColor}
                 onChange={(e) => setShirtColor(e.target.value)}
                 aria-label="Mockup shirt colour"
-                style={{ width: 42, height: 26, padding: 1, border: "1px solid var(--border)", borderRadius: 5, background: "var(--bg)" }}
+                style={{ width: "calc(var(--sp-unit) * 10.5)", height: "calc(var(--sp-unit) * 6.5)", padding: "calc(var(--sp-unit) * 0.25)", border: "1px solid var(--border)", borderRadius: "var(--r-sm)", background: "var(--bg)"}}
               />
             </Row>
           )}
@@ -475,7 +476,7 @@ export function MockupDialog({ onClose }: { onClose: () => void }) {
             <Slider value={rotation} min={-180} max={180} step={1} digits={0} unit="°" onChange={setRotation} />
           </Row>
 
-          <div className="hint" style={{ marginTop: 8 }}>
+          <div className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]" style={{ marginTop: "var(--sp-2)"}}>
             {plan?.stats.stitches ? (
               <>
                 {plan.stats.width.toFixed(1)} × {plan.stats.height.toFixed(1)} mm design · {plan.stats.stitches.toLocaleString()} stitches
@@ -484,8 +485,8 @@ export function MockupDialog({ onClose }: { onClose: () => void }) {
               <>{planning ? "Planning…" : "No stitch plan yet"}</>
             )}
           </div>
-          {designError && <p className="hint warn">{designError}</p>}
-          {saveError && <p className="hint warn">{saveError}</p>}
+          {designError && <p className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--warning-text)]">{designError}</p>}
+          {saveError && <p className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--warning-text)]">{saveError}</p>}
         </div>
       </div>
     </Dialog>

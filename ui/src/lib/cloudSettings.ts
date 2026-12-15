@@ -12,7 +12,7 @@ import { cloudSettingsGet, cloudSettingsPut, signedIn } from "./cloud";
 import { storedCloudAccountKey } from "./cloudAuth";
 import { MACHINE_KEYS, MACHINES_ACCOUNT_KEY, MACHINES_PENDING_KEY, MACHINES_SAVED_AT_KEY, newerCopy } from "./machineData";
 import { onMachineDataSaved, reloadMachineData } from "./needleSetup";
-import { safeRemoveItem, safeSetItem } from "./storage";
+import { safeRemoveItem, safeSetItem, storedItem } from "./storage";
 
 /** When this device last saved the machines to its account (an ISO time). */
 const SAVED_AT_KEY = MACHINES_SAVED_AT_KEY;
@@ -22,7 +22,7 @@ const PENDING_KEY = MACHINES_PENDING_KEY;
 /** A marker on this device: read without the shared settings file's mirroring. */
 function marker(key: string): string {
   try {
-    return localStorage.getItem(key) ?? "";
+    return storedItem(key) ?? "";
   } catch {
     return "";
   }
@@ -31,7 +31,7 @@ function marker(key: string): string {
 /** Mark on this device only: these are not settings, and they do not travel. */
 function mark(key: string, value: string): void {
   try {
-    localStorage.setItem(key, value);
+    safeSetItem(key, value);
   } catch {
     // a blocked storage: the account's record still has the machines
   }
@@ -50,7 +50,7 @@ export function localMachineSettings(): Record<string, string> {
   const out: Record<string, string> = {};
   for (const key of MACHINE_KEYS) {
     try {
-      const value = localStorage.getItem(key);
+      const value = storedItem(key);
       if (value != null) out[key] = value;
     } catch {
       // a blocked storage: nothing to send from here
@@ -66,7 +66,7 @@ export function applyMachineSettings(settings: Record<string, string>, updatedAt
     const value = settings[key];
     if (typeof value !== "string") continue;
     try {
-      if (localStorage.getItem(key) === value) continue;
+      if (storedItem(key) === value) continue;
     } catch {
       continue;
     }
@@ -103,7 +103,7 @@ export async function pullMachineSettings(): Promise<boolean> {
     if (!doc || !doc.settings) return false;
     let localAt = "";
     try {
-      localAt = localStorage.getItem(SAVED_AT_KEY) ?? "";
+      localAt = storedItem(SAVED_AT_KEY) ?? "";
     } catch {
       localAt = "";
     }

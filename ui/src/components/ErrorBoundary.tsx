@@ -31,11 +31,14 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { error: E
       location.reload();
     };
     return (
-      <div className="crash" role="alert">
+      <div
+        className="mx-auto mt-[15vh] max-w-[calc(var(--sp-unit)*130)] rounded-[var(--r-lg)] border border-[var(--border)] bg-[var(--bg-2)] p-[var(--sp-6)] text-[var(--text)] [&_h2]:mb-[var(--sp-2)] [&_h2]:mt-0 [&_h2]:text-[length:var(--fs-xl)] [&_pre]:max-h-[calc(var(--sp-unit)*30)] [&_pre]:overflow-auto [&_pre]:whitespace-pre-wrap [&_pre]:rounded-[var(--r-md)] [&_pre]:bg-[var(--bg-3)] [&_pre]:p-[var(--sp-2)] [&_pre]:text-[length:var(--fs-sm)] [&_pre]:text-[var(--muted)]"
+        role="alert"
+      >
         <h2>Something went wrong</h2>
         <p>The editor ran into an error. Your design is still here: undo the last step, or try again.</p>
         <pre>{error.message}</pre>
-        <div className="crash-actions">
+        <div className="mt-[var(--sp-4)] flex gap-[var(--sp-2)]">
           <Btn variant="primary" onClick={undo}>
             Undo and continue
           </Btn>

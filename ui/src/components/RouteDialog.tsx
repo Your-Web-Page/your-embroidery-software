@@ -2,7 +2,8 @@
 // redwork, jump to running stitch): one dialog with the options of each; the
 // quick buttons in the context bar run with the options remembered here.
 
-import { type LucideIcon } from "lucide-react";
+import {  } from "@gravity-ui/icons";
+import type { IconType } from "../icons/iconTypes";
 import { Jump, StitchRunning, StitchSatin } from "../icons/stitch";
 import { useMemo, useState } from "react";
 import { autoRouteSatins, autoRouteSelection, autoSatinOptions, jumpsToStrokes, setAutoSatinOptions } from "../lib/autoRoute";
@@ -30,7 +31,7 @@ export function routeOptions(): RouteOptions {
   return loadMerged(KEY, DEFAULTS);
 }
 
-const TAB_ICONS: Record<RouteTab, LucideIcon> = { running: StitchRunning, satin: StitchSatin, jumps: Jump };
+const TAB_ICONS: Record<RouteTab, IconType> = { running: StitchRunning, satin: StitchSatin, jumps: Jump };
 const TABS: [RouteTab, string, string][] = [
   ["running", "Running stitch", "Joins selected running-stitch lines into one continuous path, retracing lines where needed instead of jumping"],
   ["satin", "Satin columns", "Orders and splits selected satin columns into one smooth path, hiding travel stitches underneath instead of jumping"],
@@ -40,9 +41,9 @@ const TABS: [RouteTab, string, string][] = [
 function TabButton({ id, label, title, on, onClick }: { id: RouteTab; label: string; title: string; on: boolean; onClick: () => void }) {
   const Icon = TAB_ICONS[id];
   return (
-    <button title={title} className={on ? "on" : ""} onClick={onClick}>
-      <Icon size={13} /> {label}
-    </button>
+    <Btn type="button" variant={on ? "primary" : "secondary"} size="small" className="flex-1 gap-1" title={title} onClick={onClick}>
+      <Icon width={13} height={13} /> {label}
+    </Btn>
   );
 }
 
@@ -99,7 +100,7 @@ export function RouteDialog({ onClose }: { onClose: () => void }) {
       onClose={onClose}
       footer={
         <>
-          <div className="spacer" />
+          <div className="flex-1" />
           <Btn onClick={onClose}>Cancel</Btn>
           <Btn
             variant="primary"
@@ -118,7 +119,7 @@ export function RouteDialog({ onClose }: { onClose: () => void }) {
         </>
       }
     >
-      <div className="seg seg-full" style={{ marginBottom: 10 }}>
+      <div className="mb-2.5 flex w-full gap-1">
         {TABS.map(([id, label, title]) => (
           <TabButton key={id} id={id} label={label} title={title} on={tab === id} onClick={() => setTab(id)} />
         ))}
@@ -126,16 +127,16 @@ export function RouteDialog({ onClose }: { onClose: () => void }) {
       {tab === "running" && (
         <>
           {counts.running === 0 ? (
-            <p className="hint warn">Select one or more running-stitch lines first.</p>
+            <p className="text-[length:var(--fs-sm)] leading-normal text-[var(--warning-text)]">Select one or more running-stitch lines first.</p>
           ) : (
-            <p className="hint">
+            <p className="text-[length:var(--fs-sm)] leading-normal text-[var(--muted)]">
               <b>{counts.running}</b> running-stitch line{counts.running === 1 ? "" : "s"} selected.
             </p>
           )}
           <Row label="Out and back" title="Redwork style: sews every line twice, once in each direction — finishes back at the start with no jump stitches">
             <Toggle on={o.redwork} onChange={(v) => set({ redwork: v })} />
           </Row>
-          <p className="hint">
+          <p className="text-[length:var(--fs-sm)] leading-normal text-[var(--muted)]">
             {o.redwork
               ? "Every line is sewn out and back so the stitching ends where it began, giving an even double-line look with no jumps."
               : "Joins connected lines into as few paths as possible — where the route must backtrack, it sews over a line twice instead of jumping."}
@@ -145,9 +146,9 @@ export function RouteDialog({ onClose }: { onClose: () => void }) {
       {tab === "satin" && (
         <>
           {counts.satins === 0 ? (
-            <p className="hint warn">Select one or more satin columns first.</p>
+            <p className="text-[length:var(--fs-sm)] leading-normal text-[var(--warning-text)]">Select one or more satin columns first.</p>
           ) : (
-            <p className="hint">
+            <p className="text-[length:var(--fs-sm)] leading-normal text-[var(--muted)]">
               <b>{counts.satins}</b> satin column{counts.satins === 1 ? "" : "s"}
               {counts.running ? ` and ${counts.running} guide line${counts.running === 1 ? "" : "s"}` : ""} selected.
             </p>
@@ -161,7 +162,7 @@ export function RouteDialog({ onClose }: { onClose: () => void }) {
           <Row label="Keep originals" title="Keep your original satin columns hidden in Layers so you can edit them later">
             <Toggle on={satin.keepOriginals} onChange={() => flip("keepOriginals")} />
           </Row>
-          <p className="hint">
+          <p className="text-[length:var(--fs-sm)] leading-normal text-[var(--muted)]">
             Hidden running stitches run underneath the satin to connect parts without jumps. Include running lines in your selection to guide where travel
             stitches may go.
           </p>
@@ -169,14 +170,14 @@ export function RouteDialog({ onClose }: { onClose: () => void }) {
       )}
       {tab === "jumps" && (
         <>
-          {!hasStitches && <p className="hint warn">The design has no stitches yet.</p>}
+          {!hasStitches && <p className="text-[length:var(--fs-sm)] leading-normal text-[var(--warning-text)]">The design has no stitches yet.</p>}
           <Row label="Shortest" title="Jumps shorter than this stay as jumps — the machine sews across them without trimming">
             <Num value={o.jumpMin} unit="mm" step={0.5} min={0} max={o.jumpMax} onChange={(v) => set({ jumpMin: v })} />
           </Row>
           <Row label="Longest" title="Jumps longer than this stay as jumps so the machine trims them instead of stitching across open fabric">
             <Num value={o.jumpMax} unit="mm" step={1} min={o.jumpMin} max={100} onChange={(v) => set({ jumpMax: v })} />
           </Row>
-          <p className="hint">
+          <p className="text-[length:var(--fs-sm)] leading-normal text-[var(--muted)]">
             {counts.total > 0
               ? `Checking ${counts.total} selected object${counts.total === 1 ? "" : "s"} — only jumps within the same colour.`
               : "Checking across the whole design (select objects to limit it) — only jumps within the same colour."}

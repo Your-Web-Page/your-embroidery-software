@@ -5,7 +5,7 @@
 // Android app open the socket themselves; a hosted page uses the bridge on a
 // computer beside the machine (lib/machineLink).
 
-import { CheckCircle2, Loader2, RefreshCw, Send, Terminal, WifiOff } from "lucide-react";
+import { ArrowRotateRight as RefreshCw, CircleCheck as CheckCircle2, CircleDashed as Loader2, CloudSlash as WifiOff, PaperPlane as Send, Terminal } from "@gravity-ui/icons";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { stitchFileBytes } from "../lib/exportFiles";
 import {
@@ -20,17 +20,22 @@ import {
   uniqueDesignName,
   type MachineTransport,
 } from "../lib/machineLink";
-import { safeSetItem } from "../lib/storage";
+import { safeSetItem, storedItem } from "../lib/storage";
 import { useStore } from "../store";
 import type { ExportOptions } from "../types";
-import { Btn } from "./ui";
+import { Btn, TextInput } from "./ui";
 
 /** The bridge a web page needs, on a computer beside the machine. */
 const BRIDGE_COMMAND = "yes-link serve";
 
+const HINT = "text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]";
+const NOTE = "flex items-start gap-[var(--sp-2)] rounded-[var(--r-md)] border border-[var(--border)] bg-[var(--bg-2)] p-[var(--sp-2-5)] text-[length:var(--fs-sm)] [&>svg]:mt-[var(--sp-0-5)] [&>svg]:shrink-0 [&_b]:mb-[var(--sp-1)] [&_b]:block";
+const SCAN = "flex items-center gap-[var(--sp-2)] py-[var(--sp-1-5)] text-[length:var(--fs-sm)] text-[var(--muted)]";
+const ACTIONS = "mt-[var(--sp-1-5)] flex flex-wrap gap-[var(--sp-1-5)]";
+
 /** The last machine this browser (or the desktop app) sent to. */
 function lastHost(): string {
-  return (localStorage.getItem("yes.machine") ?? "").split(":")[0];
+  return (storedItem("yes.machine") ?? "").split(":")[0];
 }
 
 /** The ports a machine takes a print job on: a raw job, or the print queue. */
@@ -211,10 +216,10 @@ export function SendToMachinePanel({
   };
 
   return (
-    <div className="ml">
-      <div className="ml-row">
-        <input
-          className="input mono"
+    <div className="mt-[var(--sp-1)] flex flex-col gap-[var(--sp-2)]">
+      <div className="flex items-center gap-[var(--sp-1-5)]">
+        <TextInput
+          className="min-w-0 flex-1 [font-family:var(--mono)] text-[length:var(--fs-sm)]"
           placeholder="192.168.2.43"
           value={ip}
           onChange={(e) => setIp(e.target.value)}
@@ -222,6 +227,7 @@ export function SendToMachinePanel({
           aria-label="The machine's address"
         />
         <Btn
+          className="flex-none"
           variant="primary"
           disabled={!canSend}
           onClick={() => void send()}
@@ -229,32 +235,32 @@ export function SendToMachinePanel({
         >
           {sending ? (
             <>
-              <Loader2 size={14} className="ml-spin" /> Sending…
+              <Loader2 width={14} height={14} className="animate-spin" /> Sending…
             </>
           ) : (
             <>
-              <Send size={14} /> Send
+              <Send width={14} height={14} /> Send
             </>
           )}
         </Btn>
       </div>
 
       {transport === null ? (
-        <div className="ml-scan">
-          <Loader2 size={14} className="ml-spin" /> Looking for a machine…
+        <div className={SCAN}>
+          <Loader2 width={14} height={14} className="animate-spin" /> Looking for a machine…
         </div>
       ) : transport === "none" ? (
-        <div className="ml-note">
-          <WifiOff size={16} />
+        <div className={NOTE}>
+          <WifiOff width={16} height={16} />
           <div>
             <b>A web page cannot open a network socket</b>
-            <p className="hint">
+            <p className={`${HINT} p-0`}>
               Run the small bridge on a computer beside the machine: it finds the machine and sends the file, while this page stays where it is. Nothing to
               install on the machine itself.
             </p>
-            <code className="ml-cmd">{BRIDGE_COMMAND}</code>
-            <div className="ml-actions">
-              <Btn size="small" icon={<Terminal size={13} />} onClick={() => void copyCommand()}>
+            <code className="mt-[var(--sp-1-5)] block select-all overflow-x-auto whitespace-nowrap rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--bg)] px-[var(--sp-2)] py-[var(--sp-1-5)] font-mono text-[length:var(--fs-xs)] text-[var(--text)]">{BRIDGE_COMMAND}</code>
+            <div className={ACTIONS}>
+              <Btn size="small" icon={<Terminal width={13} height={13} />} onClick={() => void copyCommand()}>
                 {copied ? "Copied" : "Copy command"}
               </Btn>
             </div>
@@ -263,13 +269,14 @@ export function SendToMachinePanel({
       ) : (
         <>
           {scanning ? (
-            <div className="ml-scan">
-              <Loader2 size={14} className="ml-spin" /> Searching your network…
+            <div className={SCAN}>
+              <Loader2 width={14} height={14} className="animate-spin" /> Searching your network…
             </div>
           ) : found.length > 0 ? (
-            <div className="ml-hosts">
+            <div className="flex flex-wrap gap-[var(--sp-1)] [&_button]:tabular-nums">
               {found.map((f) => (
                 <Btn
+                  className="tabular-nums"
                   key={f.ip}
                   size="small"
                   variant={f.ip === host ? "primary" : "secondary"}
@@ -281,13 +288,13 @@ export function SendToMachinePanel({
               ))}
             </div>
           ) : (
-            <p className="hint">
+            <p className={HINT}>
               {scanError ??
                 `No machine answered on port ${MACHINE_SCAN_PORTS.replaceAll(",", ", ")} — check it is switched on and on this Wi-Fi, or type its address.`}
             </p>
           )}
-          <div className="ml-actions">
-            <Btn size="small" variant="subtle" icon={<RefreshCw size={13} />} disabled={scanning} onClick={() => void scan()} title="Search the network again">
+          <div className={ACTIONS}>
+            <Btn size="small" variant="subtle" icon={<RefreshCw width={13} height={13} />} disabled={scanning} onClick={() => void scan()} title="Search the network again">
               Find machines
             </Btn>
           </div>
@@ -295,11 +302,11 @@ export function SendToMachinePanel({
       )}
 
       {conflict && (
-        <p className="hint ml-taken">
+        <p className={`${HINT} text-[var(--muted)]`}>
           A design named <b>{name}</b> is already on {host}, so this one goes on as <b>{conflict}</b>.
         </p>
       )}
-      <p className="hint">
+      <p className={HINT}>
         {ownProtocol ? (
           <>
             Sent as {name} over the machine's own protocol, port {MACHINE_EMB_PORT} — the same file Export writes. A name the machine already holds goes on as{" "}
@@ -311,15 +318,15 @@ export function SendToMachinePanel({
           </>
         )}
       </p>
-      {!stitches && <p className="hint ml-error">This design has no stitches yet — draw or add something first.</p>}
+      {!stitches && <p className={`${HINT} text-[var(--danger-text)]`}>This design has no stitches yet — draw or add something first.</p>}
       {result && (
-        <div className="ml-note ml-ok">
-          <CheckCircle2 size={16} />
+        <div className={`${NOTE} items-center border-[var(--success)] text-[var(--success-text)]`}>
+          <CheckCircle2 width={16} height={16} />
           <span>{result}</span>
         </div>
       )}
       {error && (
-        <div className="ml-note ml-error">
+        <div className={`${NOTE} text-[var(--danger-text)]`}>
           <b>Could not send</b>
           <span>{error}</span>
         </div>

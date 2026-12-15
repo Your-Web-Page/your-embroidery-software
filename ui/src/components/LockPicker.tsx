@@ -2,6 +2,7 @@
 // the engine uses (crates/yes/src/locks.rs).
 
 import type { LockStyle } from "../types";
+import { Btn } from "./ui";
 
 export const LOCKS: { id: LockStyle; label: string; d: string; hint: string }[] = [
   {
@@ -71,11 +72,15 @@ function Preview({ d }: { d: string }) {
 
 export function LockPicker({ value, onChange }: { value: LockStyle; onChange: (v: LockStyle) => void }) {
   return (
-    <div className="lock-picker" role="radiogroup" aria-label="Lock stitch style">
+    <div className="flex flex-wrap gap-1" role="radiogroup" aria-label="Lock stitch style">
       {LOCKS.map((l) => (
-        <button
+        <Btn
           key={l.id}
-          className={`lock-chip ${value === l.id ? "on" : ""}`}
+          type="button"
+          variant={value === l.id ? "primary" : "secondary"}
+          size="small"
+          iconOnly
+          className="size-9 p-0"
           title={`${l.label} — ${l.hint}`}
           aria-label={l.label}
           aria-checked={value === l.id}
@@ -83,7 +88,7 @@ export function LockPicker({ value, onChange }: { value: LockStyle; onChange: (v
           onClick={() => onChange(l.id)}
         >
           <Preview d={l.d} />
-        </button>
+        </Btn>
       ))}
     </div>
   );

@@ -2,7 +2,8 @@
 // runs the optimiser (lib/actions optimizeOrder) with the steps ticked in the
 // flyout under its arrow; the steps stay ticked across designs (Preferences).
 
-import { Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown } from "@gravity-ui/icons";
+import { Button as HeroButton } from "@heroui/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SewOrder } from "../icons/stitch";
 import { optimizeOrder } from "../lib/actions";
@@ -20,27 +21,29 @@ export function OptimizeButton() {
     if (focus) caret.current?.focus();
   };
   // Escape is the menu's own (the focus goes back to the caret)
-  useDismiss(!!at, () => setAt(null), [".optimize-menu", ".optimize-split"], { escape: false });
+  useDismiss(!!at, () => setAt(null), ["[data-optimize-menu]", "[data-optimize-split]"], { escape: false });
   return (
-    <div className="split-btn optimize-split">
+    <div data-optimize-split className="inline-flex items-stretch [&>*:first-child]:rounded-r-none [&>*:last-child]:rounded-l-none">
       <Btn
         variant="subtle"
         onClick={optimizeOrder}
         title="Reorder the sewing for fewer colour changes, jumps and trims — pick the steps from the arrow beside it; overlapping objects keep their stacking"
       >
-        <SewOrder size={14} /> Optimise
+        <SewOrder width={14} height={14} /> Optimise
       </Btn>
-      <button
+      <HeroButton
         ref={caret}
-        className={`btn ghost split-caret ${at ? "open" : ""}`}
+        isIconOnly
+        size="sm"
+        variant="ghost"
         aria-label="What Optimise may change"
         aria-haspopup="menu"
         aria-expanded={!!at}
-        title="Choose what Optimise may change"
+        {...({ title: "Choose what Optimise may change" } as object)}
         onClick={(e) => (at ? close() : setAt(e.currentTarget.parentElement!.getBoundingClientRect()))}
       >
-        <ChevronDown size={13} />
-      </button>
+        <ChevronDown width={13} height={13} />
+      </HeroButton>
       {at && <OptimizeMenu anchor={at} onClose={close} />}
     </div>
   );
@@ -61,31 +64,33 @@ function OptimizeMenu({ anchor, onClose }: { anchor: DOMRect; onClose: (focus?: 
     setPlace({ x: p.left, y: p.top });
   }, [anchor]);
   useEffect(() => {
-    ref.current?.querySelector<HTMLButtonElement>(".menu-item:not(:disabled)")?.focus({ preventScroll: true });
+    ref.current?.querySelector<HTMLButtonElement>('[role="menuitemcheckbox"]:not([data-disabled]), [role="menuitem"]:not([data-disabled])')?.focus({ preventScroll: true });
   }, []);
   const toggle = (id: keyof OptimizeSteps) => useStore.getState().setPrefs({ optimize: { ...prefs.optimize, [id]: !steps[id] } });
   const none = optimizesNothing(steps);
   const item = (st: OptimizeStep, disabled = false) => (
-    <button
+    <Btn
       key={st.id}
       role="menuitemcheckbox"
       aria-checked={steps[st.id]}
-      className="menu-item"
+      variant="transparent"
+      size="small"
+      className="h-auto w-full justify-start gap-2 px-2 py-1.5"
       title={st.hint}
       disabled={disabled}
       onClick={() => toggle(st.id)}
     >
-      <span className="check">{steps[st.id] && <Check size={13} />}</span>
+      <span className="inline-flex w-[calc(var(--sp-unit)*3.75)] shrink-0 justify-center">{steps[st.id] && <Check width={13} height={13} />}</span>
       {st.label}
-    </button>
+    </Btn>
   );
   return (
     <div
       ref={ref}
-      className="menu optimize-menu"
+      data-optimize-menu className="fixed z-[var(--z-menu)] min-h-0 w-[calc(var(--sp-unit)*62.5)] min-w-[calc(var(--sp-unit)*59.5)] max-h-[calc(100vh-8px)] overflow-y-auto overscroll-contain rounded-[var(--r-lg)] border border-[var(--border)] bg-[var(--overlay)] p-[var(--sp-1-5)] text-[var(--overlay-foreground)] shadow-[var(--shadow-lg)]"
       role="menu"
       aria-label="What Optimise may change"
-      style={{ left: place.x, top: place.y }}
+      style={{ left: place.x, top: place.y}}
       onKeyDown={(e) => {
         if (e.key === "Escape") {
           e.preventDefault();
@@ -95,16 +100,16 @@ function OptimizeMenu({ anchor, onClose }: { anchor: DOMRect; onClose: (focus?: 
         if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
         e.preventDefault();
         e.stopPropagation();
-        const f = [...(ref.current?.querySelectorAll<HTMLButtonElement>(".menu-item:not(:disabled)") ?? [])];
+        const f = [...(ref.current?.querySelectorAll<HTMLButtonElement>('[role="menuitemcheckbox"]:not([data-disabled]), [role="menuitem"]:not([data-disabled])') ?? [])];
         const k = f.indexOf(document.activeElement as HTMLButtonElement);
         f[(k + (e.key === "ArrowDown" ? 1 : f.length - 1)) % f.length]?.focus();
       }}
     >
-      <div className="menu-label">Order</div>
+      <div className="px-2 pb-0.5 pt-1.5 text-[length:var(--fs-xs)] font-semibold uppercase tracking-[var(--track-caps-wide)] text-[var(--faint)]">Order</div>
       {ORDER_STEPS.map((st) => item(st))}
-      <div className="menu-label">Objects</div>
+      <div className="px-2 pb-0.5 pt-1.5 text-[length:var(--fs-xs)] font-semibold uppercase tracking-[var(--track-caps-wide)] text-[var(--faint)]">Objects</div>
       {OBJECT_STEPS.map((st) => item(st))}
-      <div className="menu-sep" role="separator" />
+      <div className="mx-1.5 my-1.5 h-px bg-[var(--border)]" role="separator" />
       {item(SCOPE_STEPS[0])}
       {item(
         {
@@ -114,10 +119,12 @@ function OptimizeMenu({ anchor, onClose }: { anchor: DOMRect; onClose: (focus?: 
         },
         !selected,
       )}
-      <div className="menu-sep" role="separator" />
-      <button
+      <div className="mx-1.5 my-1.5 h-px bg-[var(--border)]" role="separator" />
+      <Btn
         role="menuitem"
-        className="menu-item"
+        variant="transparent"
+        size="small"
+        className="h-auto w-full justify-start gap-2 px-2 py-1.5"
         disabled={none}
         title={none ? "Tick at least one step above to optimise" : "Reorder the design now with the ticked steps"}
         onClick={() => {
@@ -125,12 +132,12 @@ function OptimizeMenu({ anchor, onClose }: { anchor: DOMRect; onClose: (focus?: 
           optimizeOrder();
         }}
       >
-        <span className="check">
-          <SewOrder size={14} />
+        <span className="inline-flex w-[calc(var(--sp-unit)*3.75)] shrink-0 justify-center">
+          <SewOrder width={14} height={14} />
         </span>
         Optimise now
-      </button>
-      <p className="menu-note">Overlapping objects always keep their stacking, whatever is ticked.</p>
+      </Btn>
+      <p className="mx-2 mb-0.5 mt-1 text-[length:var(--fs-xs)] leading-[var(--lh-normal)] text-[var(--muted)]">Overlapping objects always keep their stacking, whatever is ticked.</p>
     </div>
   );
 }

@@ -2,30 +2,10 @@
 // normal export goes through the editable design; this dialog is for the file
 // itself — trim profiles, record-level surgery, needles, preflight and QC.
 
+import { ArrowDownToLine as Download, ArrowRightArrowLeft as ArrowLeftRight, ArrowRotateLeft as RotateCcw, ArrowRotateRight as RotateCw, ArrowUturnCcwLeft as Undo2, ArrowUturnCwRight as Redo2, ArrowsExpandHorizontal as FlipHorizontal2, ArrowsExpandVertical as FlipVertical2, CodeCompare as GitCompareArrows, Copy, Ellipsis as MoreHorizontal, FileArrowDown as FileDown, FolderOpen, House as Home, MathUnionShape as Merge, Play, Scissors, Speedometer as Gauge, Square, TrashBin as Trash2 } from "@gravity-ui/icons";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { fitPoints } from "../lib/view";
-import {
-  ArrowLeftRight,
-  Copy,
-  Download,
-  FileDown,
-  FlipHorizontal2,
-  FlipVertical2,
-  FolderOpen,
-  GitCompareArrows,
-  Home,
-  Merge,
-  MoreHorizontal,
-  Play,
-  RotateCcw,
-  RotateCw,
-  Scissors,
-  Square,
-  Trash2,
-  Undo2,
-  Redo2,
-  Gauge,
-} from "lucide-react";
+import { cssToken } from "../lib/cssToken";
 import { engine } from "../engine/client";
 import { useStore } from "../store";
 import { setupOfDesign } from "../lib/needleSetup";
@@ -80,7 +60,7 @@ import {
   withNeedles,
   type DstRecordKind,
 } from "../lib/dstTools";
-import { Btn, Dialog, Num, Row, Seg, SelectBox, Toggle } from "./ui";
+import { Btn, Dialog, Num, RangeSlider, Row, Seg, SelectBox, Toggle } from "./ui";
 import { DstStudio, type DstBookmark } from "./DstStudio";
 
 const DST_FILTER = [{ name: "Tajima DST", extensions: ["dst", "tbf"] }];
@@ -285,7 +265,7 @@ export function DstWorkshopDialog({ onClose }: { onClose: () => void }) {
 
   // A scrolled record list should not leave a newly selected tab halfway down.
   useEffect(() => {
-    const body = document.querySelector<HTMLElement>('[role="dialog"][aria-label="DST workshop"] .dialog-body');
+    const body = document.querySelector<HTMLElement>('[role="dialog"][aria-label="DST workshop"] [data-dialog-body]');
     if (body) body.scrollTop = 0;
   }, [tab, studioTool]);
 
@@ -493,18 +473,18 @@ export function DstWorkshopDialog({ onClose }: { onClose: () => void }) {
   if (!pattern) {
     return (
       <Dialog xwide title="DST workshop" onClose={close}>
-        <div className="dst-empty">
+        <div className="flex flex-col items-center gap-3 px-2 py-5 text-[var(--muted)]">
           <p>{busy || "No DST records loaded."}</p>
-          <div className="dst-actions">
+          <div className="flex flex-wrap items-center gap-[var(--sp-1-5)]">
             <Btn variant="primary" onClick={() => void loadDesign()}>
               Load the design
             </Btn>
             <Btn onClick={() => void openDst()}>
-              <FolderOpen size={14} /> Open a DST
+              <FolderOpen width={14} height={14} /> Open a DST
             </Btn>
           </div>
         </div>
-        {busy ? <p className="hint">{busy}</p> : null}
+        {busy ? <p className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]">{busy}</p> : null}
       </Dialog>
     );
   }
@@ -519,11 +499,11 @@ export function DstWorkshopDialog({ onClose }: { onClose: () => void }) {
       onClose={close}
       footer={
         <>
-          <span className="dst-foot-note">
+          <span className="mr-auto text-[length:var(--fs-sm)] text-[var(--muted)]">
             {busy || `${stats?.records.toLocaleString()} logical records · ${fmt(stats?.width ?? 0)} × ${fmt(stats?.height ?? 0)} mm`}
           </span>
           <Btn onClick={() => void saveSidecar()} disabled={recordDirty} title={recordDirty ? "Apply or Revert the record draft first" : undefined}>
-            <FileDown size={14} /> Colour manifest
+            <FileDown width={14} height={14} /> Colour manifest
           </Btn>
           <Btn
             variant="primary"
@@ -531,14 +511,14 @@ export function DstWorkshopDialog({ onClose }: { onClose: () => void }) {
             disabled={!!busy || recordDirty}
             title={recordDirty ? "Apply or Revert the record draft first" : undefined}
           >
-            <Download size={14} /> Export DST
+            <Download width={14} height={14} /> Export DST
           </Btn>
         </>
       }
     >
-      <div className="dst-top">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <Seg
-          className="dst-tabs"
+          className="flex-wrap"
           value={tab}
           onChange={(v) => changeTab(v as Tab)}
           label="DST workshop section"
@@ -552,17 +532,17 @@ export function DstWorkshopDialog({ onClose }: { onClose: () => void }) {
             ["compare", "Compare"],
           ]}
         />
-        <div className="dst-edit-buttons">
+        <div className="flex flex-wrap items-center gap-[var(--sp-1-5)]">
           <Btn
             size="small"
             onClick={undo}
             disabled={!past.length || recordDirty}
             title={recordDirty ? "Apply or Revert the record draft first" : "Undo the last record edit"}
           >
-            <Undo2 size={14} />
+            <Undo2 width={14} height={14} />
           </Btn>
           <Btn size="small" onClick={redo} disabled={!future.length || recordDirty} title={recordDirty ? "Apply or Revert the record draft first" : "Redo"}>
-            <Redo2 size={14} />
+            <Redo2 width={14} height={14} />
           </Btn>
           <Btn
             size="small"
@@ -570,32 +550,32 @@ export function DstWorkshopDialog({ onClose }: { onClose: () => void }) {
             disabled={!initial || recordDirty}
             title={recordDirty ? "Apply or Revert the record draft first" : "Discard every edit and reload the records this workshop opened"}
           >
-            <RotateCcw size={14} />
+            <RotateCcw width={14} height={14} />
           </Btn>
         </div>
       </div>
 
       {tab === "file" ? (
-        <div className="dst-panel">
-          <div className="dst-source">
+        <div className="flex flex-col gap-2.5">
+          <div className="flex items-start justify-between gap-2 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--panel)] p-3 [&_b]:text-[length:var(--fs-lg)]">
             <div>
               <b>{name}.dst</b>
-              <div className="hint">Source: {source}. Header fields are recomputed on every export.</div>
+              <div className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]">Source: {source}. Header fields are recomputed on every export.</div>
             </div>
-            <div className="dst-actions">
+            <div className="flex flex-wrap items-center gap-[var(--sp-1-5)]">
               <Btn size="small" onClick={() => void loadDesign()}>
-                <RotateCw size={14} /> From design
+                <RotateCw width={14} height={14} /> From design
               </Btn>
               <Btn size="small" onClick={() => void openDst()}>
-                <FolderOpen size={14} /> Open DST
+                <FolderOpen width={14} height={14} /> Open DST
               </Btn>
               <Btn size="small" onClick={() => void compare()}>
-                <GitCompareArrows size={14} /> Compare…
+                <GitCompareArrows width={14} height={14} /> Compare…
               </Btn>
             </div>
           </div>
 
-          <div className="stats-grid dst-stats">
+          <div className="my-0 grid grid-cols-4 gap-2.5">
             <Stat label="Stitches" value={stats!.stitches.toLocaleString()} />
             <Stat label="Jumps" value={stats!.jumps.toLocaleString()} />
             <Stat label="Trims" value={stats!.trims.toLocaleString()} />
@@ -606,14 +586,14 @@ export function DstWorkshopDialog({ onClose }: { onClose: () => void }) {
             <Stat label="Colours" value={String(stats!.threads)} />
           </div>
 
-          <div className="dst-split">
+          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start gap-3 [&>*]:min-w-0">
             <div>
-              <h3 className="dst-h">Header</h3>
+              <h3 className="mb-[var(--sp-1-5)] mt-0 text-[length:var(--fs-md)] font-semibold">Header</h3>
               {headerDirty ? (
-                <p className="hint">Records were edited: these are the values read on load. The export rebuilds every field from the records.</p>
+                <p className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]">Records were edited: these are the values read on load. The export rebuilds every field from the records.</p>
               ) : null}
               {header ? (
-                <table className="dst-table dst-header-table">
+                <table className="w-full border-collapse text-[length:var(--fs-sm)] [&_th]:whitespace-nowrap [&_th]:border-b [&_th]:border-[var(--border)] [&_th]:py-1 [&_th]:pl-0 [&_th]:pr-[var(--sp-1-5)] [&_th]:text-left [&_th]:font-semibold [&_th]:text-[var(--muted)] [&_td]:border-b [&_td]:border-[var(--border)] [&_td]:py-1 [&_td]:pr-2 [&_td]:text-left [&_td]:align-middle [&_td]:tabular-nums">
                   <tbody>
                     <tr>
                       <th>Label</th>
@@ -642,43 +622,43 @@ export function DstWorkshopDialog({ onClose }: { onClose: () => void }) {
                   </tbody>
                 </table>
               ) : (
-                <p className="hint">No header report: this pattern was built here, so the export will write every field from its records.</p>
+                <p className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]">No header report: this pattern was built here, so the export will write every field from its records.</p>
               )}
               {inspection?.warnings.length ? (
-                <ul className="dst-warnings">
+                <ul className="ml-0 mt-[var(--sp-1-5)] list-disc pl-3 text-[length:var(--fs-sm)] text-[var(--warning-text)]">
                   {inspection.warnings.map((w) => (
                     <li key={w}>{w}</li>
                   ))}
                 </ul>
               ) : (
-                <p className="hint">{inspection ? "Header and records agree." : "A written file will be checked against its header."}</p>
+                <p className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]">{inspection ? "Header and records agree." : "A written file will be checked against its header."}</p>
               )}
             </div>
             <div>
-              <h3 className="dst-h">Merge and split</h3>
+              <h3 className="mb-[var(--sp-1-5)] mt-0 text-[length:var(--fs-md)] font-semibold">Merge and split</h3>
               <Row label="Offset X">
                 <Num value={mergeOffset[0]} unit="mm" onChange={(v) => setMergeOffset([v, mergeOffset[1]])} />
               </Row>
               <Row label="Offset Y">
                 <Num value={mergeOffset[1]} unit="mm" onChange={(v) => setMergeOffset([mergeOffset[0], v])} />
               </Row>
-              <div className="dst-actions">
+              <div className="flex flex-wrap items-center gap-[var(--sp-1-5)]">
                 <Btn onClick={() => void merge()}>
-                  <Merge size={14} /> Merge a DST…
+                  <Merge width={14} height={14} /> Merge a DST…
                 </Btn>
               </div>
               {splitPart ? (
-                <div className="dst-split-part">
+                <div className="mt-2 rounded-[var(--r-md)] border border-dashed border-[var(--border)] p-2 [&_p]:mb-[var(--sp-1-5)] [&_p]:mt-0">
                   <p>
                     Split at record <b>{splitAtRecord}</b>: this part has {stats!.stitches.toLocaleString()} stitches, the second has{" "}
                     {statsOf(splitPart).stitches.toLocaleString()}.
                   </p>
-                  <div className="dst-actions">
+                  <div className="flex flex-wrap items-center gap-[var(--sp-1-5)]">
                     <Btn size="small" onClick={() => void exportDst(splitPart, "_b", splitBlock)}>
-                      <Download size={14} /> Export second part
+                      <Download width={14} height={14} /> Export second part
                     </Btn>
                     <Btn size="small" onClick={() => void saveBoth()}>
-                      <FileDown size={14} /> Both as ZIP
+                      <FileDown width={14} height={14} /> Both as ZIP
                     </Btn>
                   </div>
                 </div>
@@ -686,13 +666,13 @@ export function DstWorkshopDialog({ onClose }: { onClose: () => void }) {
             </div>
           </div>
 
-          <div className="dst-split">
+          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start gap-3 [&>*]:min-w-0">
             <div>
-              <h3 className="dst-h">Playback</h3>
+              <h3 className="mb-[var(--sp-1-5)] mt-0 text-[length:var(--fs-md)] font-semibold">Playback</h3>
               <Playback pattern={pattern} at={at} setAt={setAt} playing={playing} setPlaying={setPlaying} />
             </div>
             <div>
-              <h3 className="dst-h">Density</h3>
+              <h3 className="mb-[var(--sp-1-5)] mt-0 text-[length:var(--fs-md)] font-semibold">Density</h3>
               <Heatmap pattern={pattern} />
             </div>
           </div>
@@ -707,21 +687,21 @@ export function DstWorkshopDialog({ onClose }: { onClose: () => void }) {
             label="Auto-trim before export"
             title="Insert a trim before any jump run longer than the length beside it, so the machine cuts the loose thread instead of carrying it across the fabric."
           >
-            <span className="dst-inline">
+            <span className="inline-flex max-w-full min-w-0 items-center gap-1 whitespace-nowrap text-[length:var(--fs-sm)] text-[var(--muted)]">
               <Toggle on={autoTrim} onChange={setAutoTrim} />
               <Num value={autoJump} unit="mm" step={0.5} min={1} max={40} onChange={setAutoJump} />
             </span>
           </Row>
-          <p className="hint">
+          <p className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]">
             The header, stitch count and extents are always rebuilt from the records on export. The machine's DST trim profile comes from Design ▸ Machine.
           </p>
         </div>
       ) : null}
 
       {tab === "stitches" ? (
-        <div className="dst-panel">
-          <div className="dst-actions dst-record-actions">
-            <label className="dst-inline">
+        <div className="flex flex-col gap-2.5">
+          <div className="flex flex-wrap items-center gap-[var(--sp-1-5)]">
+            <label className="inline-flex max-w-full min-w-0 items-center gap-1 whitespace-nowrap text-[length:var(--fs-sm)] text-[var(--muted)]">
               From
               <Num
                 value={range[0]}
@@ -731,7 +711,7 @@ export function DstWorkshopDialog({ onClose }: { onClose: () => void }) {
                 onChange={(v) => setRange([Math.max(0, Math.floor(v)), Math.max(Math.floor(v), range[1])])}
               />
             </label>
-            <label className="dst-inline">
+            <label className="inline-flex max-w-full min-w-0 items-center gap-1 whitespace-nowrap text-[length:var(--fs-sm)] text-[var(--muted)]">
               To
               <Num
                 value={range[1]}
@@ -741,30 +721,30 @@ export function DstWorkshopDialog({ onClose }: { onClose: () => void }) {
                 onChange={(v) => setRange([Math.min(range[0], Math.floor(v)), Math.floor(v)])}
               />
             </label>
-            <span className="hint">Range end is exclusive.</span>
+            <span className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]">Range end is exclusive.</span>
           </div>
-          <div className="dst-actions dst-wrap">
+          <div className="flex flex-wrap items-center gap-x-[var(--sp-1-5)] gap-y-[var(--sp-1-5)]">
             <Btn
               variant="primary"
               onClick={() => range[1] > range[0] && edit(removeRange(pattern, range[0], range[1]), `Deleted records ${range[0]}–${range[1] - 1}`)}
             >
-              <Trash2 size={14} /> Delete range
+              <Trash2 width={14} height={14} /> Delete range
             </Btn>
             <Btn onClick={() => edit(insertTrim(pattern, range[0]), `Inserted a trim at record ${range[0]}`)}>
-              <Scissors size={14} /> Insert trim
+              <Scissors width={14} height={14} /> Insert trim
             </Btn>
             <Btn onClick={split}>
-              <Square size={14} /> Split at record
+              <Square width={14} height={14} /> Split at record
             </Btn>
             <Btn onClick={() => edit(convertMoves(pattern, range[0], range[1], "jump").pattern, "Converted the range to jumps")}>
-              <ArrowLeftRight size={14} /> To jumps
+              <ArrowLeftRight width={14} height={14} /> To jumps
             </Btn>
             <Btn onClick={() => edit(convertMoves(pattern, range[0], range[1], "stitch").pattern, "Converted the range to stitches")}>
-              <ArrowLeftRight size={14} /> To stitches
+              <ArrowLeftRight width={14} height={14} /> To stitches
             </Btn>
           </div>
-          <div className="dst-actions dst-wrap">
-            <label className="dst-inline">
+          <div className="flex flex-wrap items-center gap-x-[var(--sp-1-5)] gap-y-[var(--sp-1-5)]">
+            <label className="inline-flex max-w-full min-w-0 items-center gap-1 whitespace-nowrap text-[length:var(--fs-sm)] text-[var(--muted)]">
               Micro limit
               <Num value={micro} unit="mm" step={0.05} min={0} max={5} onChange={setMicro} />
             </label>
@@ -776,7 +756,7 @@ export function DstWorkshopDialog({ onClose }: { onClose: () => void }) {
             >
               Remove micro-stitches
             </Btn>
-            <label className="dst-inline">
+            <label className="inline-flex max-w-full min-w-0 items-center gap-1 whitespace-nowrap text-[length:var(--fs-sm)] text-[var(--muted)]">
               Long jump
               <Num value={maxJump} unit="mm" step={0.5} min={1} max={40} onChange={setMaxJump} />
             </label>
@@ -788,7 +768,7 @@ export function DstWorkshopDialog({ onClose }: { onClose: () => void }) {
             >
               Auto-trim long jumps
             </Btn>
-            <label className="dst-inline">
+            <label className="inline-flex max-w-full min-w-0 items-center gap-1 whitespace-nowrap text-[length:var(--fs-sm)] text-[var(--muted)]">
               Tie length
               <Num value={tieLength} unit="mm" step={0.1} min={0.1} max={3} onChange={setTieLength} />
             </label>
@@ -802,11 +782,11 @@ export function DstWorkshopDialog({ onClose }: { onClose: () => void }) {
             </Btn>
           </div>
           {longJumps(pattern, maxJump).length ? (
-            <p className="dst-warning-text">
+            <p className="m-0 rounded-[var(--r-md)] bg-[color-mix(in_srgb,var(--warning)_12%,var(--bg-3))] px-2 py-[var(--sp-1-5)] text-[length:var(--fs-sm)] text-[var(--warning-text)]">
               {longJumps(pattern, maxJump).length} long jump{longJumps(pattern, maxJump).length === 1 ? "" : "s"} over {maxJump} mm — check their trims.
             </p>
           ) : null}
-          <h3 className="dst-h">Stitch by stitch</h3>
+          <h3 className="mb-[var(--sp-1-5)] mt-0 text-[length:var(--fs-md)] font-semibold">Stitch by stitch</h3>
           <RecordEditor
             pattern={pattern}
             selected={selected}
@@ -827,7 +807,7 @@ export function DstWorkshopDialog({ onClose }: { onClose: () => void }) {
       ) : null}
 
       {tab === "studio" ? (
-        <div className="dst-panel">
+        <div className="flex flex-col gap-2.5">
           <DstStudio
             pattern={pattern}
             selected={selected}
@@ -846,33 +826,33 @@ export function DstWorkshopDialog({ onClose }: { onClose: () => void }) {
       ) : null}
 
       {tab === "transform" ? (
-        <div className="dst-panel">
-          <div className="dst-transform">
+        <div className="flex flex-col gap-2.5">
+          <div className="grid grid-cols-[minmax(0,1fr)_minmax(220px,0.7fr)] items-start gap-3">
             <div>
-              <h3 className="dst-h">Move the whole file</h3>
-              <div className="dst-actions dst-wrap">
+              <h3 className="mb-[var(--sp-1-5)] mt-0 text-[length:var(--fs-md)] font-semibold">Move the whole file</h3>
+              <div className="flex flex-wrap items-center gap-x-[var(--sp-1-5)] gap-y-[var(--sp-1-5)]">
                 <Btn onClick={() => edit(rotatePattern(pattern, 90), "Rotated 90°")}>
-                  <RotateCw size={14} /> Rotate 90° clockwise
+                  <RotateCw width={14} height={14} /> Rotate 90° clockwise
                 </Btn>
                 <Btn onClick={() => edit(rotatePattern(pattern, -90), "Rotated −90°")}>
-                  <RotateCcw size={14} /> Rotate 90° anticlockwise
+                  <RotateCcw width={14} height={14} /> Rotate 90° anticlockwise
                 </Btn>
                 <Btn onClick={() => edit(mirrorPattern(pattern, "horizontal"), "Mirrored horizontally")}>
-                  <FlipHorizontal2 size={14} /> Mirror horizontally
+                  <FlipHorizontal2 width={14} height={14} /> Mirror horizontally
                 </Btn>
                 <Btn onClick={() => edit(mirrorPattern(pattern, "vertical"), "Mirrored vertically")}>
-                  <FlipVertical2 size={14} /> Mirror vertically
+                  <FlipVertical2 width={14} height={14} /> Mirror vertically
                 </Btn>
                 <Btn onClick={() => edit(recenterPattern(pattern), "Centred the design at the origin")}>
-                  <Gauge size={14} /> Recenter
+                  <Gauge width={14} height={14} /> Recenter
                 </Btn>
                 <Btn onClick={() => edit(returnToStart(pattern), "Added a return to the origin")}>
-                  <Home size={14} /> Return to start
+                  <Home width={14} height={14} /> Return to start
                 </Btn>
               </div>
             </div>
             <div>
-              <h3 className="dst-h">Scale</h3>
+              <h3 className="mb-[var(--sp-1-5)] mt-0 text-[length:var(--fs-md)] font-semibold">Scale</h3>
               <Row label="Factor">
                 <Num value={scale} step={0.05} min={0.1} max={5} onChange={setScale} />
               </Row>
@@ -885,7 +865,7 @@ export function DstWorkshopDialog({ onClose }: { onClose: () => void }) {
               >
                 Apply scale
               </Btn>
-              <p className="hint">
+              <p className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]">
                 Scaling raw records changes the stitch density and the spacing between rows: long stitches are re-split, but dense areas stay dense and open
                 areas stay open. Re-digitise or adjust the objects if the density matters.
               </p>
@@ -896,20 +876,20 @@ export function DstWorkshopDialog({ onClose }: { onClose: () => void }) {
       ) : null}
 
       {tab === "colours" ? (
-        <div className="dst-panel">
-          <p className="hint">
+        <div className="flex flex-col gap-2.5">
+          <p className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]">
             DST stores no colours. Each colour change starts the next block below; give each block the needle loaded on the machine. The manifest is saved next
             to the DST and the production sheet prints this list in colour-change order.
           </p>
-          <div className="dst-actions">
+          <div className="flex flex-wrap items-center gap-[var(--sp-1-5)]">
             <Btn onClick={() => chooseNeedles(defaultNeedles(blocks.length, Math.max(1, blocks.length)))}>
-              <RotateCw size={14} /> Number 1…{blocks.length}
+              <RotateCw width={14} height={14} /> Number 1…{blocks.length}
             </Btn>
             <Btn variant="primary" onClick={applyNeedles}>
               Save needles with the design
             </Btn>
           </div>
-          <table className="dst-table dst-thread-table">
+          <table className="w-full border-collapse text-[length:var(--fs-sm)] [&_th]:border-b [&_th]:border-[var(--border)] [&_th]:px-[var(--sp-1-5)] [&_th]:py-1 [&_th]:text-left [&_th]:font-semibold [&_th]:text-[var(--muted)] [&_td]:border-b [&_td]:border-[var(--border)] [&_td]:px-[var(--sp-1-5)] [&_td]:py-1 [&_td]:text-left [&_td]:align-middle [&_td]:tabular-nums">
             <thead>
               <tr>
                 <th>#</th>
@@ -925,12 +905,12 @@ export function DstWorkshopDialog({ onClose }: { onClose: () => void }) {
                 <tr key={block.index}>
                   <td>{block.index + 1}</td>
                   <td>
-                    <span className="dst-swatch" style={{ background: block.thread.color || "#888" }} />
+                    <span className="mr-1 inline-block h-3.5 w-3.5 rounded-[var(--r-xs)] border border-[color-mix(in_srgb,var(--text)_25%,transparent)] align-[-2px]" style={{ background: block.thread.color || "#888"}} />
                     {block.thread.color || "—"}
                   </td>
                   <td>
                     <b>{block.thread.name || `Colour ${block.index + 1}`}</b>
-                    <span className="hint">{[block.thread.brand, block.thread.code ? `#${block.thread.code}` : ""].filter(Boolean).join(" ")}</span>
+                    <span className="block text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]">{[block.thread.brand, block.thread.code ? `#${block.thread.code}` : ""].filter(Boolean).join(" ")}</span>
                   </td>
                   <td>
                     <Num
@@ -952,29 +932,29 @@ export function DstWorkshopDialog({ onClose }: { onClose: () => void }) {
               ))}
             </tbody>
           </table>
-          <div className="dst-manifest">
-            <div className="dst-manifest-head">
+          <div className="overflow-hidden rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--panel)]">
+            <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--bg)] px-2 py-[var(--sp-1-5)]">
               <b>Colour manifest preview</b>
               <Btn size="small" onClick={() => void saveSidecar()}>
-                <FileDown size={14} /> Save JSON
+                <FileDown width={14} height={14} /> Save JSON
               </Btn>
             </div>
-            <pre>{JSON.stringify(sidecarOf(pattern, needles, name), null, 2)}</pre>
+            <pre className="m-0 max-h-[calc(var(--sp-unit)*50)] overflow-auto bg-[var(--bg-3)] p-2 text-[length:var(--fs-xs)]">{JSON.stringify(sidecarOf(pattern, needles, name), null, 2)}</pre>
           </div>
         </div>
       ) : null}
 
       {tab === "qc" ? (
-        <div className="dst-panel">
-          <div className="dst-actions dst-wrap">
-            <label className="dst-inline">
+        <div className="flex flex-col gap-2.5">
+          <div className="flex flex-wrap items-center gap-x-[var(--sp-1-5)] gap-y-[var(--sp-1-5)]">
+            <label className="inline-flex max-w-full min-w-0 items-center gap-1 whitespace-nowrap text-[length:var(--fs-sm)] text-[var(--muted)]">
               Machine speed
               <Num value={spm} min={100} max={1500} step={50} digits={0} onChange={setSpm} />
-              <span className="hint">stitches/min</span>
+              <span className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]">stitches/min</span>
             </label>
-            <span className="hint">Estimated time includes jumps, trims and colour changes.</span>
+            <span className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]">Estimated time includes jumps, trims and colour changes.</span>
           </div>
-          <div className="stats-grid dst-stats">
+          <div className="my-0 grid grid-cols-4 gap-2.5">
             <Stat label="Stitches" value={stats!.stitches.toLocaleString()} />
             <Stat label="Jumps" value={stats!.jumps.toLocaleString()} />
             <Stat label="Trims" value={stats!.trims.toLocaleString()} />
@@ -984,50 +964,50 @@ export function DstWorkshopDialog({ onClose }: { onClose: () => void }) {
             <Stat label="Logical records" value={stats!.records.toLocaleString()} />
             <Stat label="Stops" value={stats!.stops.toLocaleString()} />
           </div>
-          <div className="dst-split">
+          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start gap-3 [&>*]:min-w-0">
             <div>
-              <h3 className="dst-h">Preflight</h3>
-              <ul className="dst-checks">
+              <h3 className="mb-[var(--sp-1-5)] mt-0 text-[length:var(--fs-md)] font-semibold">Preflight</h3>
+              <ul className="m-0 flex list-none flex-col gap-[var(--sp-1-5)] p-0">
                 {checks.map((c) => (
-                  <li key={c.id} className={`dst-check ${c.level}`}>
-                    <span className="dst-check-mark">{c.level === "ok" ? "✓" : c.level === "warn" ? "!" : "×"}</span>
-                    <div>
+                  <li key={c.id} className={`flex items-start gap-2 rounded-[var(--r-md)] border bg-[var(--panel)] p-2 ${c.level === "error" ? "border-[color-mix(in_srgb,var(--danger)_45%,var(--border))]" : "border-[var(--border-strong)]"}`}>
+                    <span className={`grid h-[var(--sp-4-5)] w-[var(--sp-4-5)] flex-none place-items-center rounded-[var(--r-full)] font-semibold ${c.level === "warn" ? "bg-[var(--warning)] text-[var(--warning-foreground)]" : c.level === "error" ? "bg-[var(--danger)] text-[var(--danger-foreground)]" : "bg-[var(--success)] text-[var(--success-foreground)]"}`}>{c.level === "ok" ? "✓" : c.level === "warn" ? "!" : "×"}</span>
+                    <div className="flex min-w-0 flex-col gap-0.5">
                       <b>{c.title}</b>
-                      <span>{c.detail}</span>
+                      <span className="text-[length:var(--fs-sm)] text-[var(--muted)]">{c.detail}</span>
                     </div>
                   </li>
                 ))}
               </ul>
             </div>
             <div>
-              <h3 className="dst-h">Playback</h3>
+              <h3 className="mb-[var(--sp-1-5)] mt-0 text-[length:var(--fs-md)] font-semibold">Playback</h3>
               <Playback pattern={pattern} at={at} setAt={setAt} playing={playing} setPlaying={setPlaying} />
-              <p className="hint">Orange: jumps · red: trims · blue: colour changes · purple: stops · colour: penetrations.</p>
+              <p className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]">Orange: jumps · red: trims · blue: colour changes · purple: stops · colour: penetrations.</p>
             </div>
           </div>
-          <h3 className="dst-h">Density heatmap</h3>
+          <h3 className="mb-[var(--sp-1-5)] mt-0 text-[length:var(--fs-md)] font-semibold">Density heatmap</h3>
           <Heatmap pattern={pattern} />
         </div>
       ) : null}
 
       {tab === "compare" ? (
-        <div className="dst-panel">
-          <div className="dst-actions dst-wrap">
+        <div className="flex flex-col gap-2.5">
+          <div className="flex flex-wrap items-center gap-x-[var(--sp-1-5)] gap-y-[var(--sp-1-5)]">
             <Btn onClick={() => void compare()}>
-              <GitCompareArrows size={14} /> Choose the other DST…
+              <GitCompareArrows width={14} height={14} /> Choose the other DST…
             </Btn>
             {other ? (
-              <span className="hint">
+              <span className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]">
                 Comparing with {otherName}
                 {diff?.raw ? " · raw DST records" : ""}
               </span>
             ) : (
-              <span className="hint">Open a second file to compare it with this one.</span>
+              <span className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]">Open a second file to compare it with this one.</span>
             )}
           </div>
           {diff ? (
             <>
-              <div className="stats-grid dst-stats">
+              <div className="my-0 grid grid-cols-4 gap-2.5">
                 <Stat label="Same" value={diff.same && headerSame !== false ? "Yes" : "No"} />
                 <Stat label="Header" value={headerSame == null ? "—" : headerSame ? "Same" : "Different"} />
                 <Stat label={diff.raw ? "Raw records" : "Logical records"} value={`${diff.aRecords.toLocaleString()} / ${diff.bRecords.toLocaleString()}`} />
@@ -1037,23 +1017,23 @@ export function DstWorkshopDialog({ onClose }: { onClose: () => void }) {
                 <Stat label="Size B" value={diff.bSize} />
                 <Stat label="Largest move" value={`${fmt(diff.displacement)} mm`} />
               </div>
-              <div className="dst-split">
+              <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start gap-3 [&>*]:min-w-0">
                 <div>
-                  <h3 className="dst-h">This file</h3>
+                  <h3 className="mb-[var(--sp-1-5)] mt-0 text-[length:var(--fs-md)] font-semibold">This file</h3>
                   <CanvasPattern pattern={pattern} />
                 </div>
                 <div>
-                  <h3 className="dst-h">Other file</h3>
+                  <h3 className="mb-[var(--sp-1-5)] mt-0 text-[length:var(--fs-md)] font-semibold">Other file</h3>
                   {other ? <CanvasPattern pattern={other} /> : null}
                 </div>
               </div>
               {headerSame === false ? (
-                <p className="dst-warning-text">
+                <p className="m-0 rounded-[var(--r-md)] bg-[color-mix(in_srgb,var(--warning)_12%,var(--bg-3))] px-2 py-[var(--sp-1-5)] text-[length:var(--fs-sm)] text-[var(--warning-text)]">
                   The records match, but the DST headers differ. The machine reads the header, so compare its label, counts and extents before sending.
                 </p>
               ) : null}
               {diff.records.length ? (
-                <table className="dst-table dst-diff-table">
+                <table className="w-full border-collapse text-[length:var(--fs-sm)] [&_th]:border-b [&_th]:border-[var(--border)] [&_th]:px-[var(--sp-1-5)] [&_th]:py-1 [&_th]:text-left [&_th]:font-semibold [&_th]:text-[var(--muted)] [&_td]:border-b [&_td]:border-[var(--border)] [&_td]:px-[var(--sp-1-5)] [&_td]:py-1 [&_td]:text-left [&_td]:align-middle [&_td]:tabular-nums [&_td:nth-child(2)]:font-mono [&_td:nth-child(2)]:text-[length:var(--fs-xs)] [&_td:nth-child(3)]:font-mono [&_td:nth-child(3)]:text-[length:var(--fs-xs)]">
                   <thead>
                     <tr>
                       <th>#</th>
@@ -1072,17 +1052,17 @@ export function DstWorkshopDialog({ onClose }: { onClose: () => void }) {
                   </tbody>
                 </table>
               ) : (
-                <p className="hint">
+                <p className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]">
                   {diff.raw ? "The actual 3-byte records match exactly, including every trim jump." : "The logical records match exactly."}{" "}
                   {headerSame === false ? "The headers do not match." : ""}
                 </p>
               )}
             </>
           ) : (
-            <div className="dst-empty">
+            <div className="flex flex-col items-center gap-3 px-2 py-5 text-[var(--muted)]">
               <p>No comparison yet.</p>
               <Btn onClick={() => void compare()}>
-                <GitCompareArrows size={14} /> Choose the other DST
+                <GitCompareArrows width={14} height={14} /> Choose the other DST
               </Btn>
             </div>
           )}
@@ -1094,9 +1074,9 @@ export function DstWorkshopDialog({ onClose }: { onClose: () => void }) {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="stat-card">
-      <div className="v">{value}</div>
-      <div className="k">{label}</div>
+    <div className="rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--panel)] px-3 py-2.5">
+      <div className="font-[family-name:var(--display)] text-[length:var(--fs-xl)] font-semibold tabular-nums">{value}</div>
+      <div className="text-[length:var(--fs-xs)] text-[var(--muted)]">{label}</div>
     </div>
   );
 }
@@ -1137,7 +1117,7 @@ function useCanvas(draw: (ctx: CanvasRenderingContext2D, w: number, h: number) =
 }
 
 function drawPattern(ctx: CanvasRenderingContext2D, pattern: DstPattern, w: number, h: number, limit?: number, selected?: number | null) {
-  ctx.fillStyle = "#fbfaf7";
+  ctx.fillStyle = cssToken("--dst-canvas", "#fbfaf7");
   ctx.fillRect(0, 0, w, h);
   // Fit jumps and command positions too: a travel outside the sewn outline
   // must stay visible, or playback appears to lose the needle.
@@ -1153,7 +1133,7 @@ function drawPattern(ctx: CanvasRenderingContext2D, pattern: DstPattern, w: numb
   for (const s of records) {
     if (prev) {
       if (isPenetration(s)) {
-        ctx.strokeStyle = pattern.threads[thread]?.color || "#1f2a56";
+        ctx.strokeStyle = pattern.threads[thread]?.color || cssToken("--dst-pen", "#1f2a56");
         ctx.lineWidth = 1.15;
         ctx.setLineDash([]);
         ctx.beginPath();
@@ -1161,7 +1141,7 @@ function drawPattern(ctx: CanvasRenderingContext2D, pattern: DstPattern, w: numb
         ctx.lineTo(X(s.x), Y(s.y));
         ctx.stroke();
       } else if (isJump(s)) {
-        ctx.strokeStyle = "#e58b16";
+        ctx.strokeStyle = cssToken("--dst-jump", "#e58b16");
         ctx.lineWidth = 0.8;
         ctx.setLineDash([3, 3]);
         ctx.beginPath();
@@ -1171,20 +1151,20 @@ function drawPattern(ctx: CanvasRenderingContext2D, pattern: DstPattern, w: numb
         ctx.setLineDash([]);
       }
       if (isTrim(s)) {
-        ctx.fillStyle = "#d73737";
+        ctx.fillStyle = cssToken("--dst-trim", "#d73737");
         ctx.beginPath();
         ctx.arc(X(s.x), Y(s.y), 2.4, 0, Math.PI * 2);
         ctx.fill();
       }
       if (isColorChange(s)) {
         thread++;
-        ctx.fillStyle = "#2e6dcc";
+        ctx.fillStyle = cssToken("--dst-change", "#2e6dcc");
         ctx.beginPath();
         ctx.arc(X(s.x), Y(s.y), 3, 0, Math.PI * 2);
         ctx.fill();
       }
       if (isStop(s)) {
-        ctx.fillStyle = "#7b4bb7";
+        ctx.fillStyle = cssToken("--dst-stop", "#7b4bb7");
         ctx.beginPath();
         ctx.arc(X(s.x), Y(s.y), 2.4, 0, Math.PI * 2);
         ctx.fill();
@@ -1194,7 +1174,7 @@ function drawPattern(ctx: CanvasRenderingContext2D, pattern: DstPattern, w: numb
     prev = s;
   }
   if (prev) {
-    ctx.strokeStyle = "#1f2a56";
+    ctx.strokeStyle = cssToken("--dst-pen", "#1f2a56");
     ctx.setLineDash([]);
     ctx.beginPath();
     ctx.moveTo(X(prev.x), Y(prev.y));
@@ -1205,13 +1185,13 @@ function drawPattern(ctx: CanvasRenderingContext2D, pattern: DstPattern, w: numb
     const q = pattern.stitches[selected];
     const px = X(q.x);
     const py = Y(q.y);
-    ctx.strokeStyle = "#0b7a75";
+    ctx.strokeStyle = cssToken("--dst-guide", "#0b7a75");
     ctx.lineWidth = 2;
     ctx.setLineDash([]);
     ctx.beginPath();
     ctx.arc(px, py, 5.5, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = cssToken("--on-solid", "#ffffff");
     ctx.beginPath();
     ctx.arc(px, py, 2.2, 0, Math.PI * 2);
     ctx.fill();
@@ -1233,25 +1213,25 @@ function Playback({
 }) {
   const ref = useCanvas((ctx, w, h) => drawPattern(ctx, pattern, w, h, at), [pattern, at]);
   return (
-    <div className="dst-playback">
-      <canvas ref={ref} className="dst-canvas" />
-      <div className="dst-play-controls">
+    <div className="flex flex-col gap-[var(--sp-1-5)]">
+      <canvas ref={ref} className="block w-full rounded-[var(--r-md)] border border-[var(--border)] bg-[var(--bg)]" />
+      <div className="flex flex-wrap items-center gap-[var(--sp-1-5)]">
         <Btn size="small" onClick={() => setPlaying(!playing)} title={playing ? "Pause" : "Play the stitches"}>
-          {playing ? <Square size={13} /> : <Play size={13} />}
+          {playing ? <Square width={13} height={13} /> : <Play width={13} height={13} />}
         </Btn>
-        <input
-          className="dst-range"
-          type="range"
+        <RangeSlider
+          className="flex-1"
           min={0}
           max={Math.max(0, pattern.stitches.length)}
+          step={1}
           value={Math.min(at, pattern.stitches.length)}
-          onChange={(e) => {
+          onChange={(_, d) => {
             setPlaying(false);
-            setAt(Number(e.target.value));
+            setAt(d.value);
           }}
           aria-label="Stitch playback position"
         />
-        <span className="hint">
+        <span className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]">
           {Math.min(at, pattern.stitches.length)} / {pattern.stitches.length}
         </span>
         <Btn
@@ -1262,7 +1242,7 @@ function Playback({
           }}
           title="Back to the first record"
         >
-          <RotateCcw size={13} />
+          <RotateCcw width={13} height={13} />
         </Btn>
       </div>
     </div>
@@ -1274,7 +1254,7 @@ function CanvasPattern({ pattern, selected, onPick }: { pattern: DstPattern; sel
   return (
     <canvas
       ref={ref}
-      className="dst-canvas"
+      className="block w-full rounded-[var(--r-md)] border border-[var(--border)] bg-[var(--bg)]"
       title={onPick ? "Click a record to select it" : undefined}
       aria-label={onPick ? "Stitch map — click a record to select it" : undefined}
       onClick={
@@ -1308,34 +1288,49 @@ function Heatmap({ pattern }: { pattern: DstPattern }) {
   const grid = useMemo(() => densityGrid(pattern, 2), [pattern]);
   const ref = useCanvas(
     (ctx, w, h) => {
-      ctx.fillStyle = "#fbfaf7";
+      ctx.fillStyle = cssToken("--dst-canvas", "#fbfaf7");
       ctx.fillRect(0, 0, w, h);
       if (!grid.cols || !grid.rows) return;
       const pad = 12;
       const cw = (w - pad * 2) / grid.cols;
       const ch = (h - pad * 2) / grid.rows;
+      ctx.fillStyle = cssToken("--dst-hotspot", "#d33a29");
       for (let y = 0; y < grid.rows; y++) {
         for (let x = 0; x < grid.cols; x++) {
           const n = grid.counts[y * grid.cols + x];
           if (!n) continue;
           const t = grid.max ? n / grid.max : 0;
-          ctx.fillStyle = `rgba(211, 58, 41, ${0.12 + t * 0.82})`;
+          ctx.globalAlpha = 0.12 + t * 0.82;
           ctx.fillRect(pad + x * cw, pad + y * ch, Math.max(1, cw - 0.5), Math.max(1, ch - 0.5));
         }
       }
-      ctx.strokeStyle = "rgba(0,0,0,.18)";
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = cssToken("--gradient-grid", "rgba(0,0,0,.18)");
       ctx.strokeRect(pad, pad, w - pad * 2, h - pad * 2);
     },
     [grid],
   );
   return (
     <div>
-      <canvas ref={ref} className="dst-canvas" />
-      <p className="hint">
+      <canvas ref={ref} className="block w-full rounded-[var(--r-md)] border border-[var(--border)] bg-[var(--bg)]" />
+      <p className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]">
         Needle penetrations per {fmt(grid.cell, grid.cell < 1 ? 2 : 1)} mm square; darker red is denser. Max {grid.max} in one cell.
       </p>
     </div>
   );
+}
+
+function dstKindClass(label: string) {
+  const tag = label.toLowerCase().replace(/\s/g, "-");
+  const color =
+    tag === "stitch" || tag === "colour-change"
+      ? "text-[var(--accent)]"
+      : tag === "trim"
+        ? "text-[var(--danger)]"
+        : tag === "stop"
+          ? "text-[var(--warning)]"
+          : "text-[var(--muted)]";
+  return `inline-block rounded-[var(--r-xs)] px-1 py-px text-[length:var(--fs-xs)] ${color}${tag === "colour-change" ? " bg-[var(--accent-soft)]" : " bg-[var(--bg)]"}`;
 }
 
 const RECORD_KINDS: [DstRecordKind, string][] = [
@@ -1371,19 +1366,19 @@ function ActionMenu({ label, children }: { label: string; children: ReactNode })
     };
   }, [open]);
   return (
-    <div className={`dst-menu${open ? " open" : ""}`} ref={ref}>
+    <div className={`relative${open ? " [&>button]:bg-[var(--accent-soft)] [&>button]:text-[var(--accent-text)]" : ""}`} ref={ref}>
       <Btn size="small" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-haspopup="menu" title={label}>
-        <MoreHorizontal size={14} /> Actions
+        <MoreHorizontal width={14} height={14} /> Actions
       </Btn>
       {open ? (
         <div
-          className="dst-menu-pop"
+          className="absolute right-0 top-[calc(100%+4px)] z-[5] max-h-[62vh] w-[min(304px,calc(100vw-64px))] overflow-auto rounded-[var(--r-md)] border border-[var(--border)] bg-[var(--overlay)] p-[var(--sp-1-5)] text-[var(--overlay-foreground)] shadow-[var(--shadow-md)] max-[400px]:left-0 max-[400px]:right-auto max-[400px]:w-[min(304px,calc(100vw-32px))]"
           role="menu"
           aria-label={label}
           onClick={(e) => {
             // Insert items and record actions close the menu; the insert-side
             // switch and the nudge buttons stay available for repeated use.
-            if ((e.target as HTMLElement).closest(".dst-menu-item")) setOpen(false);
+            if ((e.target as HTMLElement).closest("[data-close-menu]")) setOpen(false);
           }}
         >
           {children}
@@ -1437,7 +1432,7 @@ function RecordEditor({
     setKind(recordKind({ x: recordX, y: recordY, flags: recordFlags }));
   }, [selected, recordX, recordY, recordFlags]);
 
-  if (!record) return <p className="hint">There are no records to edit.</p>;
+  if (!record) return <p className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]">There are no records to edit.</p>;
 
   const last = pattern.stitches.length - 1;
   const end = pattern.stitches.findIndex(isEnd);
@@ -1462,10 +1457,10 @@ function RecordEditor({
   };
 
   return (
-    <div className="dst-record-editor">
-      <div className="dst-record-editor-main">
-        <div className="dst-record-nav">
-          <span className="hint">Record</span>
+    <div className="grid grid-cols-[minmax(0,1.3fr)_minmax(220px,0.7fr)] items-start gap-3 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--panel)] p-2.5 [&_canvas]:max-h-[calc(var(--sp-unit)*75)]">
+      <div className="flex min-w-0 flex-col gap-[var(--sp-1-5)]">
+        <div className="flex flex-wrap items-center gap-[var(--sp-1-5)]">
+          <span className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]">Record</span>
           <Num
             value={selected}
             min={0}
@@ -1474,25 +1469,25 @@ function RecordEditor({
             disabled={dirty}
             onChange={(v) => onSelect(Math.max(0, Math.min(last, Math.round(v))))}
           />
-          <span className="hint">of {pattern.stitches.length.toLocaleString()}</span>
+          <span className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]">of {pattern.stitches.length.toLocaleString()}</span>
           <Btn size="small" onClick={() => onSelect(Math.max(0, selected - 1))} disabled={selected <= 0 || dirty} title="Previous record">
             Previous
           </Btn>
           <Btn size="small" onClick={() => onSelect(Math.min(last, selected + 1))} disabled={selected >= last || dirty} title="Next record">
             Next
           </Btn>
-          <span className={`dst-kind ${flagName(record.flags).toLowerCase().replace(/\s/g, "-")}`}>{flagName(record.flags)}</span>
+          <span className={`ml-auto ${dstKindClass(flagName(record.flags))}`}>{flagName(record.flags)}</span>
         </div>
-        <div className="dst-record-fields">
-          <label className="dst-inline" title={commandHint}>
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(132px,1fr))] gap-[var(--sp-1-5)] [&>label]:min-w-0 [&>label]:max-w-full [&>label]:justify-between [&>label]:rounded-[var(--r-sm)] [&>label]:border [&>label]:border-[var(--border)] [&>label]:bg-[var(--bg-3)] [&>label]:px-[var(--sp-1-5)] [&>label]:py-1">
+          <label className="inline-flex max-w-full min-w-0 items-center gap-1 whitespace-nowrap text-[length:var(--fs-sm)] text-[var(--muted)]" title={commandHint}>
             X
             <Num value={x} unit="mm" step={0.1} digits={2} live disabled={!canMove} onChange={setX} />
           </label>
-          <label className="dst-inline" title={commandHint}>
+          <label className="inline-flex max-w-full min-w-0 items-center gap-1 whitespace-nowrap text-[length:var(--fs-sm)] text-[var(--muted)]" title={commandHint}>
             Y
             <Num value={y} unit="mm" step={0.1} digits={2} live disabled={!canMove} onChange={setY} />
           </label>
-          <label className="dst-inline">
+          <label className="inline-flex max-w-full min-w-0 items-center gap-1 whitespace-nowrap text-[length:var(--fs-sm)] text-[var(--muted)]">
             Kind
             <SelectBox value={kind} onChange={(e) => setKind(e.target.value as DstRecordKind)} aria-label="Record kind">
               {kinds.map(([value, label]) => (
@@ -1503,7 +1498,7 @@ function RecordEditor({
             </SelectBox>
           </label>
         </div>
-        <div className="dst-record-buttons">
+        <div className="flex flex-wrap items-center gap-[var(--sp-1-5)]">
           <Btn
             variant="primary"
             onClick={() => onChange(replaceRecord(pattern, selected, { x, y, kind }), `Edited record ${selected}`, selected)}
@@ -1522,21 +1517,25 @@ function RecordEditor({
             Revert
           </Btn>
           <ActionMenu label={`Actions for record ${selected}`}>
-            <div className="dst-menu-label">Record {selected}</div>
-            <button
-              type="button"
-              className="dst-menu-item"
+            <div className="px-[var(--sp-1-5)] pb-0.5 pt-1 text-[length:var(--fs-2xs)] font-semibold uppercase tracking-[var(--track-caps-wide)] text-[var(--muted)]">Record {selected}</div>
+            <Btn
+              variant="subtle"
+              size="small"
+              data-close-menu
+              className="w-full justify-start gap-2"
               onClick={() => {
                 const next = duplicateRecord(pattern, selected);
                 onChange(next, `Duplicated record ${selected}`, selected + 1, afterInsert(selected + 1));
               }}
               disabled={isEnd(record) || dirty}
             >
-              <Copy size={14} /> Duplicate
-            </button>
-            <button
-              type="button"
-              className="dst-menu-item danger"
+              <Copy width={14} height={14} /> Duplicate
+            </Btn>
+            <Btn
+              variant="subtle"
+              size="small"
+              data-close-menu
+              className="w-full justify-start gap-2 text-danger"
               onClick={() => {
                 const next = deleteRecord(pattern, selected);
                 onChange(next, `Deleted record ${selected}`, Math.max(0, Math.min(selected - 1, next.stitches.length - 1)), afterDelete(selected));
@@ -1544,10 +1543,10 @@ function RecordEditor({
               disabled={dirty || !canDeleteRecord(pattern, selected)}
               title={isEnd(record) ? "A DST must keep its end record" : "Delete this record only; the end record is kept"}
             >
-              <Trash2 size={14} /> Delete record
-            </button>
-            <div className="dst-menu-sep" />
-            <div className="dst-menu-label">Insert {where}</div>
+              <Trash2 width={14} height={14} /> Delete record
+            </Btn>
+            <div className="my-[var(--sp-1-5)] h-px bg-[var(--border)]" />
+            <div className="px-[var(--sp-1-5)] pb-0.5 pt-1 text-[length:var(--fs-2xs)] font-semibold uppercase tracking-[var(--track-caps-wide)] text-[var(--muted)]">Insert {where}</div>
             <Seg
               value={where}
               onChange={(v) => setWhere(v as "before" | "after")}
@@ -1557,27 +1556,29 @@ function RecordEditor({
                 ["after", "After"],
               ]}
             />
-            <div className="dst-menu-list">
+            <div className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-0.5">
               {RECORD_KINDS.map(([value, label]) => (
-                <button
+                <Btn
                   key={value}
-                  type="button"
-                  className="dst-menu-item"
+                  variant="subtle"
+                  size="small"
+                  data-close-menu
+                  className="w-full justify-start gap-2"
                   onClick={() => insert(value)}
                   disabled={afterEnd || dirty}
                   title={afterEnd ? "A DST has no records after its end record" : `Insert a ${label.toLowerCase()} at this position`}
                 >
                   + {label}
-                </button>
+                </Btn>
               ))}
             </div>
-            <div className="dst-menu-sep" />
-            <div className="dst-menu-label">Nudge</div>
-            <div className="dst-menu-row">
-              <span className="dst-menu-step">Step</span>
+            <div className="my-[var(--sp-1-5)] h-px bg-[var(--border)]" />
+            <div className="px-[var(--sp-1-5)] pb-0.5 pt-1 text-[length:var(--fs-2xs)] font-semibold uppercase tracking-[var(--track-caps-wide)] text-[var(--muted)]">Nudge</div>
+            <div className="flex items-center gap-2">
+              <span className="flex-1 text-[length:var(--fs-sm)] text-[var(--muted)]">Step</span>
               <Num value={nudge} unit="mm" step={0.1} min={0.1} max={5} live onChange={setNudge} />
             </div>
-            <div className="dst-menu-nudge">
+            <div className="mt-1 grid grid-cols-4 gap-1">
               <Btn size="small" onClick={() => nudgeBy(-nudge, 0)} disabled={!canMove || dirty} title="Move this record left">
                 ←
               </Btn>
@@ -1591,11 +1592,11 @@ function RecordEditor({
                 ↓
               </Btn>
             </div>
-            <p className="dst-menu-hint">{commandHint}</p>
+            <p className="mb-0 ml-0 mr-0 mt-1 px-[var(--sp-1-5)] pb-1 pt-0 text-[length:var(--fs-xs)] leading-[var(--lh-copy)] text-[var(--muted)]">{commandHint}</p>
           </ActionMenu>
         </div>
-        {dirty ? <p className="dst-dirty">Unsaved changes — Apply or Revert before selecting another record.</p> : null}
-        <p className="hint">
+        {dirty ? <p className="m-0 rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--bg-2)] px-2 py-[var(--sp-1-5)] text-[length:var(--fs-sm)] text-[var(--text)]">Unsaved changes — Apply or Revert before selecting another record.</p> : null}
+        <p className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]">
           Apply changes one record at a time. Inserting before the end record keeps the file valid; the export rebuilds the header. DST has no stop command, so
           a Stop record is written as a colour change.
         </p>
@@ -1628,8 +1629,8 @@ function StitchTable({
     body.current?.querySelector(`tr[data-index="${selected}"]`)?.scrollIntoView({ block: "nearest" });
   }, [selected, from]);
   return (
-    <div className="dst-table-wrap">
-      <table className="dst-table dst-record-table">
+    <div className="max-h-[calc(var(--sp-unit)*82.5)] overflow-auto rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--panel)] [&>p]:m-[6px]">
+      <table className="w-full border-collapse text-[length:var(--fs-sm)] [&_th]:border-b [&_th]:border-[var(--border)] [&_th]:px-[var(--sp-1-5)] [&_th]:py-1 [&_th]:text-left [&_th]:font-semibold [&_th]:text-[var(--muted)] [&_thead_th]:sticky [&_thead_th]:top-0 [&_thead_th]:z-[1] [&_thead_th]:bg-[var(--bg-3)] [&_td]:border-b [&_td]:border-[var(--border)] [&_td]:px-[var(--sp-1-5)] [&_td]:py-1 [&_td]:text-left [&_td]:align-middle [&_td]:tabular-nums [&_tbody_tr]:cursor-pointer [&_tbody_tr:hover]:bg-[var(--bg-2)]">
         <thead>
           <tr>
             <th>#</th>
@@ -1649,7 +1650,7 @@ function StitchTable({
               <tr
                 key={index}
                 data-index={index}
-                className={[index === selected ? "on" : "", index >= start && index < rangeEnd ? "range" : ""].filter(Boolean).join(" ")}
+                className={`${index === selected || (index >= start && index < rangeEnd) ? "bg-[var(--accent-soft)]" : ""}`}
                 onClick={(e) => {
                   if ((e.target as HTMLElement).closest("button")) return;
                   onSelect(index);
@@ -1666,14 +1667,16 @@ function StitchTable({
               >
                 <td>{index}</td>
                 <td>
-                  <span className={`dst-kind ${flagName(s.flags).toLowerCase().replace(/\s/g, "-")}`}>{flagName(s.flags)}</span>
+                  <span className={dstKindClass(flagName(s.flags))}>{flagName(s.flags)}</span>
                 </td>
                 <td>{fmt(s.x)}</td>
                 <td>{fmt(s.y)}</td>
                 <td>{fmt(d)} mm</td>
                 <td>
-                  <button
-                    className="dst-link"
+                  <Btn
+                    variant="transparent"
+                    size="small"
+                    className="h-auto min-w-0 px-1.5 py-0 text-xs font-normal"
                     onClick={(e) => {
                       e.stopPropagation();
                       onRange(index, "from");
@@ -1681,9 +1684,11 @@ function StitchTable({
                     title="Set the range start here"
                   >
                     from
-                  </button>
-                  <button
-                    className="dst-link"
+                  </Btn>
+                  <Btn
+                    variant="transparent"
+                    size="small"
+                    className="h-auto min-w-0 px-1.5 py-0 text-xs font-normal"
                     onClick={(e) => {
                       e.stopPropagation();
                       onRange(index, "to");
@@ -1691,14 +1696,14 @@ function StitchTable({
                     title="Set the range end after this record"
                   >
                     to
-                  </button>
+                  </Btn>
                 </td>
               </tr>
             );
           })}
         </tbody>
       </table>
-      <p className="hint">
+      <p className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]">
         {pattern.stitches.length > to - from
           ? `Showing ${from + 1}–${to} of ${pattern.stitches.length} records around the selection.`
           : `${pattern.stitches.length} records.`}

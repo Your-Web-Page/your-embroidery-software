@@ -44,8 +44,8 @@ function ColourRow({ value, onChange }: { value: string; onChange: (hex: string)
   const matches = color.toLowerCase() === fabricColor.toLowerCase();
   return (
     <Row label="Colour" title="Colour for the knockdown net — usually matched to the fabric so it blends in">
-      <div className="kd-color">
-        <input type="color" value={color} onChange={(e) => onChange(e.target.value)} title="Choose knockdown colour" />
+      <div className="flex items-center gap-[var(--sp-1-5)]">
+        <input type="color" className="h-[var(--sp-6)] w-[calc(var(--sp-unit)*8.5)] cursor-pointer rounded-[var(--r-md)] border border-[var(--border)] bg-transparent p-0" value={color} onChange={(e) => onChange(e.target.value)} title="Choose knockdown colour" />
         <Btn
           variant="subtle"
           size="small"
@@ -202,14 +202,14 @@ export function KnockdownDialog({ onClose }: { onClose: () => void }) {
       footer={
         scope === "design" ? (
           <>
-            <div className="spacer" />
+            <div className="flex-1" />
             <Btn variant="primary" onClick={onClose}>
               Done
             </Btn>
           </>
         ) : (
           <>
-            <div className="spacer" />
+            <div className="flex-1" />
             <Btn onClick={onClose}>Cancel</Btn>
             <Btn
               variant="primary"
@@ -231,7 +231,7 @@ export function KnockdownDialog({ onClose }: { onClose: () => void }) {
     >
       <Seg
         full
-        style={{ marginBottom: 10 }}
+        style={{ marginBottom: "var(--sp-2-5)"}}
         value={scope}
         options={
           [
@@ -244,15 +244,15 @@ export function KnockdownDialog({ onClose }: { onClose: () => void }) {
       {scope === "design" ? (
         <>
           <DesignKnockdownFields o={options} set={setDesign} />
-          <p className="hint">
+          <p className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">
             A light netting sewn first to flatten fluffy fabrics like towels, fleece or faux fur. Saved with the design and updated with every edit.
           </p>
         </>
       ) : (
         <>
-          {!hasSel && <p className="hint warn">Select the objects to knock down first.</p>}
+          {!hasSel && <p className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--warning-text)]">Select the objects to knock down first.</p>}
           <SelectionKnockdownFields o={kd} set={setSelection} />
-          <p className="hint">Creates an editable fill sewn beneath the selection — reorder, reshape or recolour it like any other object.</p>
+          <p className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">Creates an editable fill sewn beneath the selection — reorder, reshape or recolour it like any other object.</p>
         </>
       )}
     </Dialog>

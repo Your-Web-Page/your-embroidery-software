@@ -1,10 +1,11 @@
 // The open designs as tabs: click one to show it (it comes back with its own
 // undo history), double-click its name to rename it, × closes it. Ctrl+T opens
 // a design and Ctrl+W closes the shown one.
-import { FilePlus, X } from "lucide-react";
+import { FilePlus, Xmark as X } from "@gravity-ui/icons";
 import { useEffect, useRef, useState } from "react";
 import { tabDirty, tabName, useStore } from "../store";
 import { newDocument } from "../lib/actions";
+import { Btn, TextInput } from "./ui";
 
 export function DesignTabs() {
   const state = useStore();
@@ -62,12 +63,12 @@ export function DesignTabs() {
   };
 
   return (
-    <div className="design-tabs">
+    <div className="flex min-h-8 items-stretch gap-1 overflow-hidden border-b border-[var(--border)] px-3">
       {/* the strip is the tablist; each tab carries its own ×, kept out of the
           tab order and the accessibility tree so the list owns only tabs
           (Ctrl+W closes the shown design); the + sits beside the list */}
       <div
-        className="dt-strip"
+        className="flex min-w-0 flex-1 items-stretch gap-1 overflow-x-auto [scrollbar-width:thin]"
         role="tablist"
         aria-label="Open designs"
         onKeyDown={(e) => {
@@ -82,10 +83,10 @@ export function DesignTabs() {
         }}
       >
         {state.tabs.map((id) => (
-          <div key={id} className={`dt-tab${id === state.activeTab ? " on" : ""}`} role="presentation" ref={id === state.activeTab ? activeRef : undefined}>
+          <div key={id} className={`flex h-[calc(var(--sp-unit)*7.5)] max-w-[calc(var(--sp-unit)*57.5)] flex-none items-center gap-1 self-center rounded-[var(--r-full)] border px-1 ${id === state.activeTab ? "border-[var(--border-strong)] bg-[var(--bg-3)] font-semibold" : "border-transparent hover:bg-[color-mix(in_srgb,var(--bg-3)_60%,transparent)]"}`} role="presentation" ref={id === state.activeTab ? activeRef : undefined}>
             {editing === id ? (
-              <input
-                className="dt-name"
+              <TextInput
+                className="h-7 w-28 px-2 text-sm"
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
                 onBlur={() => finish(id)}
@@ -97,9 +98,11 @@ export function DesignTabs() {
                 aria-label="Design name"
               />
             ) : (
-              <button
+              <Btn
                 id={`design-tab-${id}`}
-                className="dt-pick"
+                variant={id === state.activeTab ? "secondary" : "transparent"}
+                size="small"
+                className="h-7 min-w-0 max-w-44 justify-start px-2"
                 role="tab"
                 aria-selected={id === state.activeTab}
                 aria-controls="design-workspace"
@@ -108,19 +111,28 @@ export function DesignTabs() {
                 onDoubleClick={() => begin(id)}
                 title={`${tabName(state, id)} — double-click to rename; Ctrl+W closes the shown design`}
               >
-                {tabName(state, id)}
-                {tabDirty(state, id) ? <span className="dt-dot" title="Changes not in a file yet" /> : null}
-              </button>
+                <span className="truncate">{tabName(state, id)}</span>
+                {tabDirty(state, id) ? <span className="ml-1 size-1.5 rounded-[var(--r-full)] bg-current" title="Changes not in a file yet" /> : null}
+              </Btn>
             )}
-            <button className="dt-close" tabIndex={-1} aria-hidden="true" onClick={() => close(id)} title={`Close ${tabName(state, id)} (Ctrl+W)`}>
-              <X size={11} />
-            </button>
+            <Btn
+              variant="transparent"
+              size="small"
+              iconOnly
+              className="size-5 min-w-5 p-0"
+              tabIndex={-1}
+              aria-hidden="true"
+              onClick={() => close(id)}
+              title={`Close ${tabName(state, id)} (Ctrl+W)`}
+            >
+              <X width={11} height={11} />
+            </Btn>
           </div>
         ))}
       </div>
-      <button className="dt-new" onClick={() => newDocument()} title="New design (Ctrl+T)" aria-label="New design">
-        <FilePlus size={13} />
-      </button>
+      <Btn variant="transparent" size="small" iconOnly className="size-7 min-w-7 shrink-0 p-0" onClick={() => newDocument()} title="New design (Ctrl+T)" aria-label="New design">
+        <FilePlus width={13} height={13} />
+      </Btn>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 // Photo stitch: turn a picture into a bounded thread mosaic, preview the
 // exact colour grid, then add the fill objects to the design.
 
-import { Image as ImageIcon, ImageUp, Loader2, RefreshCw } from "lucide-react";
+import { ArrowRotateRight as RefreshCw, ArrowUpFromSquare as ImageUp, CircleDashed as Loader2, Picture as ImageIcon } from "@gravity-ui/icons";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { objectBounds, unionBoxes } from "../lib/geometry";
 import { buildPhotoStitch, photoPalette, type PhotoImage, type PhotoPalette, type PhotoStitchResult } from "../lib/photoStitch";
@@ -132,7 +132,7 @@ export function PhotoStitchDialog({ onClose }: { onClose: () => void }) {
       onClose={onClose}
       footer={
         <>
-          <span className="hint">
+          <span className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">
             {busy
               ? "Building the photo grid…"
               : result
@@ -141,7 +141,7 @@ export function PhotoStitchDialog({ onClose }: { onClose: () => void }) {
                   : `${result.cols} × ${result.rows} cells · ${result.widthMm.toFixed(0)} × ${result.heightMm.toFixed(0)} mm · about ${result.estimatedStitches.toLocaleString()} stitches`
                 : "A bounded embroidery mosaic — one fill per colour"}
           </span>
-          <div className="spacer" />
+          <div className="flex-1" />
           <Btn onClick={onClose}>Cancel</Btn>
           <Btn
             variant="primary"
@@ -155,94 +155,94 @@ export function PhotoStitchDialog({ onClose }: { onClose: () => void }) {
                   : "Add the photo stitch objects to the design"
             }
           >
-            {busy ? <Loader2 size={14} className="ml-spin" /> : <ImageUp size={14} />} Add to design
+            {busy ? <Loader2 width={14} height={14} className="animate-spin" /> : <ImageUp width={14} height={14} />} Add to design
           </Btn>
         </>
       }
     >
-      <p className="hint" style={{ marginTop: 0 }}>
+      <p className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]" style={{ marginTop: "0"}}>
         A photo stitch is a small colour grid sewn with tatami fills. It keeps the picture's proportions and is limited to about 1,400 cells so every colour
         stays a fast, editable fill object rather than thousands of tiny shapes.
       </p>
       {!image ? (
         <div
           style={{
-            minHeight: 220,
+            minHeight: "calc(var(--sp-unit) * 55)",
             display: "grid",
             placeItems: "center",
             border: "1px dashed var(--border)",
-            borderRadius: 10,
-            padding: 24,
+            borderRadius: "var(--r-xl)",
+            padding: "calc(var(--sp-unit) * 6)",
             textAlign: "center",
-          }}
+         }}
         >
           <div>
-            <ImageIcon size={34} strokeWidth={1.4} style={{ opacity: 0.55 }} />
-            <p style={{ margin: "8px 0 10px" }}>Choose a photograph, logo or drawing.</p>
+            <ImageIcon width={34} height={34} strokeWidth={1.4} style={{ opacity: 0.55}} />
+            <p style={{ margin: "var(--sp-2) 0 var(--sp-2-5)"}}>Choose a photograph, logo or drawing.</p>
             <Btn variant="primary" onClick={pick}>
-              <ImageUp size={14} /> Open a picture…
+              <ImageUp width={14} height={14} /> Open a picture…
             </Btn>
           </div>
         </div>
       ) : (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(270px, 1fr))", gap: 18, alignItems: "start" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(270px, 1fr))", gap: "calc(var(--sp-unit) * 4.5)", alignItems: "start"}}>
           <div>
             <div
               style={{
                 position: "relative",
-                minHeight: 240,
+                minHeight: "calc(var(--sp-unit) * 60)",
                 display: "grid",
                 placeItems: "center",
                 background: "var(--bg-3, var(--panel))",
                 border: "1px solid var(--border)",
-                borderRadius: 8,
+                borderRadius: "var(--r-lg)",
                 overflow: "hidden",
-                padding: 12,
-              }}
+                padding: "var(--sp-3)",
+             }}
             >
               {error ? (
-                <div style={{ color: "var(--danger)", padding: 12, textAlign: "center", maxWidth: 360 }}>{error}</div>
+                <div style={{ color: "var(--danger)", padding: "var(--sp-3)", textAlign: "center", maxWidth: "calc(var(--sp-unit) * 90)"}}>{error}</div>
               ) : result ? (
                 <canvas
                   ref={canvas}
                   aria-label="Quantised photo stitch preview"
-                  style={{ display: "block", maxWidth: "100%", maxHeight: 300, imageRendering: "pixelated", border: "1px solid var(--border)" }}
+                  style={{ display: "block", maxWidth: "100%", maxHeight: "calc(var(--sp-unit) * 75)", imageRendering: "pixelated", border: "1px solid var(--border)"}}
                 />
               ) : (
-                <div className="hint" style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                  {busy && <Loader2 size={16} className="ml-spin" />} {busy ? "Reading the picture…" : "No preview yet"}
+                <div className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]" style={{ display: "flex", gap: "var(--sp-2)", alignItems: "center"}}>
+                  {busy && <Loader2 width={16} height={16} className="animate-spin" />} {busy ? "Reading the picture…" : "No preview yet"}
                 </div>
               )}
               {busy && result && (
                 <div
                   style={{
                     position: "absolute",
-                    right: 10,
-                    top: 10,
+                    right: "var(--sp-2-5)",
+                    top: "var(--sp-2-5)",
                     background: "var(--panel)",
                     border: "1px solid var(--border)",
-                    borderRadius: 6,
-                    padding: "3px 7px",
-                  }}
+                    borderRadius: "var(--r-md)",
+                    padding: "calc(var(--sp-unit) * 0.75) calc(var(--sp-unit) * 1.75)",
+                 }}
                 >
-                  <Loader2 size={13} className="ml-spin" />
+                  <Loader2 width={13} height={13} className="animate-spin" />
                 </div>
               )}
             </div>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8 }}>
-              <span className="hint" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1 }} title={image.name}>
+            <div style={{ display: "flex", alignItems: "center", gap: "var(--sp-2)", marginTop: "var(--sp-2)"}}>
+              <span className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1}} title={image.name}>
                 {image.name}
               </span>
               <Btn size="small" onClick={pick} title="Choose another picture">
-                <RefreshCw size={13} /> Replace
+                <RefreshCw width={13} height={13} /> Replace
               </Btn>
             </div>
             {result && (
-              <div style={{ marginTop: 10 }}>
-                <div className="hint" style={{ marginBottom: 5 }}>
+              <div style={{ marginTop: "var(--sp-2-5)"}}>
+                <div className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]" style={{ marginBottom: "calc(var(--sp-unit) * 1.25)"}}>
                   Stitch colours {result.skipped ? `· ${result.skipped} background cell${result.skipped === 1 ? "" : "s"} left unstitched` : ""}
                 </div>
-                <div style={{ display: "flex", gap: 7, flexWrap: "wrap" }}>
+                <div style={{ display: "flex", gap: "calc(var(--sp-unit) * 1.75)", flexWrap: "wrap"}}>
                   {result.palette.map((p, i) => (
                     <span
                       key={`${p.color}-${i}`}
@@ -250,21 +250,21 @@ export function PhotoStitchDialog({ onClose }: { onClose: () => void }) {
                       style={{
                         display: "inline-flex",
                         alignItems: "center",
-                        gap: 5,
+                        gap: "calc(var(--sp-unit) * 1.25)",
                         fontSize: "var(--fs-sm)",
                         border: "1px solid var(--border)",
-                        borderRadius: 999,
-                        padding: "2px 8px 2px 3px",
-                      }}
+                        borderRadius: "var(--r-full)",
+                        padding: "var(--sp-0-5) var(--sp-2) var(--sp-0-5) calc(var(--sp-unit) * 0.75)",
+                     }}
                     >
                       <span
                         style={{
-                          width: 17,
-                          height: 17,
-                          borderRadius: "50%",
+                          width: "calc(var(--sp-unit) * 4.25)",
+                          height: "calc(var(--sp-unit) * 4.25)",
+                          borderRadius: "var(--r-full)",
                           background: p.color,
-                          border: "1px solid color-mix(in srgb, var(--ink) 25%, transparent)",
-                        }}
+                          border: "1px solid color-mix(in srgb, var(--text) 25%, transparent)",
+                       }}
                       />
                       {p.name}
                     </span>
@@ -305,13 +305,13 @@ export function PhotoStitchDialog({ onClose }: { onClose: () => void }) {
               <Slider value={contrast} min={-100} max={100} step={5} unit="%" digits={0} onChange={setContrast} />
             </Row>
             {outsideHoop && resultBox && (
-              <p className="hint warn">
+              <p className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--warning-text)]">
                 The result spans {resultBox.x.toFixed(1)}–{(resultBox.x + resultBox.w).toFixed(1)} × {resultBox.y.toFixed(1)}–
                 {(resultBox.y + resultBox.h).toFixed(1)} mm, outside the {doc.hoop.width} × {doc.hoop.height} mm hoop. Reduce the finished width or centre it on
                 the hoop.
               </p>
             )}
-            <p className="hint">
+            <p className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">
               {result
                 ? `Estimated ${result.estimatedStitches.toLocaleString()} stitches in ${result.colors} colour${result.colors === 1 ? "" : "s"}. Each colour is one fill object; unlock the layers to adjust density or angle afterwards.`
                 : palette.length > 0

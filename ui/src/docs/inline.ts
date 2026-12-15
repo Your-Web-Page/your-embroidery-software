@@ -31,8 +31,8 @@ function atom(m: string, ctx: InlineCtx, key: string): ReactNode {
     const pic = m.match(/!\[([^\]]*)\]\(([^)]+)\)/)!;
     const url = ctx.image(pic[2]);
     return url
-      ? createElement("img", { key, src: url, alt: pic[1], loading: "lazy", className: "md-inline-pic" })
-      : createElement("span", { key, className: "md-missing" }, `[${pic[1] || "picture"}]`);
+      ? createElement("img", { key, src: url, alt: pic[1], loading: "lazy" })
+      : createElement("span", { key, className: "italic text-[var(--faint)]" }, `[${pic[1] || "picture"}]`);
   }
   if (m.startsWith("<kbd>")) return createElement("kbd", { key }, m.slice(5, -6));
   if (m.startsWith("`")) return createElement("code", { key }, m.slice(1, -1));
@@ -57,7 +57,7 @@ function atom(m: string, ctx: InlineCtx, key: string): ReactNode {
           },
           ...label,
         )
-      : createElement("span", { key, className: "md-missing", title: "Not part of the built-in guide" }, ...label);
+      : createElement("span", { key, className: "italic text-[var(--faint)]", title: "Not part of the built-in guide" }, ...label);
   }
   if (/^https?:/i.test(href))
     return createElement(

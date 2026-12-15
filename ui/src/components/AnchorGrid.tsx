@@ -7,6 +7,7 @@ import type { KeyboardEvent } from "react";
 import type { Box } from "../lib/geometry";
 import { anchorIn, anchorOf, PIN_ANCHORS } from "../lib/pins";
 import type { Vec2 } from "../types";
+import { Btn } from "./ui";
 
 export function AnchorGrid({
   value,
@@ -43,7 +44,7 @@ export function AnchorGrid({
   };
   return (
     <div
-      className="pin-anchors"
+      className="inline-grid w-fit grid-cols-3 gap-1"
       role="group"
       aria-label={label}
       title={box ? `${label}: a corner, side or the centre` : `${label}: there is nothing to place it on yet`}
@@ -52,18 +53,21 @@ export function AnchorGrid({
       {PIN_ANCHORS.map((a) => {
         const p = box ? anchorIn(box, a.id) : null;
         return (
-          <button
+          <Btn
             key={a.id}
             type="button"
-            className={`pin-anchor${at === a.id ? " on" : ""}`}
+            variant={at === a.id ? "primary" : "secondary"}
+            size="small"
+            iconOnly
+            className="size-6 p-0"
             aria-pressed={at === a.id}
             aria-label={p ? `${label}: ${a.label}, ${p[0].toFixed(1)}, ${p[1].toFixed(1)} mm` : `${label}: ${a.label}`}
             title={p ? `${a.label} — ${p[0].toFixed(1)}, ${p[1].toFixed(1)} mm` : a.label}
             disabled={disabled || !p}
             onClick={() => p && onPick([+p[0].toFixed(2), +p[1].toFixed(2)])}
           >
-            <span />
-          </button>
+            <span className="block size-1.5 rounded-[var(--r-full)] bg-current" />
+          </Btn>
         );
       })}
     </div>

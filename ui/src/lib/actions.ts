@@ -20,7 +20,7 @@ export const MACHINE_EXT = [
   ...["dsb", "dsz", "zxy", "tap", "dat", "stx", "emd", "exy", "e00", "e01", "e02", "fxy", "f00", "f01", "f02"],
   ...["zhs", "10o", "100", "bro", "gt", "inb", "mit", "new", "stc"],
 ];
-const IMAGE_EXT = ["png", "jpg", "jpeg", "webp", "bmp", "gif"];
+export const IMAGE_EXT = ["png", "jpg", "jpeg", "webp", "bmp", "gif"];
 // the project file: `.yes` since the rename; `.yes` still opens, unchanged format
 const PROJECT_EXT = ["yes"];
 

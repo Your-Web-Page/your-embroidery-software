@@ -67,7 +67,7 @@ export function zoomAt(v: View, k: number, mx: number, my: number, min = MIN_SCA
 
 /** The editor canvas's size (px), or null before it is laid out. */
 export function canvasSize(): { w: number; h: number } | null {
-  const r = document.querySelector(".canvas-wrap")?.getBoundingClientRect();
+  const r = document.querySelector("[data-canvas-wrap]")?.getBoundingClientRect();
   return r ? { w: r.width, h: r.height } : null;
 }
 

@@ -3,7 +3,7 @@
 // like a studio panel — the canvas stays visible behind
 // it, its tabs are always at the top, it can grow to half the screen and it
 // closes with its × or the task bar button that opened it.
-import { ChevronDown, ChevronUp, X } from "lucide-react";
+import { ChevronDown, ChevronUp, Xmark as X } from "@gravity-ui/icons";
 import { useEffect, useState } from "react";
 import { HistoryBody } from "../HistoryDialog";
 import { PropertiesPanel, ScenePanel } from "../Dock";
@@ -12,6 +12,7 @@ import { LayersPanel } from "../LayersPanel";
 import { PanelBoundary } from "../PanelBoundary";
 import { useScrollHint } from "../../lib/useScrollHint";
 import { useStore } from "../../store";
+import { Btn } from "../ui";
 
 export type PanelName = "layers" | "properties" | "history";
 
@@ -53,69 +54,83 @@ export function PanelDeck({ panel, onClose }: { panel: PanelName; onClose: () =>
   }, [panel, outlineTab, set]);
 
   return (
-    <section className={`mpanel${tall ? " tall" : ""}`} aria-label={TITLES[panel]}>
-      <header className="mpanel-head">
+    <section
+      className={`fixed bottom-[calc(var(--mtask-h,60px)_+_env(safe-area-inset-bottom)_+_8px)] left-2 right-2 z-[var(--z-menu)] flex max-h-[58dvh] flex-col rounded-[var(--r-lg)] border border-[var(--border)] bg-[var(--panel)] shadow-[var(--shadow)] ${tall ? "h-[76dvh] max-h-[76dvh]" : ""}`}
+      aria-label={TITLES[panel]}
+    >
+      <header className="flex min-h-[calc(var(--sp-unit)*13)] flex-none items-center gap-1 border-b border-[var(--border)] pl-2 pr-1">
         {panel === "layers" ? (
-          <div className="mpanel-tabs" role="tablist" aria-label="Layers and issues">
-            <button
+          <div className="flex min-w-0 flex-1 gap-0.5" role="tablist" aria-label="Layers and issues">
+            <Btn
               role="tab"
               aria-selected={outlineTab === "layers"}
-              className={`mtab${outlineTab === "layers" ? " on" : ""}`}
+              variant={outlineTab === "layers" ? "secondary" : "subtle"}
+              size="small"
+              className="h-9 gap-1.5 rounded-[var(--r-md)] px-3"
               onClick={() => set({ outlineTab: "layers" })}
               title="Every object in stitch order — the bottom of the list sews first"
             >
               Layers
-              {objects > 0 && <i>{objects}</i>}
-            </button>
-            <button
+              {objects > 0 && <span className="text-xs text-muted">{objects}</span>}
+            </Btn>
+            <Btn
               role="tab"
               aria-selected={outlineTab === "issues"}
-              className={`mtab${outlineTab === "issues" ? " on" : ""}`}
+              variant={outlineTab === "issues" ? "secondary" : "subtle"}
+              size="small"
+              className="h-9 gap-1.5 rounded-[var(--r-md)] px-3"
               onClick={() => set({ outlineTab: "issues" })}
               title="Checks for sewing problems — their markers show on the canvas while this tab is open"
             >
               Issues
-              {issues > 0 && <i className="warn">{issues}</i>}
-            </button>
+              {issues > 0 && <span className="text-xs text-muted">{issues}</span>}
+            </Btn>
           </div>
         ) : panel === "properties" ? (
-          <div className="mpanel-tabs" role="tablist" aria-label="Object and design settings">
-            <button
+          <div className="flex min-w-0 flex-1 gap-0.5" role="tablist" aria-label="Object and design settings">
+            <Btn
               role="tab"
               aria-selected={inspectorTab === "selection" && hasSelection}
-              className={`mtab${inspectorTab === "selection" && hasSelection ? " on" : ""}`}
+              variant={inspectorTab === "selection" && hasSelection ? "secondary" : "subtle"}
+              size="small"
+              className="h-9 rounded-[var(--r-md)] px-3"
               disabled={!hasSelection}
               onClick={() => set({ inspectorTab: "selection" })}
               title={hasSelection ? "The selected object's needle, stitch and transform settings" : "Select an object on the canvas to see its settings"}
             >
               Object
-            </button>
-            <button
+            </Btn>
+            <Btn
               role="tab"
               aria-selected={inspectorTab === "design"}
-              className={`mtab${inspectorTab === "design" ? " on" : ""}`}
+              variant={inspectorTab === "design" ? "secondary" : "subtle"}
+              size="small"
+              className="h-9 rounded-[var(--r-md)] px-3"
               onClick={() => set({ inspectorTab: "design" })}
               title="The whole design: hoop, fabric, stitch processing, machine and fabric look"
             >
               Design
-            </button>
+            </Btn>
           </div>
         ) : (
-          <b className="mpanel-title">{TITLES[panel]}</b>
+          <b className="min-w-0 flex-1 truncate pl-1 text-[length:var(--fs-lg)]">{TITLES[panel]}</b>
         )}
-        <button
-          className="mbtn"
+        <Btn
+          variant="subtle"
+          size="small"
+          iconOnly
+          className="size-10 shrink-0"
           onClick={() => setTall((v) => !v)}
           aria-label={tall ? "Shrink the panel" : "Grow the panel"}
           title={tall ? "Shrink the panel to the bottom of the screen" : "Grow the panel over half the canvas"}
         >
-          {tall ? <ChevronDown size={18} /> : <ChevronUp size={18} />}
-        </button>
-        <button className="mbtn" onClick={onClose} aria-label="Close the panel" title="Close the panel">
-          <X size={18} />
-        </button>
+          {tall ? <ChevronDown width={18} height={18} /> : <ChevronUp width={18} height={18} />}
+        </Btn>
+        <Btn variant="subtle" size="small" iconOnly className="size-10 shrink-0" onClick={onClose} aria-label="Close the panel" title="Close the panel">
+          <X width={18} height={18} />
+        </Btn>
       </header>
-      <div className="mpanel-body" ref={attach}>
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain" ref={attach}>
         <PanelBoundary key={`${panel}-${panel === "layers" ? outlineTab : inspectorTab}`} label={TITLES[panel]}>
           {panel === "layers" ? (
             outlineTab === "layers" ? (
@@ -130,7 +145,7 @@ export function PanelDeck({ panel, onClose }: { panel: PanelName; onClose: () =>
               <ScenePanel />
             )
           ) : (
-            <div className="mpanel-pad">
+            <div className="p-2">
               <HistoryBody />
             </div>
           )}

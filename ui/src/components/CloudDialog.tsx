@@ -2,7 +2,7 @@
 // design on this or another device. The one auth key opens the workspace; no
 // account is shown or changed here.
 
-import { Cloud, FileText, RefreshCw, Trash2, Upload } from "lucide-react";
+import { ArrowRotateRight as RefreshCw, ArrowUpFromSquare as Upload, Cloud, FileText, TrashBin as Trash2 } from "@gravity-ui/icons";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   clearCloudAuth,
@@ -22,12 +22,18 @@ import { openDocumentBytes } from "../lib/actions";
 import { cloudDeleted, cloudOpened } from "../lib/cloudSync";
 import { projectBytes } from "../lib/projectFile";
 import { useStore } from "../store";
-import { Dialog } from "./ui";
+import { Btn, Dialog, ExtLink, TextInput } from "./ui";
 
 const when = (iso: string) => {
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? "" : d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 };
+
+const HINT = "text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]";
+const STAT = "whitespace-nowrap text-[length:var(--fs-sm)] tabular-nums text-[var(--muted)]";
+const ROW_STAT = "flex-none whitespace-nowrap text-[length:var(--fs-sm)] tabular-nums text-[var(--muted)]";
+const FILE_LIST = "my-[var(--sp-2)] flex max-h-[calc(var(--sp-unit)*85)] flex-col gap-[var(--sp-0-5)] overflow-y-auto rounded-[var(--r-md)] border border-[var(--border)] bg-[var(--bg)] p-[var(--sp-0-5)]";
+const FILE_ROW = "flex items-center gap-[var(--sp-0-5)] rounded-[var(--r-sm)] hover:bg-[var(--bg-2)] max-[860px]:min-h-10";
 
 export function CloudDialog({ onClose }: { onClose: () => void }) {
   const doc = useStore((s) => s.doc);
@@ -171,15 +177,15 @@ export function CloudDialog({ onClose }: { onClose: () => void }) {
       onClose={onClose}
       footer={
         <>
-          <span className="stat">{user ? `Connected to ${server.replace(/^https?:\/\//, "")}` : checking ? "Checking the server…" : "Not unlocked"}</span>
-          <div className="spacer" />
+          <span className={STAT}>{user ? `Connected to ${server.replace(/^https?:\/\//, "")}` : checking ? "Checking the server…" : "Not unlocked"}</span>
+          <div className="flex-1" />
           {(uploading || opening) && (
-            <button className="btn" onClick={() => transferStop.current?.abort()}>
+            <Btn variant="subtle" size="small" onClick={() => transferStop.current?.abort()}>
               {uploading ? "Cancel upload" : "Cancel open"}
-            </button>
+            </Btn>
           )}
-          <button
-            className="btn"
+          <Btn
+            variant="secondary"
             onClick={() => {
               transferStop.current?.abort();
               onClose();
@@ -187,96 +193,95 @@ export function CloudDialog({ onClose }: { onClose: () => void }) {
             disabled={busy && !uploading && !opening}
           >
             Close
-          </button>
+          </Btn>
         </>
       }
     >
       {checking ? (
-        <p className="hint" style={{ marginTop: 0 }}>
+        <p className={`${HINT} mt-0`}>
           Checking your Yes server…
         </p>
       ) : !user ? (
-        <div className="cloud-signedout">
-          <p className="hint" style={{ marginTop: 0 }}>
+        <div>
+          <p className={`${HINT} mt-0`}>
             This editor is not unlocked on this device. The current workspace stays open; reload the page and enter the auth key again.
           </p>
           {error && (
-            <p className="hint cloud-error" role="alert">
+            <p className={`${HINT} leading-[var(--lh-copy)] [overflow-wrap:anywhere] text-[var(--danger-text)]`} role="alert">
               {error}
             </p>
           )}
-          <div className="cloud-actions">
-            <button className="btn primary" onClick={() => clearCloudAuth()}>
-              <Cloud size={14} /> Unlock again
-            </button>
-            <a className="btn sm ghost" href={`${server.replace(/\/+$/, "")}/cloud/admin`} target="_blank" rel="noreferrer">
+          <div className="mt-[var(--sp-3-5)] flex items-center gap-[var(--sp-2)]">
+            <Btn variant="primary" onClick={() => clearCloudAuth()}>
+              <Cloud width={14} height={14} /> Unlock again
+            </Btn>
+            <ExtLink href={`${server.replace(/\/+$/, "")}/cloud/admin`} className="inline-flex items-center text-sm font-medium">
               Open the admin panel
-            </a>
+            </ExtLink>
           </div>
-          <p className="hint">The editor reloads and asks for the auth key. Saved designs stay on the server.</p>
+          <p className={HINT}>The editor reloads and asks for the auth key. Saved designs stay on the server.</p>
         </div>
       ) : (
         <>
-          <div className="cloud-account">
-            <div>
-              <strong>Your saved designs</strong>
-              <span className="stat">Unlocked with your auth key</span>
+          <div className="flex items-center gap-[var(--sp-2)] border-b border-[var(--border)] pb-[var(--sp-2-5)]">
+            <div className="flex min-w-0 flex-1 items-baseline gap-[var(--sp-2)]">
+              <strong className="truncate">Your saved designs</strong>
+              <span className={STAT}>Unlocked with your auth key</span>
             </div>
           </div>
 
-          <div className="cloud-save">
-            <label className="field">
-              <span>Save this design</span>
-              <input
-                className="input"
+          <div className="mt-[var(--sp-3)] flex items-end gap-[var(--sp-2)]">
+            <label className="m-0 grid flex-1 gap-[var(--sp-1-5)]">
+              <span className="text-[length:var(--fs-sm)] font-medium text-[var(--muted)]">Save this design</span>
+              <TextInput
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Design name"
                 aria-label="Name for the saved design"
               />
             </label>
-            <button className="btn primary" onClick={() => void upload()} disabled={busy || !title.trim()}>
-              <Upload size={14} /> {busy ? "Saving…" : "Save to cloud"}
-            </button>
+            <Btn className="mb-[var(--sp-0-5)] flex-none" variant="primary" onClick={() => void upload()} disabled={busy || !title.trim()}>
+              <Upload width={14} height={14} /> {busy ? "Saving…" : "Save to cloud"}
+            </Btn>
           </div>
-          <p className="hint" style={{ marginTop: 0 }}>
-            The design is uploaded as a <code>.yes</code> project and kept in the server's media folder. Saved on this device, it opens on another device with
+          <p className={`${HINT} mt-0`}>
+            The design is uploaded as a <code className="rounded-[var(--r-xs)] bg-[var(--bg-2)] px-[var(--sp-1)] py-px text-[length:var(--fs-sm)]">.yes</code> project and kept in the server's media folder. Saved on this device, it opens on another device with
             the same auth key.
           </p>
 
-          <div className="cloud-head">
+          <div className="mt-[var(--sp-3-5)] flex items-center justify-between gap-[var(--sp-2)]">
             <b>Saved designs</b>
-            <button className="btn sm ghost" onClick={() => void load()} disabled={busy} title="Refresh the list">
-              <RefreshCw size={13} /> Refresh
-            </button>
+            <Btn variant="subtle" size="small" onClick={() => void load()} disabled={busy} title="Refresh the list">
+              <RefreshCw width={13} height={13} /> Refresh
+            </Btn>
           </div>
-          {error && <p className="hint cloud-error">{error}</p>}
-          {!projects && !error && <p className="hint">Reading your saved designs…</p>}
-          {projects?.length === 0 && !error && <p className="hint">Nothing saved in Yes Cloud yet. Save this design to start.</p>}
+          {error && <p className={`${HINT} leading-[var(--lh-copy)] [overflow-wrap:anywhere] text-[var(--danger-text)]`}>{error}</p>}
+          {!projects && !error && <p className={HINT}>Reading your saved designs…</p>}
+          {projects?.length === 0 && !error && <p className={HINT}>Nothing saved in Yes Cloud yet. Save this design to start.</p>}
           {!!projects?.length && (
-            <div className="files-list cloud-list">
+            <div className={FILE_LIST}>
               {projects.map((p) => (
-                <div className="files-row cloud-row" key={p.id}>
-                  <FileText size={14} />
-                  <span className="nm" title={p.filename || p.title}>
+                <div className={`${FILE_ROW} cursor-default`} key={p.id}>
+                  <FileText className="shrink-0 text-[var(--muted)]" width={14} height={14} />
+                  <span className="min-w-0 flex-1 truncate" title={p.filename || p.title}>
                     {p.title}
                   </span>
-                  <span className="stat">{cloudSize(p.filesize)}</span>
-                  <span className="stat">{when(p.updatedAt)}</span>
-                  <button className="btn sm" onClick={() => void open(p)} disabled={busy} title={`Open ${p.title} in a new tab`}>
+                  <span className={ROW_STAT}>{cloudSize(p.filesize)}</span>
+                  <span className={ROW_STAT}>{when(p.updatedAt)}</span>
+                  <Btn className="flex-none" variant="secondary" size="small" onClick={() => void open(p)} disabled={busy} title={`Open ${p.title} in a new tab`}>
                     Open
-                  </button>
-                  <button className="icon-btn" onClick={() => void remove(p)} disabled={busy} title={`Delete ${p.title} from Yes Cloud`}>
-                    <Trash2 size={14} />
-                  </button>
+                  </Btn>
+                  <Btn className="flex-none" variant="subtle" size="small" iconOnly onClick={() => void remove(p)} disabled={busy} title={`Delete ${p.title} from Yes Cloud`}>
+                    <Trash2 width={14} height={14} />
+                  </Btn>
                 </div>
               ))}
             </div>
           )}
           {!!projects?.length && projects.length < total && (
-            <button className="btn sm ghost" onClick={() => void load(true)} disabled={busy}>
-              <RefreshCw size={13} /> Load older designs
-            </button>
+            <Btn variant="subtle" size="small" onClick={() => void load(true)} disabled={busy}>
+              <RefreshCw width={13} height={13} /> Load older designs
+            </Btn>
           )}
         </>
       )}

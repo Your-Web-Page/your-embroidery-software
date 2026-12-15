@@ -39,7 +39,7 @@ check(
 check(html("* not a pair") === "* not a pair", "an unmatched star stays text");
 check(html("** open") === "** open", "an unmatched bold marker stays text");
 check(!html("plain **bold** text").includes("**"), "no markers leak from a plain bold run");
-check(html("[label](Missing-Page.md)") === '<span class="md-missing" title="Not part of the built-in guide">label</span>', "a page the guide has not got");
+check(html("[label](Missing-Page.md)") === '<span class="italic text-[var(--faint)]" title="Not part of the built-in guide">label</span>', "a page the guide has not got");
 
 // a link to a heading keeps its anchor, so the reader can scroll to it
 const anchored = renderToStaticMarkup(createElement(Fragment, null, ...inline("[Hoop shapes](Getting-Started.md#first-design)", ctx, "a")));

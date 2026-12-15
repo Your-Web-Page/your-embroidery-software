@@ -1,9 +1,26 @@
-import * as CheckboxPrimitive from "@radix-ui/react-checkbox";
-import * as SliderPrimitive from "@radix-ui/react-slider";
-import * as SwitchPrimitive from "@radix-ui/react-switch";
-import { Check, ChevronRight, GripHorizontal, GripVertical, X } from "lucide-react";
+import { ChevronRight, Grip as GripVertical, GripHorizontal, Xmark as X } from "@gravity-ui/icons";
 import {
+  Button as HeroButton,
+  Checkbox as HeroCheckbox,
+  Header as HeroHeader,
+  Input as HeroInput,
+  Link as HeroLink,
+  ListBox,
+  Modal,
+  Select as HeroSelect,
+  Slider as HeroSlider,
+  Switch as HeroSwitch,
+  TextArea as HeroTextArea,
+  ToggleButton as HeroToggleButton,
+  ToggleButtonGroup as HeroToggleButtonGroup,
+  type ButtonProps as HeroButtonProps,
+  type SelectProps as HeroSelectProps,
+} from "@heroui/react";
+import {
+  Children,
+  Fragment,
   createContext,
+  isValidElement,
   useContext,
   useEffect,
   useId,
@@ -89,6 +106,7 @@ export function Btn({
   size = "medium",
   className = "",
   icon,
+  iconOnly = false,
   type = "button",
   children,
   ...props
@@ -97,26 +115,97 @@ export function Btn({
   variant?: "primary" | "secondary" | "subtle" | "transparent";
   size?: "small" | "medium" | "large";
   icon?: ReactElement;
+  iconOnly?: boolean;
 }) {
-  const look = variant === "primary" ? " primary" : variant === "subtle" ? " ghost" : variant === "transparent" ? " bare" : "";
-  const scale = size === "small" ? " sm" : size === "large" ? " lg" : "";
+  const heroVariant = variant === "primary" ? "primary" : variant === "secondary" ? "secondary" : "ghost";
+  const heroSize = size === "small" ? "sm" : size === "large" ? "lg" : "md";
+  const { disabled, value, ...rest } = props;
   return (
-    <button type={type} className={`btn${look}${scale}${className ? ` ${className}` : ""}`} {...props}>
+    <HeroButton
+      type={type}
+      className={className || undefined}
+      variant={heroVariant}
+      size={heroSize}
+      isIconOnly={iconOnly}
+      isDisabled={disabled}
+      value={value != null ? String(value) : undefined}
+      {...(rest as HeroButtonProps)}
+    >
       {icon && (
-        <span className="btn-ico" aria-hidden="true">
+        <span className="inline-flex shrink-0" aria-hidden="true">
           {icon}
         </span>
       )}
       {children}
-    </button>
+    </HeroButton>
   );
 }
 
-/** A native select with the editor's field look. */
+type SelectOption = { kind: "option"; id: string; label: ReactNode; text: string; disabled?: boolean; title?: string };
+type SelectGroup = { kind: "group"; id: string; label: string; options: SelectOption[] };
+
+function optionText(node: ReactNode): string {
+  if (node == null || typeof node === "boolean") return "";
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(optionText).join("");
+  if (isValidElement(node)) return optionText((node.props as { children?: ReactNode }).children);
+  return "";
+}
+
+function readSelectChildren(children: ReactNode): (SelectOption | SelectGroup)[] {
+  const out: (SelectOption | SelectGroup)[] = [];
+  const visit = (nodes: ReactNode, group?: SelectGroup) => {
+    Children.forEach(nodes, (node, i) => {
+      if (!isValidElement(node)) return;
+      if (node.type === Fragment) {
+        visit((node.props as { children?: ReactNode }).children, group);
+        return;
+      }
+      const props = node.props as {
+        value?: string | number;
+        children?: ReactNode;
+        disabled?: boolean;
+        title?: string;
+        label?: ReactNode;
+      };
+      if (node.type === "optgroup") {
+        const g: SelectGroup = { kind: "group", id: `g${out.length}-${i}`, label: optionText(props.label), options: [] };
+        visit(props.children, g);
+        out.push(g);
+        return;
+      }
+      if (node.type === "option") {
+        const text = optionText(props.children);
+        const option: SelectOption = {
+          kind: "option",
+          id: props.value != null ? String(props.value) : text,
+          label: props.children,
+          text,
+          disabled: props.disabled,
+          title: props.title,
+        };
+        if (group) group.options.push(option);
+        else out.push(option);
+      }
+    });
+  };
+  visit(children);
+  return out;
+}
+
+/** A HeroUI select with the editor's field look. */
 export function SelectBox({
   className = "",
   size: _size,
   onChange,
+  children,
+  value,
+  defaultValue,
+  disabled,
+  title,
+  id,
+  style,
+  "aria-label": ariaLabel,
   ...props
 }: Omit<SelectHTMLAttributes<HTMLSelectElement>, "size" | "onChange"> & {
   size?: "small" | "medium" | "large";
@@ -124,13 +213,36 @@ export function SelectBox({
   onChange?: (event: React.ChangeEvent<HTMLSelectElement>, data: { value: string }) => void;
 }) {
   const row = useRowLabel();
+  const options = readSelectChildren(children);
+  const label = ariaLabel ?? (title ? title : row);
+  const renderOption = (o: SelectOption) => (
+    <ListBox.Item key={o.id} id={o.id} textValue={o.text} isDisabled={o.disabled}>
+      {o.title ? <span title={o.title}>{o.label}</span> : o.label}
+      <ListBox.ItemIndicator />
+    </ListBox.Item>
+  );
+  const triggerExtras = { style, title, id };
   return (
-    <select
-      className={`select${className ? ` ${className}` : ""}`}
-      {...props}
-      aria-label={props["aria-label"] ?? row}
-      onChange={onChange ? (event) => onChange(event, { value: event.currentTarget.value }) : undefined}
-    />
+    <HeroSelect
+      selectedKey={value != null ? String(value) : undefined}
+      defaultSelectedKey={defaultValue != null ? String(defaultValue) : undefined}
+      isDisabled={disabled}
+      aria-label={label}
+      onSelectionChange={(key) => {
+        if (key == null) return;
+        const next = String(key);
+        onChange?.({ target: { value: next } } as React.ChangeEvent<HTMLSelectElement>, { value: next });
+      }}
+      {...(props as HeroSelectProps<object>)}
+    >
+      <HeroSelect.Trigger className={className || undefined} {...triggerExtras}>
+        <HeroSelect.Value />
+        <HeroSelect.Indicator />
+      </HeroSelect.Trigger>
+      <HeroSelect.Popover>
+        <ListBox>{options.map((o) => (o.kind === "group" ? <ListBox.Section key={o.id}><HeroHeader>{o.label}</HeroHeader>{o.options.map(renderOption)}</ListBox.Section> : renderOption(o)))}</ListBox>
+      </HeroSelect.Popover>
+    </HeroSelect>
   );
 }
 
@@ -149,9 +261,9 @@ export function TextInput({
 }) {
   const row = useRowLabel();
   return (
-    <input
+    <HeroInput
       ref={ref}
-      className={`input${className ? ` ${className}` : ""}`}
+      className={className || undefined}
       {...props}
       aria-label={props["aria-label"] ?? row}
       onChange={onChange ? (event) => onChange(event, { value: event.currentTarget.value }) : undefined}
@@ -163,17 +275,20 @@ export function TextInput({
 export function TextArea({
   className = "",
   size: _size,
+  ref,
   onChange,
   ...props
 }: Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "size" | "onChange"> & {
   size?: "small" | "medium" | "large";
+  ref?: Ref<HTMLTextAreaElement>;
   /** Takes the native event and the new value (old Fluent handlers read the latter). */
   onChange?: (event: React.ChangeEvent<HTMLTextAreaElement>, data: { value: string }) => void;
 }) {
   const row = useRowLabel();
   return (
-    <textarea
-      className={`input area${className ? ` ${className}` : ""}`}
+    <HeroTextArea
+      ref={ref}
+      className={className || undefined}
       {...props}
       aria-label={props["aria-label"] ?? row}
       onChange={onChange ? (event) => onChange(event, { value: event.currentTarget.value }) : undefined}
@@ -181,7 +296,7 @@ export function TextArea({
   );
 }
 
-/** A Radix checkbox, with an optional visible label. */
+/** A HeroUI checkbox, with an optional visible label. */
 export function CheckBox({
   checked,
   defaultChecked,
@@ -205,32 +320,29 @@ export function CheckBox({
   "aria-label"?: string;
 }) {
   const row = useRowLabel();
-  const box = (
-    <CheckboxPrimitive.Root
-      id={id}
-      className={`check-box${className ? ` ${className}` : ""}`}
-      checked={checked}
-      defaultChecked={defaultChecked}
-      disabled={disabled}
-      title={title}
-      aria-label={props["aria-label"] ?? (label ? undefined : row)}
-      onCheckedChange={(value) => onChange?.(new Event("change"), { checked: value })}
-    >
-      <CheckboxPrimitive.Indicator className="check-mark">
-        <Check size={11} strokeWidth={3} />
-      </CheckboxPrimitive.Indicator>
-    </CheckboxPrimitive.Root>
-  );
-  if (!label) return box;
+  const labelName = props["aria-label"] ?? (label ? undefined : row);
   return (
-    <label className="check-row" title={title}>
-      {box}
-      <span>{label}</span>
-    </label>
+    <span className="inline-flex items-center" title={title}>
+      <HeroCheckbox
+        id={id}
+        className={className || undefined}
+        isSelected={checked}
+        defaultSelected={defaultChecked}
+        isDisabled={disabled}
+        onChange={(value) => onChange?.(new Event("change"), { checked: value })}
+      >
+        <HeroCheckbox.Content>
+          <HeroCheckbox.Control>
+            <HeroCheckbox.Indicator />
+          </HeroCheckbox.Control>
+          {label ?? <span className="sr-only">{labelName}</span>}
+        </HeroCheckbox.Content>
+      </HeroCheckbox>
+    </span>
   );
 }
 
-/** A Radix slider, for a control that does not need a number field. */
+/** A HeroUI slider, for a control that does not need a number field. */
 export function RangeSlider({
   value,
   min = 0,
@@ -261,25 +373,32 @@ export function RangeSlider({
   size?: "small" | "medium" | "large";
 }) {
   const row = useRowLabel();
+  const name = label ?? row;
+  const current = Math.min(max, Math.max(min, value));
   return (
-    <SliderPrimitive.Root
-      className={`range-slider${className ? ` ${className}` : ""}`}
-      min={min}
-      max={max}
-      step={step}
-      value={[Math.min(max, Math.max(min, value))]}
-      disabled={disabled}
+    <div
+      className={`flex w-full min-w-0 items-center${className ? ` ${className}` : ""}`}
       onPointerDown={onPointerDown}
       onPointerUp={onPointerUp}
       onKeyDown={onKeyDown}
       onKeyUp={onKeyUp}
-      onValueChange={([next]) => onChange?.(new Event("input"), { value: next ?? value })}
     >
-      <SliderPrimitive.Track className="range-track">
-        <SliderPrimitive.Range className="range-fill" />
-      </SliderPrimitive.Track>
-      <SliderPrimitive.Thumb className="range-thumb" aria-label={label ?? row} />
-    </SliderPrimitive.Root>
+      <HeroSlider
+        className="w-full min-w-0"
+        minValue={min}
+        maxValue={max}
+        step={step}
+        value={current}
+        isDisabled={disabled}
+        aria-label={name}
+        onChange={(next) => onChange?.(new Event("input"), { value: typeof next === "number" ? next : (next[0] ?? value) })}
+      >
+        <HeroSlider.Track>
+          <HeroSlider.Fill />
+          <HeroSlider.Thumb aria-label={name} />
+        </HeroSlider.Track>
+      </HeroSlider>
+    </div>
   );
 }
 
@@ -325,8 +444,9 @@ export function Num({
     setText(fmt(v));
   };
   return (
-    <div className="num">
-      <input
+    <div className="flex min-w-0 items-center gap-1.5">
+      <HeroInput
+        className="w-full min-w-0"
         value={text}
         aria-label={label ?? row}
         disabled={disabled}
@@ -365,7 +485,7 @@ export function Num({
           }
         }}
       />
-      {unit && <span className="unit">{unit}</span>}
+      {unit && <span className="shrink-0 text-xs text-muted">{unit}</span>}
     </div>
   );
 }
@@ -392,28 +512,31 @@ export function Slider({
   const row = useRowLabel();
   const [live, setLive] = useState<number | null>(null);
   return (
-    <div className="slider-row">
-      <SliderPrimitive.Root
-        className="range-slider"
-        min={min}
-        max={max}
+    <div className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_84px] items-center gap-2">
+      <HeroSlider
+        className="w-full min-w-0"
+        minValue={min}
+        maxValue={max}
         step={step}
-        value={[Math.min(max, Math.max(min, live ?? value))]}
-        onValueChange={([next]) => {
-          if (next == null) return;
-          setLive(next);
-          onLive?.(next);
+        value={Math.min(max, Math.max(min, live ?? value))}
+        aria-label={row}
+        onChange={(next) => {
+          const v = typeof next === "number" ? next : next[0];
+          if (v == null) return;
+          setLive(v);
+          onLive?.(v);
         }}
-        onValueCommit={([next]) => {
-          if (next != null && next !== value) onChange(next);
+        onChangeEnd={(next) => {
+          const v = typeof next === "number" ? next : next[0];
+          if (v != null && v !== value) onChange(v);
           setLive(null);
         }}
       >
-        <SliderPrimitive.Track className="range-track">
-          <SliderPrimitive.Range className="range-fill" />
-        </SliderPrimitive.Track>
-        <SliderPrimitive.Thumb className="range-thumb" aria-label={row} />
-      </SliderPrimitive.Root>
+        <HeroSlider.Track>
+          <HeroSlider.Fill />
+          <HeroSlider.Thumb aria-label={row} />
+        </HeroSlider.Track>
+      </HeroSlider>
       <Num value={live ?? value} onChange={onChange} unit={unit} step={step} digits={digits} />
     </div>
   );
@@ -421,11 +544,12 @@ export function Slider({
 
 /** A link to a web page: the system browser on the desktop, a new tab in the browser. */
 export function ExtLink({ href, children, className, title }: { href: string; children: ReactNode; className?: string; title?: string }) {
+  const titleAttr = { title: title ?? href };
   return (
-    <a
+    <HeroLink
       href={href}
       className={className}
-      title={title ?? href}
+      {...titleAttr}
       target="_blank"
       rel="noreferrer"
       onClick={(e) => {
@@ -434,7 +558,7 @@ export function ExtLink({ href, children, className, title }: { href: string; ch
       }}
     >
       {children}
-    </a>
+    </HeroLink>
   );
 }
 
@@ -465,49 +589,58 @@ export function Seg<T extends string | number | boolean>({
   style?: React.CSSProperties;
 }) {
   const row = useRowLabel();
+  const keyOf = (id: T) => (typeof id === "boolean" ? (id ? "true" : "false") : String(id));
   return (
-    <div
-      className={`seg${full ? " seg-full" : ""}${disabled ? " disabled" : ""}${className ? ` ${className}` : ""}`}
+    <HeroToggleButtonGroup
+      className={className || undefined}
+      fullWidth={full}
       style={style}
-      role="group"
       aria-label={label ?? row}
+      selectionMode="single"
+      disallowEmptySelection
+      isDisabled={disabled}
+      selectedKeys={value == null ? [] : [keyOf(value)]}
+      onSelectionChange={(keys) => {
+        const next = [...keys][0];
+        if (next == null) return;
+        const picked = options.find(([id]) => keyOf(id) === String(next));
+        if (picked) onChange(picked[0]);
+      }}
     >
       {options.map(([id, text, title]) => (
-        <button
-          key={String(id)}
-          type="button"
-          className={value === id ? "on" : ""}
-          title={title}
-          aria-pressed={value === id}
-          disabled={disabled}
-          onClick={() => onChange(id)}
-        >
+        <HeroToggleButton key={String(id)} id={keyOf(id)} {...{ title }}>
           {text}
-        </button>
+        </HeroToggleButton>
       ))}
-    </div>
+    </HeroToggleButtonGroup>
   );
 }
 
 export function Toggle({ on, onChange, title, disabled }: { on: boolean; onChange: (v: boolean) => void; title?: string; disabled?: boolean }) {
   const row = useRowLabel();
   return (
-    <SwitchPrimitive.Root className="switch" checked={on} title={title} aria-label={row} disabled={disabled} onCheckedChange={onChange}>
-      <SwitchPrimitive.Thumb className="switch-thumb" />
-    </SwitchPrimitive.Root>
+    <span className="inline-flex items-center" title={title}>
+      <HeroSwitch size="sm" isSelected={on} aria-label={row} isDisabled={disabled} onChange={onChange}>
+        <HeroSwitch.Content>
+          <HeroSwitch.Control>
+            <HeroSwitch.Thumb />
+          </HeroSwitch.Control>
+        </HeroSwitch.Content>
+      </HeroSwitch>
+    </span>
   );
 }
 
 /** A labelled setting; `mark` sits after the label (e.g. the set-by-hand marker, components/HandEdits). */
-export function Row({ label, children, title, mark, className }: { label: string; children: ReactNode; title?: string; mark?: ReactNode; className?: string }) {
+export function Row({ label, children, title, mark, className, compact = false }: { label: string; children: ReactNode; title?: string; mark?: ReactNode; className?: string; compact?: boolean }) {
   const id = useId();
   return (
-    <div className={`row${className ? ` ${className}` : ""}`} title={title}>
-      <label id={id}>
+    <div className={`grid min-h-8 items-center ${className?.includes("row-seg") ? "grid-cols-1 gap-1.5" : compact ? "grid-cols-[auto_minmax(0,1fr)] gap-1.5" : "grid-cols-[100px_minmax(0,1fr)] gap-2"}${className ? ` ${className}` : ""}`} title={title}>
+      <label id={id} className="text-sm leading-tight text-muted">
         {label}
         {mark}
       </label>
-      <div role="group" aria-labelledby={id}>
+      <div role="group" aria-labelledby={id} className="min-w-0">
         <RowLabel.Provider value={label}>{children}</RowLabel.Provider>
       </div>
     </div>
@@ -576,23 +709,27 @@ export function Section({ title, children, defaultOpen = true, extra }: { title:
   }, [scope, depth, title]);
   // a search shows every section, so their rows can be matched
   const shown = open || !!ctx?.query;
+  const sectionTitle = { title: scope ? `Click to expand or collapse · ${modKey}+click to open only this section` : undefined };
   return (
-    <div className={`section${shown ? " open" : ""}`} data-section={title} data-depth={depth}>
-      <div className="section-head">
-        <button
-          className="section-title"
+    <div className="border-t border-separator py-1.5" data-section={title} data-depth={depth}>
+      <div className="flex min-h-8 items-center gap-1.5">
+        <HeroButton
+          variant="ghost"
+          size="sm"
+          fullWidth
+          className="justify-start gap-1.5 px-1 text-xs font-semibold text-muted"
           aria-expanded={shown}
-          title={scope ? `Click to expand or collapse · ${modKey}+click to open only this section` : undefined}
+          {...sectionTitle}
           onClick={(e) => {
             // Ctrl+click on a panel header collapses all the others
             if (scope && (e.ctrlKey || e.metaKey)) sectionListeners.forEach((f) => f({ scope, depth, title, kind: "solo" }));
             else setOpen(!open);
           }}
         >
-          <ChevronRight size={12} className="chev" />
+          <ChevronRight width={12} height={12} className={`shrink-0 transition-transform${shown ? " rotate-90" : ""}`} />
           {title}
-        </button>
-        {extra && <div className="section-extra">{extra}</div>}
+        </HeroButton>
+        {extra && <div className="ml-auto flex items-center">{extra}</div>}
       </div>
       {shown && <SectionDepth.Provider value={depth + 1}>{children}</SectionDepth.Provider>}
     </div>
@@ -625,25 +762,22 @@ export function Dialog({
 }) {
   const mv = useMovable(`dialog:${title.split(" — ")[0]}`);
   const attachBody = useScrollHint<HTMLDivElement>();
-  const box = useRef<HTMLDivElement>(null);
-  useModalFocus(box);
-  useEffect(() => {
-    const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", k);
-    return () => window.removeEventListener("keydown", k);
-  }, [onClose]);
+  const closeTitle = { title: "Close (Esc)" };
   return (
-    <div
-      className={`backdrop ${live ? "live" : ""}`}
-      // live dialogs: a click beside them does not cancel the preview
-      onPointerDown={(e) => !live && e.target === e.currentTarget && onClose()}
+    <Modal.Backdrop
+      isOpen
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+      isDismissable={!live}
+      className={live ? "backdrop-blur-none" : undefined}
       // live dialogs: the wheel still zooms the canvas behind
       onWheel={
         live
           ? (e) => {
               if (e.target !== e.currentTarget) return;
               const n = e.nativeEvent;
-              document.querySelector(".canvas-wrap canvas:last-of-type")?.dispatchEvent(
+              document.querySelector("[data-canvas-wrap] canvas:last-of-type")?.dispatchEvent(
                 new WheelEvent("wheel", {
                   deltaX: n.deltaX,
                   deltaY: n.deltaY,
@@ -661,33 +795,26 @@ export function Dialog({
           : undefined
       }
     >
-      <div
-        ref={box}
-        className={`dialog ${wide ? "wide" : ""} ${xwide ? "xwide" : ""}${className ? ` ${className}` : ""}`}
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        data-movable
-        tabIndex={-1}
-        onKeyDown={(e) => {
-          // an inner dialog handles its own Tab first
-          if (e.defaultPrevented) return;
-          trapTab(e, box.current);
-        }}
-        style={mv.moved ? { transform: `translate(${mv.off[0]}px, ${mv.off[1]}px)` } : undefined}
-      >
-        <div className="dialog-head" {...mv.grip} title="Drag to move · double-click to return to the centre">
-          <h2>{title}</h2>
-          <button type="button" className="icon-btn dialog-close" onClick={onClose} title="Close (Esc)" aria-label="Close">
-            <X size={17} />
-          </button>
-        </div>
-        <div className="dialog-body" ref={attachBody} tabIndex={0}>
-          {children}
-        </div>
-        {footer && <div className={`dialog-foot${footerClass ? ` ${footerClass}` : ""}`}>{footer}</div>}
-      </div>
-    </div>
+      <Modal.Container placement="center">
+        <Modal.Dialog
+          className={`${xwide ? "w-[min(1120px,calc(100vw-32px))]" : wide ? "w-[min(900px,calc(100vw-32px))]" : "w-[min(600px,calc(100vw-32px))]"} max-w-none max-[720px]:h-dvh max-[720px]:w-screen max-[720px]:max-w-none max-[720px]:rounded-none${className ? ` ${className}` : ""}`}
+          aria-label={title}
+          data-movable
+          style={mv.moved ? { transform: `translate(${mv.off[0]}px, ${mv.off[1]}px)` } : undefined}
+        >
+          <Modal.Header className="flex flex-row items-start gap-3 border-b border-separator pb-3" {...mv.grip} title="Drag to move · double-click to return to the centre">
+            <h2 className="text-xl font-semibold leading-tight">{title}</h2>
+            <HeroButton isIconOnly size="sm" variant="ghost" className="ml-auto shrink-0" onClick={onClose} {...closeTitle} aria-label="Close">
+              <X width={17} height={17} />
+            </HeroButton>
+          </Modal.Header>
+          <Modal.Body className="py-4 text-foreground" ref={attachBody} tabIndex={0} data-dialog-body="">
+            {children}
+          </Modal.Body>
+          {footer && <Modal.Footer className={`flex flex-row flex-wrap items-center justify-end gap-2 border-t border-separator pt-3${footerClass ? ` ${footerClass}` : ""}`}>{footer}</Modal.Footer>}
+        </Modal.Dialog>
+      </Modal.Container>
+    </Modal.Backdrop>
   );
 }
 
@@ -745,7 +872,7 @@ export function placeNear(
   return { left, top: room >= Math.min(minBelow, above) ? r.bottom + gap : Math.max(margin, r.top - gap - mh), maxHeight: mh };
 }
 
-/** What doesn't count as outside a popover: an element (its anchor), a ref (the popover) or a CSS selector (".menu" for its submenus). */
+/** What doesn't count as outside a popover: an element (its anchor), a ref (the popover) or a CSS selector ('[role="menu"]' for its submenus). */
 export type Inside = Element | RefObject<Element | null> | string | null | undefined;
 
 /**
@@ -850,8 +977,14 @@ export function useMovable(remember?: string) {
 /** The drag handle of a movable popover. */
 export function Grip({ grip, vertical, label }: { grip: ReturnType<typeof useMovable>["grip"]; vertical?: boolean; label?: ReactNode }) {
   return (
-    <div className={`pop-grip ${vertical ? "vertical" : ""}`} {...grip} title="Drag to move · double-click to reset position">
-      {vertical ? <GripVertical size={14} /> : <GripHorizontal size={14} />}
+    <div
+      className={`flex cursor-grab select-none items-center gap-[var(--sp-1-5)] rounded-[var(--r-md)] text-[length:var(--fs-xs)] font-semibold uppercase tracking-[var(--track-caps)] text-[var(--faint)] hover:bg-[var(--bg-2)] hover:text-[var(--muted)] active:cursor-grabbing ${
+        vertical ? "m-[-5px] mr-[var(--sp-0-5)] ml-[-8px] self-stretch flex-col px-[var(--sp-1)] py-0" : "m-[-4px] mb-[var(--sp-0-5)] px-[var(--sp-1-5)] py-[var(--sp-1)]"
+      }`}
+      {...grip}
+      title="Drag to move · double-click to reset position"
+    >
+      {vertical ? <GripVertical width={14} height={14} /> : <GripHorizontal width={14} height={14} />}
       {label && <span>{label}</span>}
     </div>
   );
@@ -889,8 +1022,9 @@ export function PatternInput({
     setText(format(v));
   };
   return (
-    <div className="num pattern">
-      <input
+    <div className="flex min-w-0 items-center gap-1.5">
+      <HeroInput
+        className="w-full min-w-0"
         value={text}
         placeholder={placeholder}
         onFocus={(e) => {
@@ -911,7 +1045,7 @@ export function PatternInput({
           if (e.key === "Enter") (e.target as HTMLInputElement).blur();
         }}
       />
-      {unit && <span className="unit">{unit}</span>}
+      {unit && <span className="shrink-0 text-xs text-muted">{unit}</span>}
     </div>
   );
 }

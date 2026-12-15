@@ -195,25 +195,25 @@ export function ShortcutsDialog({ onClose }: { onClose: () => void }) {
   return (
     <Dialog wide title="Keyboard shortcuts" onClose={onClose}>
       <TextInput
-        style={{ width: "100%", marginBottom: 10 }}
+        style={{ width: "100%", marginBottom: "var(--sp-2-5)"}}
         placeholder="Filter shortcuts…"
         value={q}
         autoFocus
         onChange={(e) => setQ(e.target.value)}
         aria-label="Filter shortcuts"
       />
-      <div className="shortcut-groups">
+      <div className="grid gap-[var(--sp-3-5)]">
         {groups.map((g) => (
           <section key={g.group}>
-            <h4>{g.group}</h4>
-            <table className="shortcuts">
+            <h4 className="m-0 mb-[var(--sp-1)] text-[length:var(--fs-xs)] font-semibold uppercase tracking-[var(--track-label)] text-[var(--muted)]">{g.group}</h4>
+            <table className="w-full border-collapse text-[length:var(--fs-md)]">
               <tbody>
                 {g.rows.map(([k, v]) => (
                   <tr key={k + v}>
-                    <td>
-                      <kbd>{k}</kbd>
+                    <td className="w-[1%] whitespace-nowrap border-b border-[var(--border)] py-[var(--sp-1)] pr-[var(--sp-4)] align-top">
+                      <kbd className="rounded-[var(--r-xs)] border border-b-2 border-[var(--border)] bg-[var(--bg-3)] px-[var(--sp-1)] py-px font-mono text-[length:var(--fs-2xs)] text-[var(--muted)]">{k}</kbd>
                     </td>
-                    <td>{v}</td>
+                    <td className="border-b border-[var(--border)] py-[var(--sp-1)] align-top">{v}</td>
                   </tr>
                 ))}
               </tbody>
@@ -221,7 +221,7 @@ export function ShortcutsDialog({ onClose }: { onClose: () => void }) {
           </section>
         ))}
         {!groups.length && (
-          <div className="hint" style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <div className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]" style={{ display: "flex", alignItems: "center", gap: "var(--sp-2)"}}>
             <span>No shortcut matches “{q.trim()}”.</span>
             <Btn variant="subtle" size="small" onClick={() => setQ("")}>
               Clear search
@@ -240,7 +240,7 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
         A modern machine-embroidery editor with a fast built-in stitch engine. Built on embroidery algorithms from Ink/Stitch, extended with extra fill styles
         (sunburst, maze, stipple and more), image auto-digitizing, fabric-aware pull compensation, and smart stitch-order optimisation.
       </p>
-      <p className="hint">
+      <p className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">
         GPL-3.0-or-later. Ink/Stitch © its authors (GPL-3.0). Machine file encoders adapted from Ink/Stitch's pystitch (MIT). Includes the Ink/Stitch
         embroidery-font collection (each font under its own licence).
       </p>

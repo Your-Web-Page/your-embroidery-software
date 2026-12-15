@@ -1,14 +1,14 @@
 // The mark at the start of a phone command row: the same tick and command icon
 // the desktop's menus show. Kept in one place so every sheet stays aligned.
-import { Check } from "lucide-react";
-import type { ComponentType } from "react";
+import { Check } from "@gravity-ui/icons";
+import type { IconType } from "../../icons/iconTypes";
 
-export type MenuIcon = ComponentType<{ size?: number }>;
+export type MenuIcon = IconType;
 
 export function Mark({ checked, icon: Icon }: { checked?: boolean; icon?: MenuIcon }) {
   return (
-    <span className={`mtick${Icon && !checked ? " ico" : ""}`} aria-hidden="true">
-      {checked ? <Check size={14} /> : Icon ? <Icon size={14} /> : null}
+    <span className={`inline-flex w-[calc(var(--sp-unit)*4.25)] flex-none justify-center ${Icon && !checked ? "text-[var(--muted)]" : "text-[var(--accent-text)]"}`} aria-hidden="true">
+      {checked ? <Check width={14} height={14} /> : Icon ? <Icon width={14} height={14} /> : null}
     </span>
   );
 }

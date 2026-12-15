@@ -104,14 +104,14 @@ export function QuiltDialog({ onClose }: { onClose: () => void }) {
       onClose={onClose}
       footer={
         <>
-          <span className="hint">
+          <span className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">
             {sources.length
               ? mode === "echo"
                 ? `${effectiveRings} ring${effectiveRings === 1 ? "" : "s"} · ${spacing} mm apart`
                 : `meander · ${spacing} mm scale`
               : "No closed shapes"}
           </span>
-          <div className="spacer" />
+          <div className="flex-1" />
           <Btn onClick={onClose}>Cancel</Btn>
           <Btn
             variant="primary"
@@ -124,7 +124,7 @@ export function QuiltDialog({ onClose }: { onClose: () => void }) {
         </>
       }
     >
-      <div className="dialog-split">
+      <div className="grid grid-cols-[minmax(260px,1fr)_230px] items-start gap-[var(--sp-4)] [&>*]:min-w-0 max-[700px]:grid-cols-[minmax(0,1fr)]">
         <div>
           <Row label="Quilting">
             <Seg
@@ -148,11 +148,11 @@ export function QuiltDialog({ onClose }: { onClose: () => void }) {
                 <Num value={spacing} unit="mm" step={0.5} min={1} max={30} onChange={setSpacing} />
               </Row>
               {tooMany && (
-                <p className="hint warn">
+                <p className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--warning-text)]">
                   Only about {maxRings} rings fit inside this shape at {spacing} mm; {effectiveRings} will be made.
                 </p>
               )}
-              <p className="hint">Echo lines are inset from the selected outline and sewn as running stitches. The original shape is not changed.</p>
+              <p className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">Echo lines are inset from the selected outline and sewn as running stitches. The original shape is not changed.</p>
             </>
           ) : (
             <>
@@ -165,20 +165,20 @@ export function QuiltDialog({ onClose }: { onClose: () => void }) {
               <Row label="Smoothness" title="0 is angular meander; 1 is loose flowing curves">
                 <Num value={smoothness} step={0.05} min={0} max={1} onChange={setSmoothness} />
               </Row>
-              <p className="hint">Adds a new meander fill over the selected closed shapes. The original artwork stays underneath untouched.</p>
+              <p className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">Adds a new meander fill over the selected closed shapes. The original artwork stays underneath untouched.</p>
             </>
           )}
           <Row label="Needle" title="The machine needle that sews the quilting">
             <NeedleSelect value={safeNeedle} onChange={setNeedle} title="The machine needle that sews the quilting" />
           </Row>
           {!sources.length && (
-            <p className="hint warn">
+            <p className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--warning-text)]">
               Select one or more closed shapes, or draw a shape first. With nothing selected, the designer uses every closed shape in the design.
             </p>
           )}
         </div>
         <div>
-          <div style={{ border: "1px solid var(--line)", borderRadius: 8, background: "var(--canvas, var(--bg))", padding: 6 }}>
+          <div style={{ border: "1px solid var(--border)", borderRadius: "var(--r-lg)", background: "var(--canvas, var(--bg))", padding: "var(--sp-1-5)"}}>
             <svg
               viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`}
               width="100%"
@@ -188,7 +188,7 @@ export function QuiltDialog({ onClose }: { onClose: () => void }) {
               aria-label="Quilting preview"
             >
               {sources.map((o) => (
-                <path key={o.id} d={pathData(o)} fill="rgba(80,100,140,.12)" stroke="var(--muted, #888)" strokeWidth={Math.max(0.25, view.w / 500)} />
+                <path key={o.id} d={pathData(o)} fill="var(--preview-fill-strong)" stroke="var(--muted)" strokeWidth={Math.max(0.25, view.w / 500)} />
               ))}
               {mode === "echo" &&
                 box &&
@@ -209,7 +209,7 @@ export function QuiltDialog({ onClose }: { onClose: () => void }) {
                 meanderLines.map((d, i) => <path key={i} d={d} fill="none" stroke={color} strokeWidth={Math.max(0.3, view.w / 420)} opacity={0.85} />)}
             </svg>
           </div>
-          <p className="hint" style={{ marginBottom: 0 }}>
+          <p className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]" style={{ marginBottom: "0"}}>
             {box ? `Source area ${Math.round(box.w * 10) / 10} × ${Math.round(box.h * 10) / 10} mm.` : "The preview appears once there is a closed shape."} Echo
             rings follow the real outline when created; the preview is schematic.
           </p>

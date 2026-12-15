@@ -1,4 +1,4 @@
-import { ALargeSmall, AlignCenter, AlignJustify, AlignLeft, AlignRight, Check, Search, Type, Unlink, X } from "lucide-react";
+import { Check, FontCase as ALargeSmall, LinkSlash as Unlink, Magnifier as Search, Text as Type, TextAlignCenter as AlignCenter, TextAlignJustify as AlignJustify, TextAlignLeft as AlignLeft, TextAlignRight as AlignRight, Xmark as X } from "@gravity-ui/icons";
 import { LetterSpacing, TextArc } from "../icons/stitch";
 import { useEffect, useMemo, useRef, useState } from "react";
 import opentype from "opentype.js";
@@ -21,13 +21,14 @@ import { threadSlot, type ThreadSlot } from "../lib/textSettle";
 import { googleFontList } from "../lib/googleFonts";
 import { useStore } from "../store";
 import type { FillParams } from "../types";
-import { Dialog, Num, Row, Section, Seg, Slider, Toggle, SelectBox, Btn, TextArea } from "./ui";
+import { Dialog, Num, Row, Section, Seg, Slider, Toggle, SelectBox, Btn, TextArea, TextInput } from "./ui";
 import { BatchSection, FontSection, VARIANT_LABELS } from "./LetteringTools";
 import { TransformPanel } from "./TransformPanel";
 import { NeedlePicker } from "./NeedlePicker";
 import { CommandsSection } from "./CommandsSection";
 import { ElementInfoSection } from "./ElementInfo";
-import { safeSetItem } from "../lib/storage";
+import { safeSetItem, storedItem } from "../lib/storage";
+import { cssToken } from "../lib/cssToken";
 
 /** Reactive spec of a lettering group. */
 export function useTextSpec(group: string | null): TextSpec | null {
@@ -91,7 +92,7 @@ function LetterFill({ group, spec, fontFill, fontScales }: { group: string; spec
   return (
     <>
       <Row label="Fill" title="Fill pattern for the filled areas of these letters — keep the font's own fill or switch to another">
-        <SelectBox style={{ width: "100%" }} value={cur} onChange={(e) => updateText(group, { fill: e.target.value as TextSpec["fill"] })}>
+        <SelectBox style={{ width: "100%"}} value={cur} onChange={(e) => updateText(group, { fill: e.target.value as TextSpec["fill"] })}>
           <option value="font">Font's own · {FILL_NAMES[fontFill] ?? fontFill}</option>
           {LETTER_FILLS.filter((m) => m !== fontFill).map((m) => (
             <option key={m} value={m}>
@@ -129,11 +130,11 @@ function FontButton({ spec }: { spec: TextSpec }) {
       .catch(() => {});
   }, []);
   return (
-    <Btn size="small" className="font-btn" title="Choose an embroidery or outline font" onClick={() => useStore.getState().setDialog("fonts")}>
-      <Type size={13} />
+    <Btn size="small" className="justify-between gap-1" title="Choose an embroidery or outline font" onClick={() => useStore.getState().setDialog("fonts")}>
+      <Type width={13} height={13} />
       <span>{fontLabel(spec.font)}</span>
       {fontKind(spec.font) === "embroidery" && (
-        <span className="badge" title="Pre-digitized embroidery font — each letter already has satin columns and underlay">
+        <span className="rounded-[var(--r-full)] bg-default px-1.5 py-0.5 text-xs font-medium" title="Pre-digitized embroidery font — each letter already has satin columns and underlay">
           stitched
         </span>
       )}
@@ -142,7 +143,7 @@ function FontButton({ spec }: { spec: TextSpec }) {
 }
 
 function AlignSeg({ spec, group }: { spec: TextSpec; group: string }) {
-  const icons = { left: <AlignLeft size={13} />, center: <AlignCenter size={13} />, right: <AlignRight size={13} />, block: <AlignJustify size={13} /> };
+  const icons = { left: <AlignLeft width={13} height={13} />, center: <AlignCenter width={13} height={13} />, right: <AlignRight width={13} height={13} />, block: <AlignJustify width={13} height={13} /> };
   const titles = {
     left: "Align text to the left",
     center: "Centre text horizontally",
@@ -151,18 +152,15 @@ function AlignSeg({ spec, group }: { spec: TextSpec; group: string }) {
   };
   const block = spec.align === "block" || spec.align === "blockLetters";
   return (
-    <div className="seg" role="group" aria-label="Alignment">
-      {(["left", "center", "right", "block"] as const).map((a) => (
-        <button
-          key={a}
-          title={titles[a]}
-          className={(a === "block" ? block : spec.align === a) ? "on" : ""}
-          onClick={() => !(a === "block" && block) && updateText(group, { align: a })}
-        >
-          {icons[a]}
-        </button>
-      ))}
-    </div>
+    <Seg
+      value={block ? "block" : spec.align}
+      onChange={(v) => {
+        if (v === "block" && block) return;
+        updateText(group, { align: v });
+      }}
+      label="Alignment"
+      options={(["left", "center", "right", "block"] as const).map((a) => [a, icons[a], titles[a]] as const)}
+    />
   );
 }
 
@@ -172,34 +170,33 @@ export function TextBar({ group }: { group: string }) {
   if (!spec) return null;
   const outline = fontKind(spec.font) === "outline";
   return (
-    <div className="contextbar">
-      <span className="obj-name">
-        <Type size={14} />
-        <span>“{spec.content.split("\n")[0]}”</span>
+    <div className="flex min-h-[calc(var(--sp-unit)*11)] items-center gap-2.5 bg-transparent px-3.5 text-[length:var(--fs-sm)] text-[var(--muted)]">
+      <span className="flex min-w-0 max-w-[calc(var(--sp-unit)*55)] items-center gap-2 font-semibold text-[var(--text)] max-[480px]:max-w-[calc(var(--sp-unit)*30)]">
+        <Type width={14} height={14} />
+        <span className="truncate">“{spec.content.split("\n")[0]}”</span>
       </span>
       <FontButton spec={spec} />
-      <label className="ctx-field" title="Capital-letter height in millimetres">
-        <ALargeSmall size={14} />
+      <label className="inline-flex h-[calc(var(--sp-unit)*6.5)] items-center gap-1.5 rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--bg-3)] px-2 text-[var(--muted)] [&_input]:w-[calc(var(--sp-unit)*13)] [&_input]:border-0 [&_input]:bg-transparent [&_input]:p-0 [&_input]:text-right [&_input]:tabular-nums [&_input]:text-[var(--text)]" title="Capital-letter height in millimetres">
+        <ALargeSmall width={14} height={14} />
         <span className="sr-only">Capital-letter height</span>
         <Num value={spec.size} unit="mm" step={0.5} min={2} max={200} onChange={(v) => updateText(group, { size: v })} />
       </label>
       {outline && (
-        <div className="seg" role="group" aria-label="Style">
-          {STYLES.map((s) => (
-            <button key={s.id} title={s.title} className={spec.style === s.id ? "on" : ""} onClick={() => updateText(group, { style: s.id })}>
-              {s.label}
-            </button>
-          ))}
-        </div>
+        <Seg
+          value={spec.style}
+          onChange={(v) => updateText(group, { style: v as TextStyle })}
+          label="Outline style"
+          options={STYLES.map((s) => [s.id, s.label, s.title] as const)}
+        />
       )}
       <AlignSeg spec={spec} group={group} />
-      <label className="ctx-field" title="Arc (bend) — positive arches upward, negative dips downward">
-        <TextArc size={13} />
+      <label className="inline-flex h-[calc(var(--sp-unit)*6.5)] items-center gap-1.5 rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--bg-3)] px-2 text-[var(--muted)] [&_input]:w-[calc(var(--sp-unit)*13)] [&_input]:border-0 [&_input]:bg-transparent [&_input]:p-0 [&_input]:text-right [&_input]:tabular-nums [&_input]:text-[var(--text)]" title="Arc (bend) — positive arches upward, negative dips downward">
+        <TextArc width={13} height={13} />
         <span className="sr-only">Arc</span>
         <Num value={spec.arc} unit="°" step={5} min={-330} max={330} digits={0} onChange={(v) => updateText(group, { arc: v })} />
       </label>
-      <label className="ctx-field" title="Extra horizontal space between letters in millimetres">
-        <LetterSpacing size={13} />
+      <label className="inline-flex h-[calc(var(--sp-unit)*6.5)] items-center gap-1.5 rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--bg-3)] px-2 text-[var(--muted)] [&_input]:w-[calc(var(--sp-unit)*13)] [&_input]:border-0 [&_input]:bg-transparent [&_input]:p-0 [&_input]:text-right [&_input]:tabular-nums [&_input]:text-[var(--text)]" title="Extra horizontal space between letters in millimetres">
+        <LetterSpacing width={13} height={13} />
         <span className="sr-only">Letter spacing</span>
         <Num value={spec.letterSpacing} unit="mm" step={0.1} min={-10} max={50} onChange={(v) => updateText(group, { letterSpacing: v })} />
       </label>
@@ -249,11 +246,11 @@ export function TextProperties({ group }: { group: string }) {
   const outOfRange = !!range && range[1] > range[0] && (spec.size < range[0] * 0.98 || spec.size > range[1] * 1.02);
   const count = members(doc.objects, group).length;
   return (
-    <div className="props">
-      <div className="props-head">
-        <Type size={15} />
-        <span className="grow">Lettering</span>
-        <span className="stat">
+    <div className="px-3 pt-2.5 pb-5">
+      <div className="flex items-center gap-2 pt-0.5 pb-2 text-[length:var(--fs-md)] font-semibold">
+        <Type width={15} height={15} />
+        <span className="min-w-0 flex-1">Lettering</span>
+        <span className="whitespace-nowrap text-[length:var(--fs-sm)] tabular-nums text-[var(--muted)]">
           {count} object{count === 1 ? "" : "s"}
         </span>
       </div>
@@ -261,7 +258,7 @@ export function TextProperties({ group }: { group: string }) {
         <TextArea
           aria-label="Lettering text"
           placeholder="Type text…"
-          style={{ width: "100%", height: 64, fontSize: "var(--fs-lg)" }}
+          style={{ width: "100%", height: "calc(var(--sp-unit) * 16)", fontSize: "var(--fs-lg)"}}
           value={draft}
           onChange={(e) => {
             setDraft(e.target.value);
@@ -358,7 +355,7 @@ export function TextProperties({ group }: { group: string }) {
         {outline ? (
           <>
             <Row label="Style" title="How outline font letters are stitched — tatami fill, satin edge, both, or running-stitch outline">
-              <SelectBox style={{ width: "100%" }} value={spec.style} onChange={(e) => updateText(group, { style: e.target.value as TextStyle })}>
+              <SelectBox style={{ width: "100%"}} value={spec.style} onChange={(e) => updateText(group, { style: e.target.value as TextStyle })}>
                 {STYLES.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.label}
@@ -385,18 +382,12 @@ export function TextProperties({ group }: { group: string }) {
             <LetterFill group={group} spec={spec} fontFill={fontFill} fontScales={emb?.scaleCrossStitch} />
             {emb && emb.variants.length > 1 && (
               <Row label="Direction" title="Stitching direction for fonts digitized in more than one direction">
-                <div className="seg">
-                  {emb.variants.map((v) => (
-                    <button
-                      key={v}
-                      title={`${VARIANT_LABELS[v]?.name ?? v}${v === emb.variant ? " (font default)" : ""}`}
-                      className={(spec.variant && emb.variants.includes(spec.variant) ? spec.variant : emb.variant) === v ? "on" : ""}
-                      onClick={() => updateText(group, { variant: v === emb.variant ? undefined : v })}
-                    >
-                      {VARIANT_LABELS[v]?.arrow ?? v}
-                    </button>
-                  ))}
-                </div>
+                <Seg
+                  value={spec.variant && emb.variants.includes(spec.variant) ? spec.variant : emb.variant}
+                  onChange={(v) => updateText(group, { variant: v === emb.variant ? undefined : v })}
+                  label="Stitching direction"
+                  options={emb.variants.map((v) => [v, VARIANT_LABELS[v]?.arrow ?? v, `${VARIANT_LABELS[v]?.name ?? v}${v === emb.variant ? " (font default)" : ""}`] as const)}
+                />
               </Row>
             )}
             <Row
@@ -408,7 +399,7 @@ export function TextProperties({ group }: { group: string }) {
               }
             >
               {emb && !emb.reversible ? (
-                <span className="hint" style={{ padding: 0 }}>
+                <span className="p-0 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">
                   Not for this font
                 </span>
               ) : (
@@ -429,7 +420,7 @@ export function TextProperties({ group }: { group: string }) {
                 onChange={(v) => updateText(group, { trims: v })}
               />
             </Row>
-            <p className={`hint ${outOfRange ? "warn" : ""}`}>
+            <p className={`px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] ${outOfRange ? "font-semibold text-[var(--warning-text)]" : "text-[var(--muted)]"}`}>
               Pre-digitized embroidery font — every letter already carries its own satin columns and underlay.
               {range &&
                 (range[1] > range[0]
@@ -463,8 +454,8 @@ export function TextProperties({ group }: { group: string }) {
         <Section title="Needle">
           {threadSlots.length > 1 ? (
             threadSlots.map(([slot, objs]) => (
-              <div key={String(slot)} className="text-thread-slot">
-                <div className="text-thread-slot-name">{slotLabel(slot, true)}</div>
+              <div key={String(slot)} className="[&+&]:mt-2 [&+&]:border-t [&+&]:border-[var(--border)] [&+&]:pt-2">
+                <div className="mb-1 text-[length:var(--fs-sm)] text-[var(--muted)]">{slotLabel(slot, true)}</div>
                 <NeedlePicker objects={objs} />
               </div>
             ))
@@ -479,7 +470,7 @@ export function TextProperties({ group }: { group: string }) {
       </Section>
       <CommandsSection objects={groupObjects} />
       <ElementInfoSection ids={groupObjects.map((o) => o.id)} />
-      <div style={{ display: "flex", gap: 6, marginTop: 10 }}>
+      <div style={{ display: "flex", gap: "var(--sp-1-5)", marginTop: "var(--sp-2-5)"}}>
         <Btn size="small" title="Edit this text directly on the canvas" onClick={() => useStore.getState().set({ editingText: group })}>
           Edit on canvas
         </Btn>
@@ -491,7 +482,7 @@ export function TextProperties({ group }: { group: string }) {
             useStore.getState().commit((d) => ({ ...d, objects: d.objects.map((o) => (o.text?.group === group ? { ...o, text: undefined } : o)) }))
           }
         >
-          <Unlink size={12} /> Convert to shapes
+          <Unlink width={12} height={12} /> Convert to shapes
         </Btn>
       </div>
     </div>
@@ -535,9 +526,10 @@ export function TextEditorOverlay() {
     s.set({ editingText: null });
   };
   return (
-    <div className="text-editor" style={{ left, top }} onPointerDown={(e) => e.stopPropagation()}>
-      <textarea
+    <div className="pointer-events-auto absolute z-[var(--z-float)] flex -translate-x-1/2 flex-col items-center gap-1" style={{ left, top}} onPointerDown={(e) => e.stopPropagation()}>
+      <TextArea
         ref={ref}
+        className="min-w-[calc(var(--sp-unit)*55)] max-w-[calc(var(--sp-unit)*105)] resize-none rounded-[var(--r-lg)] border-[1.5px] border-[var(--select)] bg-[var(--bg-3)] px-2.5 py-2 text-center text-[length:var(--fs-xl)] font-medium leading-[var(--lh-ui)] text-[var(--text)] shadow-[var(--shadow)]"
         aria-label="Edit lettering text"
         value={value}
         rows={Math.min(6, value.split("\n").length)}
@@ -560,8 +552,8 @@ export function TextEditorOverlay() {
         }}
         onBlur={close}
       />
-      <span className="text-editor-hint">
-        <Check size={11} /> Esc or click outside to finish · Enter for a new line
+      <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-[var(--r-full)] border border-[var(--border)] bg-[var(--bg-3)] px-2 py-0.5 text-[length:var(--fs-xs)] text-[var(--muted)]">
+        <Check width={11} height={11} /> Esc or click outside to finish · Enter for a new line
       </span>
     </div>
   );
@@ -605,7 +597,7 @@ function OutlinePreview({ entry, text }: { entry: FontEntry; text: string }) {
         const w = f.font.getAdvanceWidth(text, size);
         const k = Math.min(1, (c.width - 12 * dpr) / w);
         const p = (f.font as opentype.Font).getPath(text, 6 * dpr, 34 * dpr, size * k);
-        p.fill = "#222";
+        p.fill = cssToken("--specimen-ink", "#222");
         p.draw(g);
       })
       .catch(() => {});
@@ -613,7 +605,7 @@ function OutlinePreview({ entry, text }: { entry: FontEntry; text: string }) {
       cancel = true;
     };
   }, [seen, entry.key, text]);
-  return <canvas ref={ref} />;
+  return <canvas ref={ref} className="block h-[calc(var(--sp-unit)*11.5)] w-full [[data-theme=dark]_&]:invert [[data-theme=dark]_&]:hue-rotate-180 max-[860px]:h-11" />;
 }
 
 export function FontPickerDialog({ onClose }: { onClose: () => void }) {
@@ -692,7 +684,7 @@ export function FontPickerDialog({ onClose }: { onClose: () => void }) {
       // new text starts at the font's own size
       let d: Record<string, unknown> = {};
       try {
-        d = JSON.parse(localStorage.getItem("yes.textDefaults") ?? "{}");
+        d = JSON.parse(storedItem("yes.textDefaults") ?? "{}");
       } catch {
         /* unreadable: start afresh */
       }
@@ -707,45 +699,45 @@ export function FontPickerDialog({ onClose }: { onClose: () => void }) {
       live
       wide
       title="Fonts"
-      className="font-picker"
       onClose={onClose}
       footer={
         <>
-          <span className="hint">Every font is in the app's own fonts folder.</span>
-          <div className="spacer" />
+          <span className="px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">Every font is in the app's own fonts folder.</span>
+          <div className="min-w-0 flex-1" />
           <Btn onClick={onClose}>Close</Btn>
         </>
       }
     >
-      <div className="font-picker-controls">
-        <div className="font-tabs">
-          <div className="seg">
-            {sets === null && <button className="on">Loading fonts…</button>}
-            {sets?.map(({ set, fonts }) => (
-              <button key={set.id} className={active?.set.id === set.id ? "on" : ""} onClick={() => setTab(set.id)} title={`The fonts in ${set.base}`}>
-                {set.name}
-                {fonts.length ? ` (${fonts.length})` : ""}
-              </button>
-            ))}
-          </div>
-          <div className="ctx-field font-search">
-            <Search size={13} />
-            <input
+      <div className="flex flex-col gap-2 max-[860px]:sticky max-[860px]:top-0 max-[860px]:z-[2] max-[860px]:border-b max-[860px]:border-[var(--border)] max-[860px]:bg-[var(--panel)] max-[860px]:px-3 max-[860px]:py-2.5">
+        <div className="flex flex-wrap items-center gap-2.5 max-[860px]:flex-nowrap max-[860px]:flex-col max-[860px]:items-stretch max-[860px]:gap-2">
+          {sets === null ? (
+            <span className="text-[length:var(--fs-sm)] text-[var(--muted)]">Loading fonts…</span>
+          ) : (
+            <Seg
+              value={active?.set.id ?? null}
+              onChange={(v) => setTab(v)}
+              label="Font collection"
+              options={sets.map(({ set, fonts }) => [set.id, `${set.name}${fonts.length ? ` (${fonts.length})` : ""}`, `The fonts in ${set.base}`] as const)}
+            />
+          )}
+          <div className="flex h-[calc(var(--sp-unit)*6.5)] flex-1 items-center gap-1.5 rounded-[var(--r-md)] border border-[var(--border)] bg-[var(--bg-3)] py-0 pr-1 pl-2 text-[var(--muted)] focus-within:border-[var(--select)] max-[860px]:h-10 max-[860px]:w-full max-[860px]:flex-none">
+            <Search width={13} height={13} />
+            <TextInput
+              className="w-full text-left"
               value={query}
               aria-label="Search fonts"
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search fonts"
-              style={{ width: "100%", textAlign: "left" }}
             />
             {query && (
-              <button type="button" className="font-search-clear" aria-label="Clear the font search" title="Clear the search" onClick={() => setQuery("")}>
-                <X size={13} />
-              </button>
+              <Btn type="button" variant="subtle" size="small" iconOnly aria-label="Clear the font search" title="Clear the search" onClick={() => setQuery("")}>
+                <X width={13} height={13} />
+              </Btn>
             )}
           </div>
         </div>
       </div>
-      <p className="hint font-intro" style={{ padding: "6px 2px" }}>
+      <p className="px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)] max-[860px]:hidden" style={{ padding: "var(--sp-1-5) var(--sp-0-5)"}}>
         {embroidery
           ? "Hand-digitized embroidery fonts with built-in satin columns and underlay — cleanest stitch quality within their designed size range. Each font carries its own licence (Help ▸ Licences)."
           : active?.set.kind === "google"
@@ -753,35 +745,37 @@ export function FontPickerDialog({ onClose }: { onClose: () => void }) {
             : "Vector fonts stitched automatically as fill, satin edge, fill + edge or outline — they scale freely to any size, though embroidery fonts usually sew cleaner at small sizes. These come from the app's own fonts folder, so they are always here."}
       </p>
       {embroidery && tags.length > 0 && (
-        <div className="font-tags">
+        <div className="flex flex-wrap gap-1 px-0.5 pb-2 max-[860px]:flex-nowrap max-[860px]:overflow-x-auto max-[860px]:px-3 max-[860px]:py-2 max-[860px]:[scrollbar-width:none] max-[860px]:[&::-webkit-scrollbar]:hidden">
           {tags.map((t) => (
-            <button key={t} className={`chip sm ${tag === t ? "on" : ""}`} onClick={() => setTag(tag === t ? null : t)}>
+            <Btn key={t} variant={tag === t ? "primary" : "secondary"} size="small" className="rounded-[var(--r-full)]" onClick={() => setTag(tag === t ? null : t)}>
               {t}
-            </button>
+            </Btn>
           ))}
         </div>
       )}
-      <div className="font-grid">
+      <div className="grid max-h-[52vh] grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-2.5 overflow-auto p-0.5 max-[860px]:max-h-none max-[860px]:grid-cols-2 max-[860px]:gap-2 max-[860px]:overflow-visible max-[860px]:px-3 max-[860px]:pt-2.5 max-[860px]:pb-4 max-[300px]:grid-cols-1">
         {list.map((f) => (
-          <button
+          <Btn
             key={f.key}
-            className={`font-card ${f.key === current ? "on" : ""}`}
+            variant={f.key === current ? "primary" : "secondary"}
+            size="large"
+            className="flex h-auto flex-col items-stretch gap-1 rounded-[var(--r-lg)] border border-[var(--border)] p-2 text-left text-[var(--text)] hover:border-[var(--border-strong)] max-[860px]:gap-0.5 max-[860px]:rounded-[var(--r-md)]"
             onClick={() => choose(f.key)}
             title={[f.description, f.original && `Based on ${f.original}`, f.license].filter(Boolean).join("\n") || f.name}
           >
-            <div className="font-preview">
+            <div className="flex h-14 w-full items-center justify-center overflow-hidden rounded-[var(--r-md)] bg-[var(--paper)] text-[var(--paper-text)] max-[860px]:h-11 max-[860px]:rounded-[var(--r-sm)]">
               {f.kind === "embroidery" && f.preview ? (
-                <img src={f.preview} alt="" loading="lazy" />
+                <img src={f.preview} alt="" loading="lazy" className="max-h-14 max-w-full object-contain [[data-theme=dark]_&]:invert-[.9] max-[860px]:max-h-11" />
               ) : f.kind === "embroidery" ? (
-                <span style={{ fontSize: "var(--fs-md)", color: "var(--muted)" }}>Embroidery font</span>
+                <span style={{ fontSize: "var(--fs-md)", color: "var(--muted)"}}>Embroidery font</span>
               ) : (
                 <OutlinePreview entry={f} text={sample} />
               )}
             </div>
-            <b>{f.name}</b>
-            {f.description && <span className="font-desc">{f.description}</span>}
+            <b className="text-[length:var(--fs-md)] max-[860px]:max-w-full max-[860px]:truncate max-[860px]:text-[length:var(--fs-sm)]">{f.name}</b>
+            {f.description && <span className="line-clamp-2 overflow-hidden text-[length:var(--fs-xs)] text-[var(--muted)] max-[860px]:hidden">{f.description}</span>}
             {f.kind === "embroidery" && !!f.size && (
-              <span className="font-meta">
+              <span className="text-[length:var(--fs-xs)] text-[var(--faint)] max-[860px]:text-[length:var(--fs-2xs)]">
                 {f.minScale && f.maxScale && f.maxScale > f.minScale
                   ? `${(f.size * f.minScale).toFixed(0)}–${(f.size * f.maxScale).toFixed(0)} mm`
                   : `${f.size.toFixed(0)} mm`}
@@ -791,14 +785,14 @@ export function FontPickerDialog({ onClose }: { onClose: () => void }) {
               </span>
             )}
             {f.kind === "embroidery" && f.license && (/\bNC\b/.test(f.license) || /non.?commercial/i.test(f.license)) && (
-              <span className="font-meta warn" title={f.license}>
+              <span className="text-[length:var(--fs-xs)] font-semibold text-[var(--warning-text)] max-[860px]:text-[length:var(--fs-2xs)]" title={f.license}>
                 Non-commercial licence
               </span>
             )}
-          </button>
+          </Btn>
         ))}
         {!list.length && (
-          <p className="hint">
+          <p className="px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">
             {sets === null
               ? "Loading the app's fonts…"
               : query || tag

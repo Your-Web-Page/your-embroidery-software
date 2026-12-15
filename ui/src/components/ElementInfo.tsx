@@ -3,13 +3,12 @@
 // totals of the selection (or the whole design): colours, colour changes,
 // jumps, trims, stops. Copy as a table.
 
-import { Copy } from "lucide-react";
+import { Copy } from "@gravity-ui/icons";
 import { useEffect, useState } from "react";
 import { engine } from "../engine/client";
 import { useStore } from "../store";
 import type { ElementInfo, ObjectInfo } from "../types";
 import { Section, Btn } from "./ui";
-import "../output.css";
 
 const KIND: Record<string, string> = {
   fill: "Fill",
@@ -82,7 +81,7 @@ function ObjectRows({ o }: { o: ObjectInfo }) {
       ? "Produces no stitches — the shape may be set as a guide, too small or invalid for this stitch type"
       : undefined;
   return (
-    <dl className="ei-grid">
+    <dl className="mb-[var(--sp-2)] mt-0 grid grid-cols-[minmax(0,1fr)_auto] gap-x-[var(--sp-3)] gap-y-[var(--sp-1)] [&_dd]:m-0 [&_dd]:text-right [&_dd]:text-[length:var(--fs-sm)] [&_dd]:tabular-nums [&_dt]:text-[length:var(--fs-sm)] [&_dt]:text-[var(--muted)]">
       <dt>Type</dt>
       <dd>{KIND[o.kind] ?? words(o.kind)}</dd>
       {o.method && (
@@ -96,7 +95,7 @@ function ObjectRows({ o }: { o: ObjectInfo }) {
         {mm(o.width)} × {mm(o.height)} mm
       </dd>
       <dt>Stitches</dt>
-      <dd className={o.stitches ? "" : "warn"} title={zeroTip}>
+      <dd className={o.stitches ? undefined : "text-[var(--warning-text)]"} title={zeroTip}>
         {o.stitches.toLocaleString()}
       </dd>
       <dt title="Stitches shorter than the minimum stitch length (Design ▸ Stitch-out) are automatically removed to prevent thread nests">
@@ -116,8 +115,8 @@ function ObjectRows({ o }: { o: ObjectInfo }) {
 function Panel({ ids }: { ids: string[] }) {
   const { info, failed } = useElementInfo(ids);
   const toast = useStore((s) => s.toast);
-  if (failed) return <p className="hint warn">Could not calculate stitch info for this selection.</p>;
-  if (!info) return <p className="hint">Counting stitches…</p>;
+  if (failed) return <p className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--warning-text)]">Could not calculate stitch info for this selection.</p>;
+  if (!info) return <p className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">Counting stitches…</p>;
   const t = info.total;
   const single = ids.length === 1 && info.objects.length === 1;
   const copy = async () => {
@@ -129,12 +128,12 @@ function Panel({ ids }: { ids: string[] }) {
     }
   };
   return (
-    <div className="ei">
+    <div>
       {single ? (
         <ObjectRows o={info.objects[0]} />
       ) : (
         <>
-          <dl className="ei-grid">
+          <dl className="mb-[var(--sp-2)] mt-0 grid grid-cols-[minmax(0,1fr)_auto] gap-x-[var(--sp-3)] gap-y-[var(--sp-1)] [&_dd]:m-0 [&_dd]:text-right [&_dd]:text-[length:var(--fs-sm)] [&_dd]:tabular-nums [&_dt]:text-[length:var(--fs-sm)] [&_dt]:text-[var(--muted)]">
             <dt>{ids.length ? "Selected objects" : "Objects"}</dt>
             <dd>{t.objects}</dd>
             <dt>Dimensions</dt>
@@ -169,9 +168,9 @@ function Panel({ ids }: { ids: string[] }) {
           {info.objects.length > 1 && info.objects.length <= 40 && (
             <Section title={`Each object (${info.objects.length})`} defaultOpen={false}>
               {info.objects.map((o) => (
-                <div key={o.id} className="ei-obj">
-                  <div className="ei-obj-head">
-                    <i style={{ background: o.color }} />
+                <div key={o.id} className="border-t border-[var(--border)] py-[var(--sp-2)]">
+                  <div className="mb-[var(--sp-1)] flex items-center gap-[var(--sp-1-5)] font-medium">
+                    <i className="inline-block size-[var(--sp-3)] shrink-0 rounded-[var(--r-full)] shadow-[inset_0_0_0_1px_var(--swatch-edge)]" style={{ background: o.color}} />
                     <span>{o.name || o.id}</span>
                   </div>
                   <ObjectRows o={o} />
@@ -180,15 +179,15 @@ function Panel({ ids }: { ids: string[] }) {
             </Section>
           )}
           {info.objects.length > 40 && (
-            <p className="hint" style={{ padding: "4px 0 0" }}>
+            <p className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]" style={{ padding: "var(--sp-1) 0 0"}}>
               Per-object list is hidden above 40 objects — use Copy table below to inspect all {info.objects.length}.
             </p>
           )}
         </>
       )}
-      <div className="ei-actions">
+      <div className="mt-[var(--sp-2)] flex justify-end">
         <Btn variant="subtle" size="small" onClick={copy} title="Copy every object's stitch stats as a tab-separated table to paste into a spreadsheet">
-          <Copy size={12} /> Copy table
+          <Copy width={12} height={12} /> Copy table
         </Btn>
       </div>
     </div>

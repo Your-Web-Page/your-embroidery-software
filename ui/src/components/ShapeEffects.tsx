@@ -12,7 +12,7 @@ import { applyEffect, DEFAULT_EFFECTS, WARPS, type Box, type EffectId, type Effe
 import { useStore } from "../store";
 import type { DesignObject, StitchDocument, SubPath } from "../types";
 import { Dialog, Row, Seg, Slider, Toggle, Btn } from "./ui";
-import { safeSetItem } from "../lib/storage";
+import { safeSetItem, storedItem } from "../lib/storage";
 
 const KEY = "yes.effects";
 let pending: EffectId | null = null;
@@ -59,7 +59,7 @@ const WARP_TITLES: Record<WarpStyle, string> = {
 
 function loadParams(): EffectParams {
   try {
-    const raw = JSON.parse(localStorage.getItem(KEY) ?? "{}");
+    const raw = JSON.parse(storedItem(KEY) ?? "{}");
     const out = { ...DEFAULT_EFFECTS } as EffectParams;
     for (const k of Object.keys(DEFAULT_EFFECTS) as EffectId[]) (out as unknown as Record<string, unknown>)[k] = { ...DEFAULT_EFFECTS[k], ...(raw[k] ?? {}) };
     return out;
@@ -98,7 +98,7 @@ function NodesPreview({ id, p }: { id: EffectId; p: EffectParams[EffectId] }) {
 }
 
 export function ShapeEffectsDialog({ onClose }: { onClose: () => void }) {
-  const [id, setId] = useState<EffectId>(pending ?? (localStorage.getItem(KEY + ".last") as EffectId) ?? "corners");
+  const [id, setId] = useState<EffectId>(pending ?? (storedItem(KEY + ".last") as EffectId) ?? "corners");
   const [params, setParams] = useState<EffectParams>(loadParams);
   const [preview, setPreview] = useState(true);
   // the shapes as they were when the dialog opened
@@ -167,13 +167,13 @@ export function ShapeEffectsDialog({ onClose }: { onClose: () => void }) {
       wide
       footer={
         <>
-          <label className="fx-preview" title="Preview the effect live on the canvas before applying">
+          <label className="inline-flex items-center gap-[var(--sp-1-5)] text-[length:var(--fs-md)]" title="Preview the effect live on the canvas before applying">
             <Toggle on={preview} onChange={setPreview} /> Preview
           </label>
-          <span className="stat">
+          <span className="whitespace-nowrap text-[length:var(--fs-sm)] tabular-nums text-[var(--muted)]">
             {orig.length} object{orig.length === 1 ? "" : "s"} · {nodesBefore} → {nodesAfter} anchor points
           </span>
-          <div className="spacer" />
+          <div className="flex-1" />
           <Btn onClick={onClose}>Cancel</Btn>
           <Btn
             variant="primary"
@@ -187,33 +187,39 @@ export function ShapeEffectsDialog({ onClose }: { onClose: () => void }) {
       }
     >
       {!orig.length ? (
-        <p className="hint">Select one or more shapes first{skipped ? " (lettering is edited in the lettering panel)" : ""}.</p>
+        <p className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]">Select one or more shapes first{skipped ? " (lettering is edited in the lettering panel)" : ""}.</p>
       ) : (
-        <div className="fx">
-          <div className="fx-list">
+        <div className="grid grid-cols-[300px_minmax(0,1fr)] gap-4 max-[760px]:grid-cols-1">
+          <div className="grid grid-cols-3 content-start gap-[var(--sp-1-5)]">
             {EFFECTS.map((e) => (
-              <button key={e.id} className={`fx-card ${id === e.id ? "on" : ""}`} title={e.title} onClick={() => choose(e.id)}>
+              <Btn
+                key={e.id}
+                variant={id === e.id ? "primary" : "secondary"}
+                size="large"
+                className="h-auto flex-col gap-2 p-3"
+                aria-pressed={id === e.id}
+                title={e.title}
+                onClick={() => choose(e.id)}
+              >
                 <svg viewBox="0 0 32 32">
                   <path d={thumbPath(e.id, params[e.id] as never)} />
                   {id === e.id && <NodesPreview id={e.id} p={params[e.id]} />}
                 </svg>
                 <span>{e.label}</span>
-              </button>
+              </Btn>
             ))}
           </div>
-          <div className="fx-params">
+          <div className="min-w-0">
             <h3>{EFFECTS.find((e) => e.id === id)?.label}</h3>
-            <p className="hint">{EFFECTS.find((e) => e.id === id)?.title}.</p>
+            <p className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]">{EFFECTS.find((e) => e.id === id)?.title}.</p>
             {id === "corners" && (
               <>
                 <Row label="Style" title="Corner shape applied at sharp bends">
-                  <div className="seg">
-                    {CORNER_STYLES.map((cs) => (
-                      <button key={cs.id} title={cs.title} className={p.corners.style === cs.id ? "on" : ""} onClick={() => set("corners", { style: cs.id })}>
-                        {cs.label}
-                      </button>
-                    ))}
-                  </div>
+                  <Seg
+                    value={p.corners.style}
+                    options={CORNER_STYLES.map((cs) => [cs.id, cs.label, cs.title] as const)}
+                    onChange={(style) => set("corners", { style })}
+                  />
                 </Row>
                 <Row label="Radius" title="Size of the rounded, scalloped or bevelled corner cut">
                   <Slider min={0} max={30} step={0.1} unit="mm" value={p.corners.radius} onChange={(v) => set("corners", { radius: v })} />
@@ -221,7 +227,7 @@ export function ShapeEffectsDialog({ onClose }: { onClose: () => void }) {
                 <Row label="Only corners over" title="Corners turning less sharply than this stay untouched">
                   <Slider min={1} max={170} step={1} digits={0} unit="°" value={p.corners.minTurn} onChange={(v) => set("corners", { minTurn: v })} />
                 </Row>
-                <p className="hint">Tip: with the Node tool (A), drag individual corner widgets to round a single corner.</p>
+                <p className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]">Tip: with the Node tool (A), drag individual corner widgets to round a single corner.</p>
               </>
             )}
             {id === "pucker" && (
@@ -290,14 +296,22 @@ export function ShapeEffectsDialog({ onClose }: { onClose: () => void }) {
             )}
             {id === "warp" && (
               <>
-                <div className="fx-warps">
+                <div className="mb-2 grid grid-cols-5 gap-1">
                   {WARPS.map((w) => (
-                    <button key={w.id} title={WARP_TITLES[w.id]} className={p.warp.style === w.id ? "on" : ""} onClick={() => set("warp", { style: w.id })}>
+                    <Btn
+                      key={w.id}
+                      variant={p.warp.style === w.id ? "primary" : "secondary"}
+                      size="large"
+                      className="h-auto flex-col gap-2 p-3"
+                      aria-pressed={p.warp.style === w.id}
+                      title={WARP_TITLES[w.id]}
+                      onClick={() => set("warp", { style: w.id })}
+                    >
                       <svg viewBox="0 0 32 32">
                         <path d={thumbPath("warp", { ...p.warp, style: w.id, bend: 50 })} />
                       </svg>
                       <span>{w.label}</span>
-                    </button>
+                    </Btn>
                   ))}
                 </div>
                 <Row label="Bend" title="Strength and direction of the warp — negative bends in the opposite direction">
@@ -346,7 +360,7 @@ export function ShapeEffectsDialog({ onClose }: { onClose: () => void }) {
               </Row>
             )}
             {skipped > 0 && (
-              <p className="hint">
+              <p className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]">
                 {skipped} lettering object{skipped === 1 ? "" : "s"} left out — lettering stays editable text.
               </p>
             )}

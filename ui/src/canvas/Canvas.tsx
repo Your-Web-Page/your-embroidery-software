@@ -1,3 +1,4 @@
+import { SquarePlus as ImagePlus } from "@gravity-ui/icons";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Menu } from "../components/MenuBar";
 import { useDismiss } from "../components/ui";
@@ -5,7 +6,6 @@ import { contextMenu, type MenuItem } from "../components/menuModel";
 import { connectionAt, describeConnection } from "../lib/links";
 import { clipFromText, copySelection, pasteClipboard } from "../lib/arrange";
 import { setDensityHover } from "../lib/density";
-import { ImagePlus } from "lucide-react";
 import { Digitize } from "../icons/stitch";
 import { applyMat, dist, objectBounds, transformObject, uid, unionBoxes, defaultStitch, type Box } from "../lib/geometry";
 import { activeThreadOf, useStore } from "../store";
@@ -419,7 +419,7 @@ export function Canvas() {
   // redraw on store changes
   useEffect(() => {
     const unsub = useStore.subscribe((s, p) => {
-      if (s.theme !== p.theme || s.prefs.accent !== p.prefs.accent) themeRef.current = null;
+      if (s.theme !== p.theme) themeRef.current = null;
       // shape builder: the regions follow the selection and the design
       if (s.tool === "builder" && (s.selection !== p.selection || s.doc !== p.doc || s.tool !== p.tool)) refreshRegions();
       if (s.tool !== p.tool) {
@@ -433,9 +433,15 @@ export function Canvas() {
       draw();
     });
     window.addEventListener("yes:fit", fitHandler);
+    const themeHandler = () => {
+      themeRef.current = null;
+      draw();
+    };
+    window.addEventListener("yes:theme", themeHandler);
     return () => {
       unsub();
       window.removeEventListener("yes:fit", fitHandler);
+      window.removeEventListener("yes:theme", themeHandler);
     };
     function fitHandler(e: Event) {
       const s = useStore.getState();
@@ -1494,7 +1500,7 @@ export function Canvas() {
   const refEdit = useStore((s) => s.refEdit);
   const [ctxMenu, setCtxMenu] = useState<{ x: number; y: number; onObject: boolean; items?: MenuItem[] } | null>(null);
   // the menu closes on any click elsewhere, and on Escape (which leaves the selection)
-  useDismiss(!!ctxMenu, () => setCtxMenu(null), [".menu"]);
+  useDismiss(!!ctxMenu, () => setCtxMenu(null), ['[role="menu"]']);
 
   const tool = useStore((s) => s.tool);
   const cursor = tool === "pan" ? "grab" : tool === "select" ? "default" : tool === "node" ? "default" : tool === "text" ? "text" : "crosshair";
@@ -1546,7 +1552,8 @@ export function Canvas() {
       {ctxMenu && <Menu items={ctxMenu.items ?? contextMenu(ctxMenu.onObject)} x={ctxMenu.x} y={ctxMenu.y} onClose={() => setCtxMenu(null)} />}
       <div
         ref={wrapRef}
-        className="canvas-wrap"
+        data-canvas-wrap
+        className="relative overflow-hidden bg-[var(--canvas)] [&>canvas]:absolute [&>canvas]:left-0 [&>canvas]:top-0 [&>canvas]:block [&>canvas]:touch-none [&>canvas]:rounded-none"
         onDragOver={(e) => {
           e.preventDefault();
           if (!dropping) setDropping(isImageDrag(e) ? "none" : null);
@@ -1556,11 +1563,11 @@ export function Canvas() {
         }}
         onDrop={onDrop}
       >
-        <canvas ref={bgRef} className="layer-bg" aria-hidden />
-        <canvas ref={glCanvasRef} className="layer-gl" aria-hidden />
+        <canvas ref={bgRef} className="pointer-events-none" aria-hidden />
+        <canvas ref={glCanvasRef} className="pointer-events-none" aria-hidden />
         <canvas
           ref={canvasRef}
-          style={{ cursor }}
+          style={{ cursor}}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
@@ -1591,16 +1598,20 @@ export function Canvas() {
         />
         {refEdit && <ReferenceBar id={refEdit} />}
         {dropping && (
-          <div className="drop-choice">
+          <div className="absolute inset-0 z-[var(--z-drop)] grid grid-cols-2 gap-[var(--sp-4)] bg-[color-mix(in_srgb,var(--canvas)_70%,transparent)] p-[var(--sp-12)] backdrop-blur-[3px]">
             {(
               [
-                ["reference", <ImagePlus key="i" size={26} />, "Reference picture", "Trace over it with the pen and node tools — never stitched"],
-                ["digitize", <Digitize key="w" size={26} />, "Auto-digitize", "Turn the picture into stitches"],
+                ["reference", <ImagePlus key="i" width={26} height={26} />, "Reference picture", "Trace over it with the pen and node tools — never stitched"],
+                ["digitize", <Digitize key="w" width={26} height={26} />, "Auto-digitize", "Turn the picture into stitches"],
               ] as const
             ).map(([id, icon, title, hint]) => (
               <div
                 key={id}
-                className={`drop-zone ${dropping === id ? "on" : ""}`}
+                className={`flex flex-col items-center justify-center gap-[var(--sp-2)] rounded-[var(--r-lg)] border-2 p-[var(--sp-5)] text-center transition-[border-color,background,transform] duration-[var(--dur-fast)] [&>*]:pointer-events-none ${
+                  dropping === id
+                    ? "scale-[1.01] border-solid border-[var(--select)] bg-[color-mix(in_srgb,var(--select)_12%,var(--bg-3))] text-[var(--text)]"
+                    : "border-dashed border-[var(--border-strong)] bg-[color-mix(in_srgb,var(--bg-3)_85%,transparent)] text-[var(--muted)]"
+                }`}
                 onDragOver={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
@@ -1609,8 +1620,8 @@ export function Canvas() {
                 onDrop={(e) => dropAs(id, e)}
               >
                 {icon}
-                <b>{title}</b>
-                <span>{hint}</span>
+                <b className="text-[length:var(--fs-xl)] text-[var(--text)]">{title}</b>
+                <span className="max-w-[calc(var(--sp-unit)*65)] text-[length:var(--fs-md)]">{hint}</span>
               </div>
             ))}
           </div>

@@ -41,7 +41,7 @@ Prefer a real desktop app? Run `npm run desktop:build`. On Linux this gives you 
 
 ## 2. The start screen
 
-After the editor unlocks, Yes opens on its start screen. Start a blank design, open a saved project or an embroidery file, or bring in artwork. The **Recent designs** table on the right holds the designs you work on, so you can open one again without finding its file; it stays on this device.
+After the editor unlocks, Yes opens on its start screen. Start a blank design, open a saved project or an embroidery file, or bring in artwork. The list on the right shows your designs so you can open one again without finding its file. On the server version it lists every design saved in your folder on the server, newest first, in pages of 8. Other builds show your recent designs, which stay on this device.
 
 ![The editor](images/editor-light.webp)
 

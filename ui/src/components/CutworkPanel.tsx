@@ -56,11 +56,11 @@ export function CutworkSection({ o }: { o: DesignObject }) {
   return (
     <Section title="Cutwork" defaultOpen={!!needle}>
       {needle ? (
-        <p className="hint" style={{ margin: "2px 0 6px" }}>
+        <p className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]" style={{ margin: "var(--sp-0-5) 0 var(--sp-1-5)"}}>
           Already a cutwork piece for needle {needle}. Splitting it again will subdivide it further — use Undo or re-split the hidden original instead.
         </p>
       ) : (
-        <p className="hint" style={{ margin: "2px 0 6px" }}>
+        <p className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]" style={{ margin: "var(--sp-0-5) 0 var(--sp-1-5)"}}>
           Split cut lines by direction for cutwork knives — each needle cuts its own range of angles, using separate colours so the machine pauses for knife
           swaps.
         </p>
@@ -77,7 +77,7 @@ export function CutworkSection({ o }: { o: DesignObject }) {
                 : "Angle range this knife cuts (0–180°). Overlapping ranges overlap pieces cleanly; equal start and end disables the needle"
             }
           >
-            <span className="dz-inline" style={off ? { opacity: 0.45 } : undefined}>
+            <span className="flex min-w-0 flex-wrap items-center gap-x-[var(--sp-1-5)] gap-y-[var(--sp-1)]" style={off ? { opacity: 0.45 } : undefined}>
               <input
                 type="color"
                 value={s.color}
@@ -88,12 +88,12 @@ export function CutworkSection({ o }: { o: DesignObject }) {
               <span title="Start angle (0–180°) of this knife's cutting range">
                 <Num value={s.start} step={1} min={0} max={180} digits={0} unit="°" onChange={(v) => setSector(i, { start: Math.round(v) })} />
               </span>
-              <span className="stat">to</span>
+              <span className="whitespace-nowrap text-[length:var(--fs-sm)] tabular-nums text-[var(--muted)]">to</span>
               <span title="End angle (0–180°) of this knife's cutting range — smaller than start wraps past 180°">
                 <Num value={s.end} step={1} min={0} max={180} digits={0} unit="°" onChange={(v) => setSector(i, { end: Math.round(v) })} />
               </span>
               {off && (
-                <span className="stat" title="Start equals end — this needle is skipped">
+                <span className="whitespace-nowrap text-[length:var(--fs-sm)] tabular-nums text-[var(--muted)]" title="Start equals end — this needle is skipped">
                   off
                 </span>
               )}

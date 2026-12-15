@@ -3,10 +3,10 @@
 // crates) with full licence texts. Data: public/licenses/third-party.json
 // (scripts/gen-licenses.mjs) and public/fonts/inkstitch (scripts/bundle-fonts.mjs).
 
-import { ChevronDown, ChevronRight, ExternalLink, Search } from "lucide-react";
+import { ArrowUpRightFromSquare as ExternalLink, ChevronDown, ChevronRight, Magnifier as Search } from "@gravity-ui/icons";
 import { useEffect, useMemo, useState } from "react";
 import { embroideryIndex, embroideryLicense, type EmbroideryIndex } from "../lib/fonts";
-import { Dialog, ExtLink, Btn } from "./ui";
+import { Dialog, ExtLink, Btn, TextInput } from "./ui";
 
 interface Item {
   name: string;
@@ -28,6 +28,11 @@ interface ThirdParty {
 }
 
 type Tab = "app" | "embroidery" | "ported" | "npm" | "cargo";
+
+const HINT = "text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]";
+const HINT_WARN = "text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--warning-text)]";
+const PRE = "m-0 max-h-[calc(var(--sp-unit)*65)] overflow-auto whitespace-pre-wrap rounded-[var(--r-md)] border border-[var(--border)] bg-[var(--bg-2)] px-[var(--sp-2-5)] py-[var(--sp-2)] text-[length:var(--fs-xs)] leading-[var(--lh-copy)]";
+const LIC_BODY = "pb-[var(--sp-2-5)] pl-[calc(var(--sp-unit)*7.25)] pr-[var(--sp-3)]";
 
 let dataP: Promise<ThirdParty> | null = null;
 const thirdParty = () => {
@@ -58,38 +63,38 @@ function Row({ item, texts, loadText }: { item: Item; texts: Record<string, stri
     if (open && loadText && lazy === null) loadText().then((t) => setLazy(t || "No licence file is included with this font; see its stated licence."));
   }, [open, loadText, lazy]);
   return (
-    <div className={`lic-row ${open ? "open" : ""}`}>
-      <button className="lic-head" onClick={() => setOpen(!open)} aria-expanded={open}>
-        {open ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
+    <div className="[&+&]:border-t [&+&]:border-[var(--border)]">
+      <Btn variant="subtle" size="small" className="h-auto w-full justify-start gap-[var(--sp-1-5)] rounded-[var(--r-md)] px-[var(--sp-2-5)] py-[var(--sp-1-5)] text-[length:var(--fs-md)] font-normal hover:bg-[var(--accent-soft)]" onClick={() => setOpen(!open)} aria-expanded={open}>
+        {open ? <ChevronDown width={13} height={13} /> : <ChevronRight width={13} height={13} />}
         <b>{item.name}</b>
-        {item.version && <span className="lic-ver">{item.version}</span>}
-        <span className="lic-spacer" />
-        <span className="badge muted lic-badge">{item.license}</span>
-      </button>
+        {item.version && <span className="text-[length:var(--fs-xs)] text-[var(--muted)]">{item.version}</span>}
+        <span className="ml-auto" />
+        <span className="max-w-[45%] truncate rounded-[var(--r-full)] border border-[var(--border)] px-2 py-0.5 text-[length:var(--fs-xs)] text-[var(--muted)]">{item.license}</span>
+      </Btn>
       {open && (
-        <div className="lic-body">
+        <div className={LIC_BODY}>
           {(item.author || item.url || item.note) && (
-            <p className="lic-meta">
+            <p className="mb-[var(--sp-1-5)] mt-0 flex flex-wrap gap-x-[var(--sp-3-5)] gap-y-[var(--sp-1)] text-[length:var(--fs-sm)] text-[var(--muted)]">
               {item.note && <span>{item.note}</span>}
               {item.author && <span>{item.author}</span>}
               {item.url && (
-                <ExtLink href={item.url}>
-                  {item.url.replace(/^https?:\/\//, "")} <ExternalLink size={10} />
+                <ExtLink className="text-[var(--accent-text)]" href={item.url}>
+                  {item.url.replace(/^https?:\/\//, "")} <ExternalLink width={10} height={10} />
                 </ExtLink>
               )}
             </p>
           )}
           {loadText ? (
-            <pre>{lazy ?? "Loading…"}</pre>
+            <pre className={PRE}>{lazy ?? "Loading…"}</pre>
           ) : item.files.length ? (
             item.files.map((f) => (
               <div key={f.file}>
-                {item.files.length > 1 && <h4>{f.file}</h4>}
-                <pre>{f.text ? texts[f.text] : ""}</pre>
+                {item.files.length > 1 && <h4 className="mb-[var(--sp-1)] mt-[var(--sp-2)] text-[length:var(--fs-xs)] text-[var(--muted)]">{f.file}</h4>}
+                <pre className={PRE}>{f.text ? texts[f.text] : ""}</pre>
               </div>
             ))
           ) : (
-            <pre>Licensed under {item.license}.</pre>
+            <pre className={PRE}>Licensed under {item.license}.</pre>
           )}
         </div>
       )}
@@ -145,54 +150,54 @@ export function LicensesDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <Dialog wide title="Licences" onClose={onClose}>
-      <div className="font-tabs">
-        <div className="seg lic-tabs">
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap gap-1" role="group" aria-label="Licence lists">
           {tabs.map(([id, label]) => (
-            <button key={id} className={tab === id ? "on" : ""} onClick={() => setTab(id)}>
+            <Btn key={id} variant={tab === id ? "primary" : "subtle"} size="small" onClick={() => setTab(id)}>
               {label}
-            </button>
+            </Btn>
           ))}
         </div>
         {tab !== "app" && (
-          <label className="ctx-field" style={{ flex: 1, minWidth: 160 }}>
-            <Search size={13} />
-            <input
+          <label className="flex min-w-40 flex-1 items-center gap-1.5">
+            <Search width={13} height={13} />
+            <TextInput
+              className="w-full"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search name, licence or author…"
               aria-label="Search licences"
-              style={{ width: "100%", textAlign: "left" }}
             />
           </label>
         )}
       </div>
-      {error && <p className="hint warn">Could not load the licence list: {error}</p>}
+      {error && <p className={HINT_WARN}>Could not load the licence list: {error}</p>}
       {tab === "app" ? (
-        <div className="lic-app">
-          <p>
+        <div>
+          <p className="mx-[var(--sp-0-5)] mb-[var(--sp-2-5)] mt-[var(--sp-1)] text-[length:var(--fs-md)] leading-[var(--lh-relaxed)]">
             Your Embroidery Software is free software: you can redistribute it and/or modify it under the terms of the <b>GNU General Public License</b> as
             published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. It includes algorithms ported
             from Ink/Stitch (GPL-3.0) and its file library pystitch (MIT); the other tabs list every font, library and crate shipped with the app and their
             licences.
           </p>
-          <p className="hint">
+          <p className={HINT}>
             Embroidery fonts come from the Ink/Stitch community collection
             {fonts?.commit ? ` (${fonts.source} @ ${fonts.commit.slice(0, 7)})` : ""}. Fonts may carry their own terms (most are SIL OFL 1.1) — check a font's
             licence before selling designs made with it.
             {data ? ` Licence list generated ${data.generated}.` : ""}
           </p>
-          <pre className="lic-full">{data ? (data.texts[data.app.text] ?? "") : "Loading…"}</pre>
+          <pre className={`${PRE} max-h-[40vh]`}>{data ? (data.texts[data.app.text] ?? "") : "Loading…"}</pre>
         </div>
       ) : (
         <>
-          <p className="hint" style={{ padding: "6px 2px" }}>
+          <p className={`${HINT} px-[var(--sp-0-5)] py-[var(--sp-1-5)]`}>
             {tab === "embroidery" && "Every Ink/Stitch embroidery font with the licence file shipped by its author. "}
             {tab === "ported" && "Projects whose code or data Your Embroidery Software's engine is derived from. "}
             {tab === "npm" && "JavaScript packages in the app's user interface. "}
             {tab === "cargo" && "Rust crates compiled into the stitch engine and the desktop app (all platforms). "}
             {summary}
           </p>
-          <div className="lic-list">
+          <div className="max-h-[54vh] overflow-auto rounded-[var(--r-md)] border border-[var(--border)]">
             {items.map((i) => (
               <Row
                 key={`${i.name}@${i.version}`}
@@ -202,7 +207,7 @@ export function LicensesDialog({ onClose }: { onClose: () => void }) {
               />
             ))}
             {!items.length && (
-              <div className="hint" style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <div className={`flex items-center gap-2 ${HINT}`}>
                 <span>
                   {data || tab === "embroidery"
                     ? q

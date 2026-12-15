@@ -2,6 +2,7 @@
 // active tool does now, and — while Shift,
 // Ctrl or Alt is held — what that modifier changes.
 
+import { HandPointDown, HandPointUp, SlidersVertical } from "@gravity-ui/icons";
 import { useEffect, useState } from "react";
 import { useStore } from "../store";
 
@@ -235,35 +236,38 @@ const NAV: Hint[] = [
 const MOUSE = new Set(["LMB", "RMB", "MMB", "Wheel", "Drag", "DblClick"]);
 const MODS = ["Shift", "Ctrl", "Alt", "⌘"];
 
-/** Mouse glyph: the pressed button filled. */
+/** Mouse-button hint glyph from @gravity-ui/icons. */
+const kbdClass =
+  "inline-flex h-4 min-w-4 items-center justify-center rounded-[var(--r-xs)] border border-[var(--border-strong)] border-b-2 bg-[var(--bg-3)] px-1 text-[length:var(--fs-2xs)] leading-[13px] font-semibold text-[var(--text)]";
+
 function Mouse({ b }: { b: string }) {
-  const fill = "currentColor";
-  return (
-    <svg className="mouse" width="11" height="15" viewBox="0 0 11 15" aria-label={b}>
-      <rect x="0.75" y="0.75" width="9.5" height="13.5" rx="4.75" fill="none" stroke="currentColor" strokeWidth="1.2" />
-      <line x1="5.5" y1="1" x2="5.5" y2="6" stroke="currentColor" strokeWidth="1" />
-      {(b === "LMB" || b === "Drag" || b === "DblClick") && <path d="M5.5 1 A4.75 4.75 0 0 0 0.75 5.75 V6 H5.5 Z" fill={fill} />}
-      {b === "RMB" && <path d="M5.5 1 A4.75 4.75 0 0 1 10.25 5.75 V6 H5.5 Z" fill={fill} />}
-      {(b === "MMB" || b === "Wheel") && <rect x="4.5" y="2.4" width="2" height="3" rx="1" fill={fill} />}
-    </svg>
-  );
+  const Icon = b === "RMB" ? HandPointDown : b === "MMB" || b === "Wheel" ? SlidersVertical : HandPointUp;
+  return <Icon className="shrink-0" width={11} height={15} aria-label={b} />;
 }
 
 function Keys({ keys }: { keys: string[] }) {
   return (
-    <span className="sh-keys">
+    <span className="inline-flex items-center gap-0.5">
       {keys.map((k, i) =>
         MOUSE.has(k) ? (
-          <span key={i} className="sh-mouse">
+          <span key={i} className="inline-flex items-center gap-0.5 text-[var(--muted)]">
             <Mouse b={k} />
-            {k === "Drag" ? <small>drag</small> : k === "DblClick" ? <small>×2</small> : k === "Wheel" ? <small>wheel</small> : null}
+            {k === "Drag" ? (
+              <small className="text-[length:var(--fs-2xs)] text-[var(--faint)]">drag</small>
+            ) : k === "DblClick" ? (
+              <small className="text-[length:var(--fs-2xs)] text-[var(--faint)]">×2</small>
+            ) : k === "Wheel" ? (
+              <small className="text-[length:var(--fs-2xs)] text-[var(--faint)]">wheel</small>
+            ) : null}
           </span>
         ) : /^[a-z]/.test(k) ? (
-          <small key={i} className="sh-where">
+          <small key={i} className="text-[length:var(--fs-2xs)] text-[var(--faint)]">
             {k}
           </small>
         ) : (
-          <kbd key={i}>{k}</kbd>
+          <kbd key={i} className={kbdClass}>
+            {k}
+          </kbd>
         ),
       )}
     </span>
@@ -299,33 +303,37 @@ export function StatusHints() {
   const nav = s.dialog || held ? [] : NAV;
   const n = s.selection.length;
   return (
-    <div className="status-hints" aria-label="Shortcuts">
-      <div className="sh-list">
-        {held && withMod.length > 0 && <span className="sh-held">{held}</span>}
+    <div className="col-start-1 row-start-6 flex min-h-[calc(var(--sp-unit)*6.5)] items-center justify-between gap-3 px-2 text-[length:var(--fs-xs)] text-[var(--faint)]" aria-label="Shortcuts">
+      <div className="flex min-w-0 items-center gap-3 overflow-hidden whitespace-nowrap">
+        {held && withMod.length > 0 && (
+          <span className="bg-[var(--accent-soft)] px-1.5 font-semibold text-[var(--accent-text)]">{held}</span>
+        )}
         {hints.map(([k, label], i) => (
-          <span key={i} className="sh">
+          <span key={i} className="inline-flex items-center gap-1 text-[var(--faint)]">
             <Keys keys={k} />
             {label}
           </span>
         ))}
         {variants.length > 0 && (
-          <span className="sh more">
+          <span className="inline-flex items-center gap-1 text-[var(--faint)]">
             hold
             {variants.map((v, i) => (
-              <kbd key={i}>{v}</kbd>
+              <kbd key={i} className={kbdClass}>
+                {v}
+              </kbd>
             ))}
             for more
           </span>
         )}
-        {nav.length > 0 && <span className="sh-sep" />}
+        {nav.length > 0 && <span className="h-3.5 w-px flex-none bg-[var(--border)] max-[1000px]:hidden" />}
         {nav.map(([k, label], i) => (
-          <span key={`n${i}`} className="sh nav">
+          <span key={`n${i}`} className="inline-flex items-center gap-1 text-[var(--faint)] opacity-80 max-[1000px]:hidden">
             <Keys keys={k} />
             {label}
           </span>
         ))}
       </div>
-      <span className="sh-info">
+      <span className="flex-none text-[length:var(--fs-xs)] text-[var(--muted)] tabular-nums">
         {n ? `${n} selected · ` : ""}
         {s.doc.objects.length} object{s.doc.objects.length === 1 ? "" : "s"}
         {s.planning ? " · updating stitches…" : ""}

@@ -206,7 +206,7 @@ export function SmartEditDialog({ onClose }: { onClose: () => void }) {
       onClose={onClose}
       footer={
         <>
-          <span className="hint">
+          <span className="px-0.5 py-2.5 text-sm leading-normal text-[var(--muted)]">
             {tool === "reduce"
               ? canReduce
                 ? `${fmt(saved)} stitches saved (${Math.round((saved / Math.max(1, counts!.before)) * 100)}%)`
@@ -219,7 +219,7 @@ export function SmartEditDialog({ onClose }: { onClose: () => void }) {
                   ? `${cap.changed} object${cap.changed === 1 ? "" : "s"} to compensate`
                   : "Nothing to compensate"}
           </span>
-          <div className="spacer" />
+          <div className="flex-1" />
           <Btn onClick={onClose}>Cancel</Btn>
           {tool === "reduce" && (
             <Btn variant="primary" disabled={!canReduce} title={reduceTitle} onClick={applyReduction}>
@@ -250,7 +250,7 @@ export function SmartEditDialog({ onClose }: { onClose: () => void }) {
       }
     >
       <Seg
-        style={{ marginBottom: 14 }}
+        style={{ marginBottom: "var(--sp-3-5)"}}
         value={tool}
         options={[
           ["reduce", "Reduce stitches", "Lower the stitch count of dense fills and satins"],
@@ -261,8 +261,8 @@ export function SmartEditDialog({ onClose }: { onClose: () => void }) {
       />
 
       {tool === "reduce" && (
-        <div style={{ display: "grid", gap: 9 }}>
-          <p className="hint" style={{ marginTop: 0 }}>
+        <div style={{ display: "grid", gap: "calc(var(--sp-unit) * 2.25)"}}>
+          <p className="px-0.5 py-2.5 text-sm leading-normal text-[var(--muted)]" style={{ marginTop: "0"}}>
             Fills become sparser, satin columns wider apart, and optional underlay is thinned where the object allows it. The engine plans both versions so the
             saving below is the real stitch count, not an estimate.
           </p>
@@ -277,33 +277,33 @@ export function SmartEditDialog({ onClose }: { onClose: () => void }) {
             style={{
               display: "flex",
               alignItems: "center",
-              gap: 18,
-              padding: "10px 12px",
-              border: "1px solid var(--stroke, #d6d6d6)",
-              borderRadius: 6,
-              background: "var(--surface-2, rgba(127,127,127,.05))",
-              minHeight: 44,
-            }}
+              gap: "calc(var(--sp-unit) * 4.5)",
+              padding: "var(--sp-2-5) var(--sp-3)",
+              border: "1px solid var(--border)",
+              borderRadius: "var(--r-md)",
+              background: "var(--bg-2)",
+              minHeight: "calc(var(--sp-unit) * 11)",
+           }}
           >
             {planBusy ? (
-              <span className="hint">Planning exact stitch counts…</span>
+              <span className="px-0.5 py-2.5 text-sm leading-normal text-[var(--muted)]">Planning exact stitch counts…</span>
             ) : planError ? (
-              <span className="hint warn">Could not plan the change: {planError}</span>
+              <span className="px-0.5 py-2.5 text-sm leading-normal text-[var(--warning-text)]">Could not plan the change: {planError}</span>
             ) : counts ? (
               <>
-                <span className="hint">
+                <span className="px-0.5 py-2.5 text-sm leading-normal text-[var(--muted)]">
                   Before <strong>{fmt(counts.before)}</strong>
                 </span>
                 <span aria-hidden>→</span>
-                <span className="hint">
+                <span className="px-0.5 py-2.5 text-sm leading-normal text-[var(--muted)]">
                   After <strong>{fmt(counts.after)}</strong>
                 </span>
-                <span className={saved > 0 ? "hint" : "hint warn"} style={{ marginLeft: "auto", fontWeight: 600 }}>
+                <span className={saved > 0 ? "px-0.5 py-2.5 text-sm leading-normal text-[var(--muted)]" : "px-0.5 py-2.5 text-sm leading-normal text-[var(--warning-text)]"} style={{ marginLeft: "auto", fontWeight: "var(--fw-semibold)"}}>
                   {saved > 0 ? `${fmt(saved)} fewer (${Math.round((saved / Math.max(1, counts.before)) * 100)}%)` : "No saving with these settings"}
                 </span>
               </>
             ) : (
-              <span className="hint">
+              <span className="px-0.5 py-2.5 text-sm leading-normal text-[var(--muted)]">
                 {reduction.changed
                   ? "Waiting for the exact stitch plan…"
                   : reduction.candidates
@@ -313,20 +313,20 @@ export function SmartEditDialog({ onClose }: { onClose: () => void }) {
             )}
           </div>
           {reduction.skipped > 0 && (
-            <p className="hint">
+            <p className="px-0.5 py-2.5 text-sm leading-normal text-[var(--muted)]">
               Left unchanged: {reductionSkipped(reduction.reasons) || `${reduction.skipped} objects`}. Running lines, manual stitches and lettering keep their
               stitch settings.
             </p>
           )}
           {scope === "selected" && !selectedCount && (
-            <p className="hint warn">Nothing is selected. Choose “Whole design” or select the dense fills/satins on the canvas.</p>
+            <p className="px-0.5 py-2.5 text-sm leading-normal text-[var(--warning-text)]">Nothing is selected. Choose “Whole design” or select the dense fills/satins on the canvas.</p>
           )}
         </div>
       )}
 
       {tool === "tiny" && (
-        <div style={{ display: "grid", gap: 9 }}>
-          <p className="hint" style={{ marginTop: 0 }}>
+        <div style={{ display: "grid", gap: "calc(var(--sp-unit) * 2.25)"}}>
+          <p className="px-0.5 py-2.5 text-sm leading-normal text-[var(--muted)]" style={{ marginTop: "0"}}>
             Shapes smaller than the limits are enlarged about their own centre until they can be sewn; empty paths are removed. This is a repair, not the
             existing “Clean up tiny objects” command, which deletes them. Lettering, locked and hidden objects are never changed.
           </p>
@@ -337,24 +337,24 @@ export function SmartEditDialog({ onClose }: { onClose: () => void }) {
           <Row label="Smallest area" title="Every object should cover at least this area">
             <Num value={minArea} unit="mm²" step={0.5} min={0} max={30} onChange={setMinArea} />
           </Row>
-          <div style={{ display: "flex", gap: 18, flexWrap: "wrap", padding: "10px 12px", border: "1px solid var(--stroke, #d6d6d6)", borderRadius: 6 }}>
-            <span className="hint">
+          <div style={{ display: "flex", gap: "var(--sp-4-5)", flexWrap: "wrap", padding: "var(--sp-2-5) var(--sp-3)", border: "1px solid var(--border)", borderRadius: "var(--r-md)"}}>
+            <span className="px-0.5 py-2.5 text-sm leading-normal text-[var(--muted)]">
               <strong>{tiny.scaled}</strong> enlarged
             </span>
-            <span className="hint">
+            <span className="px-0.5 py-2.5 text-sm leading-normal text-[var(--muted)]">
               <strong>{tiny.removed}</strong> empty removed
             </span>
-            <span className="hint">
+            <span className="px-0.5 py-2.5 text-sm leading-normal text-[var(--muted)]">
               <strong>{tiny.skipped}</strong> left alone
             </span>
-            {tinySkipped && <span className="hint warn">{tinySkipped}</span>}
+            {tinySkipped && <span className="px-0.5 py-2.5 text-sm leading-normal text-[var(--warning-text)]">{tinySkipped}</span>}
           </div>
           {tiny.candidates.length > 0 ? (
             <div>
-              <div className="hint" style={{ marginBottom: 4 }}>
+              <div className="px-0.5 py-2.5 text-sm leading-normal text-[var(--muted)]" style={{ marginBottom: "var(--sp-1)"}}>
                 Objects at these limits
               </div>
-              <ul className="hint" style={{ margin: "0 0 0 16px", padding: 0, display: "grid", gap: 3, maxHeight: 190, overflow: "auto" }}>
+              <ul className="px-0.5 py-2.5 text-sm leading-normal text-[var(--muted)]" style={{ margin: "0 0 0 calc(var(--sp-unit) * 4)", padding: "0", display: "grid", gap: "calc(var(--sp-unit) * 0.75)", maxHeight: "calc(var(--sp-unit) * 47.5)", overflow: "auto"}}>
                 {tiny.candidates.slice(0, 12).map((c) => (
                   <li key={c.id}>
                     <strong>{c.name || "Object"}</strong> — {c.w.toFixed(1)} × {c.h.toFixed(1)} mm · {tinyAction(c, tinyOpts)}
@@ -364,23 +364,23 @@ export function SmartEditDialog({ onClose }: { onClose: () => void }) {
               </ul>
             </div>
           ) : (
-            <p className="hint">No objects fall below either the smallest-side or the smallest-area limit.</p>
+            <p className="px-0.5 py-2.5 text-sm leading-normal text-[var(--muted)]">No objects fall below either the smallest-side or the smallest-area limit.</p>
           )}
           {tiny.reasons.tooThin > 0 && (
-            <p className="hint warn">
+            <p className="px-0.5 py-2.5 text-sm leading-normal text-[var(--warning-text)]">
               An object needing more than ×8 enlargement is usually a stray line or a slip of the pen. Delete or redraw those rather than stretching them across
               the hoop.
             </p>
           )}
           {scope === "selected" && !selectedCount && (
-            <p className="hint warn">Nothing is selected. Choose “Whole design” or select the small objects on the canvas.</p>
+            <p className="px-0.5 py-2.5 text-sm leading-normal text-[var(--warning-text)]">Nothing is selected. Choose “Whole design” or select the small objects on the canvas.</p>
           )}
         </div>
       )}
 
       {tool === "cap" && (
-        <div style={{ display: "grid", gap: 9 }}>
-          <p className="hint" style={{ marginTop: 0 }}>
+        <div style={{ display: "grid", gap: "calc(var(--sp-unit) * 2.25)"}}>
+          <p className="px-0.5 py-2.5 text-sm leading-normal text-[var(--muted)]" style={{ marginTop: "0"}}>
             A cap crown is cylindrical: at a distance <em>y</em> from its centre the fabric follows an arc <em>R</em>·asin(<em>y</em>/<em>R</em>). The design is
             pre-distorted by that arc length so it looks right when wrapped around the crown. Use a radius that matches the cap frame; very tall designs may
             need a larger crown radius.
@@ -408,30 +408,30 @@ export function SmartEditDialog({ onClose }: { onClose: () => void }) {
           <Row label="Set fabric to cap" title="Also set the design's fabric so later presets start from cap values">
             <Toggle on={setFabric} onChange={setSetFabric} />
           </Row>
-          <div style={{ display: "grid", gap: 5, padding: "10px 12px", border: "1px solid var(--stroke, #d6d6d6)", borderRadius: 6 }}>
-            <span className="hint">
+          <div style={{ display: "grid", gap: "var(--sp-1)", padding: "var(--sp-2-5) var(--sp-3)", border: "1px solid var(--border)", borderRadius: "var(--r-md)"}}>
+            <span className="px-0.5 py-2.5 text-sm leading-normal text-[var(--muted)]">
               {cap.bounds ? `Result ${dims(cap.bounds.w, cap.bounds.h)}` : "No visible result"} · crown centre {cap.center[0].toFixed(1)},{" "}
               {cap.center[1].toFixed(1)} mm
             </span>
-            <span className="hint">
+            <span className="px-0.5 py-2.5 text-sm leading-normal text-[var(--muted)]">
               {cap.changed} of {cap.candidates} object{cap.candidates === 1 ? "" : "s"} compensated
               {cap.skipped ? ` · ${capSkipped || `${cap.skipped} skipped`}` : ""}
             </span>
             {cap.clamped > 0 && (
-              <span className="hint warn">
+              <span className="px-0.5 py-2.5 text-sm leading-normal text-[var(--warning-text)]">
                 {cap.clamped} object{cap.clamped === 1 ? "" : "s"} reach beyond the crown's half-turn and are clamped at the edge. Increase the radius or reduce
                 the design height.
               </span>
             )}
             {cap.outsideHoop && (
-              <span className="hint warn">The compensated design extends outside the current hoop. Fit it in the hoop or use a cap frame that holds it.</span>
+              <span className="px-0.5 py-2.5 text-sm leading-normal text-[var(--warning-text)]">The compensated design extends outside the current hoop. Fit it in the hoop or use a cap frame that holds it.</span>
             )}
           </div>
           {scope === "selected" && !selectedCount && (
-            <p className="hint warn">Nothing is selected. Choose “Whole design” or select the objects to compensate.</p>
+            <p className="px-0.5 py-2.5 text-sm leading-normal text-[var(--warning-text)]">Nothing is selected. Choose “Whole design” or select the objects to compensate.</p>
           )}
           {cap.skipped > 0 && cap.reasons.lettering > 0 && (
-            <p className="hint">
+            <p className="px-0.5 py-2.5 text-sm leading-normal text-[var(--muted)]">
               Lettering stays parametric and is left unchanged. Convert it to outlines first (Path ▸ Convert) if it must follow the cap curve.
             </p>
           )}

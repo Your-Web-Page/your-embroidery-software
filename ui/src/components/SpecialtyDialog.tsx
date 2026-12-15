@@ -72,8 +72,8 @@ export function SpecialtyDialog({ onClose }: { onClose: () => void }) {
       onClose={onClose}
       footer={
         <>
-          <span className="stat">{hasSelection ? `${selected.length} object${selected.length === 1 ? "" : "s"} selected` : "Select objects first"}</span>
-          <div className="spacer" />
+          <span className="whitespace-nowrap text-[length:var(--fs-sm)] tabular-nums text-[var(--muted)]">{hasSelection ? `${selected.length} object${selected.length === 1 ? "" : "s"} selected` : "Select objects first"}</span>
+          <div className="flex-1" />
           <Btn onClick={onClose}>Cancel</Btn>
           <Btn
             variant="primary"
@@ -99,7 +99,7 @@ export function SpecialtyDialog({ onClose }: { onClose: () => void }) {
           ["texture", "Chenille & moss", "Soft surface textures made from ordinary fill stitches"],
           ["device", "Sequins, cording & boring", "Positioning geometry and stop marks for machine attachments"],
         ]}
-        style={{ marginBottom: 12 }}
+        style={{ marginBottom: "var(--sp-3)"}}
       />
 
       {mode === "texture" ? (
@@ -140,14 +140,14 @@ export function SpecialtyDialog({ onClose }: { onClose: () => void }) {
           <Row label="Underlay" title="Sew a foundation under the texture. On for pile and stretch fabrics; off for light, open effects.">
             <Toggle on={underlay} onChange={setUnderlay} />
           </Row>
-          <p className="hint">
+          <p className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]">
             {texture === "chenille"
               ? "This is a chenille-style surface sewn with ordinary tatami fill stitches — no special chenille attachment or proprietary chain-stitch command is needed or written."
               : "This is a moss-style open meander sewn with ordinary fill stitches. It stays a normal machine file; no specialist moss device is required."}
           </p>
-          {!hasSelection && <p className="hint warn">Select one or more closed shapes to texture.</p>}
+          {!hasSelection && <p className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--accent-text)]">Select one or more closed shapes to texture.</p>}
           {hasSelection && !textureCount && (
-            <p className="hint warn">
+            <p className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--accent-text)]">
               {selected.length === 0
                 ? "The selected objects are hidden or locked."
                 : textChosen && linkedChosen
@@ -177,7 +177,7 @@ export function SpecialtyDialog({ onClose }: { onClose: () => void }) {
             <NeedleSelect
               value={safeNeedle}
               onChange={setNeedle}
-              style={{ minWidth: 170 }}
+              style={{ minWidth: "calc(var(--sp-unit) * 42.5)"}}
               title="Needle for the placement run, channel lines, cover satin or bore mark"
             />
           </Row>
@@ -195,12 +195,12 @@ export function SpecialtyDialog({ onClose }: { onClose: () => void }) {
               <Num value={holeDiameter} unit="mm" step={0.5} min={0.6} max={12} onChange={setHoleDiameter} />
             </Row>
           ) : (
-            <p className="hint" style={{ marginTop: 0 }}>
+            <p className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]" style={{ marginTop: "0"}}>
               A single running placement path is created from each selected outline. Set the sequin device to follow the path; the file carries the stitch
               positions, not sequin codes.
             </p>
           )}
-          <p className="hint">
+          <p className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]">
             {device === "sequin" &&
               "These guides deliberately do not claim native sequin commands: DST, PES, JEF and the other interchange formats do not carry them. Thread and set up the sequin device manually, then follow the stopped placement path."}
             {device === "cording" &&
@@ -208,8 +208,8 @@ export function SpecialtyDialog({ onClose }: { onClose: () => void }) {
             {device === "boring" &&
               "Stop at each cross and bore the hole with the machine's boring device. The cross is positioning geometry; no proprietary bore command is written into the file."}
           </p>
-          {!hasSelection && <p className="hint warn">Select one or more objects with an outline first.</p>}
-          {hasSelection && !deviceCount && <p className="hint warn">The selection has no usable paths.</p>}
+          {!hasSelection && <p className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--accent-text)]">Select one or more objects with an outline first.</p>}
+          {hasSelection && !deviceCount && <p className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--accent-text)]">The selection has no usable paths.</p>}
         </>
       )}
     </Dialog>

@@ -17,7 +17,7 @@
 
 import { defaultFill, defaultSatin, ellipsePath, uid } from "./geometry";
 import type { DesignObject, Fabric, FillParams, MachineSettings, SatinParams, StitchDocument, SubPath, ThreadWeight, Vec2 } from "../types";
-import { safeSetItem } from "./storage";
+import { safeSetItem, storedItem } from "./storage";
 
 export type PieceId = "a" | "b" | "c" | "d";
 export type Direction = "along" | "across";
@@ -258,7 +258,7 @@ const KEY = "yes.calibration";
 
 export function loadCalibrations(): Partial<Record<Fabric, Calibration>> {
   try {
-    const v = JSON.parse(localStorage.getItem(KEY) ?? "{}");
+    const v = JSON.parse(storedItem(KEY) ?? "{}");
     return v && typeof v === "object" ? v : {};
   } catch {
     return {};
@@ -266,7 +266,7 @@ export function loadCalibrations(): Partial<Record<Fabric, Calibration>> {
 }
 
 let cache: Partial<Record<Fabric, Calibration>> | null = null;
-const all = () => (cache ??= typeof localStorage === "undefined" ? {} : loadCalibrations());
+const all = () => (cache ??= loadCalibrations());
 
 export const calibrationFor = (fabric: Fabric): Calibration | undefined => all()[fabric];
 

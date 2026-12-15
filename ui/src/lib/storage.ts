@@ -1,41 +1,35 @@
-// Local storage that never throws: a full quota (big reference pictures in
-// the autosave) or a blocked storage must not break the edit that wrote.
-// In a container the editor's own settings go into its folder too
-// (lib/serverSettings), so they outlive the image.
+// The app's settings for this session, held in memory only (lib/memory): no
+// setting, recovery copy or token is saved on the device. Every change still
+// goes to Yes's server (lib/serverSettings), which is the one copy that stays
+// between launches and travels between devices.
 
+import { memGet, memKeys, memRemove, memSet } from "./memory";
 import { mirrorSetting } from "./serverSettings";
 
-let warned = false;
+/** A stored value (from this session's memory), or null. */
+export const storedItem = (key: string): string | null => memGet(key);
 
-/** `localStorage.removeItem`; the folder's copy follows too (see lib/serverSettings). */
+/** Every key this session has stored (for clearing or looking through them). */
+export const storedKeys = (): string[] => memKeys();
+
+/** Forget a value; the server's copy follows too (see lib/serverSettings). */
 export function safeRemoveItem(key: string): void {
-  try {
-    localStorage.removeItem(key);
-  } catch {
-    // a blocked storage: nothing was kept there either
-  }
+  memRemove(key);
   mirrorSetting(key);
 }
 
-/** `localStorage.setItem`; false when it could not be stored. */
+/** Keep a value for this session; false when it could not be kept. The server's copy follows too. */
 export function safeSetItem(key: string, value: string): boolean {
-  try {
-    localStorage.setItem(key, value);
-    mirrorSetting(key);
-    return true;
-  } catch {
-    if (!warned) {
-      warned = true;
-      console.warn(`Yes: local storage is full or blocked; "${key}" was not saved`);
-    }
-    return false;
-  }
+  if (!key.startsWith("yes.")) return false;
+  memSet(key, value);
+  mirrorSetting(key);
+  return true;
 }
 
 /** What `key` holds as JSON, or `fallback` when nothing (readable) is stored. */
 export function loadJson<T>(key: string, fallback: T): T {
   try {
-    const raw = localStorage.getItem(key);
+    const raw = memGet(key);
     return raw == null ? fallback : (JSON.parse(raw) as T);
   } catch {
     return fallback;

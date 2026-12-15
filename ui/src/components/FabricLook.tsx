@@ -6,7 +6,7 @@
 import { fabricInfo } from "../lib/materials";
 import { useStore } from "../store";
 import type { Fabric } from "../types";
-import { Row, Toggle, SelectBox } from "./ui";
+import { Btn, Row, Toggle, SelectBox } from "./ui";
 
 /** Fabric colours to pick at a glance. */
 const SWATCHES: [string, string][] = [
@@ -53,20 +53,25 @@ export function FabricLookRows() {
         label="Fabric colour"
         title={"Canvas background colour — never exported as stitches\nUsed as the default knockdown colour and for fabric-contrast checks"}
       >
-        <span className="fl-swatches">
+        <span className="flex flex-wrap items-center gap-1">
           {SWATCHES.map(([hex, name]) => (
-            <button
+            <Btn
               key={hex}
-              className={`fl-swatch ${color.toLowerCase() === hex ? "on" : ""}`}
-              style={{ background: hex }}
+              variant={color.toLowerCase() === hex ? "primary" : "transparent"}
+              size="small"
+              iconOnly
+              className="size-6 min-w-6 rounded-[var(--r-full)] border p-0"
+              style={{ background: hex}}
               title={name}
               aria-label={name}
               onClick={() => set({ fabricColor: hex })}
-            />
+            >
+              <span className="sr-only">{name}</span>
+            </Btn>
           ))}
           <input
             type="color"
-            className="fl-custom"
+            className="size-[calc(var(--sp-unit)*5.5)] border-0 bg-transparent p-0"
             value={color}
             onChange={(e) => set({ fabricColor: e.target.value })}
             title="Pick any custom fabric colour"
@@ -78,7 +83,7 @@ export function FabricLookRows() {
         label="Texture"
         title={"Fabric weave shown in Realistic view — visual preview only\nDoes not alter stitch settings; change the fabric preset in Design ▸ Fabric"}
       >
-        <SelectBox style={{ width: "100%" }} value={texture} onChange={(e) => set({ fabricTexture: e.target.value as typeof texture })}>
+        <SelectBox style={{ width: "100%"}} value={texture} onChange={(e) => set({ fabricTexture: e.target.value as typeof texture })}>
           <option value="auto">Auto — {fabricInfo(fabric).label}</option>
           {TEXTURES.map(([id, label]) => (
             <option key={id} value={id}>
@@ -88,14 +93,7 @@ export function FabricLookRows() {
         </SelectBox>
       </Row>
       <Row label="Visible weave" title={weaveTitle}>
-        <button
-          type="button"
-          className={`toggle ${weave ? "on" : ""}`}
-          disabled={noTexture}
-          aria-pressed={weave}
-          title={weaveTitle}
-          onClick={() => set({ fabricWeave: !weave })}
-        />
+        <Toggle on={weave} disabled={noTexture} onChange={(v) => set({ fabricWeave: v })} title={weaveTitle} />
       </Row>
       <Row label="In every view" title="Show the fabric colour behind Vector view and Stitch view too, not only Realistic view">
         <Toggle on={all} onChange={(v) => set({ fabricAll: v })} />

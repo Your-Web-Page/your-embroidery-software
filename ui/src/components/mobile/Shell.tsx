@@ -18,7 +18,7 @@
 // desktop shell (menu bar, rails, docked panels,
 // bottom bar) is not mounted on a phone; dialogs are the desktop's own, full
 // screen.
-import { ChevronDown, FileDown, History, Layers, Menu, Redo2, Save, SlidersHorizontal, Trash2, Undo2 } from "lucide-react";
+import { ArrowUturnCcwLeft as Undo2, ArrowUturnCwRight as Redo2, Bars as Menu, ChevronDown, ClockArrowRotateLeft as History, FileArrowDown as FileDown, FloppyDisk as Save, Layers, Sliders as SlidersHorizontal, TrashBin as Trash2 } from "@gravity-ui/icons";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { saveDocument } from "../../lib/actions";
 import { useAndroidBack } from "../../lib/androidBack";
@@ -28,6 +28,7 @@ import { ContextBar } from "../Bars";
 import { useSelectedTextGroup } from "../Lettering";
 import { buildMenus } from "../menuModel";
 import { Btn, Dialog } from "../ui";
+import { ThemeButton } from "../ThemeButton";
 import { useWindowTitle } from "../WindowControls";
 import { CommandSheet } from "./CommandSheet";
 import { DocumentsSheet } from "./DocumentsSheet";
@@ -89,19 +90,14 @@ export function MobileShell({ canvas }: { canvas: ReactNode }) {
     }
     const bar = optionsBar.current;
     if (!bar) return;
-    const inline = bar.querySelector<HTMLElement>(".moptions-inline");
+    const inline = bar.querySelector<HTMLElement>("[data-mobile-options-inline]");
     if (!inline) return;
-    const scroll = inline.querySelector<HTMLElement>(".ctx-scroll");
-    const measure = () => {
-      const del = inline.querySelector<HTMLElement>(".mdelete");
-      const need = (scroll?.scrollWidth ?? 0) + (del ? del.offsetWidth : 0);
-      setInlineFits(need <= bar.clientWidth + 1);
-    };
+    const measure = () => setInlineFits(inline.scrollWidth <= bar.clientWidth + 1);
     measure();
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
     ro?.observe(bar);
-    if (scroll) ro?.observe(scroll);
-    const ctx = inline.querySelector<HTMLElement>(".contextbar");
+    ro?.observe(inline);
+    const ctx = inline.firstElementChild as HTMLElement | null;
     if (ctx) ro?.observe(ctx);
     return () => ro?.disconnect();
   }, [doc, selection, tool, textGroup, optionsLabel, forceInline]);
@@ -191,9 +187,11 @@ export function MobileShell({ canvas }: { canvas: ReactNode }) {
 
   const deleteControl = (after?: () => void) =>
     selection > 0 ? (
-      <button
+      <Btn
         type="button"
-        className="mdelete"
+        variant="secondary"
+        size="small"
+        className="h-10 shrink-0 border-l border-[var(--border)] px-3 text-[var(--danger-text)]"
         disabled={selectionLocked}
         onClick={() => {
           useStore.getState().deleteSelection();
@@ -207,119 +205,151 @@ export function MobileShell({ canvas }: { canvas: ReactNode }) {
               : `Delete the ${selection} selected objects`
         }
         title={selectionLocked ? "Locked objects cannot be deleted — unlock them in Layers first" : "Delete the selection — Undo in the top bar brings it back"}
+        {...{ "data-mobile-delete": "" }}
       >
-        <Trash2 size={16} />
+        <Trash2 width={16} height={16} />
         <span>{selectionLocked ? "Locked" : selection === 1 ? "Delete object" : `Delete ${selection} objects`}</span>
-      </button>
+      </Btn>
     ) : null;
 
   return (
-    <div className={`mshell${panel ? " panel-open" : ""}`} ref={shellRef}>
-      <header className="mtop">
-        <div className="mrow">
-          <button
-            className="mbtn"
+    <div
+      className="grid min-h-0 min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-[auto_auto_minmax(0,1fr)_auto] bg-[var(--canvas)] [--mtop-h:56px] [--mtask-h:60px] [--mopts-h:44px]"
+      ref={shellRef}
+    >
+      <header className="flex flex-col gap-1 border-b border-[var(--border)] bg-[var(--bg)] px-2 py-1.5">
+        <div className="flex min-w-0 items-center gap-1">
+          <Btn
+            variant="subtle"
+            size="small"
+            iconOnly
+            className="size-10 shrink-0"
             aria-label="Menu"
             aria-haspopup="dialog"
             aria-expanded={sheet === "commands"}
             onClick={() => toggleSheet("commands")}
             title="Menu — every command, searchable"
           >
-            <Menu size={19} />
-          </button>
-          <button
-            className="mname"
+            <Menu width={19} height={19} />
+          </Btn>
+          <Btn
+            variant="subtle"
+            size="small"
+            className="flex h-10 min-w-0 flex-1 items-center justify-start gap-1.5 px-1 font-semibold"
             aria-label={`Designs — ${doc.name || "Untitled"}`}
             aria-haspopup="dialog"
             aria-expanded={sheet === "designs"}
             onClick={() => toggleSheet("designs")}
             title={doc.name ? `${doc.name} — open Designs to switch, rename, save or close` : "Untitled — open Designs"}
           >
-            <span>{doc.name || "Untitled"}</span>
-            {!saved ? <i className="mdirty" role="img" aria-label="Unsaved changes" /> : null}
-            <ChevronDown size={13} className="mname-caret" aria-hidden />
-          </button>
-          <span className="mbar-sep" aria-hidden />
-          <button className="mbtn" {...undo} disabled={!past} aria-label="Undo" title="Undo — hold to undo several steps">
-            <Undo2 size={18} />
-          </button>
-          <button className="mbtn" {...redo} disabled={!future} aria-label="Redo" title="Redo — hold to redo several steps">
-            <Redo2 size={18} />
-          </button>
-          <button
-            className="mbtn"
+            <span className="min-w-0 truncate">{doc.name || "Untitled"}</span>
+            {!saved ? <i className="size-1.5 shrink-0 rounded-[var(--r-full)] bg-[var(--accent)]" role="img" aria-label="Unsaved changes" /> : null}
+            <ChevronDown width={13} height={13} className="shrink-0 text-muted" aria-hidden />
+          </Btn>
+          <span className="h-6 w-px flex-none bg-[var(--border)]" aria-hidden />
+          <Btn variant="subtle" size="small" iconOnly className="size-10 shrink-0" {...undo} disabled={!past} aria-label="Undo" title="Undo — hold to undo several steps">
+            <Undo2 width={18} height={18} />
+          </Btn>
+          <Btn variant="subtle" size="small" iconOnly className="size-10 shrink-0" {...redo} disabled={!future} aria-label="Redo" title="Redo — hold to redo several steps">
+            <Redo2 width={18} height={18} />
+          </Btn>
+          <Btn
+            variant="subtle"
+            size="small"
+            iconOnly
+            className="size-10 shrink-0"
             onClick={() => void saveDocument()}
             aria-label="Save"
             title={saved ? "Save this design again" : "Save this design to a file"}
           >
-            <Save size={18} />
-          </button>
-          <button
-            className="mbtn mexport"
+            <Save width={18} height={18} />
+          </Btn>
+          <ThemeButton className="size-10 shrink-0" />
+          <Btn
+            variant="primary"
+            size="small"
+            className="h-10 shrink-0 px-2"
             onClick={() => useStore.getState().setDialog("export")}
             aria-label="Export"
             title="Export the design as a stitch file for your machine"
           >
-            <FileDown size={16} />
+            <FileDown width={16} height={16} />
             <span>Export</span>
-          </button>
+          </Btn>
         </div>
       </header>
 
-      <div className={`moptions${optionsCollapsed ? " collapsed" : ""}${forceInline ? " wrap" : ""}`} ref={optionsBar}>
-        <div className="moptions-inline" aria-hidden={optionsCollapsed} inert={optionsCollapsed}>
+      <div className="relative flex min-w-0 overflow-hidden border-b border-[var(--border)] bg-[var(--bg)]" ref={optionsBar}>
+        <div
+          data-mobile-options-inline=""
+          className={`flex min-w-0 flex-1 items-center ${optionsCollapsed ? "pointer-events-none invisible absolute left-0 top-0 w-max" : ""} ${forceInline ? "w-full overflow-visible" : ""}`}
+          aria-hidden={optionsCollapsed}
+          inert={optionsCollapsed}
+        >
           <ContextBar />
           {!hasToolToolbar ? deleteControl() : null}
         </div>
         {optionsCollapsed && (
-          <button
+          <Btn
             type="button"
-            className="moptions-btn"
+            variant="secondary"
+            size="small"
+            className="flex h-11 w-full min-w-0 flex-1 items-center justify-start gap-2 px-3"
             aria-haspopup="dialog"
             aria-expanded={optionsOpen}
             onClick={openOptions}
             title="Open the stitch, tool and object options"
           >
-            <SlidersHorizontal size={16} aria-hidden />
-            <span className="moptions-btn-label">{optionsLabel}</span>
-            <ChevronDown size={16} className="moptions-btn-chev" aria-hidden />
-          </button>
+            <SlidersHorizontal width={16} height={16} aria-hidden />
+            <span className="min-w-0 flex-1 truncate text-left">{optionsLabel}</span>
+            <ChevronDown width={16} height={16} className="ml-auto shrink-0" aria-hidden />
+          </Btn>
         )}
       </div>
 
-      <div className="mbody">
-        <div className="mcanvas">
+      <div className="flex min-h-0 min-w-0 overflow-hidden">
+        <div className="relative grid min-h-0 min-w-0 flex-1 grid-rows-[minmax(0,1fr)_auto]">
           {canvas}
           <SizeReadout />
           <ZoomPill onTools={() => toggleSheet("tools")} toolsOpen={sheet === "tools"} toolButtonRef={toolsButton} />
         </div>
       </div>
 
-      <nav className="mtask" aria-label="Panels">
+      <nav className="grid auto-cols-[minmax(0,1fr)] grid-flow-col gap-0.5 border-t border-[var(--border)] bg-[var(--bg)] px-1.5 py-1" aria-label="Panels">
         <TaskButton
           panel="layers"
-          icon={<Layers size={20} />}
+          icon={<Layers width={20} height={20} />}
           label="Layers"
           active={panel === "layers"}
           onClick={() => setPanel((p) => (p === "layers" ? null : "layers"))}
         />
         <TaskButton
           panel="properties"
-          icon={<SlidersHorizontal size={20} />}
+          icon={<SlidersHorizontal width={20} height={20} />}
           label="Properties"
           active={panel === "properties"}
           onClick={() => setPanel((p) => (p === "properties" ? null : "properties"))}
         />
         <TaskButton
           panel="history"
-          icon={<History size={20} />}
+          icon={<History width={20} height={20} />}
           label="History"
           active={panel === "history"}
           onClick={() => setPanel((p) => (p === "history" ? null : "history"))}
         />
       </nav>
 
-      {sheet !== null && <button className="msheet-scrim" tabIndex={-1} aria-label="Close" onClick={close} />}
+      {sheet !== null && (
+        <Btn
+          variant="transparent"
+          size="small"
+          className="absolute inset-0 z-40 size-full rounded-none p-0 hover:bg-transparent"
+          tabIndex={-1}
+          aria-label="Close"
+          title="Close"
+          onClick={close}
+        />
+      )}
       {sheet === "commands" && <CommandSheet entries={entries} menu={menu} search={search} onMenu={setMenu} onSearch={setSearch} onClose={close} />}
       {sheet === "designs" && <DocumentsSheet onClose={() => setSheet(null)} />}
       {sheet === "tools" && <ToolsSheet group={toolsGroup} onGroup={setToolsGroup} onClose={close} />}
@@ -327,17 +357,16 @@ export function MobileShell({ canvas }: { canvas: ReactNode }) {
       {optionsOpen && (
         <Dialog
           title={optionsLabel}
-          className="mopt-dialog"
           onClose={() => setOptionsOpen(false)}
           footer={
             <>
               {deleteControl(() => setOptionsOpen(false))}
-              <div className="spacer" />
-              <Btn onClick={() => setOptionsOpen(false)}>Done</Btn>
+              <div className="flex-1" />
+              <Btn onClick={() => setOptionsOpen(false)} title="Done">Done</Btn>
             </>
           }
         >
-          <div className="mopt-body">
+          <div className="flex flex-col gap-2">
             <ContextBar />
           </div>
         </Dialog>
@@ -349,8 +378,10 @@ export function MobileShell({ canvas }: { canvas: ReactNode }) {
 /** One panel on the task bar: the icon and name are always there, the panel under the thumb. */
 function TaskButton({ panel, icon, label, active, onClick }: { panel: PanelName; icon: ReactNode; label: string; active: boolean; onClick: () => void }) {
   return (
-    <button
-      className={`mtask-btn${active ? " on" : ""}`}
+    <Btn
+      variant={active ? "secondary" : "subtle"}
+      size="small"
+      className="flex h-14 w-full flex-col items-center justify-center gap-0.5 rounded-[var(--r-md)] px-2 text-xs"
       aria-pressed={active}
       onClick={onClick}
       title={
@@ -363,8 +394,8 @@ function TaskButton({ panel, icon, label, active, onClick }: { panel: PanelName;
               : "AI assistant — ask about the design or the app, or let it suggest stitches"
       }
     >
-      <span className="mtask-icon">{icon}</span>
+      <span className="inline-flex items-center justify-center">{icon}</span>
       <span>{label}</span>
-    </button>
+    </Btn>
   );
 }

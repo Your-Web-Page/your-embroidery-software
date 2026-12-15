@@ -82,6 +82,20 @@ interface Ctx {
   success: string;
   danger: string;
   dark: boolean;
+  mark: string;
+  markSoft: string;
+  markStrong: string;
+  markEdge: string;
+  markRing: string;
+  markShadow: string;
+  markShadowStrong: string;
+  tip: string;
+  tipFg: string;
+  guide: string;
+  ink: string;
+  issueError: string;
+  issueWarning: string;
+  issueInfo: string;
 }
 
 /** The stitches of the selected objects, by object (once per plan and selection). */
@@ -153,7 +167,7 @@ export function paintUnderlays(
     ctx.lineJoin = "round";
     for (const [ob, p] of byObj) {
       const obj = o.selected[o.selectedIndex.indexOf(ob)];
-      const col = o.colors.get(obj?.thread ?? "") ?? "#333";
+      const col = o.colors.get(obj?.thread ?? "") ?? c.ink;
       ctx.strokeStyle = shade(col, c.dark ? 0.55 : -0.55);
       ctx.globalAlpha = 0.5;
       // a drag moves the stitches it has until the plan follows
@@ -219,7 +233,7 @@ function pin(c: Ctx, h: Handle) {
   ctx.save();
   ctx.globalAlpha = h.auto ? (h.overview ? 0.6 : 0.75) : 1;
   ctx.fillStyle = color;
-  ctx.strokeStyle = "#fff";
+  ctx.strokeStyle = c.mark;
   ctx.lineWidth = (1.5 * k) / scale;
   ctx.save();
   ctx.translate(h.p[0], h.p[1]);
@@ -231,7 +245,7 @@ function pin(c: Ctx, h: Handle) {
   ctx.fill();
   ctx.stroke();
   ctx.restore();
-  ctx.fillStyle = "#fff";
+  ctx.fillStyle = c.mark;
   ctx.font = `700 ${(10 * k) / scale}px Inter, system-ui, sans-serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
@@ -250,7 +264,7 @@ function pin(c: Ctx, h: Handle) {
     ctx.fill();
     ctx.lineWidth = 1 / scale;
     ctx.stroke();
-    ctx.fillStyle = "#fff";
+    ctx.fillStyle = c.mark;
     ctx.fillText(label, x + w / 2, head[1] + 0.5 / scale);
   }
   ctx.restore();
@@ -286,7 +300,7 @@ export function paintInteractive(c: Ctx, o: { selected: DesignObject[]; overlay:
     ctx.save();
     ctx.lineWidth = 1.5 / scale;
     ctx.strokeStyle = c.select;
-    ctx.fillStyle = "#fff";
+    ctx.fillStyle = c.mark;
     switch (h.kind) {
       case "angle": {
         const a = h.anchor!;
@@ -310,7 +324,7 @@ export function paintInteractive(c: Ctx, o: { selected: DesignObject[]; overlay:
         ctx.beginPath();
         ctx.arc(h.p[0], h.p[1], 6 * s, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = "#fff";
+        ctx.strokeStyle = c.mark;
         ctx.stroke();
         break;
       }
@@ -344,7 +358,7 @@ export function paintInteractive(c: Ctx, o: { selected: DesignObject[]; overlay:
           // the guide line itself
           ctx.save();
           ctx.lineWidth = 2.2 / scale;
-          ctx.strokeStyle = "rgba(255,255,255,.85)";
+          ctx.strokeStyle = c.markSoft;
           ctx.beginPath();
           h.curve.forEach((q, i) => (i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])));
           ctx.stroke();
@@ -432,7 +446,7 @@ export function paintInteractive(c: Ctx, o: { selected: DesignObject[]; overlay:
         ctx.beginPath();
         ctx.arc(h.p[0], h.p[1], 10 * s, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = "#fff";
+        ctx.strokeStyle = c.mark;
         ctx.lineWidth = 1.8 / scale;
         ctx.beginPath();
         ctx.moveTo(h.p[0] - d[0] * k * 0.55, h.p[1] - d[1] * k * 0.55);
@@ -453,7 +467,7 @@ export function paintInteractive(c: Ctx, o: { selected: DesignObject[]; overlay:
         ctx.fill();
         ctx.translate(h.p[0], h.p[1]);
         ctx.rotate(Math.atan2(u[0], -u[1]));
-        ctx.strokeStyle = "#fff";
+        ctx.strokeStyle = c.mark;
         ctx.lineWidth = 1.7 / scale;
         ctx.beginPath();
         ctx.arc(0, 4.5 / scale, 6 / scale, Math.PI * 1.2, Math.PI * 1.8);
@@ -469,7 +483,7 @@ export function paintInteractive(c: Ctx, o: { selected: DesignObject[]; overlay:
         ctx.fill();
         ctx.translate(h.p[0], h.p[1]);
         ctx.rotate(Math.atan2(d[1], d[0]));
-        ctx.strokeStyle = "#fff";
+        ctx.strokeStyle = c.mark;
         ctx.lineWidth = 1.6 / scale;
         const a = 4.5 / scale;
         const b = 2.2 / scale;
@@ -526,7 +540,7 @@ export function paintInteractive(c: Ctx, o: { selected: DesignObject[]; overlay:
       ctx.restore();
     }
     ctx.save();
-    ctx.fillStyle = "#fff";
+    ctx.fillStyle = c.mark;
     ctx.strokeStyle = c.select;
     ctx.lineWidth = 1.5 / scale;
     s.nodes.forEach((p, i) => {
@@ -566,8 +580,8 @@ export function paintInteractive(c: Ctx, o: { selected: DesignObject[]; overlay:
     const p = is.at;
     const k = 7 / scale;
     ctx.save();
-    ctx.fillStyle = is.level === "error" ? "#d64545" : is.level === "warning" ? "#e0a106" : "#3d93f0";
-    ctx.strokeStyle = "#fff";
+    ctx.fillStyle = is.level === "error" ? c.issueError : is.level === "warning" ? c.issueWarning : c.issueInfo;
+    ctx.strokeStyle = c.mark;
     ctx.lineWidth = 1.2 / scale;
     ctx.beginPath();
     ctx.moveTo(p[0], p[1] - k * 1.1);
@@ -576,7 +590,7 @@ export function paintInteractive(c: Ctx, o: { selected: DesignObject[]; overlay:
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = "#fff";
+    ctx.fillStyle = c.mark;
     ctx.font = `800 ${9 / scale}px Inter, system-ui, sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -597,11 +611,11 @@ export function paintInteractive(c: Ctx, o: { selected: DesignObject[]; overlay:
     const py = c.oy + p[1] * scale;
     const sx = px + 14 + tw + 10 > vw ? Math.max(8, px - 14 - tw) : px + 14;
     const sy = py - 14 < 40 ? py + 30 : py - 14;
-    ctx.fillStyle = c.dark ? "rgba(20,20,20,.92)" : "rgba(30,30,30,.88)";
+    ctx.fillStyle = c.tip;
     ctx.beginPath();
     ctx.roundRect(sx - 7, sy - 15, tw + 14, 22, 0);
     ctx.fill();
-    ctx.fillStyle = "#fff";
+    ctx.fillStyle = c.tipFg;
     ctx.fillText(text, sx, sy);
     ctx.restore();
   }
@@ -613,7 +627,7 @@ function plusMarker(c: Ctx, p: Vec2, k: number) {
   const r = (7 * k) / scale;
   ctx.save();
   ctx.fillStyle = c.select;
-  ctx.strokeStyle = "#fff";
+  ctx.strokeStyle = c.mark;
   ctx.lineWidth = 1.6 / scale;
   ctx.beginPath();
   ctx.arc(p[0], p[1], r, 0, Math.PI * 2);
@@ -695,7 +709,7 @@ function paintFreehand(c: Ctx, f: NonNullable<InteractiveOverlay["freehand"]>) {
     ctx.lineTo(ptr[0], ptr[1]);
     ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = "#fff";
+    ctx.fillStyle = c.mark;
     ctx.beginPath();
     ctx.arc(tip[0], tip[1], 3 / scale, 0, Math.PI * 2);
     ctx.fill();
@@ -770,7 +784,7 @@ function paintPen(c: Ctx, pen: NonNullable<InteractiveOverlay["pen"]>) {
       ctx.lineTo(h[0], h[1]);
       ctx.stroke();
       ctx.globalAlpha = 1;
-      ctx.fillStyle = hot ? c.select : "#fff";
+      ctx.fillStyle = hot ? c.select : c.mark;
       ctx.beginPath();
       ctx.arc(h[0], h[1], (hot ? 4.2 : 3.2) / scale, 0, Math.PI * 2);
       ctx.fill();
@@ -787,7 +801,7 @@ function paintPen(c: Ctx, pen: NonNullable<InteractiveOverlay["pen"]>) {
       (pen.hover.kind === "last" && last) ||
       pen.active === i;
     const k = (hot ? 5 : first && pen.closable ? 4.5 : 3.6) / scale;
-    ctx.fillStyle = hot || last ? c.select : "#fff";
+    ctx.fillStyle = hot || last ? c.select : c.mark;
     ctx.strokeStyle = c.select;
     ctx.lineWidth = 1.4 / scale;
     ctx.beginPath();
@@ -805,12 +819,10 @@ function paintPen(c: Ctx, pen: NonNullable<InteractiveOverlay["pen"]>) {
   ctx.restore();
 }
 
-const GUIDE = "#e0368c";
-
 function paintGuides(c: Ctx, guides: NonNullable<InteractiveOverlay["guides"]>) {
   const { ctx, scale } = c;
   ctx.save();
-  ctx.strokeStyle = GUIDE;
+  ctx.strokeStyle = c.guide;
   ctx.lineWidth = 1.5 / scale;
   const ext = 12 / scale;
   ctx.beginPath();
@@ -845,7 +857,7 @@ function paintPivot(c: Ctx, p: Vec2) {
   ctx.save();
   ctx.lineWidth = 1.2 / scale;
   ctx.strokeStyle = c.select;
-  ctx.fillStyle = "#fff";
+  ctx.fillStyle = c.mark;
   ctx.beginPath();
   ctx.arc(p[0], p[1], r, 0, Math.PI * 2);
   ctx.fill();
@@ -871,8 +883,8 @@ function paintGradient2D(c: Ctx, g: NonNullable<InteractiveOverlay["gradient"]>)
     const at = (r: number, k: number) => nodes[r * cols + k].p;
     // mesh lines: dark halo + light core so they read on any thread
     for (const [w, col] of [
-      [3, "rgba(0,0,0,.45)"],
-      [1.2, "rgba(255,255,255,.95)"],
+      [3, c.markShadow],
+      [1.2, c.markStrong],
     ] as const) {
       ctx.strokeStyle = col;
       ctx.lineWidth = w / scale;
@@ -899,10 +911,10 @@ function paintGradient2D(c: Ctx, g: NonNullable<InteractiveOverlay["gradient"]>)
       ctx.closePath();
       ctx.fillStyle = n.color;
       ctx.fill();
-      ctx.strokeStyle = on ? c.select : "#fff";
+      ctx.strokeStyle = on ? c.select : c.mark;
       ctx.lineWidth = (on ? 2.4 : 1.8) / scale;
       ctx.stroke();
-      ctx.strokeStyle = "rgba(0,0,0,.6)";
+      ctx.strokeStyle = c.markEdge;
       ctx.lineWidth = 0.8 / scale;
       const k2 = k + 1.6 / scale;
       ctx.beginPath();
@@ -919,18 +931,18 @@ function paintGradient2D(c: Ctx, g: NonNullable<InteractiveOverlay["gradient"]>)
     g.points.forEach((q, i) => {
       if (!sel.has(i)) return;
       ctx.setLineDash([4 / scale, 3 / scale]);
-      ctx.strokeStyle = "rgba(0,0,0,.45)";
+      ctx.strokeStyle = c.markShadow;
       ctx.lineWidth = 2.2 / scale;
       ctx.beginPath();
       ctx.arc(q.p[0], q.p[1], q.spread, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.strokeStyle = "#fff";
+      ctx.strokeStyle = c.mark;
       ctx.lineWidth = 1 / scale;
       ctx.stroke();
       ctx.setLineDash([]);
       const h: Vec2 = [q.p[0] + q.spread, q.p[1]];
       const k = 4 / scale;
-      ctx.fillStyle = "#fff";
+      ctx.fillStyle = c.mark;
       ctx.strokeStyle = c.select;
       ctx.lineWidth = 1.5 / scale;
       ctx.beginPath();
@@ -942,13 +954,13 @@ function paintGradient2D(c: Ctx, g: NonNullable<InteractiveOverlay["gradient"]>)
       const on = sel.has(i);
       const r = (on ? 8.5 : 7) / scale;
       ctx.fillStyle = q.color;
-      ctx.strokeStyle = on ? c.select : "#fff";
+      ctx.strokeStyle = on ? c.select : c.mark;
       ctx.lineWidth = (on ? 3 : 2.4) / scale;
       ctx.beginPath();
       ctx.arc(q.p[0], q.p[1], r, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-      ctx.strokeStyle = "rgba(0,0,0,.6)";
+      ctx.strokeStyle = c.markEdge;
       ctx.lineWidth = 0.8 / scale;
       ctx.beginPath();
       ctx.arc(q.p[0], q.p[1], r + 1.5 / scale, 0, Math.PI * 2);
@@ -977,8 +989,8 @@ function paintGradient(c: Ctx, g: NonNullable<InteractiveOverlay["gradient"]>) {
   }
   // the vector: dark outline + light core, readable on any thread colour
   for (const [w, col] of [
-    [4, "rgba(0,0,0,.55)"],
-    [2, "#fff"],
+    [4, c.markShadowStrong],
+    [2, c.mark],
   ] as const) {
     ctx.strokeStyle = col;
     ctx.lineWidth = w / scale;
@@ -988,8 +1000,8 @@ function paintGradient(c: Ctx, g: NonNullable<InteractiveOverlay["gradient"]>) {
     ctx.stroke();
   }
   // start: circle, end: square
-  ctx.fillStyle = "#fff";
-  ctx.strokeStyle = "rgba(0,0,0,.7)";
+  ctx.fillStyle = c.mark;
+  ctx.strokeStyle = c.markRing;
   ctx.lineWidth = 1.4 / scale;
   ctx.beginPath();
   ctx.arc(a[0], a[1], 5 / scale, 0, Math.PI * 2);
@@ -1005,13 +1017,13 @@ function paintGradient(c: Ctx, g: NonNullable<InteractiveOverlay["gradient"]>) {
     const p: Vec2 = [a[0] + (b[0] - a[0]) * s.pos, a[1] + (b[1] - a[1]) * s.pos];
     const r = (i === g.active ? 8 : 6.5) / scale;
     ctx.fillStyle = s.color;
-    ctx.strokeStyle = "#fff";
+    ctx.strokeStyle = c.mark;
     ctx.lineWidth = 2.2 / scale;
     ctx.beginPath();
     ctx.arc(p[0], p[1], r, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    ctx.strokeStyle = "rgba(0,0,0,.6)";
+    ctx.strokeStyle = c.markEdge;
     ctx.lineWidth = 0.8 / scale;
     ctx.beginPath();
     ctx.arc(p[0], p[1], r + 1.2 / scale, 0, Math.PI * 2);
@@ -1027,7 +1039,7 @@ function cornerWidget(c: Ctx, p: Vec2) {
   ctx.save();
   ctx.beginPath();
   ctx.arc(p[0], p[1], r, 0, Math.PI * 2);
-  ctx.fillStyle = "rgba(255,255,255,.95)";
+  ctx.fillStyle = c.markStrong;
   ctx.fill();
   ctx.lineWidth = 1.3 / scale;
   ctx.strokeStyle = c.select;

@@ -3,16 +3,18 @@
 
 import { ShapeGlyph } from "../icons/shapes";
 import { SHAPE_KINDS, type ShapeKind } from "../lib/shapeOps";
-import { Dialog } from "./ui";
+import { Btn, Dialog } from "./ui";
 
 export function ShapePickerDialog({ value, onPick, onClose }: { value: ShapeKind; onPick: (kind: ShapeKind) => void; onClose: () => void }) {
   return (
     <Dialog title="Shape" onClose={onClose}>
-      <div className="style-grid shp-grid">
+      <div className="grid grid-cols-3 gap-[var(--sp-1-5)]">
         {SHAPE_KINDS.map((s) => (
-          <button
+          <Btn
             key={s.kind}
-            className={`style-card${s.kind === value ? " on" : ""}`}
+            variant={s.kind === value ? "primary" : "secondary"}
+            size="large"
+            className="h-auto flex-col gap-2 py-3"
             title={`Draw ${s.name.toLowerCase()}s`}
             aria-pressed={s.kind === value}
             onClick={() => {
@@ -22,7 +24,7 @@ export function ShapePickerDialog({ value, onPick, onClose }: { value: ShapeKind
           >
             <ShapeGlyph kind={s.kind} />
             {s.name}
-          </button>
+          </Btn>
         ))}
       </div>
     </Dialog>

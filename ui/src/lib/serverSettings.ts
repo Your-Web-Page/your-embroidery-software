@@ -1,7 +1,9 @@
 // The editor's settings — preferences, tool options, the panel layout and the
-// rest of its browser storage — are kept in the container's folder too: they
-// survive an update or a rebuild, and every browser opening the same container
-// starts from them (main.tsx reads them before the editor loads).
+// rest of its browser storage — are kept on Yes's server: they survive an
+// update or a rebuild, and every device (the web page, the Windows and desktop
+// app and the Android app) loads the same settings from the server before the
+// editor starts and again after unlocking or coming back to the window.
+import { memGet, memKeys, memRemove, memSet } from "./memory";
 import { accountScope } from "./accountScope";
 import { MACHINE_DEVICE_KEYS, MACHINE_KEYS } from "./machineData";
 import { CLOUD_AUTH_KEY, CLOUD_SERVER_KEY, storedCloudAccountKey } from "./cloudAuth";
@@ -35,7 +37,7 @@ const stashKey = (owner: string) => STASH + accountScope(owner);
 
 function stash(owner: string, settings: Record<string, string>): void {
   try {
-    localStorage.setItem(stashKey(owner), JSON.stringify(settings));
+    memSet(stashKey(owner), JSON.stringify(settings));
   } catch {
     // a full storage: the account's file in the folder keeps them
   }
@@ -43,7 +45,7 @@ function stash(owner: string, settings: Record<string, string>): void {
 
 function stashed(owner: string): Record<string, string> | null {
   try {
-    const raw = localStorage.getItem(stashKey(owner));
+    const raw = memGet(stashKey(owner));
     const v = raw ? (JSON.parse(raw) as unknown) : null;
     return v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, string>) : null;
   } catch {
@@ -64,7 +66,7 @@ function stashed(owner: string): Record<string, string> | null {
 function swapSettings(owner: string | null): boolean {
   // Signed out: the sign-in screen keeps the look the editor had.
   if (!owner) return false;
-  const held = localStorage.getItem(OWNER_KEY);
+  const held = memGet(OWNER_KEY);
   if (held === owner) return true;
   const now = snapshot();
   // Put the signed-out account's settings aside before another account's come back.
@@ -73,14 +75,14 @@ function swapSettings(owner: string | null): boolean {
   if (!back) {
     // Another account's settings must not stay; one that was signed out here
     // keeps its own to come back to.
-    if (held) for (const key of Object.keys(now)) localStorage.removeItem(key);
-    localStorage.setItem(OWNER_KEY, owner);
+    if (held) for (const key of Object.keys(now)) memRemove(key);
+    memSet(OWNER_KEY, owner);
     return false;
   }
-  for (const key of Object.keys(now)) localStorage.removeItem(key);
+  for (const key of Object.keys(now)) memRemove(key);
   for (const [key, value] of Object.entries(back)) {
     try {
-      localStorage.setItem(key, value);
+      memSet(key, value);
     } catch {
       // a full or blocked storage: the folder's file follows below
     }
@@ -90,61 +92,90 @@ function swapSettings(owner: string | null): boolean {
 
 let timer: ReturnType<typeof setTimeout> | undefined;
 
-/** What the editor has saved in this browser, for the folder to keep. */
+/** Whether a browser-storage key is a setting the server keeps for every device. */
+function isSynced(key: string): boolean {
+  return key.startsWith(PREFIX) && !PRIVATE.has(key) && !isAutosave(key) && !isRecent(key) && !isAccountKey(key) && !key.startsWith(STASH) && key !== OWNER_KEY;
+}
+
+/** What the editor has saved in this browser, for the server to keep. */
 function snapshot(): Record<string, string> {
   const out: Record<string, string> = {};
-  for (let i = 0; i < localStorage.length; i++) {
-    const key = localStorage.key(i);
-    if (!key?.startsWith(PREFIX) || PRIVATE.has(key) || isAutosave(key) || isRecent(key) || isAccountKey(key) || key.startsWith(STASH)) continue;
-    const value = localStorage.getItem(key);
+  for (const key of memKeys()) {
+    if (!isSynced(key)) continue;
+    const value = memGet(key);
     if (value != null) out[key] = value;
   }
   return out;
 }
 
+const sameSettings = (a: Record<string, string>, b: Record<string, string>): boolean => {
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every((key) => a[key] === b[key]);
+};
+
+/** Drop this browser's synced settings, so only the server's copy stays. */
+function clearSynced(): void {
+  for (const key of memKeys()) if (isSynced(key)) memRemove(key);
+}
+
 /**
- * Take the settings the account's folder has, before the editor loads. Another
- * account's browser settings are dropped first; an empty account file is only
- * seeded from settings that already belong to this account.
+ * Load the account's settings from the server, before the editor starts and
+ * after unlocking. Another account's browser settings are dropped first; the
+ * server's copy replaces this browser's settings completely. Only when the
+ * account has no settings file yet are this device's settings sent up to make
+ * one. Returns whether the settings changed.
  */
-export async function hydrateSettings(): Promise<void> {
+export async function hydrateSettings(): Promise<boolean> {
   const owner = storedCloudAccountKey();
-  if (!owner) return;
-  // this account's own settings first, then the folder's copy over them
-  const own = swapSettings(owner);
-  if (!(await serverAvailable())) return;
+  if (!owner) return false;
+  // this account's own settings first, then the server's copy over them
+  swapSettings(owner);
+  if (!(await serverAvailable())) return false;
   let saved: Record<string, string> | null = null;
   try {
     saved = await readStoredSettings();
   } catch {
-    return;
+    return false;
   }
   if (!saved) {
-    // Seed a new account's file only from settings this browser already held
-    // for that account; never copy the previous account's local settings up.
-    if (own) await push();
-    localStorage.setItem(OWNER_KEY, owner);
+    // The account has no settings file yet: keep this device's settings there.
+    memSet(OWNER_KEY, owner);
+    await push();
     stash(owner, snapshot());
-    return;
+    return false;
   }
+  const before = snapshot();
+  clearSynced();
   for (const [key, value] of Object.entries(saved)) {
-    if (!key.startsWith(PREFIX) || PRIVATE.has(key) || isAutosave(key) || isAccountKey(key) || typeof value !== "string") continue;
+    if (!isSynced(key) || typeof value !== "string") continue;
     try {
-      localStorage.setItem(key, value);
+      memSet(key, value);
     } catch {
       // a full or blocked storage: the editor starts on what it can keep
     }
   }
-  localStorage.setItem(OWNER_KEY, owner);
-  stash(owner, snapshot());
+  const after = snapshot();
+  memSet(OWNER_KEY, owner);
+  stash(owner, after);
+  return !sameSettings(before, after);
 }
 
 /**
- * A setting changed (`key` is what changed): the folder's copy follows, once
+ * Read the account's settings from the server again (on focus or a timer, so a
+ * change made on another device shows here). Skips while a local change is
+ * waiting to be sent, so the older server copy cannot replace it.
+ */
+export function refreshSettings(): Promise<boolean> {
+  if (timer) return Promise.resolve(false);
+  return hydrateSettings();
+}
+
+/**
+ * A setting changed (`key` is what changed): the server's copy follows, once
  * for a burst of changes. Only the editor's own keys are sent.
  */
 export function mirrorSetting(key: string): void {
-  if (!key.startsWith(PREFIX) || PRIVATE.has(key) || isAutosave(key) || isRecent(key) || isAccountKey(key) || key.startsWith(STASH)) return;
+  if (!isSynced(key)) return;
   clearTimeout(timer);
   timer = setTimeout(() => void push(), 500);
 }
@@ -155,7 +186,7 @@ async function push(): Promise<void> {
   try {
     const settings = snapshot();
     await writeStoredSettings(settings);
-    localStorage.setItem(OWNER_KEY, owner);
+    memSet(OWNER_KEY, owner);
     stash(owner, settings);
   } catch {
     // the browser kept the setting anyway; the next change sends them all again

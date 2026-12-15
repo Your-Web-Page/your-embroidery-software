@@ -1,14 +1,14 @@
-import { Check, ChevronRight, Redo2, Save, Search, Undo2 } from "lucide-react";
+import { ArrowUturnCcwLeft as Undo2, ArrowUturnCwRight as Redo2, Check, ChevronRight, FloppyDisk as Save, Magnifier as Search } from "@gravity-ui/icons";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { useShallow } from "zustand/react/shallow";
-import { useDismiss } from "./ui";
+import { Btn, useDismiss } from "./ui";
 import { saveDocument } from "../lib/actions";
-import { isTauri } from "../lib/platform";
 import { useStore } from "../store";
 import { buildMenus, mod, type MenuItem } from "./menuModel";
 import { useWindowFocused, useWindowTitle, WindowControls } from "./WindowControls";
 import { BrandMark } from "./BrandMark";
+import { ThemeButton } from "./ThemeButton";
 
 export function MenuBar() {
   const [open, setOpen] = useState<string | null>(null);
@@ -51,7 +51,7 @@ export function MenuBar() {
   const focused = useWindowFocused();
 
   // Escape is the menu bar's own (see the keyboard handling below)
-  useDismiss(!!open, () => setOpen(null), [".menu", ".menu-btn"], { escape: false });
+  useDismiss(!!open, () => setOpen(null), ["[data-menu]", "[data-menu-button]"], { escape: false });
 
   const wide = useSyncExternalStore(watchWideMenus, wideMenus, serverWide);
   const all = buildMenus();
@@ -101,7 +101,7 @@ export function MenuBar() {
     const target = namesRef.current[Math.min(barAtRef.current, namesRef.current.length - 1)];
     setOpen(null);
     if (!hadFocus) return;
-    const btn = [...(ref.current?.querySelectorAll<HTMLButtonElement>(".menu-btn") ?? [])].find((b) => b.textContent === target);
+    const btn = [...(ref.current?.querySelectorAll<HTMLButtonElement>("[data-menu-button]") ?? [])].find((b) => b.textContent === target);
     if (btn) {
       setBarAt(namesRef.current.indexOf(target));
       btn.focus();
@@ -125,14 +125,16 @@ export function MenuBar() {
     const onKey = (e: KeyboardEvent) => {
       const i = names.indexOf(open);
       if (e.key === "Escape") {
-        const btn = ref.current?.querySelectorAll<HTMLButtonElement>(".menu-btn")[i];
+        const btn = ref.current?.querySelectorAll<HTMLButtonElement>("[data-menu-button]")[i];
         setOpen(null);
         btn?.focus();
         return;
       }
-      if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && !(document.activeElement as HTMLElement)?.closest(".menu-sub")) {
-        const btn = ref.current?.querySelectorAll<HTMLButtonElement>(".menu-btn")[(i + (e.key === "ArrowRight" ? 1 : names.length - 1)) % names.length];
-        if (btn && !(e.key === "ArrowRight" && (document.activeElement as HTMLElement)?.classList.contains("has-sub"))) {
+      const active = document.activeElement as HTMLElement | null;
+      if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && !active?.closest("[data-menu-sub]")) {
+        const btn = ref.current?.querySelectorAll<HTMLButtonElement>("[data-menu-button]")[(i + (e.key === "ArrowRight" ? 1 : names.length - 1)) % names.length];
+        const hasSub = active?.closest("[data-menu-item]")?.getAttribute("aria-haspopup") === "menu";
+        if (btn && !(e.key === "ArrowRight" && hasSub)) {
           e.preventDefault();
           const r = btn.getBoundingClientRect();
           setPos({ x: r.left, y: r.bottom + 2 });
@@ -148,7 +150,7 @@ export function MenuBar() {
   useEffect(() => {
     if (!open) return;
     const follow = () => {
-      const btn = [...(ref.current?.querySelectorAll<HTMLButtonElement>(".menu-btn") ?? [])].find((b) => b.textContent === open);
+      const btn = [...(ref.current?.querySelectorAll<HTMLButtonElement>("[data-menu-button]") ?? [])].find((b) => b.textContent === open);
       if (!btn) return setOpen(null);
       const r = btn.getBoundingClientRect();
       setPos({ x: r.left, y: r.bottom + 2 });
@@ -158,25 +160,39 @@ export function MenuBar() {
   }, [open]);
 
   return (
-    <div className={`menubar ${isTauri ? "titlebar" : ""} ${focused ? "" : "inactive"}`} ref={ref} data-tauri-drag-region>
-      <BrandMark className="app-mark" />
-      <span className="brand-word" data-tauri-drag-region>
+    <div
+      className={`col-start-1 row-start-1 flex min-h-11 min-w-0 items-center gap-1.5 overflow-hidden border border-b-0 border-[var(--chrome-border)] bg-[var(--chrome)] pr-2 pl-4 text-[var(--chrome-fg)] select-none ${
+        focused ? "" : "opacity-55"
+      }`}
+      ref={ref}
+      data-tauri-drag-region
+    >
+      <BrandMark className="size-[calc(var(--sp-unit)*6.25)] shrink-0 text-[var(--chrome-fg)]" />
+      <span
+        className="pr-2 pl-1 text-[length:var(--fs-xl)] font-bold tracking-[var(--track-wide)] text-[var(--chrome-fg)] [font-family:var(--display)] max-[1100px]:hidden"
+        data-tauri-drag-region
+      >
         Yes
       </span>
-      <div className="menus" role="menubar" aria-label="Main menu">
+      <div className="flex min-w-0 items-center gap-1" role="menubar" aria-label="Main menu">
         {names.map((name, i) => (
-          <button
+          <Btn
             key={name}
-            ref={(el) => {
-              buttons.current[i] = el;
-            }}
+            variant={open === name ? "secondary" : "subtle"}
+            size="small"
+            data-menu-button=""
+            className={`h-[calc(var(--sp-unit)*7.5)] px-3 text-xs font-medium ${open === name ? "bg-[var(--accent)] text-[var(--accent-fg)]" : "text-[var(--chrome-muted)] hover:bg-[var(--chrome-hover)] hover:text-[var(--chrome-fg)]"}`}
+            {...({
+              ref: (el: HTMLButtonElement | null) => {
+                buttons.current[i] = el;
+              },
+            } as object)}
             role="menuitem"
             tabIndex={tabAt === i ? 0 : -1}
             aria-haspopup="menu"
             aria-expanded={open === name}
             aria-controls={open === name ? `menu-${name}` : undefined}
             onFocus={() => setBarAt(i)}
-            className={`menu-btn ${open === name ? "open" : ""}`}
             onPointerDown={(e) => {
               if (open === name) closeMenu(false);
               else showMenu(name, e.currentTarget);
@@ -204,41 +220,59 @@ export function MenuBar() {
             }}
           >
             {name}
-          </button>
+          </Btn>
         ))}
       </div>
-      <div className="sep" />
-      <button className="icon-btn" aria-label="Save" title={`Save design (${mod}S)`} onClick={() => saveDocument()}>
-        <Save size={15} />
-      </button>
-      <button
-        className="icon-btn"
+      <div className="mx-1 h-[var(--sp-4-5)] w-px bg-[var(--chrome-border)]" />
+      <Btn
+        variant="subtle"
+        size="small"
+        iconOnly
+        className="size-[calc(var(--sp-unit)*7.5)] min-w-[calc(var(--sp-unit)*7.5)] p-0 text-[var(--chrome-muted)] hover:bg-[var(--chrome-hover)] hover:text-[var(--chrome-fg)]"
+        aria-label="Save"
+        title={`Save design (${mod}S)`}
+        onClick={() => saveDocument()}
+      >
+        <Save width={15} height={15} />
+      </Btn>
+      <Btn
+        variant="subtle"
+        size="small"
+        iconOnly
+        className="size-[calc(var(--sp-unit)*7.5)] min-w-[calc(var(--sp-unit)*7.5)] p-0 text-[var(--chrome-muted)] hover:bg-[var(--chrome-hover)] hover:text-[var(--chrome-fg)]"
         aria-label="Undo"
         title={s.past.length ? `Undo last change (${mod}Z)` : `Nothing to undo (${mod}Z)`}
         onClick={s.undo}
         disabled={!s.past.length}
       >
-        <Undo2 size={15} />
-      </button>
-      <button
-        className="icon-btn"
+        <Undo2 width={15} height={15} />
+      </Btn>
+      <Btn
+        variant="subtle"
+        size="small"
+        iconOnly
+        className="size-[calc(var(--sp-unit)*7.5)] min-w-[calc(var(--sp-unit)*7.5)] p-0 text-[var(--chrome-muted)] hover:bg-[var(--chrome-hover)] hover:text-[var(--chrome-fg)]"
         aria-label="Redo"
         title={s.future.length ? `Redo last undone change (${mod}Shift+Z)` : `Nothing to redo (${mod}Shift+Z)`}
         onClick={s.redo}
         disabled={!s.future.length}
       >
-        <Redo2 size={15} />
-      </button>
+        <Redo2 width={15} height={15} />
+      </Btn>
       {/* the free space moves the window (desktop); double-click maximises */}
-      <button
-        className="icon-btn"
+      <Btn
+        variant="subtle"
+        size="small"
+        iconOnly
+        className="size-[calc(var(--sp-unit)*7.5)] min-w-[calc(var(--sp-unit)*7.5)] p-0 text-[var(--chrome-muted)] hover:bg-[var(--chrome-hover)] hover:text-[var(--chrome-fg)]"
         aria-label="Command palette"
         title={`Command palette — search any tool or menu command (${mod}K)`}
         onClick={() => s.setDialog("palette")}
       >
-        <Search size={15} />
-      </button>
-      <div className="title-drag" data-tauri-drag-region />
+        <Search width={15} height={15} />
+      </Btn>
+      <div className="min-w-6 flex-1 self-stretch max-[900px]:hidden" data-tauri-drag-region />
+      <ThemeButton className="size-[calc(var(--sp-unit)*7.5)] min-w-[calc(var(--sp-unit)*7.5)] p-0 text-[var(--chrome-muted)] hover:bg-[var(--chrome-hover)] hover:text-[var(--chrome-fg)]" />
       <WindowControls />
       {open && menus[open] && <Menu key={open} id={`menu-${open}`} items={menus[open]} x={pos.x} y={pos.y} onClose={() => closeMenu(true)} />}
     </div>
@@ -341,11 +375,14 @@ export function Menu({
     window.addEventListener("resize", close);
     return () => window.removeEventListener("resize", close);
   }, [openSub]);
+  const focusables = () =>
+    [...(ref.current?.querySelectorAll<HTMLButtonElement>(":scope > [data-menu-item]") ?? [])].filter(
+      (b) => !b.disabled && b.getAttribute("aria-disabled") !== "true",
+    );
   // the first item takes the focus (keyboard navigation)
   useEffect(() => {
-    ref.current?.querySelector<HTMLButtonElement>(":scope > .menu-item:not(:disabled)")?.focus({ preventScroll: true });
+    focusables()[0]?.focus({ preventScroll: true });
   }, []);
-  const focusables = () => [...(ref.current?.querySelectorAll<HTMLButtonElement>(":scope > .menu-item:not(:disabled)") ?? [])];
   const showSub = (i: number, el: HTMLElement) => {
     const r = el.getBoundingClientRect();
     setOpenSub({ i, x: r.right + 2, y: r.top - 6, alt: r.left - 2 });
@@ -359,10 +396,15 @@ export function Menu({
     <div
       ref={ref}
       id={id}
-      className={`menu ${onBack ? "menu-sub" : ""}${hints ? " menu-hint-list" : ""}`}
+      className={`fixed z-[50] max-h-[calc(100vh-8px)] overflow-y-auto overscroll-contain rounded-[var(--r-xl)] border border-[var(--border)] bg-[var(--overlay)] p-2 text-[var(--overlay-foreground)] shadow-[var(--shadow-lg)] ${
+        onBack ? "min-w-[calc(var(--sp-unit)*52.5)]" : hints ? "min-w-[calc(var(--sp-unit)*68)] max-w-[calc(100vw-8px)]" : "min-w-[calc(var(--sp-unit)*59)]"
+      }`}
+      data-menu=""
+      data-menu-sub={onBack ? "" : undefined}
+      data-menu-hint-list={hints ? "" : undefined}
       role="menu"
       aria-label={label}
-      style={{ left: place.x, top: place.y, maxHeight: limit }}
+      style={{ left: place.x, top: place.y, maxHeight: limit}}
       onKeyDown={(e) => {
         if (
           e.target !== document.activeElement ||
@@ -390,16 +432,23 @@ export function Menu({
         }
       }}
     >
-      {label && <div className="menu-head">{label}</div>}
+      {label && (
+        <div className="px-2.5 pt-1.5 pb-1 text-[length:var(--fs-xs)] font-semibold tracking-[var(--track-caps)] text-[var(--muted)] uppercase">{label}</div>
+      )}
       {items.map((it, i) =>
         it === "-" ? (
-          <div key={i} className="menu-sep" role="separator" />
+          <div key={i} className="mx-1.5 my-1 h-px bg-[var(--border)]" data-menu-sep="" role="separator" />
         ) : (
-          <button
+          <Btn
             key={i}
+            variant={openSub?.i === i ? "secondary" : "subtle"}
+            size="small"
+            data-menu-item=""
             role={it.sub ? "menuitem" : it.checked == null ? "menuitem" : "menuitemcheckbox"}
             aria-checked={it.checked == null ? undefined : it.checked}
-            className={`menu-item ${it.sub ? "has-sub" : ""} ${openSub?.i === i ? "sub-open" : ""}`}
+            className={`group h-auto w-full justify-start gap-2 rounded-[var(--r-md)] px-2.5 py-1.5 text-left text-[length:var(--fs-md)] font-normal whitespace-normal ${
+              hints ? "min-h-11 items-start" : ""
+            }`}
             disabled={it.disabled}
             title={it.disabled && it.disabledHint ? it.disabledHint : it.hint}
             aria-haspopup={it.sub ? "menu" : undefined}
@@ -418,16 +467,24 @@ export function Menu({
               it.run?.();
             }}
           >
-            <span className="check">{it.checked ? <Check size={13} /> : it.icon && <it.icon size={14} />}</span>
-            <span className="menu-copy">
-              <span className="menu-item-label">{it.label}</span>
+            <span className="inline-flex w-[calc(var(--sp-unit)*3.75)] flex-none justify-center [&>svg]:opacity-85">
+              {it.checked ? <Check width={13} height={13} /> : it.icon && <it.icon width={14} height={14} />}
+            </span>
+            <span className="flex min-w-0 flex-1 flex-col gap-px">
+              <span className="[overflow-wrap:break-word]">{it.label}</span>
               {hints && (it.disabled && it.disabledHint ? it.disabledHint : it.hint) && (
-                <span className="menu-hint">{it.disabled && it.disabledHint ? it.disabledHint : it.hint}</span>
+                <span className="block text-[length:var(--fs-xs)] leading-[var(--lh-ui)] font-normal whitespace-normal text-[var(--muted)]">
+                  {it.disabled && it.disabledHint ? it.disabledHint : it.hint}
+                </span>
               )}
             </span>
-            {it.kbd && <span className="kbd">{it.kbd}</span>}
-            {it.sub && <ChevronRight size={13} className="sub-arrow" />}
-          </button>
+            {it.kbd && (
+              <span className="ml-auto shrink-0 font-mono text-[length:var(--fs-2xs)] text-[var(--muted)] group-hover:text-inherit group-focus-visible:text-inherit">
+                {it.kbd}
+              </span>
+            )}
+            {it.sub && <ChevronRight width={13} height={13} className="ml-auto shrink-0 opacity-60" />}
+          </Btn>
         ),
       )}
       {openSub && subItems && subItems !== "-" && subItems.sub && (
@@ -440,7 +497,7 @@ export function Menu({
           onBack={() => {
             const i = openSub.i;
             setOpenSub(null);
-            ref.current?.querySelectorAll<HTMLElement>(":scope > .menu-item, :scope > .menu-sep")[i]?.focus();
+            ref.current?.querySelectorAll<HTMLElement>(":scope > [data-menu-item], :scope > [data-menu-sep]")[i]?.focus();
           }}
         />
       )}

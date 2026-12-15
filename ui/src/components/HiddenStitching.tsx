@@ -2,14 +2,14 @@
 // top is left out, what counts as hiding it, what gets removed, and which
 // objects are cut) and each object's own setting in the selection.
 
-import { Check, Eye, EyeOff, RotateCcw, Scissors, Sparkles } from "lucide-react";
+import { ArrowRotateLeft as RotateCcw, Check, Eye, EyeSlash as EyeOff, Scissors, Sparkles } from "@gravity-ui/icons";
 import { StitchFill, StitchRunning, StitchSatin, Underlay } from "../icons/stitch";
 import { defaultDesignOptions } from "../lib/geometry";
 import { RULE_DEFAULTS, coverVerdict, hiddenOptions, suggestedOverlap, useHiddenReport, type HiddenReport } from "../lib/hiddenStitching";
 import { fabricInfo } from "../lib/materials";
 import { useStore } from "../store";
 import type { CoverMode, DesignObject, DesignOptions } from "../types";
-import { Num, Row, Section, Toggle, Btn } from "./ui";
+import { Num, Row, Section, Seg, Toggle, Btn } from "./ui";
 
 const setOptions = (p: Partial<DesignOptions>) => useStore.getState().commit((d) => ({ ...d, options: { ...(d.options ?? defaultDesignOptions()), ...p } }));
 const pctOf = (part: number, whole: number) => (whole > 0 ? Math.round((100 * part) / whole) : 0);
@@ -38,7 +38,7 @@ export function HiddenStitchingSection() {
       }
     >
       {!o.removeOverlaps ? (
-        <p className="hint hs-off">
+        <p className="px-0.5 pb-2 pt-0.5 text-sm leading-normal text-[var(--muted)]">
           Everything is sewn, also where an object on top hides it. Turn this on to leave hidden stitching out: less bulk, fewer needle holes, faster sewing.
           The shapes stay as drawn; you can change it any time.
         </p>
@@ -46,7 +46,7 @@ export function HiddenStitchingSection() {
         <>
           <Summary report={report} show={show} />
 
-          <h6 className="hs-sub">Overlap</h6>
+          <h6 className="mx-0 mb-1 mt-3 border-t border-[var(--border)] pt-2 text-[length:var(--fs-xs)] font-semibold uppercase tracking-[var(--track-label)] text-[var(--muted)]">Overlap</h6>
           <Row
             label="Under the top"
             title="How far a cut fill (or line) still reaches under the object on top, so no gap opens when the fabric pulls. More is safer, less is flatter"
@@ -54,16 +54,18 @@ export function HiddenStitchingSection() {
             <Num value={o.overlapMargin} unit="mm" step={0.1} min={0} max={3} onChange={(v) => setOptions({ overlapMargin: v })} />
           </Row>
           {Math.abs(o.overlapMargin - sug.value) > 0.05 && (
-            <button
-              className="hs-suggest"
+            <Btn
+              variant="subtle"
+              size="small"
+              className="h-auto justify-start p-0"
               onClick={() => setOptions({ overlapMargin: sug.value })}
               title={`Suggested overlap for ${fabric.label.toLowerCase()}: ${sug.why}. Click to use it`}
             >
-              <Sparkles size={11} /> {sug.value} mm suggested for {fabric.label.toLowerCase()}
-            </button>
+              <Sparkles width={11} height={11} /> {sug.value} mm suggested for {fabric.label.toLowerCase()}
+            </Btn>
           )}
 
-          <h6 className="hs-sub">What hides stitching</h6>
+          <h6 className="mx-0 mb-1 mt-3 border-t border-[var(--border)] pt-2 text-[length:var(--fs-xs)] font-semibold uppercase tracking-[var(--track-label)] text-[var(--muted)]">What hides stitching</h6>
           <Row
             label="Narrowest"
             title="An object only hides what's under it where it is at least this wide: outlines, thin borders and narrow satins don't, so the fill under them stays whole"
@@ -83,22 +85,24 @@ export function HiddenStitchingSection() {
             <Toggle on={o.appliqueCovers} onChange={(v) => setOptions({ appliqueCovers: v })} />
           </Row>
 
-          <h6 className="hs-sub">What is removed</h6>
-          <p className="hs-note">
-            <StitchFill size={12} /> Fills, under anything that hides them. Satins and appliqués keep their stitches.
+          <h6 className="mx-0 mb-1 mt-3 border-t border-[var(--border)] pt-2 text-[length:var(--fs-xs)] font-semibold uppercase tracking-[var(--track-label)] text-[var(--muted)]">What is removed</h6>
+          <p className="mx-0 mb-1.5 mt-0.5 flex items-start gap-1.5 text-sm leading-[var(--lh-copy)] text-[var(--muted)] [&>svg]:mt-0.5 [&>svg]:shrink-0">
+            <StitchFill width={12} height={12} /> Fills, under anything that hides them. Satins and appliqués keep their stitches.
           </p>
           <Row label="Running stitch" title="Lines under an object that hides them are cut too, reaching the overlap under it">
             <Toggle on={o.trimRunning} onChange={(v) => setOptions({ trimRunning: v })} />
           </Row>
           <Row label="Underlay" title="Kept: the cut fill's underlay is sewn in full, so the fabric under the object on top stays steady. Cut too: less bulk">
-            <div className="seg hs-seg">
-              <button className={!o.keepUnderlay ? "on" : ""} onClick={() => setOptions({ keepUnderlay: false })}>
-                Cut too
-              </button>
-              <button className={o.keepUnderlay ? "on" : ""} onClick={() => setOptions({ keepUnderlay: true })}>
-                <Underlay size={12} /> Kept
-              </button>
-            </div>
+            <Seg
+              value={o.keepUnderlay}
+              options={
+                [
+                  [false, "Cut too"],
+                  [true, <><Underlay width={12} height={12} /> Kept</>],
+                ] as const
+              }
+              onChange={(v) => setOptions({ keepUnderlay: v })}
+            />
           </Row>
           <Row
             label="Smallest piece"
@@ -107,26 +111,28 @@ export function HiddenStitchingSection() {
             <Num value={o.minFragment} unit="mm²" step={1} min={0} max={100} digits={1} onChange={(v) => setOptions({ minFragment: v })} />
           </Row>
           {changed && (
-            <Btn variant="subtle" size="small" className="hs-reset" onClick={() => setOptions(RULE_DEFAULTS)}>
-              <RotateCcw size={12} /> Default rules
+            <Btn variant="subtle" size="small" className="ml-auto mt-0.5 flex h-auto" onClick={() => setOptions(RULE_DEFAULTS)}>
+              <RotateCcw width={12} height={12} /> Default rules
             </Btn>
           )}
 
-          <h6 className="hs-sub">Objects</h6>
+          <h6 className="mx-0 mb-1 mt-3 border-t border-[var(--border)] pt-2 text-[length:var(--fs-xs)] font-semibold uppercase tracking-[var(--track-label)] text-[var(--muted)]">Objects</h6>
           <ObjectList report={report} />
           {overrides.length > 0 && (
-            <div className="hs-overrides">
-              <p className="hs-note">Set by hand:</p>
+            <div className="mt-2 flex flex-wrap gap-1">
+              <p className="m-0 w-full text-sm leading-[var(--lh-copy)] text-[var(--muted)]">Set by hand:</p>
               {overrides.map(({ x }) => (
-                <button
+                <Btn
                   key={x.id}
-                  className="chip sm hs-chip"
+                  variant="secondary"
+                  size="small"
+                  className="h-auto max-w-full justify-start gap-1.5 px-1.5 py-0.5 text-xs"
                   onClick={() => useStore.getState().select([x.id])}
                   title="Select this object to change its own setting in Selection ▸ Hidden stitching"
                 >
-                  <i style={{ background: doc.threads.find((t) => t.id === x.thread)?.color }} />
+                  <i className="size-[calc(var(--sp-unit)*2.25)] shrink-0 rounded-[var(--r-full)]" style={{ background: doc.threads.find((t) => t.id === x.thread)?.color}} />
                   {x.name}
-                  <span>
+                  <span className="text-[var(--muted)]">
                     {[
                       x.hidden?.covers === "always" ? "always hides" : x.hidden?.covers === "never" ? "never hides" : "",
                       x.hidden?.keep ? "keeps its stitches" : "",
@@ -134,7 +140,7 @@ export function HiddenStitchingSection() {
                       .filter(Boolean)
                       .join(" · ")}
                   </span>
-                </button>
+                </Btn>
               ))}
             </div>
           )}
@@ -148,36 +154,38 @@ function Summary({ report, show }: { report: HiddenReport | null; show: boolean 
   const saved = report ? report.before - report.after : 0;
   const gone = report?.objects.filter((x) => x.gone).length ?? 0;
   return (
-    <div className={`hs-summary ${report && saved === 0 ? "none" : ""}`}>
-      <div className="hs-big">
+    <div className={`mx-0 mb-2 mt-0.5 flex flex-col gap-2 rounded-[var(--r-md)] border border-[var(--border)] px-3 py-2.5 ${report && saved === 0 ? "bg-[var(--bg-2)]" : "bg-[var(--bg-3)]"}`}>
+      <div className="text-sm tabular-nums text-[var(--muted)]">
         {report == null ? (
-          <span className="hs-wait">Finding hidden stitching…</span>
+          <span className="text-[var(--faint)]">Finding hidden stitching…</span>
         ) : saved > 0 ? (
           <>
-            <b>−{saved.toLocaleString()}</b> stitches <span className="hs-pct">{pctOf(saved, report.before)} %</span>
+            <b className="text-[length:var(--fs-2xl)] font-semibold tracking-[var(--track-snug)] text-[var(--text)]">−{saved.toLocaleString()}</b> stitches <span className="ml-1 rounded-[var(--r-full)] bg-[color-mix(in_srgb,var(--hoop)_16%,transparent)] px-1.5 py-px text-[length:var(--fs-xs)] font-semibold text-[var(--hoop)]">{pctOf(saved, report.before)} %</span>
           </>
         ) : (
           <span>Nothing is hidden under other objects.</span>
         )}
       </div>
       {report && saved > 0 && (
-        <div className="hs-bar" title={`${report.after.toLocaleString()} of ${report.before.toLocaleString()} stitches are sewn`}>
-          <i style={{ width: `${100 - pctOf(saved, report.before)}%` }} />
+        <div className="h-1.5 overflow-hidden rounded-[var(--r-xs)] bg-[var(--bg-2)]" title={`${report.after.toLocaleString()} of ${report.before.toLocaleString()} stitches are sewn`}>
+          <i className="block h-full rounded-[var(--r-xs)] bg-[var(--accent)]" style={{ width: `${100 - pctOf(saved, report.before)}%`}} />
         </div>
       )}
-      <div className="hs-meta">
+      <div className="flex items-center justify-between gap-2 text-[length:var(--fs-xs)] text-[var(--muted)]">
         {report && saved > 0 && (
           <span>
             {report.objects.length} object{report.objects.length === 1 ? "" : "s"} cut{gone ? ` · ${gone} left out completely` : ""}
           </span>
         )}
-        <button
-          className={`hs-show ${show ? "on" : ""}`}
+        <Btn
+          variant={show ? "primary" : "subtle"}
+          size="small"
+          className="h-auto px-2"
           onClick={() => useStore.getState().set({ showHidden: !show })}
           title="Mark what is left out on the canvas (hatched)"
         >
-          {show ? <Eye size={12} /> : <EyeOff size={12} />} Show on canvas
-        </button>
+          {show ? <Eye width={12} height={12} /> : <EyeOff width={12} height={12} />} Show on canvas
+        </Btn>
       </div>
     </div>
   );
@@ -188,32 +196,41 @@ function ObjectList({ report }: { report: HiddenReport | null }) {
   const doc = useStore((s) => s.doc);
   const selection = useStore((s) => s.selection);
   if (!report) return null;
-  if (!report.objects.length) return <p className="hs-note">No object loses stitches: fills hidden under an object on top are listed here.</p>;
+  if (!report.objects.length) return <p className="mx-0 mb-1.5 mt-0.5 flex items-start gap-1.5 text-sm leading-[var(--lh-copy)] text-[var(--muted)]">No object loses stitches: fills hidden under an object on top are listed here.</p>;
   return (
-    <ul className="hs-list">
+    <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
       {report.objects.map((r) => {
         const o = doc.objects[r.index];
         if (!o) return null;
         const Icon = TYPE_ICON[o.stitch.type];
         const cut = r.before - r.after;
         return (
-          <li key={o.id} className={selection.includes(o.id) ? "on" : ""}>
-            <button className="hs-obj" onClick={() => useStore.getState().select([o.id])} title={`Select ${o.name}`}>
-              <i className="hs-sw" style={{ background: doc.threads.find((t) => t.id === o.thread)?.color }} />
-              {Icon && <Icon size={12} />}
-              <span className="hs-name">{o.name}</span>
-              <span className="hs-cut">{r.gone ? "left out" : `−${cut.toLocaleString()}`}</span>
-              <span className="hs-mini" aria-hidden>
-                <i style={{ width: `${pctOf(cut, r.before)}%` }} />
+          <li key={o.id} className={`group flex items-center gap-0.5 rounded-[var(--r-sm)] ${selection.includes(o.id) ? "bg-[var(--accent-soft)]" : ""}`}>
+            <Btn
+              variant="transparent"
+              size="small"
+              className="relative grid h-auto min-w-0 flex-1 grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center justify-start gap-1.5 rounded-[var(--r-sm)] px-1.5 pb-1 pt-0 text-left text-sm hover:bg-[var(--bg-2)]"
+              onClick={() => useStore.getState().select([o.id])}
+              title={`Select ${o.name}`}
+            >
+              <i className="size-2.5" style={{ background: doc.threads.find((t) => t.id === o.thread)?.color}} />
+              {Icon && <Icon width={12} height={12} className="text-[var(--muted)]" />}
+              <span className="truncate">{o.name}</span>
+              <span className="text-[length:var(--fs-xs)] tabular-nums text-[var(--cut-text)]">{r.gone ? "left out" : `−${cut.toLocaleString()}`}</span>
+              <span className="absolute inset-x-1.5 bottom-[calc(var(--sp-unit)*0.75)] h-0.5 rounded-[var(--r-2xs)] bg-[var(--bg-2)]" aria-hidden>
+                <i className="block h-full rounded-[var(--r-2xs)] bg-[var(--cut)]" style={{ width: `${pctOf(cut, r.before)}%`}} />
               </span>
-            </button>
-            <button
-              className="icon-btn hs-keep"
+            </Btn>
+            <Btn
+              variant="subtle"
+              size="small"
+              iconOnly
+              className="size-6 shrink-0 opacity-60 group-hover:opacity-100 focus-visible:opacity-100"
               title={`Keep all of ${o.name}'s stitches (sew it whole)`}
               onClick={() => useStore.getState().updateObject(o.id, { hidden: { ...o.hidden, keep: true } })}
             >
-              <Check size={12} />
-            </button>
+              <Check width={12} height={12} />
+            </Btn>
           </li>
         );
       })}
@@ -242,7 +259,7 @@ export function ObjectHiddenSection({ o }: { o: DesignObject }) {
   return (
     <Section title="Hidden stitching" defaultOpen={!!o.hidden || !!mine}>
       {!opts.removeOverlaps && (
-        <p className="hint hs-off">
+        <p className="px-0.5 pb-2 pt-0.5 text-sm leading-normal text-[var(--muted)]">
           Hidden stitching is sewn in this design.{" "}
           <Btn size="small" onClick={() => setOptions({ removeOverlaps: true })}>
             Leave it out
@@ -252,16 +269,20 @@ export function ObjectHiddenSection({ o }: { o: DesignObject }) {
       {canCover && (
         <>
           <Row label="Hides" title="Whether this object hides the stitching under it, so that stitching is left out. Auto: decided by the design's rules">
-            <div className="seg hs-seg">
-              {(["auto", "always", "never"] as const).map((m) => (
-                <button key={m} className={mode === m ? "on" : ""} onClick={() => set({ covers: m })}>
-                  {m === "auto" ? "Auto" : m === "always" ? "Always" : "Never"}
-                </button>
-              ))}
-            </div>
+            <Seg
+              value={mode}
+              options={
+                [
+                  ["auto", "Auto"],
+                  ["always", "Always"],
+                  ["never", "Never"],
+                ] as const
+              }
+              onChange={(m) => set({ covers: m })}
+            />
           </Row>
-          <p className={`hs-verdict ${verdict.hides}`}>
-            {verdict.hides === "no" ? <EyeOff size={11} /> : <Eye size={11} />} {verdict.why}
+          <p className={`mb-2 mt-0 flex items-start gap-1.5 rounded-[var(--r-sm)] bg-[var(--bg-2)] px-2 py-1.5 text-xs leading-[var(--lh-normal)] text-[var(--muted)] [&>svg]:mt-0.5 [&>svg]:shrink-0 ${verdict.hides === "no" ? "" : "[&>svg]:text-[var(--hoop)]"}`}>
+            {verdict.hides === "no" ? <EyeOff width={11} height={11} /> : <Eye width={11} height={11} />} {verdict.why}
           </p>
         </>
       )}
@@ -271,8 +292,8 @@ export function ObjectHiddenSection({ o }: { o: DesignObject }) {
         </Row>
       )}
       {opts.removeOverlaps && canBeCut && !o.hidden?.keep && (
-        <p className="hs-note">
-          <Scissors size={11} />{" "}
+        <p className="mx-0 mb-1.5 mt-0.5 flex items-start gap-1.5 text-sm leading-[var(--lh-copy)] text-[var(--muted)] [&>svg]:mt-0.5 [&>svg]:shrink-0">
+          <Scissors width={11} height={11} />{" "}
           {mine
             ? mine.gone
               ? "Hidden completely, so it isn't sewn at all."

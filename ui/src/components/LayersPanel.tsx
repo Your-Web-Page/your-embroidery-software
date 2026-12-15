@@ -3,35 +3,12 @@
 // (a second line per object: stitches, locks, what follows it, stop) after the
 // NOVAstitch Designer fork's sequence list.
 
-import {
-  CirclePause,
-  Link2,
-  ListOrdered,
-  Scissors,
-  TriangleAlert,
-  ChevronDown,
-  ChevronRight,
-  ChevronsDownUp,
-  ChevronsUpDown,
-  ChevronUp,
-  Eye,
-  EyeOff,
-  GripVertical,
-  ImagePlus,
-  Lock,
-  Move,
-  MoreHorizontal,
-  Trash2,
-  Type,
-  Unlock,
-  Search,
-  X,
-  FolderTree,
-} from "lucide-react";
+import { ArrowsExpand as Move, ChevronDown, ChevronRight, ChevronUp, ChevronsCollapseVertical as ChevronsDownUp, ChevronsExpandVertical as ChevronsUpDown, CirclePause, Ellipsis as MoreHorizontal, Eye, EyeSlash as EyeOff, FolderTree, Grip as GripVertical, Link as Link2, ListOl as ListOrdered, Lock, LockOpen as Unlock, Magnifier as Search, Scissors, SquarePlus as ImagePlus, Text as Type, TrashBin as Trash2, TriangleExclamation as TriangleAlert, Xmark as X } from "@gravity-ui/icons";
 import { ColorChange, Jump, LockStitch } from "../icons/stitch";
 import { addReference, moveReference, removeReference, updateReference } from "../lib/references";
 import { openFile } from "../lib/platform";
-import { memo, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { Checkbox as HeroCheckbox } from "@heroui/react";
+import { memo, useEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties } from "react";
 import { useShallow } from "zustand/react/shallow";
 import {
   buildLayerRows,
@@ -68,8 +45,13 @@ import { mod, type MenuItem } from "./menuModel";
 import { objectBounds, pathsToPath2D, satinOutline } from "../lib/geometry";
 import { planOf, useStore } from "../store";
 import type { Connection, DesignObject } from "../types";
-import { useDismiss, SelectBox, Btn } from "./ui";
 import { shallow } from "zustand/shallow";
+import { useDismiss, SelectBox, Btn, CheckBox, TextInput } from "./ui";
+import { cssToken } from "../lib/cssToken";
+
+function Mini({ className = "", variant = "transparent", ...props }: ComponentProps<typeof Btn>) {
+  return <Btn variant={variant} size="small" iconOnly className={`size-5 min-w-5 shrink-0 p-0 ${className}`} {...props} />;
+}
 
 function Thumb({ o, color }: { o: DesignObject; color: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -97,7 +79,7 @@ function Thumb({ o, color }: { o: DesignObject; color: string }) {
       ctx.stroke(pathsToPath2D(o.paths));
     }
   }, [o, color]);
-  return <canvas ref={ref} className="thumb" style={{ width: 26, height: 26 }} />;
+  return <canvas ref={ref} className="size-[calc(var(--sp-unit)*7)] rounded-[var(--r-sm)] border border-[var(--border-strong)] bg-[var(--bg-3)]" style={{ width: "calc(var(--sp-unit) * 6.5)", height: "calc(var(--sp-unit) * 6.5)"}} />;
 }
 
 /** What the layer rows do, by row key; one stable object, so rows only re-render when their own data changes. */
@@ -143,9 +125,9 @@ export function FoldAllGroups() {
   const allFolded = groups.every((g) => folded.includes(g));
   const label = allFolded ? "Unfold all groups" : "Fold all groups";
   return (
-    <button className="icon-btn" title={label} aria-label={label} onClick={() => setGroupsFolded(groups, !allFolded)}>
-      {allFolded ? <ChevronsUpDown size={14} /> : <ChevronsDownUp size={14} />}
-    </button>
+    <Mini title={label} aria-label={label} onClick={() => setGroupsFolded(groups, !allFolded)}>
+      {allFolded ? <ChevronsUpDown width={14} height={14} /> : <ChevronsDownUp width={14} height={14} />}
+    </Mini>
   );
 }
 
@@ -155,8 +137,8 @@ export function SewingDetailsToggle() {
   const any = useStore((s) => s.doc.objects.length > 0);
   if (!any) return null;
   return (
-    <button
-      className={`icon-btn ${on ? "on" : ""}`}
+    <Mini
+      variant={on ? "primary" : "transparent"}
       aria-pressed={on}
       aria-label="Sewing details"
       title={
@@ -166,8 +148,8 @@ export function SewingDetailsToggle() {
       }
       onClick={() => useStore.getState().set({ layerDetails: !on })}
     >
-      <ListOrdered size={14} />
-    </button>
+      <ListOrdered width={14} height={14} />
+    </Mini>
   );
 }
 
@@ -204,31 +186,30 @@ function LinkMark({ sew, detailed, ctl }: { sew: RowSewing; detailed: boolean; c
     // the plan's connection, else (not planned yet) the choice made by hand
     const kind = conn?.kind ?? (choice === "auto" ? undefined : choice);
     // the last object sewn: nothing follows (the slot keeps the stop buttons in line)
-    if (!kind) return <span className="mini" />;
+    if (!kind) return <span className="size-5" />;
     const Icon = CONN_ICON[kind];
     const now = conn ? describeConnection(conn) : CHOICE_WORDS[choice].toLowerCase();
     return (
-      <button
-        className={`mini link-mark k-${kind} ${choice === "auto" ? "" : "manual"}`}
+      <Mini
         aria-haspopup="menu"
         title={`After ${name}: ${now} · ${choice === "auto" ? "Yes decides" : "chosen by hand"}\nClick to choose automatic, trim, jump or sew, or a stop after it`}
         onClick={open}
       >
-        <Icon size={13} />
-      </button>
+        <Icon width={13} height={13} />
+      </Mini>
     );
   }
   if (choice === "auto" && !sew.stopAfter) return <span />;
   const [Icon, what] = sew.stopAfter ? [CirclePause, "A stop"] : [CONN_ICON[choice as Exclude<LinkChoice, "auto">], CHOICE_WORDS[choice]];
   return (
-    <button
-      className={`mini link-mark manual ${issue ? "warn" : ""}`}
+    <Mini
+      variant={issue ? "primary" : "transparent"}
       aria-haspopup="menu"
       title={`${what} after ${name} (chosen by hand) · click to change${issue ? `\n${issue.title}: nothing sewn later covers it — see Issues` : ""}`}
       onClick={open}
     >
-      <Icon size={13} />
-    </button>
+      <Icon width={13} height={13} />
+    </Mini>
   );
 }
 
@@ -261,8 +242,8 @@ function SewLine({ sew, ids, hidden, tiesOn, ctl }: { sew: RowSewing; ids: strin
           ? `${label} at the ${where} of ${name}: tiny anchor stitches so the thread won't unravel · click to leave it out (only where other stitches cover that end)`
           : `No ${label.toLowerCase()} at the ${where} of ${name} · click to add anchor stitches so the thread won't unravel`;
     return (
-      <button
-        className={`mini tie tie-${end} ${on === null ? "mixed" : on ? "" : "off"}`}
+      <Mini
+        variant={on === true ? "primary" : "transparent"}
         aria-pressed={on === null ? "mixed" : on}
         aria-label={`${label} at the ${where} of ${name}`}
         title={title}
@@ -272,18 +253,18 @@ function SewLine({ sew, ids, hidden, tiesOn, ctl }: { sew: RowSewing; ids: strin
           ctl.tie(ids, end, on !== true);
         }}
       >
-        <LockStitch size={13} />
-      </button>
+        <LockStitch width={13} height={13} />
+      </Mini>
     );
   };
   return (
-    <div className="sew-line">
-      <span className="sew-n" title={count.title}>
+    <div className={`col-start-3 col-end-[-1] flex h-[var(--sp-4-5)] items-center gap-0.5 text-[length:var(--fs-xs)] text-[var(--muted)] ${hidden ? "opacity-60" : ""}`}>
+      <span className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap tabular-nums" title={count.title}>
         {count.label}
       </span>
       {issue && (
-        <button
-          className="mini sew-warn"
+        <Mini
+          variant="primary"
           aria-label={issue.title}
           title={`${issue.title}: ${issue.detail}\nClick to see it in Issues`}
           onClick={(e) => {
@@ -291,14 +272,14 @@ function SewLine({ sew, ids, hidden, tiesOn, ctl }: { sew: RowSewing; ids: strin
             ctl.issue(issue);
           }}
         >
-          <TriangleAlert size={13} />
-        </button>
+          <TriangleAlert width={13} height={13} />
+        </Mini>
       )}
       {tie("start", sew.tieIn)}
       {tie("end", sew.tieOut)}
       <LinkMark sew={sew} detailed ctl={ctl} />
-      <button
-        className={`mini stop ${sew.stopAfter ? "on" : "off"}`}
+      <Mini
+        variant={sew.stopAfter ? "primary" : "transparent"}
         aria-pressed={sew.stopAfter}
         aria-label={`Stop after ${name}`}
         title={
@@ -311,8 +292,8 @@ function SewLine({ sew, ids, hidden, tiesOn, ctl }: { sew: RowSewing; ids: strin
           ctl.stop(sew.last, !sew.stopAfter);
         }}
       >
-        <CirclePause size={13} />
-      </button>
+        <CirclePause width={13} height={13} />
+      </Mini>
     </div>
   );
 }
@@ -355,7 +336,7 @@ const LayerRow = memo(function LayerRow({
   const s = useStore.getState;
   return (
     <div
-      className={`layer ${detailed ? "detailed" : ""} ${depth ? "member" : ""} ${sel ? "sel" : ""} ${o.visible ? "" : "hidden-obj"} ${drop ? `drop-${drop}` : ""}`}
+      className={`group relative mx-1 my-px grid min-h-[calc(var(--sp-unit)*9.5)] grid-cols-[12px_14px_18px_26px_minmax(0,1fr)_auto_20px_20px] items-center gap-1 px-1 text-[length:var(--fs-sm)] transition-colors hover:bg-[var(--bg-2)] ${detailed ? "h-auto min-h-[calc(var(--sp-unit)*8.25)] gap-y-0 py-1" : "h-[calc(var(--sp-unit)*9.5)]"} ${depth ? "pl-[calc(6px+var(--depth,1)*10px)] before:absolute before:inset-y-0 before:left-[calc(var(--depth,1)*10px)] before:border-l before:border-[var(--border)]" : ""} ${sel ? "bg-[var(--accent-soft)]" : ""} ${drop === "above" ? "shadow-[inset_0_2px_0_var(--select)]" : drop === "below" ? "shadow-[inset_0_-2px_0_var(--select)]" : ""}`}
       style={depth ? ({ "--depth": depth } as CSSProperties) : undefined}
       onContextMenu={(e) => ctl.menu(rowKey, { x: e.clientX, y: e.clientY, preventDefault: () => e.preventDefault() })}
       onClick={(e) => ctl.select(rowKey, e)}
@@ -374,21 +355,21 @@ const LayerRow = memo(function LayerRow({
       }}
       onDragEnd={() => ctl.dragEnd()}
     >
-      <GripVertical size={12} className="grip" />
-      <input
-        type="checkbox"
-        checked={sel}
-        onClick={(e) => e.stopPropagation()}
-        onChange={(e) => ctl.check(rowKey, e.target.checked)}
-        aria-label={`Select ${o.name}`}
-        title={sel ? `Remove ${o.name} from the selection` : `Add ${o.name} to the selection`}
-      />
-      <span className="idx" title={`Stitch order ${i + 1} of ${n} — 1 sews first, the top of the list sews last. Drag to reorder`}>
+      <GripVertical width={12} height={12} className={`cursor-grab text-[var(--faint)] opacity-45 group-hover:opacity-90 ${detailed ? "row-span-2" : ""}`} />
+      <span className={detailed ? "row-span-2" : undefined} onClick={(e) => e.stopPropagation()}>
+        <CheckBox
+          checked={sel}
+          onChange={(_, d) => ctl.check(rowKey, d.checked === true)}
+          aria-label={`Select ${o.name}`}
+          title={sel ? `Remove ${o.name} from the selection` : `Add ${o.name} to the selection`}
+        />
+      </span>
+      <span className="text-right font-mono text-[length:var(--fs-2xs)] tabular-nums text-[var(--faint)]" title={`Stitch order ${i + 1} of ${n} — 1 sews first, the top of the list sews last. Drag to reorder`}>
         {i + 1}
       </span>
       <Thumb o={o} color={color} />
       <span
-        className="lname"
+        className={`min-w-0 truncate text-[length:var(--fs-sm)] ${sel ? "font-semibold text-[var(--accent-text)]" : "font-medium"} ${o.visible ? "" : "opacity-45"}`}
         onDoubleClick={() => (o.text ? s().set({ editingText: o.text.group }) : ctl.rename(rowKey))}
         title={
           o.text
@@ -398,13 +379,14 @@ const LayerRow = memo(function LayerRow({
       >
         {o.text ? (
           <>
-            <Type size={11} style={{ verticalAlign: -1, marginRight: 4, opacity: 0.7 }} />
+            <Type width={11} height={11} style={{ verticalAlign: -1, marginRight: "var(--sp-1)", opacity: 0.7}} />
             {o.text.content.split("\n")[0]}
           </>
         ) : renaming ? (
-          <input
+          <TextInput
             autoFocus
             defaultValue={o.name}
+            className="h-6 min-w-0 px-1 text-sm"
             onClick={(e) => e.stopPropagation()}
             onBlur={(e) => {
               s().updateObject(o.id, { name: e.target.value || o.name });
@@ -420,18 +402,16 @@ const LayerRow = memo(function LayerRow({
         )}
       </span>
       {detailed ? <span /> : <LinkMark sew={sew} detailed={false} ctl={ctl} />}
-      <button
-        className="mini"
+      <Mini
         title={`${o.visible ? `Hide ${o.name} (hidden objects aren't stitched)` : `Show ${o.name} on the canvas and in the stitch-out`} · Alt-click: show only this`}
         onClick={(e) => {
           e.stopPropagation();
           ctl.toggle(o, e.altKey);
         }}
       >
-        {o.visible ? <Eye size={14} /> : <EyeOff size={14} />}
-      </button>
-      <button
-        className="mini layer-menu"
+        {o.visible ? <Eye width={14} height={14} /> : <EyeOff width={14} height={14} />}
+      </Mini>
+      <Mini
         title={`Actions for ${o.name} — group, select same, show only this, lock or delete`}
         aria-label={`Actions for ${o.name}`}
         onClick={(e) => {
@@ -440,8 +420,8 @@ const LayerRow = memo(function LayerRow({
           ctl.menu(rowKey, { x: b.left, y: b.bottom + 2 });
         }}
       >
-        <MoreHorizontal size={14} />
-      </button>
+        <MoreHorizontal width={14} height={14} />
+      </Mini>
       {detailed && <SewLine sew={sew} ids={ids} hidden={!o.visible} tiesOn={tiesOn} ctl={ctl} />}
     </div>
   );
@@ -469,15 +449,11 @@ const GroupHeader = memo(function GroupHeader({
   last: boolean;
   ctl: LayerCtl;
 }) {
-  const box = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    if (box.current) box.current.indeterminate = sel === "some";
-  }, [sel]);
   const shown = colors.slice(0, 5);
   const what = `${ROLE_LABEL[r.role].toLowerCase()} ${r.name}`;
   return (
     <div
-      className={`layer group-head ${r.depth ? "member" : ""} ${sel === "all" ? "sel" : sel === "some" ? "part" : ""} ${r.visible === "none" ? "hidden-obj" : ""} ${drop ? `drop-${drop}` : ""}`}
+      className={`group relative mx-1 my-px grid h-[calc(var(--sp-unit)*9.5)] grid-cols-[12px_14px_20px_minmax(0,1fr)_auto_18px_20px_18px_18px_18px] items-center gap-0.5 bg-[var(--bg-2)] px-1 text-[length:var(--fs-sm)] font-semibold transition-colors hover:bg-[var(--bg-2)] ${r.depth ? "pl-[calc(6px+var(--depth,1)*10px)] before:absolute before:inset-y-0 before:left-[calc(var(--depth,1)*10px)] before:border-l before:border-[var(--border)]" : ""} ${sel === "all" ? "bg-[var(--accent-soft)]" : sel === "some" ? "bg-[var(--accent-soft)]" : ""} ${drop === "above" ? "shadow-[inset_0_2px_0_var(--select)]" : drop === "below" ? "shadow-[inset_0_-2px_0_var(--select)]" : ""}`}
       style={r.depth ? ({ "--depth": r.depth } as CSSProperties) : undefined}
       onContextMenu={(e) => ctl.menu(r.key, { x: e.clientX, y: e.clientY, preventDefault: () => e.preventDefault() })}
       tabIndex={0}
@@ -508,17 +484,23 @@ const GroupHeader = memo(function GroupHeader({
       }}
       onDragEnd={() => ctl.dragEnd()}
     >
-      <GripVertical size={12} className="grip" />
-      <input
-        ref={box}
-        type="checkbox"
-        checked={sel === "all"}
-        onClick={(e) => e.stopPropagation()}
-        onChange={(e) => ctl.check(r.key, e.target.checked)}
-        aria-label={`Select the ${what}`}
-      />
-      <button
-        className={`mini fold ${r.folded ? "" : "open"}`}
+      <GripVertical width={12} height={12} className="cursor-grab text-[var(--faint)] opacity-45 group-hover:opacity-90" />
+      <span onClick={(e) => e.stopPropagation()}>
+        <HeroCheckbox
+          isSelected={sel === "all"}
+          isIndeterminate={sel === "some"}
+          onChange={(v) => ctl.check(r.key, v)}
+          aria-label={`Select the ${what}`}
+        >
+          <HeroCheckbox.Content>
+            <HeroCheckbox.Control>
+              <HeroCheckbox.Indicator />
+            </HeroCheckbox.Control>
+            <span className="sr-only">Select the {what}</span>
+          </HeroCheckbox.Content>
+        </HeroCheckbox>
+      </span>
+      <Mini
         aria-expanded={!r.folded}
         aria-label={`${r.folded ? "Unfold" : "Fold"} the ${what}`}
         title={r.folded ? `Unfold to list its ${r.count} ${r.count === 1 ? "object" : "objects"} (→)` : "Fold to tuck its objects away in the list (←)"}
@@ -527,18 +509,19 @@ const GroupHeader = memo(function GroupHeader({
           ctl.fold(r.group, !r.folded);
         }}
       >
-        <ChevronRight size={14} />
-      </button>
+        <ChevronRight width={14} height={14} className={r.folded ? "" : "rotate-90"} />
+      </Mini>
       <span
-        className="lname"
+        className={`min-w-0 truncate text-[length:var(--fs-sm)] ${sel === "all" || sel === "some" ? "font-semibold text-[var(--accent-text)]" : "font-medium"} ${r.visible === "none" ? "opacity-45" : ""}`}
         onDoubleClick={() => ctl.rename(r.key)}
         title={`${r.name} · ${ROLE_LABEL[r.role].toLowerCase()} of ${r.count} · double-click to rename`}
       >
         {renaming ? (
-          <input
+          <TextInput
             autoFocus
             defaultValue={r.name}
             aria-label={`Name of the ${what}`}
+            className="h-6 min-w-0 px-1 text-sm"
             onClick={(e) => e.stopPropagation()}
             onBlur={(e) => {
               ctl.renameGroup(r.group, e.target.value.trim());
@@ -552,18 +535,18 @@ const GroupHeader = memo(function GroupHeader({
         ) : (
           <>
             {r.name}
-            <span className="grp-n">{r.count}</span>
+            <span className="ml-1.5 text-[length:var(--fs-xs)] font-normal tabular-nums text-[var(--faint)]">{r.count}</span>
           </>
         )}
       </span>
-      <span className="grp-sw" role="img" aria-label={`${colors.length} ${colors.length === 1 ? "colour" : "colours"}`}>
+      <span className="flex items-center pl-1" role="img" aria-label={`${colors.length} ${colors.length === 1 ? "colour" : "colours"}`}>
         {shown.map((c, k) => (
-          <i key={k} style={{ background: c }} />
+          <i key={k} className="-ml-[calc(var(--sp-unit)*0.75)] size-2.5 rounded-[var(--r-full)] shadow-[0_0_0_1.5px_var(--panel),0_0_0_2px_var(--border)]" style={{ background: c}} />
         ))}
-        {colors.length > shown.length && <em>+{colors.length - shown.length}</em>}
+        {colors.length > shown.length && <em className="ml-1 text-[length:var(--fs-2xs)] font-normal not-italic text-[var(--faint)]">+{colors.length - shown.length}</em>}
       </span>
-      <button
-        className={`mini ${r.locked === "some" ? "mixed" : ""}`}
+      <Mini
+        variant={r.locked === "all" ? "primary" : "transparent"}
         title={
           r.locked === "all"
             ? `Unlock everything in ${r.name} so it can be picked and moved on the canvas`
@@ -576,10 +559,9 @@ const GroupHeader = memo(function GroupHeader({
           ctl.lockGroup(r.key);
         }}
       >
-        {r.locked === "none" ? <Unlock size={13} /> : <Lock size={13} />}
-      </button>
-      <button
-        className={`mini ${r.visible === "some" ? "mixed" : ""}`}
+        {r.locked === "none" ? <Unlock width={13} height={13} /> : <Lock width={13} height={13} />}
+      </Mini>
+      <Mini
         title={`${r.visible === "all" ? `Hide everything in ${r.name}` : `Show everything in ${r.name}`} · Alt-click: show only this`}
         aria-label={r.visible === "all" ? `Hide the ${what}` : `Show the ${what}`}
         onClick={(e) => {
@@ -587,26 +569,23 @@ const GroupHeader = memo(function GroupHeader({
           ctl.showGroup(r.key, e.altKey);
         }}
       >
-        {r.visible === "none" ? <EyeOff size={14} /> : <Eye size={14} />}
-      </button>
-      <button
-        className="mini"
+        {r.visible === "none" ? <EyeOff width={14} height={14} /> : <Eye width={14} height={14} />}
+      </Mini>
+      <Mini
         title={first ? `${r.name} is already at the top (stitches last)` : `Move ${r.name} later in the stitch order (stitches on top)`}
         onClick={(e) => (e.stopPropagation(), ctl.stepGroup(r.key, 1))}
         disabled={first}
       >
-        <ChevronUp size={14} />
-      </button>
-      <button
-        className="mini"
+        <ChevronUp width={14} height={14} />
+      </Mini>
+      <Mini
         title={last ? `${r.name} is already at the bottom (stitches first)` : `Move ${r.name} earlier in the stitch order (stitches underneath)`}
         onClick={(e) => (e.stopPropagation(), ctl.stepGroup(r.key, -1))}
         disabled={last}
       >
-        <ChevronDown size={14} />
-      </button>
-      <button
-        className="mini layer-menu"
+        <ChevronDown width={14} height={14} />
+      </Mini>
+      <Mini
         title={`Actions for ${what} — rename, fold, group, select same, show only this, lock or delete`}
         aria-label={`Actions for the ${what}`}
         onClick={(e) => {
@@ -615,8 +594,8 @@ const GroupHeader = memo(function GroupHeader({
           ctl.menu(r.key, { x: b.left, y: b.bottom + 2 });
         }}
       >
-        <MoreHorizontal size={14} />
-      </button>
+        <MoreHorizontal width={14} height={14} />
+      </Mini>
     </div>
   );
 });
@@ -632,7 +611,7 @@ export function LayersPanel() {
   const [kind, setKind] = useState<KindFilter>("all");
   const [menu, setMenu] = useState<{ x: number; y: number; items: MenuItem[] } | null>(null);
   const closeMenu = () => setMenu(null);
-  useDismiss(!!menu, closeMenu, [".menu"]);
+  useDismiss(!!menu, closeMenu, ['[role="menu"]']);
   /** Where a Shift-click range starts: the row clicked last. */
   const anchor = useRef<string | null>(null);
   const filtering = !!query.trim() || kind !== "all";
@@ -866,7 +845,7 @@ export function LayersPanel() {
   if (!n)
     return (
       <>
-        <div className="hint" style={{ padding: 14 }}>
+        <div className="text-[length:var(--fs-sm)] leading-normal text-[var(--muted)]" style={{ padding: "var(--sp-3-5)"}}>
           No objects yet. Draw with a tool, import an SVG or embroidery file, or drop a picture to trace or auto-digitize.
         </div>
         <ReferencesList />
@@ -909,10 +888,10 @@ export function LayersPanel() {
   };
   return (
     <div onDragOver={(e) => e.preventDefault()}>
-      <div className="layers-tools">
-        <label className="layers-search">
-          <Search size={13} aria-hidden="true" />
-          <input
+      <div className="flex flex-wrap items-center gap-1.5 border-b border-[var(--border)] p-2.5">
+        <label className="flex h-[calc(var(--sp-unit)*8.5)] min-w-0 flex-[1_1_100%] items-center gap-1.5 rounded-[var(--r-md)] border border-[var(--border-control)] bg-[var(--bg-3)] px-2.5 text-[var(--faint)] transition-colors focus-within:border-[var(--select)] focus-within:shadow-[0_0_0_3px_var(--select-soft)] [&_input]:h-full [&_input]:min-w-0 [&_input]:flex-1 [&_input]:border-0 [&_input]:bg-transparent [&_input]:text-[length:var(--fs-sm)] [&_input]:text-[var(--text)] [&:has(input::placeholder)]:text-[var(--faint)]">
+          <Search width={13} height={13} aria-hidden="true" />
+          <TextInput
             type="search"
             placeholder="Find layers"
             aria-label="Find layers by name or colour"
@@ -921,9 +900,9 @@ export function LayersPanel() {
             onKeyDown={(e) => e.key === "Escape" && setQuery("")}
           />
           {query && (
-            <button className="mini" aria-label="Clear the search" onClick={() => setQuery("")}>
-              <X size={12} />
-            </button>
+            <Mini aria-label="Clear the search" onClick={() => setQuery("")}>
+              <X width={12} height={12} />
+            </Mini>
           )}
         </label>
         <SelectBox value={kind} aria-label="Filter by stitch type" onChange={(e) => setKind(e.target.value as KindFilter)}>
@@ -933,17 +912,16 @@ export function LayersPanel() {
             </option>
           ))}
         </SelectBox>
-        <button
-          className="icon-btn"
+        <Mini
           title="Organise layers — group by colour or stitch type, fold groups, show or unlock everything"
           aria-label="Organise layers"
           onClick={organise}
         >
-          <FolderTree size={14} />
-        </button>
+          <FolderTree width={14} height={14} />
+        </Mini>
       </div>
       {filtering && (
-        <div className="layers-filtered">
+        <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--accent-soft)] px-3 py-1.5 text-[length:var(--fs-xs)] font-medium text-[var(--accent-text)]">
           {rows.filter((x) => x.kind === "object").length} of {allRows.filter((x) => x.kind === "object").length} rows
           <Btn variant="subtle" size="small" onClick={() => (setQuery(""), setKind("all"))}>
             Clear
@@ -957,7 +935,7 @@ export function LayersPanel() {
             key={r.key}
             r={r}
             sel={tri(r.ids.filter((id) => selected.has(id)).length, r.ids.length)}
-            colors={r.threads.map((t) => colors.get(t) ?? "#222")}
+            colors={r.threads.map((t) => colors.get(t) ?? cssToken("--muted", "#222"))}
             drop={dropOf(r.key)}
             renaming={renaming === r.key}
             first={siblings(rows, r.key)[0] === r}
@@ -976,7 +954,7 @@ export function LayersPanel() {
             i={r.i}
             n={n}
             sel={selected.has(r.o.id)}
-            color={colors.get(r.o.thread) ?? "#222"}
+            color={colors.get(r.o.thread) ?? cssToken("--muted", "#222")}
             drop={dropOf(r.key)}
             renaming={renaming === r.key}
             depth={r.depth}
@@ -1058,32 +1036,32 @@ function ReferencesList() {
     if (f) await addReference(f.name, f.bytes);
   };
   return (
-    <div className="refs">
-      <div className="refs-head">
+    <div className="mt-1.5 border-t border-[var(--border)]">
+      <div className="flex items-center justify-between pb-1 pl-2.5 pr-2 pt-2 text-[length:var(--fs-xs)] font-semibold uppercase tracking-[var(--track-caps-wide)] text-[var(--muted)]">
         <span title="Reference pictures sit under the stitch layers for tracing and are never stitched">References</span>
-        <button className="mini" title="Add a picture to trace (or drop or paste one onto the canvas)" onClick={add}>
-          <ImagePlus size={14} />
-        </button>
+        <Mini title="Add a picture to trace (or drop or paste one onto the canvas)" onClick={add}>
+          <ImagePlus width={14} height={14} />
+        </Mini>
       </div>
       {!refs.length && (
-        <div className="hint refs-empty">
+        <div className="px-2.5 pb-2.5 pt-0.5 text-[length:var(--fs-sm)] leading-normal text-[var(--muted)]">
           No reference pictures yet. Drop or paste a picture on the canvas to trace over it — references are never stitched.
         </div>
       )}
       {[...refs].reverse().map((r, idx, list) => (
         <div
           key={r.id}
-          className={`layer ref-row ${refEdit === r.id ? "sel" : ""} ${r.visible ? "" : "hidden-obj"}`}
+          className={`group grid grid-cols-[28px_minmax(0,1fr)_auto_22px_22px_22px_22px_22px_22px] items-center gap-1 px-1 py-1 text-[length:var(--fs-sm)] transition-colors hover:bg-[var(--bg-2)] ${refEdit === r.id ? "bg-[var(--accent-soft)]" : ""}`}
           onDoubleClick={() => !r.locked && useStore.getState().set({ refEdit: r.id })}
           title={r.locked ? `${r.name} · locked — unlock it to adjust it on the canvas` : `${r.name} · double-click to adjust it on the canvas`}
         >
-          <img className="thumb ref-thumb" src={r.src} alt="" />
-          <span className="lname">{r.name}</span>
-          <span className="stat" title="Picture opacity">
+          <img className="size-[calc(var(--sp-unit)*7)] rounded-[var(--r-sm)] border border-[var(--border-strong)] bg-[var(--bg-3)] object-cover" src={r.src} alt="" />
+          <span className={`min-w-0 truncate text-[length:var(--fs-sm)] ${refEdit === r.id ? "font-semibold text-[var(--accent-text)]" : "font-medium"} ${r.visible ? "" : "opacity-45"}`}>{r.name}</span>
+          <span className="whitespace-nowrap text-[length:var(--fs-sm)] tabular-nums text-[var(--muted)]" title="Picture opacity">
             {Math.round(r.opacity * 100)}%
           </span>
-          <button
-            className="mini"
+          <Mini
+            variant={refEdit === r.id ? "primary" : "transparent"}
             title={
               r.locked
                 ? "Unlock the picture first to adjust it on the canvas"
@@ -1094,39 +1072,35 @@ function ReferencesList() {
             disabled={r.locked}
             onClick={() => useStore.getState().set({ refEdit: refEdit === r.id ? null : r.id })}
           >
-            <Move size={13} />
-          </button>
-          <button
-            className="mini"
+            <Move width={13} height={13} />
+          </Mini>
+          <Mini
             title={r.locked ? "Unlock the picture so it can be moved or scaled" : "Lock the picture in place so it isn't nudged while tracing"}
             onClick={() => updateReference(r.id, { locked: !r.locked })}
           >
-            {r.locked ? <Lock size={13} /> : <Unlock size={13} />}
-          </button>
-          <button
-            className="mini"
+            {r.locked ? <Lock width={13} height={13} /> : <Unlock width={13} height={13} />}
+          </Mini>
+          <Mini
             title={r.visible ? "Hide the reference picture" : "Show the reference picture"}
             onClick={() => updateReference(r.id, { visible: !r.visible })}
           >
-            {r.visible ? <Eye size={14} /> : <EyeOff size={14} />}
-          </button>
-          <button
-            className="mini"
+            {r.visible ? <Eye width={14} height={14} /> : <EyeOff width={14} height={14} />}
+          </Mini>
+          <Mini
             title={idx === 0 ? "Already above all other reference pictures" : "Bring the picture forward (drawn above other references)"}
             onClick={() => moveReference(r.id, 1)}
           >
-            <ChevronUp size={14} />
-          </button>
-          <button
-            className="mini"
+            <ChevronUp width={14} height={14} />
+          </Mini>
+          <Mini
             title={idx === list.length - 1 ? "Already behind all other reference pictures" : "Send the picture back (drawn behind other references)"}
             onClick={() => moveReference(r.id, -1)}
           >
-            <ChevronDown size={14} />
-          </button>
-          <button className="mini" title="Remove the reference picture from this design" onClick={() => removeReference(r.id)}>
-            <Trash2 size={13} />
-          </button>
+            <ChevronDown width={14} height={14} />
+          </Mini>
+          <Mini title="Remove the reference picture from this design" onClick={() => removeReference(r.id)}>
+            <Trash2 width={13} height={13} />
+          </Mini>
         </div>
       ))}
     </div>

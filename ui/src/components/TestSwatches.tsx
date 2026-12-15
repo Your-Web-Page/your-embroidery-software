@@ -192,19 +192,19 @@ export function TestSwatchesDialog({ onClose }: { onClose: () => void }) {
       }
     >
       {!o ? (
-        <p className="hint">Select a running stitch, satin or fill object on the canvas to build a grid of test swatches.</p>
+        <p className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">Select a running stitch, satin or fill object on the canvas to build a grid of test swatches.</p>
       ) : !p ? (
-        <p className="hint">
+        <p className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">
           “{o.name}” uses {o.stitch.type} stitches, which don't support automatic test swatches. Select a running stitch, satin or fill object instead.
         </p>
       ) : (
         <>
-          <p className="hint">
+          <p className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">
             Copies “{o.name}” into a grid, stepping one setting from copy to copy and naming each swatch after its value — sew once and keep the best. Replaces
             the selected object (Undo restores it).
           </p>
           <Row label="Setting" title="Which stitch parameter to step across the test swatches">
-            <SelectBox style={{ width: "100%" }} value={p.key} onChange={(e) => (setKey(e.target.value), setStart(null), setInc(null))}>
+            <SelectBox style={{ width: "100%"}} value={p.key} onChange={(e) => (setKey(e.target.value), setStart(null), setInc(null))}>
               {params.map((x) => (
                 <option key={x.key} value={x.key}>
                   {x.label}
@@ -212,27 +212,27 @@ export function TestSwatchesDialog({ onClose }: { onClose: () => void }) {
               ))}
             </SelectBox>
           </Row>
-          <p className="hint" style={{ margin: "2px 0 4px" }}>
+          <p className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]" style={{ margin: "var(--sp-0-5) 0 var(--sp-1)"}}>
             {p.desc}
           </p>
           <Row label="From · Step" title="Starting value for the first swatch and the step added for each following swatch">
-            <span className="dz-inline">
-              <span className="stat">From</span>
+            <span className="flex min-w-0 flex-wrap items-center gap-x-[var(--sp-1-5)] gap-y-[var(--sp-1)]">
+              <span className="whitespace-nowrap text-[length:var(--fs-sm)] tabular-nums text-[var(--muted)]">From</span>
               <span title={`Starting ${p.label.toLowerCase()} for the first swatch`}>
                 <Num value={from} step={p.step} min={p.min} unit={p.unit} onChange={setStart} />
               </span>
-              <span className="stat">Step</span>
+              <span className="whitespace-nowrap text-[length:var(--fs-sm)] tabular-nums text-[var(--muted)]">Step</span>
               <span title={`Amount added to ${p.label.toLowerCase()} between swatches (use a negative step to count down)`}>
                 <Num value={step} step={p.step / 2} unit={p.unit} onChange={setInc} />
               </span>
             </span>
           </Row>
           <Row label="Columns × Rows" title="Number of swatches across (columns) and down (rows)">
-            <span className="dz-inline">
+            <span className="flex min-w-0 flex-wrap items-center gap-x-[var(--sp-1-5)] gap-y-[var(--sp-1)]">
               <span title="Number of swatches across (columns)">
                 <Num value={cols} step={1} min={1} max={10} digits={0} onChange={(v) => setCols(Math.max(1, Math.round(v)))} />
               </span>
-              <span className="stat">×</span>
+              <span className="whitespace-nowrap text-[length:var(--fs-sm)] tabular-nums text-[var(--muted)]">×</span>
               <span title="Number of swatches down (rows)">
                 <Num value={rows} step={1} min={1} max={10} digits={0} onChange={(v) => setRows(Math.max(1, Math.round(v)))} />
               </span>
@@ -241,13 +241,13 @@ export function TestSwatchesDialog({ onClose }: { onClose: () => void }) {
           <Row label="Gap" title="Empty space left between neighbouring swatches in millimetres">
             <Num value={gap} step={1} min={0} max={50} unit="mm" onChange={setGap} />
           </Row>
-          <p className="hint">
+          <p className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">
             Values: {values.slice(0, 8).join(", ")}
             {values.length > 8 ? "…" : ""}
             {p.unit && (p.unit === "°" || p.unit === "%" ? p.unit : ` ${p.unit}`)}
           </p>
           {bounds && (
-            <p className={`hint ${tooBig ? "warn" : ""}`}>
+            <p className={`px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] ${tooBig ? "text-[var(--warning-text)]" : "text-[var(--muted)]"}`}>
               Grid size: {gridW.toFixed(1)} × {gridH.toFixed(1)} mm
               {tooBig
                 ? ` — exceeds the ${doc.hoop.width.toFixed(0)} × ${doc.hoop.height.toFixed(0)} mm hoop. Reduce columns, rows or gap, or pick a larger hoop.`

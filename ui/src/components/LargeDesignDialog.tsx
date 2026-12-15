@@ -201,7 +201,7 @@ export function LargeDesignDialog({ onClose }: { onClose: () => void }) {
       onClose={onClose}
       footer={
         <>
-          <span className={`xp-verdict ${boxes.length && !big && !planning ? "ok" : "warn"}`}>
+          <span className={`text-sm ${boxes.length && !big && !planning ? "text-[var(--success-text)]" : "text-[var(--warning-text)]"}`}>
             {planning
               ? "Planning stitches…"
               : planError
@@ -212,7 +212,7 @@ export function LargeDesignDialog({ onClose }: { onClose: () => void }) {
                     ? `${boxes.length} piece${boxes.length === 1 ? "" : "s"} — every piece fits ${area.width} × ${area.height} mm`
                     : "No stitches to split"}
           </span>
-          <div className="spacer" />
+          <div className="flex-1" />
           <Btn onClick={onClose}>Cancel</Btn>
           <Btn
             variant="primary"
@@ -235,24 +235,24 @@ export function LargeDesignDialog({ onClose }: { onClose: () => void }) {
         </>
       }
     >
-      <div className="xp">
-        <div className="xp-side">
-          <section className="xp-sec">
-            <h4>Machine</h4>
+      <div className="grid min-h-[calc(var(--sp-unit)*105)] grid-cols-[300px_1fr] gap-[var(--sp-4-5)] max-[760px]:grid-cols-1">
+        <div className="flex min-w-0 flex-col gap-3">
+          <section className="flex flex-col gap-1.5">
+            <h4 className="mx-0 mb-0 mt-1 text-[length:var(--fs-xs)] font-semibold uppercase tracking-[var(--track-caps-wide)] text-[var(--muted)]">Machine</h4>
             <p>
               <b>{hoop.name}</b> — {hoop.width} × {hoop.height} mm
             </p>
             {area.width < hoop.width || area.height < hoop.height ? (
-              <p className="hint warn">
+              <p className="m-0 px-0.5 py-2.5 text-sm leading-normal text-[var(--warning-text)]">
                 The machine's field is {area.width} × {area.height} mm, smaller than this hoop, so every piece is split to fit the field.
               </p>
             ) : (
-              <p className="hint">Every piece is split to fit this hoop. The outside of the design sets the split; the inside seams overlap.</p>
+              <p className="m-0 px-0.5 py-2.5 text-sm leading-normal text-[var(--muted)]">Every piece is split to fit this hoop. The outside of the design sets the split; the inside seams overlap.</p>
             )}
           </section>
 
-          <section className="xp-sec">
-            <h4>Split</h4>
+          <section className="flex flex-col gap-1.5">
+            <h4 className="mx-0 mb-0 mt-1 text-[length:var(--fs-xs)] font-semibold uppercase tracking-[var(--track-caps-wide)] text-[var(--muted)]">Split</h4>
             <Row label="Rows" title="How many pieces top to bottom">
               <Num value={opts.rows} step={1} min={1} max={20} onChange={(v) => set({ rows: Math.round(v) })} />
             </Row>
@@ -264,8 +264,8 @@ export function LargeDesignDialog({ onClose }: { onClose: () => void }) {
             </Row>
           </section>
 
-          <section className="xp-sec">
-            <h4>Frame line and marks</h4>
+          <section className="flex flex-col gap-1.5">
+            <h4 className="mx-0 mb-0 mt-1 text-[length:var(--fs-xs)] font-semibold uppercase tracking-[var(--track-caps-wide)] text-[var(--muted)]">Frame line and marks</h4>
             <Row label="Frame line last" title="One running stitch around each piece, sewn after the design — you line the laser on it for the next hoop">
               <Toggle on={opts.frame} onChange={(on) => set({ frame: on })} />
             </Row>
@@ -284,15 +284,15 @@ export function LargeDesignDialog({ onClose }: { onClose: () => void }) {
             )}
           </section>
 
-          <section className="xp-sec">
-            <h4>Pieces</h4>
-            <div className="xp-origin-row" style={{ flexWrap: "wrap", gap: 6 }}>
+          <section className="flex flex-col gap-1.5">
+            <h4 className="mx-0 mb-0 mt-1 text-[length:var(--fs-xs)] font-semibold uppercase tracking-[var(--track-caps-wide)] text-[var(--muted)]">Pieces</h4>
+            <div className="mt-2 flex flex-wrap items-start gap-1.5">
               {boxes.map((b, i) => (
                 <Btn
                   key={`${b.row}-${b.col}`}
                   size="small"
                   variant={i === chosen ? "primary" : undefined}
-                  className={tooBig(b) ? "danger" : ""}
+                  className={tooBig(b) ? "text-[var(--danger-text)]" : undefined}
                   onClick={() => setSel(i)}
                   title={`Row ${b.row + 1}, column ${b.col + 1} — ${mm(boxWidth(b))} × ${mm(boxHeight(b))} mm${opts.marks ? `, ${mm(fileW(b))} × ${mm(fileH(b))} mm with its marks` : ""}`}
                 >
@@ -300,7 +300,7 @@ export function LargeDesignDialog({ onClose }: { onClose: () => void }) {
                 </Btn>
               ))}
             </div>
-            <p className="hint">
+            <p className="m-0 px-0.5 py-2.5 text-sm leading-normal text-[var(--muted)]">
               {counts.length ? `${counts.reduce((a, b) => a + b, 0).toLocaleString()} stitches sewn in ${boxes.length} pieces. ` : ""}
               Each piece sews the design, then the marks, then the frame line last.
               {opts.marks ? " A piece's file is larger than its box: it also carries the next pieces' entry marks." : ""}
@@ -308,12 +308,12 @@ export function LargeDesignDialog({ onClose }: { onClose: () => void }) {
           </section>
         </div>
 
-        <div className="xp-main">
+        <div className="flex min-w-0 flex-col gap-2.5">
           {view && (
-            <div className="stat-card" style={{ padding: 0, overflow: "hidden" }}>
+            <div className="rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--panel)]" style={{ padding: "0", overflow: "hidden"}}>
               <svg
                 viewBox={`${view.x0} ${view.y0} ${view.w} ${view.h}`}
-                style={{ width: "100%", height: "auto", display: "block", background: "var(--canvas)" }}
+                style={{ width: "100%", height: "auto", display: "block", background: "var(--canvas)"}}
               >
                 {picture ? (
                   <image href={picture.url} x={picture.x} y={picture.y} width={picture.w} height={picture.h} preserveAspectRatio="none" />
@@ -346,17 +346,17 @@ export function LargeDesignDialog({ onClose }: { onClose: () => void }) {
                   </g>
                 ))}
               </svg>
-              <p className="hint" style={{ margin: "6px 8px 8px" }}>
+              <p className="px-0.5 py-2.5 text-sm leading-normal text-[var(--muted)]" style={{ margin: "var(--sp-1-5) var(--sp-2) var(--sp-2)"}}>
                 The design as it sews. The squares are the pieces; the bright one is the piece you picked.
               </p>
             </div>
           )}
 
-          <div className="xp-checks">
-            <div className={`xp-check ${big ? "warn" : "ok"}`}>
-              <div>
+          <div className="flex flex-col overflow-hidden rounded-[var(--r-md)] border border-[var(--border)]">
+            <div className={`flex items-start gap-2 px-2.5 py-2 text-[length:var(--fs-md)] ${big ? "bg-[color-mix(in_srgb,var(--warning)_7%,transparent)]" : ""}`}>
+              <div className="flex min-w-0 flex-col">
                 <b>{big ? "Pieces bigger than the sewing area" : boxes.length ? "Every piece fits the sewing area" : "No stitches to split yet"}</b>
-                <span>
+                <span className="text-xs text-[var(--muted)]">
                   {big
                     ? `Add a row or a column until every piece is inside ${area.width} × ${area.height} mm. A piece's file is larger than its box when it carries the next marks.`
                     : largest
@@ -365,20 +365,20 @@ export function LargeDesignDialog({ onClose }: { onClose: () => void }) {
                 </span>
               </div>
             </div>
-            <div className="xp-check ok">
-              <div>
+            <div className="flex items-start gap-2 border-t border-[var(--border)] px-2.5 py-2 text-[length:var(--fs-md)]">
+              <div className="flex min-w-0 flex-col">
                 <b>Each piece builds the next template</b>
-                <span>
+                <span className="text-xs text-[var(--muted)]">
                   The frame line and the entry marks are sewn last. When you hoop the next piece, put the needle on its entry mark and run the laser along the
                   sewn frame line — X and Y — before you sew.
                 </span>
               </div>
             </div>
             {selected && (
-              <div className="xp-check ok">
-                <div>
+              <div className="flex items-start gap-2 border-t border-[var(--border)] px-2.5 py-2 text-[length:var(--fs-md)]">
+                <div className="flex min-w-0 flex-col">
                   <b>Piece {chosen + 1}</b>
-                  <span>
+                  <span className="text-xs text-[var(--muted)]">
                     {mm(boxWidth(selected))} × {mm(boxHeight(selected))} mm, {counts[chosen]?.toLocaleString() ?? 0} stitches
                     {opts.marks ? ` (${mm(fileW(selected))} × ${mm(fileH(selected))} mm with its marks)` : ""}
                     {opts.marks ? `, entry mark at ${mm(entryPoint(selected, opts)[0] - selected.x0)} mm from the left` : ""}
@@ -389,9 +389,9 @@ export function LargeDesignDialog({ onClose }: { onClose: () => void }) {
             )}
           </div>
 
-          <section className="xp-sec">
-            <h4>What the archive holds</h4>
-            <p className="hint">
+          <section className="flex flex-col gap-1.5">
+            <h4 className="mx-0 mb-0 mt-1 text-[length:var(--fs-xs)] font-semibold uppercase tracking-[var(--track-caps-wide)] text-[var(--muted)]">What the archive holds</h4>
+            <p className="m-0 px-0.5 py-2.5 text-sm leading-normal text-[var(--muted)]">
               {boxes.length
                 ? `One DST for each piece (${boxFileName(base, boxes[0])}${boxes.length > 1 ? ` … ${boxFileName(base, boxes[boxes.length - 1])}` : ""}) and a text sheet with the order, the sizes and the steps at the machine.`
                 : "The archive starts when the design has stitches: one DST for each piece and a text sheet with the sew order."}

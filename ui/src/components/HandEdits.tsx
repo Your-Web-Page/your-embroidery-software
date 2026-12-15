@@ -2,7 +2,7 @@
 // after the setting's label (click it for the preset's value again) and a
 // line under the stitch defaults with all of them and one Reset.
 
-import { RotateCcw } from "lucide-react";
+import { ArrowRotateLeft as RotateCcw } from "@gravity-ui/icons";
 import { useMemo, type ReactNode } from "react";
 import { calibratedDefaults, calibrationFor } from "../lib/calibration";
 import { handEditsOffPreset, presetSetOf, resetHandEdits } from "../lib/fabricPresets";
@@ -44,8 +44,11 @@ export function handMark({ preset, edits }: ReturnType<typeof useHandEdits>, key
   const edit = edits.find((e) => e.key === key);
   if (!edit) return null;
   return (
-    <button
-      className="hand-mark"
+    <Btn
+      variant="subtle"
+      size="small"
+      iconOnly
+      className="size-5 p-0 align-middle"
       aria-label={`Back to the ${source(preset)} value`}
       title={`Set by hand — a new fabric or preset keeps it\nClick to go back to the ${source(preset)} ${valueMm(edit.preset)}`}
       onClick={(e) => {
@@ -53,8 +56,8 @@ export function handMark({ preset, edits }: ReturnType<typeof useHandEdits>, key
         reset(targets, [edit.key]);
       }}
     >
-      <RotateCcw size={10} />
-    </button>
+      <RotateCcw width={10} height={10} />
+    </Btn>
   );
 }
 
@@ -66,8 +69,8 @@ export function HandEditsLine({ targets }: { targets: string[] }) {
   const n = edits.length;
   const list = [...new Map(edits.map((e) => [e.key, e])).values()].map((e) => `${settingText(e.key, e.value)} (${source(preset)} ${valueText(e.preset)})`);
   return (
-    <div className="hand-line">
-      <span className="hand-dot" aria-hidden />
+    <div className="mb-1.5 mt-[-4px] flex items-center gap-1.5 text-[length:var(--fs-xs)] text-[var(--muted)]">
+      <span className="size-1.5 flex-none rounded-[var(--r-full)] bg-[var(--accent-text)]" aria-hidden />
       <span title={`Kept when you change the fabric or preset:\n${list.join(", ")}`}>{values(n)} set by hand</span>
       <Btn
         variant="subtle"

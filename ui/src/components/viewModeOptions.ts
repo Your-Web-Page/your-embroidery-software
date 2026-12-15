@@ -1,6 +1,7 @@
 // The canvas view modes, once for the desktop's floating switches and the
 // phone's canvas menu. The number is the keyboard shortcut shown on desktop.
-import { Box, Spline, type LucideIcon } from "lucide-react";
+import { Box, VectorSquare as Spline } from "@gravity-ui/icons";
+import type { IconType } from "../icons/iconTypes";
 import { StitchRunning } from "../icons/stitch";
 import type { ViewMode } from "../types";
 
@@ -9,7 +10,7 @@ export interface ViewModeOption {
   /** The keyboard shortcut number, shown in the desktop button's tooltip. */
   number: string;
   label: string;
-  icon: LucideIcon;
+  icon: IconType;
   hint: string;
 }
 

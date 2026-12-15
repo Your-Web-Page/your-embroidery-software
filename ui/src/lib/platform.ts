@@ -61,13 +61,15 @@ export async function pickComputerFile(filters: FileFilter[]): Promise<OpenedFil
 }
 
 export async function openFile(filters: FileFilter[]): Promise<OpenedFile | null> {
-  if (isTauri) return pickComputerFile(filters);
+  // the server folder is the one library across the browser and the apps; a
+  // file on the computer stays one choice away ("This computer…")
   if (await serverAvailable()) {
     const a = await askFiles({ mode: "open", name: "", filters });
     if (!a?.bytes) return null;
     // the dialog read the folder's file; one from this computer comes with its bytes
-    return { name: a.name, path: a.kind === "stored" ? (a.path ?? a.name) : null, bytes: a.bytes };
+    return { name: a.name, path: a.kind === "stored" ? (a.path ?? a.name) : (a.path ?? null), bytes: a.bytes };
   }
+  if (isTauri) return pickComputerFile(filters);
   return pickLocalFile(filters);
 }
 
@@ -84,8 +86,31 @@ export function downloadBytes(name: string, blob: Blob): void {
   setTimeout(() => URL.revokeObjectURL(a.href), 30_000);
 }
 
-/** Save bytes as a file on this computer: the save picker (Chromium) or a download. */
+/** Save bytes with the app's own dialog: the Windows, macOS, Linux and Android shells. */
+async function saveComputerFile(suggestedName: string, bytes: Uint8Array, filters: FileFilter[], existingPath?: string | null): Promise<string | null> {
+  if (isAndroid) {
+    // Android hands out a content:// URI from its picker, not a path: the
+    // bytes go through the fs plugin, which opens the document itself
+    const { save } = await import("@tauri-apps/plugin-dialog");
+    const path = existingPath ?? (await save({ defaultPath: suggestedName, filters }));
+    if (!path) return null;
+    const { writeFile } = await import("@tauri-apps/plugin-fs");
+    await writeFile(path, bytes);
+    return path;
+  }
+  const { save } = await import("@tauri-apps/plugin-dialog");
+  const { invoke } = await import("@tauri-apps/api/core");
+  const path = existingPath ?? (await save({ defaultPath: suggestedName, filters }));
+  if (!path) return null;
+  // written next to the file first and then put in its place (src-tauri/src/safe_write.rs):
+  // a save cut off by a crash or a full disk leaves the old file whole
+  await invoke("save_file", bytes, { headers: { path: encodeURIComponent(path) } });
+  return path;
+}
+
+/** Save bytes as a file on this computer: the app's own dialog, or in a browser the save picker (Chromium) or a download. */
 async function saveLocalFile(suggestedName: string, bytes: Uint8Array, filters: FileFilter[]): Promise<string | null> {
+  if (isTauri) return saveComputerFile(suggestedName, bytes, filters);
   const w = window as unknown as {
     showSaveFilePicker?: (o: unknown) => Promise<{ createWritable: () => Promise<{ write: (b: Uint8Array) => Promise<void>; close: () => Promise<void> }> }>;
   };
@@ -112,26 +137,6 @@ async function saveLocalFile(suggestedName: string, bytes: Uint8Array, filters: 
  * a name in the container's folder — or null when the save was cancelled.
  */
 export async function saveFile(suggestedName: string, bytes: Uint8Array, filters: FileFilter[], existingPath?: string | null): Promise<string | null> {
-  if (isTauri) {
-    if (isAndroid) {
-      // Android hands out a content:// URI from its picker, not a path: the
-      // bytes go through the fs plugin, which opens the document itself
-      const { save } = await import("@tauri-apps/plugin-dialog");
-      const path = existingPath ?? (await save({ defaultPath: suggestedName, filters }));
-      if (!path) return null;
-      const { writeFile } = await import("@tauri-apps/plugin-fs");
-      await writeFile(path, bytes);
-      return path;
-    }
-    const { save } = await import("@tauri-apps/plugin-dialog");
-    const { invoke } = await import("@tauri-apps/api/core");
-    const path = existingPath ?? (await save({ defaultPath: suggestedName, filters }));
-    if (!path) return null;
-    // written next to the file first and then put in its place (src-tauri/src/safe_write.rs):
-    // a save cut off by a crash or a full disk leaves the old file whole
-    await invoke("save_file", bytes, { headers: { path: encodeURIComponent(path) } });
-    return path;
-  }
   if (isCloudPath(existingPath)) {
     // a design from Yes Cloud saves back to its saved design there (lib/cloudSync)
     const { saveCloudProject, saveCloudCopy } = await import("./cloudSync");
@@ -143,6 +148,8 @@ export async function saveFile(suggestedName: string, bytes: Uint8Array, filters
       await writeStored(existingPath, bytes);
       return existingPath;
     }
+    // a local file opened on the desktop from "This computer…" saves back to its own path
+    if (existingPath && isTauri) return saveComputerFile(suggestedName, bytes, filters, existingPath);
     const a = await askFiles({ mode: "save", name: suggestedName, filters });
     if (!a) return null;
     if (a.kind === "local") return saveLocalFile(a.name || suggestedName, bytes, filters);
@@ -150,6 +157,7 @@ export async function saveFile(suggestedName: string, bytes: Uint8Array, filters
     await writeStored(path, bytes);
     return path;
   }
+  if (isTauri) return saveComputerFile(suggestedName, bytes, filters, existingPath);
   return saveLocalFile(suggestedName, bytes, filters);
 }
 

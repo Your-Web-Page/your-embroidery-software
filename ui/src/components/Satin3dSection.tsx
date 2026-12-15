@@ -33,7 +33,7 @@ export function Satin3dSection({ o, st, up }: { o: DesignObject; st: SatinParams
         title="Raises the column off the fabric. Over 3D foam: sewn over a foam sheet you lay at a stop. Layered: built up from inner layers under it"
       >
         <SelectBox
-          style={{ width: "100%" }}
+          style={{ width: "100%"}}
           value={mode}
           onChange={(e) => {
             const m = e.target.value as Mode;
@@ -47,7 +47,7 @@ export function Satin3dSection({ o, st, up }: { o: DesignObject; st: SatinParams
       </Row>
       {foam && (
         <>
-          <p className="hint">
+          <p className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">
             The machine stops first so you can lay the foam. No fill underlay: a straight-stitch contour (and a centre walk from 4 mm), a denser satin (
             {+(st.spacing / (foam.densityFactor || FOAM_DENSITY_FACTOR)).toFixed(2)} mm) and caps on the open ends. Sew it last.
           </p>
@@ -77,7 +77,7 @@ export function Satin3dSection({ o, st, up }: { o: DesignObject; st: SatinParams
       )}
       {layered && (
         <>
-          <p className="hint">
+          <p className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">
             Inner layers are made from the column by themselves: a core over its underlay, then wider layers, then the column on top. Their edges are staggered,
             so no stitch falls within 0.3 mm of one in the layer below.
           </p>
@@ -121,7 +121,7 @@ export function Satin3dSection({ o, st, up }: { o: DesignObject; st: SatinParams
             title="Needle for the inner layers, e.g. polyester under a metallic so the metallic only sews on top. A colour change comes before the top layer"
           >
             <SelectBox
-              style={{ width: "100%" }}
+              style={{ width: "100%"}}
               value={baseNeedle >= 0 ? String(baseNeedle) : ""}
               onChange={(e) => {
                 const v = e.target.value;

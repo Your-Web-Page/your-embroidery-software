@@ -9,10 +9,10 @@ import { defaultStitch, pathsToPath2D, uid } from "../lib/geometry";
 import { useStore } from "../store";
 import { FLAG, type DesignObject, type StitchParams, type SubPath } from "../types";
 import { Dialog, Num, Row, Seg, Toggle, Btn } from "./ui";
-import "../output.css";
 import { loadMerged, safeSetItem } from "../lib/storage";
 import { planBounds } from "../lib/planBounds";
 import { keepPinsOn } from "../lib/pins";
+import { cssToken } from "../lib/cssToken";
 
 /** Rebuild outline options (mm, threshold mm²). */
 interface OutlineParams {
@@ -131,7 +131,7 @@ export function RebuildShapesDialog({ onClose }: { onClose: () => void }) {
         else ctx.moveTo(x, y);
         pen = true;
       }
-      ctx.strokeStyle = "#888";
+      ctx.strokeStyle = cssToken("--muted", "#888");
       ctx.stroke();
       ctx.globalAlpha = 1;
     }
@@ -195,7 +195,7 @@ export function RebuildShapesDialog({ onClose }: { onClose: () => void }) {
       onClose={onClose}
       footer={
         <>
-          <span className={`stat${error ? " warn" : ""}`}>
+          <span className={`whitespace-nowrap text-[length:var(--fs-sm)] tabular-nums ${error ? "text-[var(--warning-text)]" : "text-[var(--muted)]"}`}>
             {busy
               ? "Tracing shapes…"
               : error
@@ -204,7 +204,7 @@ export function RebuildShapesDialog({ onClose }: { onClose: () => void }) {
                   ? `${shapes} shape${shapes === 1 ? "" : "s"}${empty ? ` · ${empty} object${empty === 1 ? "" : "s"} gave none — try a larger buffer` : ""}`
                   : ""}
           </span>
-          <div className="spacer" />
+          <div className="flex-1" />
           <Btn onClick={onClose}>Cancel</Btn>
           <Btn
             variant="primary"
@@ -225,20 +225,27 @@ export function RebuildShapesDialog({ onClose }: { onClose: () => void }) {
         </>
       }
     >
-      <div className="rb">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4 max-[900px]:grid-cols-1 [&>*]:min-w-0">
         <div>
-          <p className="hint" style={{ marginTop: 0 }}>
+          <p className="my-1 mx-0.5 text-[length:var(--fs-sm)] leading-normal text-[var(--muted)]" style={{ marginTop: "0"}}>
             Turns individual stitches back into editable shapes — ideal for an imported stitch file (DST, PES, JEF…) so you can resize it cleanly, adjust
             density or choose new fills.
           </p>
           {!objects.length && (
-            <p className="hint warn">Select the objects to rebuild first (for example, the colour blocks of an imported stitch file — DST, PES, JEF…).</p>
+            <p className="mx-0.5 my-1 text-[length:var(--fs-sm)] leading-normal text-[var(--warning-text)]">Select the objects to rebuild first (for example, the colour blocks of an imported stitch file — DST, PES, JEF…).</p>
           )}
-          <div className="chips" style={{ display: "flex", flexWrap: "wrap", gap: 4, marginBottom: 8 }}>
+          <div className="mb-2 flex flex-wrap gap-1">
             {PRESETS.map((x) => (
-              <button key={x.id} className={`chip ${x.p.buffer === p.buffer && x.p.inset === p.inset ? "on" : ""}`} title={x.hint} onClick={() => set(x.p)}>
+              <Btn
+                key={x.id}
+                type="button"
+                size="small"
+                variant={x.p.buffer === p.buffer && x.p.inset === p.inset ? "primary" : "secondary"}
+                title={x.hint}
+                onClick={() => set(x.p)}
+              >
                 {x.label}
-              </button>
+              </Btn>
             ))}
           </div>
           <Row
@@ -275,7 +282,7 @@ export function RebuildShapesDialog({ onClose }: { onClose: () => void }) {
             <Toggle on={keep} onChange={setKeep} />
           </Row>
         </div>
-        <div className="rb-preview">
+        <div className="max-w-full overflow-auto rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg)] p-2 [&_canvas]:block [&_canvas]:max-w-full">
           <canvas ref={ref} />
         </div>
       </div>

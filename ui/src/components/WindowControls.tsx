@@ -3,8 +3,10 @@
 // elements with data-tauri-drag-region move the window, a double-click on
 // them maximises. Nothing is shown in the browser.
 
+import { CopyTransparent, Minus, Square, Xmark } from "@gravity-ui/icons";
 import { useEffect, useState } from "react";
 import { isTauri } from "../lib/platform";
+import { Btn } from "./ui";
 
 type Win = Awaited<ReturnType<typeof getWindow>>;
 const getWindow = async () => (await import("@tauri-apps/api/window")).getCurrentWindow();
@@ -51,34 +53,40 @@ export function WindowControls() {
   const { win, maximized } = useWindowState();
   if (!isTauri) return null;
   return (
-    <div className="win-controls">
-      <button type="button" className="win-btn" title="Minimise window" aria-label="Minimise window" onClick={() => win?.minimize()}>
-        <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden>
-          <path d="M0 5.5h10" stroke="currentColor" strokeWidth="1" />
-        </svg>
-      </button>
-      <button
-        type="button"
-        className="win-btn"
+    <div className="ml-1 flex flex-none self-stretch">
+      <Btn
+        variant="subtle"
+        size="small"
+        iconOnly
+        className="size-7 min-w-7 p-0 text-[var(--chrome-fg)] hover:bg-[var(--chrome-hover)]"
+        title="Minimise window"
+        aria-label="Minimise window"
+        onClick={() => win?.minimize()}
+      >
+        <Minus width={10} height={10} aria-hidden />
+      </Btn>
+      <Btn
+        variant="subtle"
+        size="small"
+        iconOnly
+        className="size-7 min-w-7 p-0 text-[var(--chrome-fg)] hover:bg-[var(--chrome-hover)]"
         title={maximized ? "Restore window size" : "Maximise window"}
         aria-label={maximized ? "Restore window size" : "Maximise window"}
         onClick={() => win?.toggleMaximize()}
       >
-        {maximized ? (
-          <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden>
-            <path d="M2.5 2.5V.5h7v7h-2M.5 2.5h7v7h-7z" fill="none" stroke="currentColor" strokeWidth="1" />
-          </svg>
-        ) : (
-          <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden>
-            <path d="M.5.5h9v9h-9z" fill="none" stroke="currentColor" strokeWidth="1" />
-          </svg>
-        )}
-      </button>
-      <button type="button" className="win-btn close" title="Close window" aria-label="Close window" onClick={() => win?.close()}>
-        <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden>
-          <path d="M.5.5l9 9M9.5.5l-9 9" stroke="currentColor" strokeWidth="1.1" />
-        </svg>
-      </button>
+        {maximized ? <CopyTransparent width={10} height={10} aria-hidden /> : <Square width={10} height={10} aria-hidden />}
+      </Btn>
+      <Btn
+        variant="subtle"
+        size="small"
+        iconOnly
+        className="size-7 min-w-7 p-0 text-[var(--chrome-fg)] hover:bg-[var(--win-close)] hover:text-[var(--danger-foreground)]"
+        title="Close window"
+        aria-label="Close window"
+        onClick={() => win?.close()}
+      >
+        <Xmark width={10} height={10} aria-hidden />
+      </Btn>
     </div>
   );
 }

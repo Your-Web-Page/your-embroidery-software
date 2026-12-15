@@ -47,6 +47,21 @@ const THEME: Theme = {
   fabric: "",
   // exported pictures keep the design's own fabric colour
   dark: false,
+  mark: "",
+  markSoft: "",
+  markStrong: "",
+  markEdge: "",
+  markRing: "",
+  markShadow: "",
+  markShadowStrong: "",
+  tip: "",
+  tipFg: "",
+  guide: "",
+  ink: "",
+  issueError: "",
+  issueWarning: "",
+  issueInfo: "",
+  gridDot: "",
 };
 
 export { planBounds };

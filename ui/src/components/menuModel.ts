@@ -16,59 +16,8 @@
 // Troubleshoot, Create's Fabric preset) and in View ▸ Panels: those are routes
 // to one panel, not two commands.
 
-import {
-  AlignCenterHorizontal,
-  ArrowDownUp,
-  BookOpen,
-  History as HistoryIcon,
-  Scaling,
-  Clipboard,
-  SquareSplitHorizontal,
-  ArrowRightLeft,
-  Blend,
-  ClipboardPaste,
-  Cloud,
-  Combine,
-  Copy,
-  CopyPlus,
-  Download,
-  Eye,
-  EyeOff,
-  FileDown,
-  FilePlus,
-  FlipHorizontal2,
-  FlipVertical2,
-  Flower2,
-  FolderOpen,
-  Gauge,
-  Grid2x2Check,
-  Group,
-  House,
-  ImagePlus,
-  Import,
-  Link2,
-  Lock,
-  LockOpen,
-  Printer,
-  Redo2,
-  RotateCw,
-  Route,
-  Ruler,
-  Scissors,
-  Settings,
-  Sparkles,
-  Spline,
-  Tag,
-  Trash2,
-  Undo2,
-  Ungroup,
-  Unlink,
-  Video,
-  Wand2,
-  ZoomIn,
-  ZoomOut,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowDownToLine as Download, ArrowRightArrowLeft as ArrowRightLeft, ArrowRotateRight as RotateCw, ArrowUpArrowDown as ArrowDownUp, ArrowUturnCcwLeft as Undo2, ArrowUturnCwRight as Redo2, ArrowsExpand as Scaling, ArrowsExpandHorizontal as FlipHorizontal2, ArrowsExpandVertical as FlipVertical2, BookOpen, Boxes3 as Ungroup, ClockArrowRotateLeft as HistoryIcon, Cloud, Copy, Copy as Clipboard, CopyPlus, CopyPlus as ClipboardPaste, Cubes3Overlap as Blend, Eye, EyeSlash as EyeOff, FileArrowDown as FileDown, FileArrowDown as Import, FilePlus, FolderOpen, Gear as Settings, House, Layers as Group, LayoutSplitColumns as SquareSplitHorizontal, Link as Link2, LinkSlash as Unlink, Lock, LockOpen, MagicWand as Wand2, MagnifierMinus as ZoomOut, MagnifierPlus as ZoomIn, MathUnionShape as Combine, ObjectsAlignCenterHorizontal as AlignCenterHorizontal, Printer, Route, ScalesBalanced as Ruler, Scissors, Shapes4 as Flower2, Sparkles, Speedometer as Gauge, SquareCheck as Grid2x2Check, SquarePlus as ImagePlus, Tag, TrashBin as Trash2, VectorSquare as Spline, Video } from "@gravity-ui/icons";
+import type { IconType } from "../icons/iconTypes";
 import {
   Applique,
   Basting,
@@ -128,7 +77,7 @@ import {
 import { breakApartSelection } from "../lib/breakApartActions";
 import { applies } from "../lib/convertActions";
 import { defaultDesignOptions } from "../lib/geometry";
-import { isTauri, openExternal, openFile } from "../lib/platform";
+import { openExternal, openFile } from "../lib/platform";
 import { browseStoredFiles } from "../lib/filesDialog";
 import { serverAvailable } from "../lib/serverFiles";
 import { optimizeSteps, optimizesNothing } from "../lib/prefs";
@@ -171,7 +120,7 @@ export type MenuItem =
       /** Why it is currently unavailable (shown when disabled). */
       disabledHint?: string;
       /** Shown in the menus and the command palette. */
-      icon?: LucideIcon;
+      icon?: IconType;
       /** A submenu. */
       sub?: MenuItem[];
     }
@@ -244,9 +193,9 @@ async function addReferencePicture() {
   if (f) await addReference(f.name, f.bytes);
 }
 
-/** Open the editor's folder browser; the desktop app uses its own file dialog instead. */
+/** Open the editor's folder browser; without a server folder, the computer's own file dialog opens instead. */
 async function browseFiles() {
-  if (isTauri || !(await serverAvailable())) return openDocument(true);
+  if (!(await serverAvailable())) return openDocument(true);
   browseStoredFiles();
 }
 
@@ -1357,8 +1306,9 @@ export function buildMenus(): Record<string, MenuItem[]> {
       {
         label: "Theme",
         sub: [
-          { label: "Light", run: () => s.setTheme("light"), checked: s.theme === "light" },
           { label: "Dark", run: () => s.setTheme("dark"), checked: s.theme === "dark" },
+          { label: "Light", run: () => s.setTheme("light"), checked: s.theme === "light" },
+          { label: "System", run: () => s.setTheme("system"), checked: s.theme === "system" },
         ],
       },
       toggle(

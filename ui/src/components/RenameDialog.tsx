@@ -46,7 +46,7 @@ export function RenameDialog({ onClose }: { onClose: () => void }) {
       onClose={onClose}
       footer={
         <>
-          <div className="spacer" />
+          <div className="flex-1" />
           <Btn onClick={onClose}>Cancel</Btn>
           <Btn variant="primary" onClick={apply} disabled={!units.length || !base.trim()} title={units.length ? undefined : "Select objects or groups first"}>
             Rename {units.length ? `${units.length} ${units.length === 1 ? "item" : "items"}` : ""}
@@ -68,25 +68,25 @@ export function RenameDialog({ onClose }: { onClose: () => void }) {
                 step={1}
                 value={String(start)}
                 onChange={(e) => setStart(Number(e.target.value))}
-                style={{ width: 64 }}
+                style={{ width: "calc(var(--sp-unit) * 16)"}}
                 aria-label="First number"
                 title="The number the first item gets"
               />
             )}
           </Row>
-          <div className="hint" style={{ margin: "8px 0 4px" }}>
+          <div className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]" style={{ margin: "var(--sp-2) 0 var(--sp-1)"}}>
             {units.length} {units.length === 1 ? "item" : "items"}, in sewing order:
           </div>
-          <ol className="rename-list">
+          <ol className="mb-[var(--sp-2)] ml-0 mt-0 list-decimal pl-[var(--sp-5)] text-[length:var(--fs-sm)] [&>li]:py-[var(--sp-0-5)]">
             {preview.names.map((n, i) => (
               <li key={i}>{n}</li>
             ))}
-            {preview.more > 0 && <li className="hint">…and {preview.more} more</li>}
+            {preview.more > 0 && <li className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">…and {preview.more} more</li>}
           </ol>
-          <p className="hint">Groups are renamed in the Layers list; objects keep their stitches and position.</p>
+          <p className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">Groups are renamed in the Layers list; objects keep their stitches and position.</p>
         </>
       ) : (
-        <p className="hint">Select one or more objects or groups first.</p>
+        <p className="px-[var(--sp-0-5)] py-[var(--sp-2-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">Select one or more objects or groups first.</p>
       )}
     </Dialog>
   );

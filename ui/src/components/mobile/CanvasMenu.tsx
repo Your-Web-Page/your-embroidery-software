@@ -1,7 +1,8 @@
 // The canvas's small-screen menu: the view controls that used to float over the
 // canvas, kept beside the zoom pill so the canvas itself stays clear. The tool
 // selector is the button beside it, not a row in here.
-import { MoreHorizontal, Scissors } from "lucide-react";
+import { Ellipsis as MoreHorizontal, Scissors } from "@gravity-ui/icons";
+import { Button } from "@heroui/react";
 import { useEffect, useRef, useState } from "react";
 import { useAndroidBack } from "../../lib/androidBack";
 import { useStore } from "../../store";
@@ -24,7 +25,7 @@ export function CanvasMenu() {
     if (wasOpen.current && !at) trigger.current?.focus();
     wasOpen.current = !!at;
   }, [at]);
-  useDismiss(!!at, () => setAt(null), [".menu", trigger]);
+  useDismiss(!!at, () => setAt(null), ['[role="menu"]', trigger]);
   // Android's Back closes the menu before it reaches the app or the tool
   useAndroidBack(() => setAt(null), !!at);
 
@@ -53,23 +54,27 @@ export function CanvasMenu() {
     },
   ];
 
+  const triggerTitle = { title: "Canvas menu — view modes" };
   return (
     <>
-      <button
+      <Button
         ref={trigger}
-        className="mzoom-btn mzoom-menu"
+        variant="ghost"
+        isIconOnly
+        size="sm"
+        className="size-11 shrink-0 rounded-[var(--r-sm)]"
         aria-haspopup="menu"
         aria-expanded={!!at}
         aria-label="Canvas menu — view modes"
-        title="Canvas menu — view modes"
+        {...triggerTitle}
         onClick={(e) => {
           if (at) return setAt(null);
           const r = e.currentTarget.getBoundingClientRect();
           setAt({ x: r.left, y: r.top - 2 });
         }}
       >
-        <MoreHorizontal size={16} />
-      </button>
+        <MoreHorizontal width={16} height={16} />
+      </Button>
       {at && <Menu items={items} x={at.x} y={at.y} up label="Canvas view" hints onClose={() => setAt(null)} />}
     </>
   );

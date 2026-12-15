@@ -1,7 +1,7 @@
 // Fabric and thread of the design: the fabric preset with what its makers
 // recommend underneath and on top, the thread weight, and the hoop's shape.
 
-import { Circle, Ruler, Square, TriangleAlert, Undo2 } from "lucide-react";
+import { ArrowUturnCcwLeft as Undo2, Circle, ScalesBalanced as Ruler, Square, TriangleExclamation as TriangleAlert } from "@gravity-ui/icons";
 import { calibratedDefaults, calibrationFor } from "../lib/calibration";
 import {
   applyPresetToObjects,
@@ -23,7 +23,7 @@ import { FABRICS, fabricInfo, fieldShape, fieldShapeRadius, THREAD_WEIGHTS, thre
 import { PILE } from "../lib/underlay";
 import { useStore } from "../store";
 import type { ThreadWeight } from "../types";
-import { Btn, Num, Row, SelectBox } from "./ui";
+import { Btn, Num, Row, Seg, SelectBox } from "./ui";
 
 /** Square corners, curved corners or round ends of the design's hoop. */
 export function HoopShapeRow() {
@@ -34,26 +34,16 @@ export function HoopShapeRow() {
   // the field is a round rectangle: its corners are what the stitches stay inside
   const set = (radius: number) => commit((d) => ({ ...d, hoop: { ...d.hoop, radius, shape: undefined, name: "Custom" } }));
   return (
-    <Row label="Corners" className="row-seg" title="The field's shape — a real frame's field is a rectangle with curved corners">
-      <div className="seg mt-shape">
-        <button className={kind === "square" ? "on" : ""} onClick={() => set(0)} title="Square corners — stitches can fill the full width × height">
-          <Square size={12} /> Square
-        </button>
-        <button
-          className={kind === "rounded" ? "on" : ""}
-          onClick={() => set(fieldShapeRadius("rounded", hoop.width, hoop.height))}
-          title="Rounded square — the corners of the field curve in, the way a frame's field reads"
-        >
-          Rounded
-        </button>
-        <button
-          className={kind === "oval" ? "on" : ""}
-          onClick={() => set(fieldShapeRadius("oval", hoop.width, hoop.height))}
-          title={`Round ends (${round ? "round" : "oval"} field) — stitches stay inside the rounded field`}
-        >
-          <Circle size={12} /> {round ? "Round" : "Oval"}
-        </button>
-      </div>
+    <Row label="Corners" className="!grid-cols-[minmax(0,1fr)] !gap-1.5" title="The field's shape — a real frame's field is a rectangle with curved corners">
+      <Seg
+        value={kind}
+        options={[
+          ["square", <><Square width={12} height={12} /> Square</>, "Square corners — stitches can fill the full width × height"],
+          ["rounded", "Rounded", "Rounded square — the corners of the field curve in, the way a frame's field reads"],
+          ["oval", <><Circle width={12} height={12} /> {round ? "Round" : "Oval"}</>, `Round ends (${round ? "round" : "oval"} field) — stitches stay inside the rounded field`],
+        ]}
+        onChange={(v) => (v === "square" ? set(0) : set(fieldShapeRadius(v, hoop.width, hoop.height)))}
+      />
     </Row>
   );
 }
@@ -111,7 +101,7 @@ export function MaterialSection() {
   return (
     <>
       <Row label="Fabric" title="Sets stitch density, underlay and the starting pull compensation for the whole design">
-        <div className="mt-fabric">
+        <div className="flex w-full min-w-0 items-center gap-1">
           <SelectBox
             value={doc.fabric}
             onChange={(e) => {
@@ -125,8 +115,11 @@ export function MaterialSection() {
               </option>
             ))}
           </SelectBox>
-          <button
-            className={`icon-btn ${calibrated ? "on" : ""}`}
+          <Btn
+            variant={calibrated ? "primary" : "transparent"}
+            size="small"
+            iconOnly
+            className="size-7 min-w-7 shrink-0 p-0"
             aria-label="Calibrate fabric"
             title={
               calibrated
@@ -135,26 +128,29 @@ export function MaterialSection() {
             }
             onClick={() => useStore.getState().setDialog("calibrate")}
           >
-            <Ruler size={13} />
-          </button>
+            <Ruler width={13} height={13} />
+          </Btn>
         </div>
       </Row>
       <Row
         label="Pull comp."
         title={`Extra width sewn into satins, appliqué covers and fills so the thread's pull doesn't make them narrower than drawn. ${fabric.label}'s starting value is ${fabricSide.toFixed(2)} mm on each side (${(fabricSide * 2).toFixed(2)} mm across a satin; a fill gets ${fabricSide.toFixed(2)} mm each side).${preset ? ` The ${preset === "yes" ? "Yes" : "NOVAstitch"} preset uses its own pull compensation, shown above.` : ""} A fabric calibration is the starting point until you set this. Saved with the design`}
       >
-        <div className="mt-pull">
-          <div className="mt-fabric">
+        <div className="flex w-full flex-col items-stretch gap-1">
+          <div className="flex w-full min-w-0 items-center gap-1">
             <Num value={pull} step={0.05} min={0} max={2} unit="mm" onChange={setPull} />
             {ownPull && (
-              <button
-                className="icon-btn"
+              <Btn
+                variant="transparent"
+                size="small"
+                iconOnly
+                className="size-7 min-w-7 shrink-0 p-0"
                 aria-label="Use the fabric's pull compensation"
                 title={`Back to the starting value (${resetPullTo.toFixed(2)} mm)`}
                 onClick={resetPull}
               >
-                <Undo2 size={13} />
-              </button>
+                <Undo2 width={13} height={13} />
+              </Btn>
             )}
           </div>
           {pendingPull > 0 && (
@@ -173,7 +169,7 @@ export function MaterialSection() {
         label="Preset"
         title="Starting values for new satins, appliqués and fills on this fabric; the pull compensation above follows the fabric unless you set the design's own value"
       >
-        <div className="mt-fabric">
+        <div className="flex w-full min-w-0 items-center gap-1">
           <SelectBox value={preset ?? "none"} onChange={(e) => setPreset(e.target.value as PresetSet | "none")}>
             {PRESET_SETS.map((p) => (
               <option key={p.id} value={p.id} title={p.hint}>
@@ -188,31 +184,24 @@ export function MaterialSection() {
         label="Thread"
         title="Top thread weight — higher number = finer thread (40 wt is standard). Finer thread stitches denser; heavier thread stitches wider"
       >
-        <div className="seg mt-weights">
-          {THREAD_WEIGHTS.map((t) => (
-            <button
-              key={t.weight}
-              className={weight.weight === t.weight ? "on" : ""}
-              title={`${t.label} — ${t.spacing.toFixed(2)} mm satin spacing, needle ${t.needle}`}
-              onClick={() => setWeight(t.weight)}
-            >
-              {t.weight}
-            </button>
-          ))}
-        </div>
+        <Seg
+          value={weight.weight}
+          options={THREAD_WEIGHTS.map((t) => [t.weight, t.weight, `${t.label} — ${t.spacing.toFixed(2)} mm satin spacing, needle ${t.needle}`] as const)}
+          onChange={(v) => setWeight(v as ThreadWeight)}
+        />
       </Row>
-      <p className="hint" style={{ margin: "2px 0 4px" }}>
+      <p className="mx-0 my-1 text-[length:var(--fs-sm)] leading-normal text-[var(--muted)]" style={{ margin: "var(--sp-0-5) 0 var(--sp-1)"}}>
         Higher number = finer thread · 40 wt is standard
       </p>
-      <div className="mt-card">
-        <p className="mt-effect">
-          <Fabric size={12} /> {fabric.effect}
+      <div className="my-1 mb-1.5 flex flex-col gap-2 rounded-[var(--r-md)] border border-[var(--border)] bg-[var(--bg-2)] px-2.5 py-2 text-[length:var(--fs-sm)]">
+        <p className="m-0 flex items-center gap-1.5 text-[var(--muted)]">
+          <Fabric width={12} height={12} /> {fabric.effect}
           {preset && ` · ${presetSummary(preset, doc.fabric)}`}
           {!preset && ` · ${pull.toFixed(2)} mm pull compensation`}
           {calibrated && !ownPull && " · calibrated pull compensation for new objects"}
           {weight.weight !== 40 && ` · spacing ×${(weight.spacing / 0.4).toFixed(2)} for ${weight.weight} wt`}
         </p>
-        <dl className="mt-advice">
+        <dl className="m-0 grid grid-cols-[auto_minmax(0,1fr)] gap-x-2.5 gap-y-1 [&_dt]:whitespace-nowrap [&_dt]:text-[var(--muted)] [&_dd]:m-0 [&_dd]:leading-[var(--lh-ui)]">
           <dt title="Stabiliser hooped beneath the fabric to stop puckering and shifting">Backing</dt>
           <dd title="Stabiliser hooped beneath the fabric to stop puckering and shifting">{fabric.backing}</dd>
           <dt title="Water-soluble film laid on top of textured or pile fabric to keep stitches from sinking in">Topping</dt>
@@ -221,7 +210,7 @@ export function MaterialSection() {
           <dd title="Recommended embroidery needle point and size for this fabric and thread weight">
             {fabric.needle}
             {weight.weight !== 40 && (
-              <span className="mt-sub">
+              <span className="text-[var(--muted)]">
                 {" "}
                 · {weight.weight} wt thread: {weight.needle}
               </span>
@@ -230,12 +219,12 @@ export function MaterialSection() {
           <dt title="Smallest readable lettering for this thread weight, measured by capital-letter height">Smallest text</dt>
           <dd title="Measured by capital-letter height — smaller letters close up or lose detail with this thread thickness">
             {weight.minText} mm capital height
-            {doc.fabric === "cap" && weight.weight === 40 && <span className="mt-sub"> · 6.4 mm on caps</span>}
+            {doc.fabric === "cap" && weight.weight === 40 && <span className="text-[var(--muted)]"> · 6.4 mm on caps</span>}
           </dd>
         </dl>
         {fabric.confidence !== "agreed" && (
-          <p className={`mt-note ${fabric.confidence}`}>
-            <TriangleAlert size={12} /> {fabric.note}
+          <p className={`m-0 flex items-start gap-1.5 rounded-[var(--r-md)] px-2 py-1.5 leading-[var(--lh-ui)] text-[var(--text)] [&>svg]:mt-0.5 [&>svg]:flex-none ${fabric.confidence === "inferred" ? "bg-[var(--bg-3)] [&>svg]:text-[var(--muted)]" : "bg-[color-mix(in_srgb,var(--warning)_10%,transparent)] [&>svg]:text-[var(--warning-text)]"}`}>
+            <TriangleAlert width={12} height={12} /> {fabric.note}
           </p>
         )}
       </div>
@@ -266,7 +255,7 @@ function PresetSuggestion({ onDone }: { onDone: () => void }) {
     onDone();
   };
   return (
-    <div className="mt-suggest">
+    <div className="my-2 mb-1 flex flex-wrap items-center gap-x-2 gap-y-1.5 rounded-[var(--r-md)] bg-[color-mix(in_srgb,var(--accent)_8%,transparent)] px-2.5 py-2 text-[length:var(--fs-sm)] [&>span]:flex-[1_1_160px] [&_svg]:text-[var(--accent-text)]">
       <span>
         New objects start from these values. {satinsAndFills(n)} in this design {n === 1 ? "has" : "have"} others
         {kept ? ` — ${handValues(kept)} stay as they are.` : "."}
@@ -291,8 +280,8 @@ function KnockdownSuggestion() {
   const turnOn = () =>
     commit((d) => ({ ...d, options: { ...(d.options ?? defaultDesignOptions()), knockdown: true, knockdownColor: d.options?.knockdownColor || fabricColor } }));
   return (
-    <div className={`mt-suggest ${on ? "done" : ""}`}>
-      <Knockdown size={12} />
+    <div className={`my-2 mb-1 flex flex-wrap items-center gap-x-2 gap-y-1.5 rounded-[var(--r-md)] px-2.5 py-2 text-[length:var(--fs-sm)] [&>span]:flex-[1_1_160px] ${on ? "bg-[color-mix(in_srgb,var(--success)_9%,transparent)] [&_svg]:text-[var(--success-text)]" : "bg-[color-mix(in_srgb,var(--accent)_8%,transparent)] [&_svg]:text-[var(--accent-text)]"}`}>
+      <Knockdown width={12} height={12} />
       {on ? (
         <span>Knockdown is on — a light net flattens the pile first. Adjust in Design ▸ Stitch processing.</span>
       ) : (

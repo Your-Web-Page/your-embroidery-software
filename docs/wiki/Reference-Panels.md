@@ -154,7 +154,7 @@ The player sits under the canvas and shows the design as it sews. The transport 
 
 ### Files dialog
 
-When Yes's server is running, the dialog is a file browser over the editor's folder. **Files** at the top is the main folder; the breadcrumb shows each folder you open, with **Up** to go back one level. **New folder** makes a folder in the folder shown, and **Upload** copies files from your computer into it. Each folder and file row has a rename and a delete button; deleting a folder removes its files too. In open and save mode the file rows show only the types the dialog accepts, and **Save** writes the file into the folder shown. Click a file to open it (or to use its name when saving), type a name to save a new one, or choose **This computer** to read or write on your own disk.
+When Yes's server is running, the dialog is a file browser over the editor's folder. **Files** at the top is the main folder; the breadcrumb shows each folder you open, with **Up** to go back one level. **New folder** makes a folder in the folder shown, and **Upload** copies files from your computer into it. Each folder and file row has a rename and a delete button; deleting a folder removes its files too. In open and save mode the file rows show only the types the dialog accepts, and **Save** writes the file into the folder shown. In save mode, folder names before the file name put the file in those folders — `Orders/rose` saves `rose` in `Orders`, and missing folders are made for you. A new folder made with **New folder** opens at once while saving, so the file goes into it. Click a file to open it (or to use its name when saving), type a name to save a new one, or choose **This computer** to read or write on your own disk.
 
 ### History dialog
 

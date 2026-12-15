@@ -7,11 +7,15 @@ Yes Cloud is the server side of Yes. It checks the editor's auth key and keeps i
 - **One library on every device.** Save on your laptop, open the same design on your PC.
 - **An admin panel.** `/cloud/admin` opens with the same auth key and manages saved designs and the app's releases.
 
-The editor needs the server even for local files and exports. In a browser served by Yes, the server folder (`/api/files`, `/api/settings`) uses the same session the auth key creates. The desktop app uses the same unlock screen and defaults to this server, while its own file dialogs save on the computer.
+The editor needs the server even for local files and exports. The server folder (`/api/files`, `/api/settings`) uses the same session the auth key creates. The web app, the Windows and desktop app and the Android app all use that folder when they are unlocked against a server, so the same designs and settings show on every device. The apps call the server API from their own origin with the same session token as Yes Cloud. **This computer…** in the Files dialog still opens and saves files on that device's own disk.
+
+The editor's settings (preferences, theme, layout, tool options and the rest of its browser storage) are loaded from `/api/settings` on every device before the editor opens, after unlocking, and again when the window comes back to the front. The server's copy replaces what the device held; a change on one device is sent to the server and shows on the others.
+
+Nothing is stored on a device between launches. The sign-in token, the server address, the recovery copy, the recent list and the machine list live in memory for the session only, so opening or reloading the app asks for the auth key again and reads everything from the server. Data an older version saved on the device is removed when the editor starts.
 
 ## The auth key
 
-The server reads `AUTH_KEY` from its environment or the root `.env`. Type it on the unlock screen once per device; the session stays on that device.
+The server reads `AUTH_KEY` from its environment or the root `.env`. Type it on the unlock screen when the app opens; nothing is kept on the device.
 
 ```dotenv
 AUTH_KEY=replace-with-a-long-random-key

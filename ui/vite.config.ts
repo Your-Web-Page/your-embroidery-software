@@ -1,5 +1,6 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
 // The app's one version: the one the release tag and the shell report.
 import tauri from "../src-tauri/tauri.conf.json";
 
@@ -21,7 +22,7 @@ const proxy = {
 
 // Shared by the browser build and the Tauri shells (desktop + mobile).
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), tailwindcss()],
   // The repository's .env is the one file for every VITE_ value; only the
   // VITE_ names reach the page.
   envDir: "..",

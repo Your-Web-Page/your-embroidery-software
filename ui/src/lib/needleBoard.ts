@@ -193,6 +193,37 @@ export function needleRecolour(
 }
 
 /**
+ * Move the given design threads to needle `index` and give them the colour
+ * loaded in that needle (`spool`, as shown on the board before the move).
+ * Other colours sharing the needle keep their own colour for a later rethread.
+ */
+export function assignedToNeedle(
+  threads: Thread[],
+  ids: Iterable<string>,
+  index: number,
+  spool: NeedleThread,
+): Thread[] {
+  const targets = new Set(ids);
+  let changed = false;
+  const out = threads.map((t) => {
+    if (!targets.has(t.id)) return t;
+    const sameColour = t.color.toLowerCase() === spool.color.toLowerCase();
+    if (t.needle === index && sameColour) return t;
+    changed = true;
+    const edit = colourEdit(t, spool.color, t.color);
+    return {
+      ...t,
+      needle: index,
+      color: edit.color,
+      brand: edit.brand ?? t.brand,
+      code: edit.code ?? t.code,
+      name: spool.name || spool.color.toUpperCase(),
+    };
+  });
+  return changed ? out : threads;
+}
+
+/**
  * The design's threads after the needle at `index` moved to `next`. One
  * thread on the needle changes with it; when several design colours share a
  * needle, only the colour loaded in it (whose colour matches `from`) changes.

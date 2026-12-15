@@ -2,7 +2,7 @@
 // pre-flight checks. DST is the only machine file the editor writes; every
 // other supported format still opens and imports.
 
-import { AlertTriangle, CheckCircle2, XCircle } from "lucide-react";
+import { CircleCheck as CheckCircle2, CircleXmark as XCircle, TriangleExclamation as AlertTriangle } from "@gravity-ui/icons";
 import { exportStitchFile } from "../lib/exportFiles";
 import { DEFAULT_EXPORT_FORMAT, exportFormatInfo, stitchFileName } from "../lib/exportPolicy";
 import { RepeatOptions, StopPositionChoice } from "./ExportExtras";
@@ -14,7 +14,7 @@ import { cleanFileName, exportChecks, pickFrame, type CheckLevel, type OvalReach
 import { fieldRadius, inHoop, ovalNorm } from "../lib/materials";
 import { useStore } from "../store";
 import { FLAG, type ExportOptions, type MachineColorInfo, type PlanData } from "../types";
-import { Btn, Dialog, fmtTime, Num, TextInput } from "./ui";
+import { Btn, Dialog, fmtTime, Num, Seg, TextInput } from "./ui";
 import { cutterOf } from "../lib/cuts";
 import { planBounds } from "../lib/planBounds";
 import { profileOfSetup, setupOfDesign } from "../lib/needleSetup";
@@ -191,7 +191,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
     onClose();
     void exportStitchFile(opts, fileName);
   };
-  const icon = (l: CheckLevel) => (l === "ok" ? <CheckCircle2 size={15} /> : l === "warn" ? <AlertTriangle size={15} /> : <XCircle size={15} />);
+  const icon = (l: CheckLevel) => (l === "ok" ? <CheckCircle2 width={15} height={15} /> : l === "warn" ? <AlertTriangle width={15} height={15} /> : <XCircle width={15} height={15} />);
 
   return (
     <Dialog
@@ -199,10 +199,10 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
       wide
       title="Export"
       onClose={onClose}
-      footerClass="xp-foot"
+      footerClass="flex-wrap items-center gap-2 max-[760px]:[&>.flex-1]:hidden"
       footer={
         <>
-          <span className={`xp-verdict ${planning || formatChecking ? "ok" : errors ? "error" : warnings ? "warn" : "ok"}`}>
+          <span className={`inline-flex flex-wrap items-center gap-1.5 text-[length:var(--fs-sm)] font-medium ${planning || formatChecking ? "text-[var(--success-text)]" : errors ? "text-[var(--danger-text)]" : warnings ? "text-[var(--warning-text)]" : "text-[var(--success-text)]"}`}>
             {icon(planning || formatChecking ? "ok" : errors ? "error" : warnings ? "warn" : "ok")}
             {planning
               ? "Planning stitches…"
@@ -214,9 +214,9 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
                     ? `${warnings} note${warnings === 1 ? "" : "s"}`
                     : "Ready for the machine"}
           </span>
-          <div className="spacer" />
+          <div className="flex-1" />
           <Btn onClick={onClose}>Cancel</Btn>
-          <Btn variant="primary" className={errors ? "danger" : ""} disabled={exportDisabled} onClick={doExport} title={exportTitle}>
+          <Btn variant="primary" disabled={exportDisabled} onClick={doExport} title={exportTitle}>
             {planning
               ? "Planning stitches…"
               : formatChecking
@@ -230,14 +230,14 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
         </>
       }
     >
-      <div className="xp">
-        <div className="xp-side">
-          <section className="xp-sec">
+      <div className="grid min-h-[calc(var(--sp-unit)*105)] grid-cols-[300px_minmax(0,1fr)] gap-[var(--sp-4-5)] max-[760px]:grid-cols-1">
+        <div className="flex min-w-0 flex-col gap-3.5">
+          <section className="flex flex-col gap-1.5 [&_h4]:mx-0 [&_h4]:mb-0 [&_h4]:mt-1 [&_h4]:text-[length:var(--fs-xs)] [&_h4]:font-semibold [&_h4]:uppercase [&_h4]:tracking-[var(--track-caps-wide)] [&_h4]:text-[var(--muted)]">
             <h4>Machine</h4>
             <p>
               <b>{setup.name}</b> — {setup.needles} needle{setup.needles === 1 ? "" : "s"}
             </p>
-            <p className="hint xp-models">
+            <p className="m-0 text-[length:var(--fs-sm)] leading-normal text-[var(--muted)]">
               {setup.hoops.length
                 ? `${setup.hoops.length} hoop${setup.hoops.length === 1 ? "" : "s"}: ${setup.hoops.map((h) => h.name).join(", ")}`
                 : "No hoops yet"}
@@ -255,9 +255,9 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
             </Btn>
           </section>
 
-          <section className="xp-sec">
+          <section className="flex flex-col gap-1.5 [&_h4]:mx-0 [&_h4]:mb-0 [&_h4]:mt-1 [&_h4]:text-[length:var(--fs-xs)] [&_h4]:font-semibold [&_h4]:uppercase [&_h4]:tracking-[var(--track-caps-wide)] [&_h4]:text-[var(--muted)]">
             <h4>Larger than the hoop</h4>
-            <p className="hint">
+            <p className="m-0 text-[length:var(--fs-sm)] leading-normal text-[var(--muted)]">
               Cut the design into rows and columns of pieces that fit this hoop. Each piece is one file, and it sews a frame line and the entry marks of the
               next pieces.
             </p>
@@ -275,35 +275,35 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
           </section>
 
           {hasStitches && (
-            <section className="xp-sec">
+            <section className="flex flex-col gap-1.5 [&_h4]:mx-0 [&_h4]:mb-0 [&_h4]:mt-1 [&_h4]:text-[length:var(--fs-xs)] [&_h4]:font-semibold [&_h4]:uppercase [&_h4]:tracking-[var(--track-caps-wide)] [&_h4]:text-[var(--muted)]">
               <OriginChoice />
             </section>
           )}
 
           {hasStitches && (
-            <section className="xp-sec">
+            <section className="flex flex-col gap-1.5 [&_h4]:mx-0 [&_h4]:mb-0 [&_h4]:mt-1 [&_h4]:text-[length:var(--fs-xs)] [&_h4]:font-semibold [&_h4]:uppercase [&_h4]:tracking-[var(--track-caps-wide)] [&_h4]:text-[var(--muted)]">
               <StopPositionChoice stops={stats?.stops ?? 0} />
             </section>
           )}
 
-          <section className="xp-sec">
+          <section className="flex flex-col gap-1.5 [&_h4]:mx-0 [&_h4]:mb-0 [&_h4]:mt-1 [&_h4]:text-[length:var(--fs-xs)] [&_h4]:font-semibold [&_h4]:uppercase [&_h4]:tracking-[var(--track-caps-wide)] [&_h4]:text-[var(--muted)]">
             <h4>Format</h4>
             <p title={fmt.hint}>
               <b>
                 {fmt.label} — {fmt.name}
               </b>
             </p>
-            <p className="hint">{fmt.note} This editor writes DST only; PES, JEF and the other supported formats still open and import.</p>
+            <p className="m-0 text-[length:var(--fs-sm)] leading-normal text-[var(--muted)]">{fmt.note} This editor writes DST only; PES, JEF and the other supported formats still open and import.</p>
           </section>
 
-          <section className="xp-sec">
+          <section className="flex flex-col gap-1.5 [&_h4]:mx-0 [&_h4]:mb-0 [&_h4]:mt-1 [&_h4]:text-[length:var(--fs-xs)] [&_h4]:font-semibold [&_h4]:uppercase [&_h4]:tracking-[var(--track-caps-wide)] [&_h4]:text-[var(--muted)]">
             <h4>File</h4>
-            <label className="xp-name">
+            <label className="flex items-center gap-1.5">
               <TextInput value={name} onChange={(e) => setName(e.target.value)} spellCheck={false} aria-label="Export file name" />
-              <span className="stat">.{fmt.ext}</span>
+              <span className="whitespace-nowrap text-[length:var(--fs-sm)] tabular-nums text-[var(--muted)]">.{fmt.ext}</span>
             </label>
             {fileName !== name.trim() && (
-              <p className="hint">
+              <p className="m-0 text-[length:var(--fs-sm)] leading-normal text-[var(--muted)]">
                 Saved as “{saveName}”{machine.fileNames === "brother" ? " — Brother machines hide files with spaces or special characters" : ""}
               </p>
             )}
@@ -311,32 +311,32 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
           </section>
         </div>
 
-        <div className="xp-main">
+        <div className="flex min-w-0 flex-col gap-2.5">
           {fileStats && (
-            <div className="stats-grid">
-              <div className="stat-card">
-                <div className="v">{fileStats.stitches.toLocaleString()}</div>
-                <div className="k">stitches{copies > 1 ? ` · ${copies} copies` : ""}</div>
+            <div className="m-0 grid grid-cols-4 gap-2.5 max-[760px]:grid-cols-2">
+              <div className="rounded-[var(--r-lg)] border border-[var(--border)] bg-[var(--panel)] px-3 py-2.5 [&>*:first-child]:font-[family-name:var(--display)] [&>*:first-child]:text-[length:var(--fs-xl)] [&>*:first-child]:font-semibold [&>*:first-child]:tabular-nums [&>*:last-child]:text-[length:var(--fs-xs)] [&>*:last-child]:text-[var(--muted)]">
+                <div>{fileStats.stitches.toLocaleString()}</div>
+                <div>stitches{copies > 1 ? ` · ${copies} copies` : ""}</div>
               </div>
-              <div className="stat-card">
-                <div className="v">{fileStats.colorChanges + (fileStats.stitches ? 1 : 0)}</div>
-                <div className="k">colours · {fileStats.trims} trims</div>
+              <div className="rounded-[var(--r-lg)] border border-[var(--border)] bg-[var(--panel)] px-3 py-2.5 [&>*:first-child]:font-[family-name:var(--display)] [&>*:first-child]:text-[length:var(--fs-xl)] [&>*:first-child]:font-semibold [&>*:first-child]:tabular-nums [&>*:last-child]:text-[length:var(--fs-xs)] [&>*:last-child]:text-[var(--muted)]">
+                <div>{fileStats.colorChanges + (fileStats.stitches ? 1 : 0)}</div>
+                <div>colours · {fileStats.trims} trims</div>
               </div>
-              <div className="stat-card">
-                <div className="v">
+              <div className="rounded-[var(--r-lg)] border border-[var(--border)] bg-[var(--panel)] px-3 py-2.5 [&>*:first-child]:font-[family-name:var(--display)] [&>*:first-child]:text-[length:var(--fs-xl)] [&>*:first-child]:font-semibold [&>*:first-child]:tabular-nums [&>*:last-child]:text-[length:var(--fs-xs)] [&>*:last-child]:text-[var(--muted)]">
+                <div>
                   {fileStats.width.toFixed(0)} × {fileStats.height.toFixed(0)}
                 </div>
-                <div className="k">mm</div>
+                <div>mm</div>
               </div>
-              <div className="stat-card" title={`Estimated sew time at ${doc.machine.spm} stitches per minute (Design ▸ Time estimates)`}>
-                <div className="v">{fmtTime(fileStats.seconds)}</div>
-                <div className="k">at {doc.machine.spm} stitches/min</div>
+              <div className="rounded-[var(--r-lg)] border border-[var(--border)] bg-[var(--panel)] px-3 py-2.5 [&>*:first-child]:font-[family-name:var(--display)] [&>*:first-child]:text-[length:var(--fs-xl)] [&>*:first-child]:font-semibold [&>*:first-child]:tabular-nums [&>*:last-child]:text-[length:var(--fs-xs)] [&>*:last-child]:text-[var(--muted)]" title={`Estimated sew time at ${doc.machine.spm} stitches per minute (Design ▸ Time estimates)`}>
+                <div>{fmtTime(fileStats.seconds)}</div>
+                <div>at {doc.machine.spm} stitches/min</div>
               </div>
             </div>
           )}
-          <div className="xp-checks">
+          <div className="flex flex-col overflow-hidden rounded-[var(--r-md)] border border-[var(--border)]">
             {checks.map((c) => (
-              <div key={c.id} className={`xp-check ${c.level}`}>
+              <div key={c.id} className={`flex items-start gap-2 px-2.5 py-2 text-[length:var(--fs-md)] [&+&]:border-t [&+&]:border-[var(--border)] [&>svg]:mt-px [&>svg]:flex-none [&_div]:flex [&_div]:min-w-0 [&_div]:flex-col [&_span]:text-[length:var(--fs-sm)] [&_span]:text-[var(--muted)] ${c.level === "ok" ? "[&>svg]:text-[var(--success-text)]" : c.level === "warn" ? "bg-[color-mix(in_srgb,var(--warning)_7%,transparent)] [&>svg]:text-[var(--warning-text)]" : "bg-[color-mix(in_srgb,var(--danger)_9%,transparent)] [&>svg]:text-[var(--danger-text)]"}`}>
                 {icon(c.level)}
                 <div>
                   <b>{c.title}</b>
@@ -346,7 +346,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
             ))}
           </div>
           {colours && colours.length > 0 && <MachineColours colours={colours} note={fmt.note} />}
-          <section className="xp-sec xp-send">
+          <section className="flex flex-col gap-1.5 [&_h4]:mx-0 [&_h4]:mb-0 [&_h4]:mt-1 [&_h4]:text-[length:var(--fs-xs)] [&_h4]:font-semibold [&_h4]:uppercase [&_h4]:tracking-[var(--track-caps-wide)] [&_h4]:text-[var(--muted)]">
             <h4>Send to machine</h4>
             <SendToMachinePanel
               name={saveName}
@@ -366,28 +366,28 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
 /** The colour sequence the DST file stores, and what to load in the machine. */
 function MachineColours({ colours, note }: { colours: MachineColorInfo[]; note: string }) {
   return (
-    <div className="exp-colours">
-      <div className="exp-colours-head">
+    <div className="my-0 overflow-hidden rounded-[var(--r-md)] border border-[var(--border)]">
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-b border-[var(--border)] bg-[var(--bg-2)] px-2.5 py-1.5 text-[length:var(--fs-xs)]">
         <b>Colour sequence on the machine</b>
-        <span className="stat">{note}</span>
+        <span className="whitespace-normal text-[length:var(--fs-xs)] text-[var(--muted)]">{note}</span>
       </div>
-      <div className="exp-colours-list">
+      <div className="max-h-[calc(var(--sp-unit)*55)] overflow-y-auto max-[760px]:max-h-[calc(var(--sp-unit)*49)]">
         {colours.map((c) => {
           const shown = c.shown && !c.exact ? c.shown : null;
           return (
-            <div key={c.block} className="exp-colour">
-              <span className="ec-n">{c.block + 1}</span>
-              <i style={{ background: c.color }} title={`Design colour: ${[c.brand, c.code, c.name].filter(Boolean).join(" ")}`} />
+            <div key={c.block} className="flex h-7 items-center gap-2 border-t border-[var(--border)] px-2.5 text-[length:var(--fs-sm)] first:border-t-0">
+              <span className="w-[var(--sp-4-5)] flex-none text-right tabular-nums text-[var(--muted)]">{c.block + 1}</span>
+              <i className="size-4 flex-none rounded-[var(--r-sm)] shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--text)_22%,transparent)]" style={{ background: c.color}} title={`Design colour: ${[c.brand, c.code, c.name].filter(Boolean).join(" ")}`} />
               {shown && (
                 <i
-                  className="ec-shown"
-                  style={{ background: shown.color }}
+                  className="-ml-1.5 size-4 flex-none rounded-[var(--r-sm)] shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--text)_22%,transparent)]"
+                  style={{ background: shown.color}}
                   title={`Machine table: ${[shown.brand, shown.code, shown.name].filter(Boolean).join(" ")}`}
                 />
               )}
-              <span className="ec-name" title={[c.brand, c.code, c.name].filter(Boolean).join(" ")}>
-                {[c.brand, c.code].filter(Boolean).join(" ")} <span className="stat">{c.name}</span>
-                {shown && <span className="stat"> · machine {[shown.brand, shown.code].filter(Boolean).join(" ")}</span>}
+              <span className="min-w-0 truncate" title={[c.brand, c.code, c.name].filter(Boolean).join(" ")}>
+                {[c.brand, c.code].filter(Boolean).join(" ")} <span className="whitespace-normal text-[length:var(--fs-sm)] text-[var(--muted)]">{c.name}</span>
+                {shown && <span className="whitespace-normal text-[length:var(--fs-sm)] text-[var(--muted)]"> · machine {[shown.brand, shown.code].filter(Boolean).join(" ")}</span>}
               </span>
             </div>
           );
@@ -411,39 +411,35 @@ function OriginChoice() {
       <h4 title="Where the machine places the needle at the start of the design — the point your machine's laser marks when the file is loaded">
         Origin — where the needle starts
       </h4>
-      <div className="seg seg-full">
-        <button
-          className={!origin ? "on" : ""}
-          onClick={() => set(undefined)}
-          title="Centres the design on the needle start position (standard for most machines)"
-        >
-          Centre
-        </button>
-        <button
-          className={origin ? "on" : ""}
-          onClick={() => {
+      <Seg
+        full
+        value={origin ? "point" : "centre"}
+        options={[
+          ["centre", "Centre", "Centres the design on the needle start position (standard for most machines)"],
+          ["point", "Point", "Sets a fixed needle start point — defaults to the design's top-left corner, or enter custom coordinates below"],
+        ] as const}
+        onChange={(v) => {
+          if (v === "centre") set(undefined);
+          else {
             const c = corner();
             if (c) set(c);
-          }}
-          title="Sets a fixed needle start point — defaults to the design's top-left corner, or enter custom coordinates below"
-        >
-          Point
-        </button>
-      </div>
-      <div className="xp-origin-row">
+          }
+        }}
+      />
+      <div className="mt-1.5 flex items-center gap-2.5">
         <AnchorGrid value={origin} box={box} onPick={set} label="Origin on the design" />
         {origin && (
-          <div className="xp-origin">
-            <label className="ctx-field" title="Horizontal needle start position in hoop coordinates (mm from left edge)">
+          <div className="mt-0 flex gap-2">
+            <label className="inline-flex min-w-0 items-center gap-1.5 rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--bg-3)] px-2 text-[var(--muted)]" title="Horizontal needle start position in hoop coordinates (mm from left edge)">
               X <Num value={origin[0]} unit="mm" step={1} onChange={(v) => set([v, origin[1]])} />
             </label>
-            <label className="ctx-field" title="Vertical needle start position in hoop coordinates (mm from top edge)">
+            <label className="inline-flex min-w-0 items-center gap-1.5 rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--bg-3)] px-2 text-[var(--muted)]" title="Vertical needle start position in hoop coordinates (mm from top edge)">
               Y <Num value={origin[1]} unit="mm" step={1} onChange={(v) => set([origin[0], v])} />
             </label>
           </div>
         )}
       </div>
-      <p className="hint">
+      <p className="m-0 text-[length:var(--fs-sm)] leading-normal text-[var(--muted)]">
         {origin
           ? "A corner, side or the centre of the design sets both numbers; type a point of your own anytime."
           : "Click the design's corner, side or centre to start the machine there instead of the middle; type a point of your own anytime."}

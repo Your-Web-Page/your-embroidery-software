@@ -4,7 +4,7 @@
 // installs an app only from a browser it has allowed. A page downloads the
 // file itself, with progress, and the user opens it.
 
-import { Check } from "lucide-react";
+import { Check } from "@gravity-ui/icons";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { formatSize, laterVersion, platformLabel, platformOf, rememberLater, type AppRelease, type UpdateCheck } from "../lib/updates";
 import { checkForUpdates, downloadRelease } from "../lib/updateCheck";
@@ -13,6 +13,8 @@ import { isTauri } from "../lib/platform";
 import { Btn, Dialog } from "./ui";
 
 type State = { step: "checking" } | { step: "done"; result: UpdateCheck } | { step: "error"; message: string };
+
+const HINT = "text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]";
 type Job = { stage: "download" | "install"; done: number; total: number };
 
 /** How the download finishes on this platform, in the dialog's words. */
@@ -133,7 +135,7 @@ export function UpdatesDialog({ onClose }: { onClose: () => void }) {
       onClose={close}
       footer={
         <>
-          <div className="spacer" />
+          <div className="flex-1" />
           {state.step !== "checking" && (
             <Btn onClick={check} disabled={!!job}>
               Check again
@@ -161,14 +163,14 @@ export function UpdatesDialog({ onClose }: { onClose: () => void }) {
         </>
       }
     >
-      <p className="hint">
+      <p className={HINT}>
         {platformLabel(platform)} build{result ? `, version ${result.current}` : ""}. Builds are published in this device’s Yes Cloud server.
       </p>
       {state.step === "checking" && <p>Checking for a newer build…</p>}
       {state.step === "error" && (
         <>
           <p>Could not check for updates — {state.message}.</p>
-          <p className="hint">The app looks for builds on the Yes Cloud server it uses; check the server address on the unlock screen.</p>
+          <p className={HINT}>The app looks for builds on the Yes Cloud server it uses; check the server address on the unlock screen.</p>
         </>
       )}
       {release && (
@@ -177,22 +179,22 @@ export function UpdatesDialog({ onClose }: { onClose: () => void }) {
             <strong>Version {release.version} is available.</strong>
             {release.size ? ` It is ${formatSize(release.size)}.` : ""}
           </p>
-          {uploadedText && <p className="hint">Uploaded {uploadedText}.</p>}
-          {release.notes && <p style={{ whiteSpace: "pre-wrap" }}>{release.notes}</p>}
-          <p className="hint">{installHint(platform)}</p>
+          {uploadedText && <p className={HINT}>Uploaded {uploadedText}.</p>}
+          {release.notes && <p className="whitespace-pre-wrap">{release.notes}</p>}
+          <p className={HINT}>{installHint(platform)}</p>
           {job && (
-            <div className="update-progress">
+            <div className="my-[var(--sp-1)] flex items-center gap-[var(--sp-2)]">
               <div
-                className="dl-bar"
+                className="h-2 flex-1 overflow-hidden rounded-[var(--r-full)] border border-[var(--border)] bg-[var(--bg-2)]"
                 role="progressbar"
                 aria-label={`Downloading version ${release.version}`}
                 aria-valuenow={pct}
                 aria-valuemin={0}
                 aria-valuemax={100}
               >
-                <i style={{ width: `${pct}%` }} />
+                <i className="block h-full rounded-[inherit] bg-[var(--accent)] transition-[width]" style={{ width: `${pct}%`}} />
               </div>
-              <span className="dl-prog">
+              <span className="min-w-[calc(var(--sp-unit)*28)] flex-none text-right text-[length:var(--fs-sm)] tabular-nums text-[var(--muted)]">
                 {job.stage === "install"
                   ? "Starting the installer…"
                   : job.total
@@ -202,23 +204,23 @@ export function UpdatesDialog({ onClose }: { onClose: () => void }) {
             </div>
           )}
           {downloaded && (
-            <p className="update-done">
-              <Check size={14} /> Saved. Open the file to install this version.
+            <p className="flex items-center gap-[var(--sp-1-5)] text-[var(--success-text)]">
+              <Check width={14} height={14} /> Saved. Open the file to install this version.
             </p>
           )}
           {browserDownload && (
-            <p className="hint">
+            <p className={HINT}>
               {platform === "android"
                 ? "Your browser is downloading the APK. Open it when the download finishes, and Android asks to update this app."
                 : "The browser is downloading the file. Open it when the download finishes."}
             </p>
           )}
           {failure && (
-            <p className="update-error" role="alert">
+            <p className="text-[var(--danger-text)]" role="alert">
               Could not download the update — {failure}.
             </p>
           )}
-          {skipped && <p className="hint">You chose Later for this version; it is still here whenever you want it.</p>}
+          {skipped && <p className={HINT}>You chose Later for this version; it is still here whenever you want it.</p>}
         </>
       )}
       {state.step === "done" && !release && <p>No newer build is published for {platformLabel(platform)} — this copy is up to date.</p>}

@@ -4,7 +4,7 @@
 
 import type { DesignObject, Thread } from "../types";
 import { mergeThreads } from "./copies";
-import { autoAssignNeedles, designColours, needleOfThread, needleRecolour, recolouredThreads, threadTargets, usedThreadIds } from "./needleBoard";
+import { assignedToNeedle, autoAssignNeedles, designColours, needleOfThread, needleRecolour, recolouredThreads, threadTargets, usedThreadIds } from "./needleBoard";
 import { ownMachineCopy, spoolsOf, type MachineSetup } from "./needleSetup";
 
 let failed = 0;
@@ -58,6 +58,15 @@ const noLinked = sharedThreads.slice(1);
 check(recolouredThreads(noLinked, 0, green) === noLinked, "a needle with no linked thread changes no design thread");
 const custom = recolouredThreads([{ id: "t", name: "Custom", color: "#c8102e", brand: "", code: "", needle: 0 }], 0, green);
 check(custom[0].color === "#1f7a3d" && custom[0].brand === "" && custom[0].code === "", "a custom thread keeps no brand and takes the new colour");
+
+// putting a design colour on a needle takes the colour loaded in that needle
+const movedToNeedle = assignedToNeedle(threads, ["t1"], 1, green);
+check(movedToNeedle[0].needle === 1 && movedToNeedle[0].color === "#1f7a3d" && movedToNeedle[0].name === "Green", "a thread moved to a needle takes its colour and name");
+check(movedToNeedle[1] === threads[1], "another thread on the target needle keeps its colour");
+const onNeedle = [{ ...threads[0], needle: 1, color: "#1f7a3d" }];
+check(assignedToNeedle(onNeedle, ["t1"], 1, green) === onNeedle, "a thread already on the needle in that colour does not change");
+const stayed = assignedToNeedle(threads, ["t1"], 0, red);
+check(stayed === threads, "a thread on its own needle in the same colour does not change");
 
 // a board with no saved spools fills from the design's needle-linked threads
 const setup3: MachineSetup = { id: "doc", name: "Generic", base: "doc", needles: 3, threads: [], hoops: [] };

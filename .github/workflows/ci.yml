@@ -3,8 +3,11 @@
 #   changelog  reads CHANGELOG.md and picks the version: the one in
 #              src-tauri/tauri.conf.json, or the next patch number when that
 #              tag is taken. Every run makes a full release, never a pre-release
+#   builder    makes the toolchain images on ghcr.io and skips them while
+#              docker/ci-builder.Dockerfile is unchanged (once per change)
 #   windows    builds Yes.exe (unsigned)                      ┐
 #   android    builds the APK for arm64 phones and signs it   ┘ run at the same time
+#              (in the Android toolchain image built by the builder job)
 #   docker     builds the image and pushes it to ghcr.io
 #   deploy     calls the Dokploy webhook (after docker)
 #   release    creates the GitHub Release and uploads the exe, signed APK and
@@ -117,6 +120,71 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
+  # ------------------------------------------------------------------ builder
+  # The toolchain images the Android job and the container build run in (see
+  # docker/ci-builder.Dockerfile). Each image is tagged with a short hash of
+  # that file: when the tag is already on ghcr.io, nothing is built, so normal
+  # runs only check the registry. Edit the Dockerfile to make new images.
+  builder:
+    name: Builder image (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: base
+            name: base
+            suffix: builder
+          - target: android
+            name: Android
+            suffix: builder-android
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Image name and tag
+        id: image
+        run: |
+          name="ghcr.io/${GITHUB_REPOSITORY,,}-${{ matrix.suffix }}"
+          hash=$(sha256sum docker/ci-builder.Dockerfile | cut -c1-12)
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "hash=$hash" >> "$GITHUB_OUTPUT"
+          echo "Image: $name:builder-$hash"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Is this toolchain already published?
+        id: check
+        run: |
+          if docker buildx imagetools inspect \
+            "${{ steps.image.outputs.name }}:builder-${{ steps.image.outputs.hash }}" > /dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Already published; nothing to build."
+          fi
+
+      - name: Build and push the toolchain image
+        if: steps.check.outputs.exists != 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/ci-builder.Dockerfile
+          target: ${{ matrix.target }}
+          push: true
+          tags: |
+            ${{ steps.image.outputs.name }}:latest
+            ${{ steps.image.outputs.name }}:builder-${{ steps.image.outputs.hash }}
+          cache-from: type=gha,scope=builder-${{ matrix.target }}
+          cache-to: type=gha,mode=max,scope=builder-${{ matrix.target }}
+
   # ------------------------------------------------------------------ windows
   windows:
     name: Windows app (portable .exe)
@@ -225,9 +293,19 @@ jobs:
   # Yes-<version>-android.apk.
   android:
     name: Android app (signed APK)
-    needs: [changelog]
+    needs: [changelog, builder]
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    permissions:
+      contents: read
+      packages: read
+    # Node, Rust with the wasm and Android targets, wasm-bindgen, JDK 17 and the
+    # Android SDK/NDK are already in this image (docker/ci-builder.Dockerfile).
+    container:
+      image: ghcr.io/your-web-page/your-embroidery-software-builder-android:latest
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
     env:
       CARGO_BUILD_JOBS: "2"
       CARGO_INCREMENTAL: "0"
@@ -242,53 +320,21 @@ jobs:
           VERSION: ${{ needs.changelog.outputs.version }}
         run: node scripts/set-version.mjs "$VERSION"
 
-      - uses: actions/setup-node@v4
+      # the toolchain is in the image; the downloaded packages and the Gradle
+      # dependencies are the slow parts that are worth keeping between runs
+      - uses: actions/cache@v4
         with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            ui/package-lock.json
+          path: ~/.npm
+          key: npm-${{ runner.os }}-${{ hashFiles('package-lock.json', 'ui/package-lock.json') }}
+          restore-keys: npm-${{ runner.os }}-
 
-      - uses: actions/setup-java@v4
+      - uses: actions/cache@v4
         with:
-          distribution: temurin
-          java-version: 17
-
-      - uses: android-actions/setup-android@v3
-        with:
-          packages: platform-tools
-
-      # Google retires package versions, so each is tried newest first and the
-      # first that installs is used.
-      - name: Android SDK and NDK
-        run: |
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
-          for platform in "platforms;android-37" "platforms;android-36" "platforms;android-35"; do
-            if sdkmanager --install "$platform" > /dev/null 2>&1; then
-              echo "Android platform: $platform"
-              break
-            fi
-          done
-          for ndk in 29.0.13846066 27.2.12479018 26.3.11579264 26.1.10909125; do
-            if sdkmanager --install "ndk;$ndk" > /dev/null 2>&1; then
-              echo "NDK_HOME=$ANDROID_HOME/ndk/$ndk" >> "$GITHUB_ENV"
-              echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$ndk" >> "$GITHUB_ENV"
-              echo "Android NDK: $ndk"
-              break
-            fi
-          done
-          if [ ! -d "$ANDROID_HOME/ndk" ] || [ -z "$(ls -A "$ANDROID_HOME/ndk")" ]; then
-            echo "No Android NDK could be installed, so the APK cannot be built." >&2
-            exit 1
-          fi
-
-      - name: Rust (stable, with the WebAssembly and the Android target)
-        run: |
-          rustup toolchain install stable --profile minimal \
-            --target wasm32-unknown-unknown \
-            --target aarch64-linux-android
-          rustup default stable
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: gradle-${{ runner.os }}-
 
       # no cache for target/: the app itself is built from scratch each run
       # (see the Windows job). The downloaded crates stay cached.
@@ -296,11 +342,6 @@ jobs:
         with:
           prefix-key: v1-rust
           cache-targets: false
-
-      - name: wasm-bindgen-cli
-        uses: taiki-e/install-action@v2
-        with:
-          tool: wasm-bindgen-cli@0.2.130
 
       - name: JavaScript dependencies
         run: |
@@ -396,7 +437,7 @@ jobs:
   # ------------------------------------------------------------------- docker
   docker:
     name: Container image
-    needs: [changelog]
+    needs: [changelog, builder]
     runs-on: ubuntu-latest
     timeout-minutes: 120
     permissions:

@@ -1,8 +1,8 @@
 // The editor opens after the one auth key from the server's environment is
-// accepted. There are no accounts, email addresses or passwords. The key is
-// typed once on this screen, and the session stays on this device.
+// accepted. There are no accounts, email addresses or passwords. Nothing is
+// kept on the device, so the key is asked each time the app opens.
 
-import { KeyRound, Loader2 } from "lucide-react";
+import { CircleDashed as Loader2, Key as KeyRound } from "@gravity-ui/icons";
 import { useEffect, useState } from "react";
 import App from "../App";
 import { openDroppedFile, openLaunchFiles } from "../lib/actions";
@@ -11,10 +11,11 @@ import { CloudAuthError, cloudAuthKey, cloudMe, cloudServerUrl, savedCloudUser, 
 import { storedCloudAccountKey } from "../lib/cloudAuth";
 import { cloudAutosaveAfterSignIn, cloudAutosaveForget } from "../lib/cloudSync";
 import { syncMachineSettings } from "../lib/cloudSettings";
-import { hydrateSettings } from "../lib/serverSettings";
-import { autosaveEditedAt, clearAutosave, emptyDoc, flushAutosave, loadAutosave, setAutosaveOwner, useStore } from "../store";
+import { hydrateSettings, refreshSettings } from "../lib/serverSettings";
+import { autosaveEditedAt, clearAutosave, emptyDoc, flushAutosave, loadAutosave, reloadSettings, setAutosaveOwner, useStore } from "../store";
 import { isTauri } from "../lib/platform";
 import { WindowControls } from "./WindowControls";
+import { Btn, TextInput } from "./ui";
 
 let launchOpened = false;
 
@@ -121,6 +122,8 @@ export function AuthGate() {
           // The workspace's machines first: the dialogs show what this server
           // keeps, not what another server left here. Offline these requests
           // fail, and this device keeps its own machines (lib/cloudSettings).
+          await hydrateSettings().catch(() => false);
+          reloadSettings();
           await syncMachineSettings().catch(() => undefined);
           if (!live) return;
           restoreAccount(saved);
@@ -168,6 +171,11 @@ export function AuthGate() {
     const check = () => {
       if (document.visibilityState === "hidden") return;
       void cloudMe().catch(() => undefined);
+      void refreshSettings()
+        .then((changed) => {
+          if (changed) reloadSettings();
+        })
+        .catch(() => undefined);
     };
     const timer = setInterval(check, 60_000);
     window.addEventListener("focus", check);
@@ -190,6 +198,7 @@ export function AuthGate() {
       setCloudServerUrl(server);
       const opened = await cloudAuthKey(key);
       await hydrateSettings();
+      reloadSettings();
       await syncMachineSettings().catch(() => undefined);
       restoreAccount(opened);
       setUser(opened);
@@ -203,53 +212,57 @@ export function AuthGate() {
 
   if (user) return <App />;
 
+  const hint = "text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]";
+  const field = "grid gap-[var(--sp-1-5)]";
+  const fieldLabel = "text-[length:var(--fs-sm)] font-medium text-[var(--muted)]";
   return (
-    <div className={`auth-screen ${isTauri ? "desktop" : ""}`}>
+    <div className={`grid min-h-screen grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] bg-[var(--bg)] text-[var(--text)] max-[860px]:grid-cols-1 ${isTauri ? "grid-rows-[auto_minmax(0,1fr)]" : ""}`}>
       {isTauri && (
-        <div className="auth-titlebar" data-tauri-drag-region>
-          <img className="auth-titlebar-mark" src="/icon.svg" alt="" draggable={false} data-tauri-drag-region />
-          <span className="auth-titlebar-name" data-tauri-drag-region>
+        <div className="col-span-full flex h-[var(--control-lg)] items-center gap-[var(--sp-2)] border-b border-[var(--border)] bg-[var(--bg-2)] px-[var(--sp-2)]" data-tauri-drag-region>
+          <img className="size-4 rounded-[var(--r-xs)]" src="/icon.svg" alt="" draggable={false} data-tauri-drag-region />
+          <span className="text-[length:var(--fs-sm)] text-[var(--muted)]" data-tauri-drag-region>
             Yes
           </span>
-          <div className="title-drag" data-tauri-drag-region />
+          <div className="min-w-[var(--sp-6)] flex-1 self-stretch" data-tauri-drag-region />
           <WindowControls />
         </div>
       )}
-      <aside className="auth-pitch">
-        <img className="auth-logo" src="/icon.svg" alt="" width={56} height={56} />
+      <aside className="flex flex-col justify-center gap-[var(--sp-6)] border-r border-[var(--border)] bg-[var(--panel)] p-[var(--sp-6)] max-[860px]:hidden">
+        <img className="size-14 rounded-[var(--r-lg)] shadow-[var(--shadow-md)]" src="/icon.svg" alt="" width={56} height={56} />
         <div>
-          <p className="auth-kicker">Yes</p>
-          <h1>Make something worth stitching.</h1>
+          <p className="mb-[var(--sp-2)] mt-0 text-[length:var(--fs-xs)] font-semibold uppercase tracking-[var(--track-display)] text-[var(--accent-text)]">Yes</p>
+          <h1 className="m-0 max-w-[15ch] text-[length:var(--fs-2xl)] font-semibold leading-[var(--lh-snug)]">Make something worth stitching.</h1>
         </div>
-        <p className="auth-lead">Draw, digitize, letter and export machine embroidery — your designs stay on your own server.</p>
-        <ul className="auth-points">
-          <li>One auth key opens the editor. There are no accounts to create.</li>
-          <li>Your saved designs and machine settings stay together on this server.</li>
-          <li>No telemetry, and nothing is uploaded until you choose it.</li>
+        <p className="m-0 max-w-[42ch] text-[length:var(--fs-lg)] leading-[var(--lh-loose)] text-[var(--muted)]">Draw, digitize, letter and export machine embroidery — your designs stay on your own server.</p>
+        <ul className="m-0 grid list-none gap-[var(--sp-2-5)] p-0 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">
+          <li className="relative pl-[var(--sp-4)] before:absolute before:left-0 before:top-[var(--sp-1-5)] before:size-[var(--sp-1-5)] before:rounded-[var(--r-full)] before:bg-[var(--accent)] before:content-['']">One auth key opens the editor. There are no accounts to create.</li>
+          <li className="relative pl-[var(--sp-4)] before:absolute before:left-0 before:top-[var(--sp-1-5)] before:size-[var(--sp-1-5)] before:rounded-[var(--r-full)] before:bg-[var(--accent)] before:content-['']">Your saved designs and machine settings stay together on this server.</li>
+          <li className="relative pl-[var(--sp-4)] before:absolute before:left-0 before:top-[var(--sp-1-5)] before:size-[var(--sp-1-5)] before:rounded-[var(--r-full)] before:bg-[var(--accent)] before:content-['']">No telemetry, and nothing is uploaded until you choose it.</li>
         </ul>
       </aside>
 
-      <main className="auth-panel">
-        <div className="auth-card">
+      <main className="flex items-center justify-center p-[var(--sp-6)] max-[860px]:p-[var(--sp-4)]">
+        <div className="w-full max-w-[calc(var(--sp-unit)*107.5)] rounded-[var(--r-lg)] border border-[var(--border)] bg-[var(--bg-3)] p-[var(--sp-6)] shadow-[var(--shadow-lg)] max-[860px]:p-[var(--sp-5)]">
           {checking ? (
-            <div className="auth-checking" role="status" aria-live="polite">
-              <Loader2 className="auth-spinner" size={22} />
+            <div className="py-[var(--sp-6)] text-center [&_h2]:mb-0 [&_h2]:mt-[var(--sp-3)] [&_h2]:text-[length:var(--fs-xl)] [&_h2]:font-semibold" role="status" aria-live="polite">
+              <Loader2 className="animate-spin" width={22} height={22} />
               <h2>Opening your designs…</h2>
-              <p className="hint">Checking the auth key with {server.replace(/^https?:\/\//, "")}.</p>
+              <p className={`${hint} pb-0`}>Checking the auth key with {server.replace(/^https?:\/\//, "")}.</p>
             </div>
           ) : (
             <>
-              <div className="auth-head">
-                <KeyRound size={18} />
+              <div className="flex items-center gap-[var(--sp-2)] text-[var(--accent-text)] [&_h2]:m-0 [&_h2]:text-[length:var(--fs-2xl)] [&_h2]:font-semibold [&_h2]:text-[var(--text)]">
+                <KeyRound width={18} height={18} />
                 <h2>Unlock the editor</h2>
               </div>
-              <p className="hint auth-intro">Enter the auth key set in the server's .env file.</p>
+              <p className={`${hint} mx-0 mb-0 mt-[var(--sp-2)] p-0`}>
+                Enter the auth key set in the server's .env file. It is asked each time the app opens; nothing is kept on this device.
+              </p>
 
-              <form className="auth-form" onSubmit={submit}>
-                <label className="field">
-                  <span>Auth key</span>
-                  <input
-                    className="input"
+              <form className="mt-[var(--sp-5)] grid gap-[var(--sp-3)]" onSubmit={submit}>
+                <label className={`${field} m-0`}>
+                  <span className={fieldLabel}>Auth key</span>
+                  <TextInput
                     type="password"
                     autoComplete="current-password"
                     spellCheck={false}
@@ -261,22 +274,21 @@ export function AuthGate() {
                   />
                 </label>
                 {error && (
-                  <p className="hint cloud-error" role="alert">
+                  <p className={`${hint} leading-[var(--lh-copy)] [overflow-wrap:anywhere] text-[var(--danger-text)]`} role="alert">
                     {error}
                   </p>
                 )}
-                <button className="btn primary auth-submit" type="submit" disabled={busy || !key.trim()}>
-                  {busy ? <Loader2 className="auth-spinner" size={14} /> : <KeyRound size={14} />}
+                <Btn variant="primary" className="mt-[var(--sp-1)] w-full justify-center" type="submit" disabled={busy || !key.trim()}>
+                  {busy ? <Loader2 className="animate-spin" width={14} height={14} /> : <KeyRound width={14} height={14} />}
                   {busy ? "Opening…" : "Unlock"}
-                </button>
+                </Btn>
               </form>
 
-              <details className="auth-server">
-                <summary>Server</summary>
-                <label className="field">
-                  <span>Address</span>
-                  <input
-                    className="input"
+              <details className="mt-[var(--sp-5)] border-t border-[var(--border)] pt-[var(--sp-4)]">
+                <summary className="cursor-pointer text-[length:var(--fs-sm)] text-[var(--muted)]">Server</summary>
+                <label className={`${field} mt-[var(--sp-2)]`}>
+                  <span className={fieldLabel}>Address</span>
+                  <TextInput
                     type="url"
                     value={server}
                     spellCheck={false}
@@ -289,10 +301,10 @@ export function AuthGate() {
                     aria-label="Yes server address"
                   />
                 </label>
-                <p className="hint">Where your designs live. Leave it as it is unless you run your own Yes server.</p>
+                <p className={`${hint} m-0 pb-0 pt-[var(--sp-1)]`}>Where your designs live. Leave it as it is unless you run your own Yes server.</p>
               </details>
 
-              <p className="hint auth-privacy">The editor opens with this key. Your designs and machine settings stay on your Yes server.</p>
+              <p className={`${hint} mb-0 mt-[var(--sp-4)] p-0 text-[length:var(--fs-xs)]`}>The editor opens with this key. Your designs and machine settings stay on your Yes server.</p>
             </>
           )}
         </div>

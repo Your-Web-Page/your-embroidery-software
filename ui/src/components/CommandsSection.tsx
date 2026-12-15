@@ -28,9 +28,9 @@ export function OwnValue({
 }) {
   return (
     <Row label={label} title={title}>
-      <span className="dz-inline">
+      <span className="flex min-w-0 items-center gap-1.5">
         <span
-          style={{ opacity: value == null ? 0.55 : 1 }}
+          style={{ opacity: value == null ? 0.55 : 1}}
           title={
             value == null
               ? "Using the design default from Design ▸ Stitch-out — enter a value to override"
@@ -94,7 +94,7 @@ export function CommandsSection({ objects }: { objects: DesignObject[] }) {
                 : "Where the machine stops: after the last object sewn is finished and tied off, it moves to this point of the selection — drag the E pin on the canvas for anywhere else"
             }
           >
-            <span className="dz-inline">
+            <span className="flex min-w-0 items-center gap-1.5">
               <AnchorGrid
                 label={k === "start" ? "Start point" : "End point"}
                 value={target?.[k]}
@@ -102,7 +102,7 @@ export function CommandsSection({ objects }: { objects: DesignObject[] }) {
                 disabled={!target}
                 onPick={(p) => target && useStore.getState().updateObject(target.id, k === "start" ? { start: p } : { end: p })}
               />
-              <span className="stat">{target?.[k] ? `${target[k]![0].toFixed(1)}, ${target[k]![1].toFixed(1)} mm` : "auto"}</span>
+              <span className="whitespace-nowrap text-[length:var(--fs-sm)] tabular-nums text-[var(--muted)]">{target?.[k] ? `${target[k]![0].toFixed(1)}, ${target[k]![1].toFixed(1)} mm` : "auto"}</span>
               {objects.some((o) => o[k]) && (
                 <Btn
                   variant="subtle"
@@ -122,16 +122,14 @@ export function CommandsSection({ objects }: { objects: DesignObject[] }) {
         label="After it"
         title={`What the needle does between ${one ? "this object" : "the last selected object"} and the next one — you can also click the line between two objects on the canvas (View ▸ Jump stitches)`}
       >
-        <div className="seg">
-          {LINK_CHOICES.map((c) => (
-            <button key={c.id} className={choice === c.id ? "on" : ""} title={c.hint} onClick={() => setLinkChoice([last.id], c.id)}>
-              {c.label === "Automatic" ? "Auto" : c.label}
-            </button>
-          ))}
-        </div>
+        <Seg
+          value={choice}
+          options={LINK_CHOICES.map((c) => [c.id, c.label === "Automatic" ? "Auto" : c.label, c.hint] as const)}
+          onChange={(id) => setLinkChoice([last.id], id)}
+        />
       </Row>
       {conn && (
-        <p className={`cmd-now ${conn.visible && choice !== "auto" ? "warn" : ""}`}>
+        <p className={`mb-2.5 my-1 text-[length:var(--fs-xs)] leading-[var(--lh-copy)] ${conn.visible && choice !== "auto" ? "text-[var(--warning-text)]" : "text-[var(--muted)]"}`}>
           {choice === "auto" ? "Automatic: " : "Now: "}
           {describeConnection(conn)}
         </p>
