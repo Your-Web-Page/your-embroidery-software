@@ -49,7 +49,7 @@ export function ScenePanel() {
       <Section title="Hoop">
         <Row label="Preset" title="Choose a standard embroidery hoop size, or enter custom dimensions below">
           <SelectBox
-            style={{ width: "100%"}}
+            style={{ width: "100%" }}
             value={hoopIdx}
             onChange={(e) => {
               const h = hoops[+e.target.value];
@@ -89,8 +89,12 @@ export function ScenePanel() {
           </Row>
         </div>
         <HoopShapeRow />
-        <Row label="Custom size" title="Any frame: type its width and height above, or fit a hoop round the whole design">
-          <div className="flex min-w-0 items-center gap-1.5">
+        <Row
+          label="Custom size"
+          className="!grid-cols-[minmax(0,1fr)] !gap-1.5"
+          title="Any frame: type its width and height above, or fit a hoop round the whole design"
+        >
+          <div className="flex min-w-0 flex-wrap items-center gap-1.5">
             <Btn
               variant="subtle"
               size="small"
@@ -139,7 +143,7 @@ function DesignOptionsSection() {
   return (
     <Section title="Stitch processing">
       <Row label="Basting" title="Long stitches sewn first to hold fabric and stabiliser together (floating, hard-to-hoop items)">
-        <SelectBox style={{ width: "100%"}} value={o.basting} onChange={(e) => set({ basting: e.target.value as DesignOptions["basting"] })}>
+        <SelectBox style={{ width: "100%" }} value={o.basting} onChange={(e) => set({ basting: e.target.value as DesignOptions["basting"] })}>
           <option value="none">None</option>
           <option value="box">Box around the design</option>
           <option value="contour">Following the design</option>
@@ -213,7 +217,7 @@ function MultiProperties({ objects }: { objects: DesignObject[] }) {
         if (!pair) return null;
         return (
           <Section title="Ripple guide">
-            <p className="mx-0.5 my-1 text-[length:var(--fs-sm)] leading-normal text-[var(--muted)]" style={{ margin: "var(--sp-0-5) 0 var(--sp-1-5)"}}>
+            <p className="mx-0.5 my-1 text-[length:var(--fs-sm)] leading-normal text-[var(--muted)]" style={{ margin: "var(--sp-0-5) 0 var(--sp-1-5)" }}>
               Copies of “{pair.ripple.name}” will follow “{pair.guide.name}”
               {pair.guide.stitch.type === "satin" && pair.guide.paths.length >= 2 ? ", fitted between its rails" : ""}. The guide object is absorbed into the
               ripple.
@@ -237,7 +241,7 @@ function MultiProperties({ objects }: { objects: DesignObject[] }) {
         if (!pair) return null;
         return (
           <Section title="Stitch pattern" defaultOpen={false}>
-            <p className="mx-0.5 my-1 text-[length:var(--fs-sm)] leading-normal text-[var(--muted)]" style={{ margin: "var(--sp-0-5) 0 var(--sp-1-5)"}}>
+            <p className="mx-0.5 my-1 text-[length:var(--fs-sm)] leading-normal text-[var(--muted)]" style={{ margin: "var(--sp-0-5) 0 var(--sp-1-5)" }}>
               Apply over “{pair.target.name}”: lines add a needle drop wherever stitches cross them, and closed shapes omit needle drops inside them.
             </p>
             <Btn
@@ -296,7 +300,9 @@ function MultiStitchOptions({ objects }: { objects: DesignObject[] }) {
   if (!groups.size)
     return skipped ? (
       <Section title="Stitch options">
-        <p className="mx-0.5 my-1 text-[length:var(--fs-sm)] leading-normal text-[var(--muted)]">Linked clones, locked objects, gradients and tartans are edited one at a time: select just one to change its stitch options.</p>
+        <p className="mx-0.5 my-1 text-[length:var(--fs-sm)] leading-normal text-[var(--muted)]">
+          Linked clones, locked objects, gradients and tartans are edited one at a time: select just one to change its stitch options.
+        </p>
       </Section>
     ) : null;
   return (
@@ -308,7 +314,7 @@ function MultiStitchOptions({ objects }: { objects: DesignObject[] }) {
             key={type}
             title={`Stitch options · ${TYPE_LABEL[type] ?? type}${groups.size > 1 || objs.length !== objects.length ? ` (${objs.length})` : ""}`}
           >
-            <p className="mx-0.5 my-1 text-[length:var(--fs-sm)] leading-normal text-[var(--muted)]" style={{ margin: "var(--sp-0-5) 0 var(--sp-1-5)"}}>
+            <p className="mx-0.5 my-1 text-[length:var(--fs-sm)] leading-normal text-[var(--muted)]" style={{ margin: "var(--sp-0-5) 0 var(--sp-1-5)" }}>
               {objs.length > 1 ? `Changes apply to all ${objs.length}.` : "Changes apply to this one only."}
               {differ.length > 0 &&
                 ` They differ in ${differ.slice(0, 5).map(settingLabel).join(", ")}${differ.length > 5 ? ` and ${differ.length - 5} more` : ""}: the values shown are the first one's.`}
@@ -319,7 +325,11 @@ function MultiStitchOptions({ objects }: { objects: DesignObject[] }) {
           </Section>
         );
       })}
-      {skipped > 0 && <p className="mx-0.5 my-1 text-[length:var(--fs-sm)] leading-normal text-[var(--muted)]">{skipped} not included: linked clones, locked objects, gradients and tartans are edited one at a time.</p>}
+      {skipped > 0 && (
+        <p className="mx-0.5 my-1 text-[length:var(--fs-sm)] leading-normal text-[var(--muted)]">
+          {skipped} not included: linked clones, locked objects, gradients and tartans are edited one at a time.
+        </p>
+      )}
     </>
   );
 }
@@ -337,7 +347,7 @@ export function PropertiesPanel() {
   if (!sel.length)
     return (
       <div className="px-3 pb-5 pt-2.5">
-        <div className="px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-normal text-[var(--muted)]" style={{ padding: "var(--sp-2-5) var(--sp-0-5)"}}>
+        <div className="px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-normal text-[var(--muted)]" style={{ padding: "var(--sp-2-5) var(--sp-0-5)" }}>
           Select an object to see its stitch and transform settings. Hoop, fabric and machine settings are under Design.
         </div>
       </div>
@@ -350,7 +360,10 @@ export function PropertiesPanel() {
   return (
     <div className="px-3 pb-5 pt-2.5">
       <div className="flex items-center gap-2 pb-2 pt-0.5 text-[length:var(--fs-md)] font-semibold">
-        <span className="size-3.5 flex-none rounded-[var(--r-sm)] border border-[var(--swatch-edge)]" style={{ background: doc.threads.find((t) => t.id === o.thread)?.color}} />
+        <span
+          className="size-3.5 flex-none rounded-[var(--r-sm)] border border-[var(--swatch-edge)]"
+          style={{ background: doc.threads.find((t) => t.id === o.thread)?.color }}
+        />
         <span className="min-w-0 flex-1">{o.name}</span>
         <Btn
           variant="transparent"
@@ -414,7 +427,7 @@ function CloneInfo({ o }: { o: DesignObject }) {
   const setLink = (patch: Partial<typeof link>) => useStore.getState().updateObject(o.id, { clone: { ...link, ...patch } });
   return (
     <>
-      <p className="mx-0.5 my-1 text-[length:var(--fs-sm)] leading-normal text-[var(--muted)]" style={{ margin: "var(--sp-0-5) 0 var(--sp-1-5)"}}>
+      <p className="mx-0.5 my-1 text-[length:var(--fs-sm)] leading-normal text-[var(--muted)]" style={{ margin: "var(--sp-0-5) 0 var(--sp-1-5)" }}>
         Follows “{src?.name ?? "?"}”: its shape and stitch settings, moved, turned and scaled with this clone. Edit the original to update all its clones.
       </p>
       {fill && (
@@ -425,7 +438,7 @@ function CloneInfo({ o }: { o: DesignObject }) {
           </span>
         </Row>
       )}
-      <div className="flex min-w-0 items-center gap-1.5" style={{ marginTop: "var(--sp-1-5)"}}>
+      <div className="flex min-w-0 items-center gap-1.5" style={{ marginTop: "var(--sp-1-5)" }}>
         {src && (
           <Btn size="small" title="Select the original object that this clone follows" onClick={() => useStore.getState().select([src.id])}>
             Select original

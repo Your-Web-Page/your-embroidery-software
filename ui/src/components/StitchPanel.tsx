@@ -1,8 +1,32 @@
 // Stitch style picker (line and fill styles as visual cards), a live preview
 // of the object's own stitches, and preset chips for the common settings.
 
-import { ChartAreaStacked, ChartBar, ChartColumn, ChartLine, Check, CircleDashed, CirclesConcentric, CodeFork, GeoDots, Layers, LayoutCells, Pencil, PlusShape, Pulse, Route, Shapes4, Shuffle, Sliders, Sparkles, SquareBars, SquareDashed, Target } from "@gravity-ui/icons";
-import { useEffect, useRef } from "react";
+import {
+  ChartAreaStacked,
+  ChartBar,
+  ChartColumn,
+  ChartLine,
+  Check,
+  ChevronDown,
+  CircleDashed,
+  CirclesConcentric,
+  CodeFork,
+  GeoDots,
+  Layers,
+  LayoutCells,
+  Pencil,
+  PlusShape,
+  Pulse,
+  Route,
+  Shapes4,
+  Shuffle,
+  Sliders,
+  Sparkles,
+  SquareBars,
+  SquareDashed,
+  Target,
+} from "@gravity-ui/icons";
+import { useEffect, useRef, useState } from "react";
 import { holdsInkDefaults, inkChanges, inkDefaults } from "../lib/stitchDefaults";
 import { defaultApplique, defaultFill, defaultGuide, defaultRunning, defaultSatin, fillMethodDefaults, objectBounds, restyledSatin } from "../lib/geometry";
 import { defaultVector, makeGradient } from "../lib/gradient";
@@ -33,7 +57,6 @@ interface Style {
   /** Why the style is not available for this object (null: it is). */
   needs?: (o: DesignObject) => string | null;
 }
-
 
 /** The current parameters when the object already has this stitch type (without the type tag). */
 const keep = (o: DesignObject, type: St["type"]): Record<string, unknown> => {
@@ -388,6 +411,12 @@ export function StylePicker({ o }: { o: DesignObject }) {
     : 0;
   /** Does this card style the other half of the pair (an outline on a fill, or a fill on an outline)? */
   const otherHalf = (s: Style) => (LINE_STYLES.includes(s) && o.stitch.type === "fill") || (FILL_STYLES.includes(s) && isLine);
+  const styleShown = (s: Style) => (otherHalf(s) && sib ? sib : o);
+  const activeFill = FILL_STYLES.find((s) => s.matches(styleShown(s).stitch));
+  const activeLine = LINE_STYLES.find((s) => s.matches(styleShown(s).stitch));
+  // the card grid stays folded so the stitch settings are in view; one click opens it
+  const [open, setOpen] = useState(false);
+  useEffect(() => setOpen(false), [o.id]);
   /** Add the other half with this style, or restyle it when it is already there. */
   const pickOtherHalf = (s: Style, kind: "outline" | "fill") => {
     const st = useStore.getState();
@@ -486,97 +515,156 @@ export function StylePicker({ o }: { o: DesignObject }) {
     const special = many && typeof s.apply(o) === "string";
     const missing = special ? `${s.label} works on one object at a time — select just one to use it` : (s.needs?.(o) ?? null);
     // the other half's style shows as on too, so a fill and an outline both light up
-    const shown = otherHalf(s) && sib ? sib : o;
-    const active = s.matches(shown.stitch);
+    const active = s.matches(styleShown(s).stitch);
     return (
       <Btn
         key={s.id}
         variant={active ? "primary" : "secondary"}
         size="small"
-        className={`relative h-[calc(var(--sp-unit)*14)] min-h-16 flex-col justify-center gap-1 rounded-[var(--r-md)] px-1 py-1.5 text-[length:var(--fs-xs)] leading-none ${active ? "" : "text-[var(--muted)] hover:text-[var(--text)]"}`}
+        className={`relative h-11 min-h-11 flex-col justify-center gap-0.5 rounded-[var(--r-md)] px-1 py-1 text-[length:var(--fs-2xs)] leading-none [&_svg]:h-4 [&_svg]:w-6 ${active ? "" : "text-[var(--muted)] hover:text-[var(--text)]"}`}
         title={missing ?? s.title}
         aria-pressed={active}
         disabled={!!missing}
-        onClick={() => pickStyle(s)}
+        onClick={() => {
+          pickStyle(s);
+          setOpen(false);
+        }}
       >
         {s.icon}
         <span className="max-w-full truncate">{s.label}</span>
         {active && (
-          <span className="absolute top-1 right-1 grid size-3 place-items-center rounded-[var(--r-full)] bg-[var(--accent-fg)] text-[var(--accent)]" aria-hidden>
-            <Check width={9} height={9} />
+          <span
+            className="absolute right-0.5 top-0.5 grid size-3 place-items-center rounded-[var(--r-full)] bg-[var(--accent-fg)] text-[var(--accent)]"
+            aria-hidden
+          >
+            <Check width={8} height={8} />
           </span>
         )}
       </Btn>
     );
   };
+  const styleName =
+    o.stitch.type === "none"
+      ? "No stitches"
+      : o.stitch.type === "manual"
+        ? "Manual stitches"
+        : [activeFill?.label, activeLine?.label].filter(Boolean).join(" + ") || "Style";
+  const heading = (text: string) => (
+    <div className="mb-1 mt-2 text-[length:var(--fs-xs)] font-semibold uppercase tracking-[var(--track-label)] text-[var(--muted)]">{text}</div>
+  );
   return (
     <div className="mx-0.5 mb-2 mt-0.5">
-      {closed && (
-        <>
-          <div className="my-1.5 mb-1 text-[length:var(--fs-xs)] font-semibold uppercase tracking-[var(--track-label)] text-[var(--muted)]">Fill</div>
-          <div className="grid grid-cols-4 gap-1">{FILL_STYLES.map(card)}</div>
-          <div className="my-1.5 mb-1 text-[length:var(--fs-xs)] font-semibold uppercase tracking-[var(--track-label)] text-[var(--muted)]">Outline</div>
-          {outlineObj && (
-            <div className="mt-1 flex flex-wrap items-center gap-2.5" style={{ marginTop: "0", marginBottom: "var(--sp-1-5)"}}>
-              <Btn
-                variant="subtle"
-                size="small"
-                className="h-auto px-0"
-                title={outlineObj.visible ? "Hide the outline — it stays in the design, ready to show again" : "Show the outline again"}
-                onClick={() => showOutline(outlineObj.id, !outlineObj.visible)}
-              >
-                {outlineObj.visible ? "Hide the outline" : "Show the outline"}
-              </Btn>
-              <Btn variant="subtle" size="small" className="h-auto px-0" title="Remove the outline from the design — the fill stays" onClick={() => removeOutline(outlineObj.id)}>
-                Remove the outline
-              </Btn>
-            </div>
-          )}
-        </>
-      )}
-      {!closed && <div className="my-1.5 mb-1 text-[length:var(--fs-xs)] font-semibold uppercase tracking-[var(--track-label)] text-[var(--muted)]">Line</div>}
-      <div className="grid grid-cols-4 gap-1.5">{LINE_STYLES.map(card)}</div>
-      <div className="mt-2 flex flex-wrap items-center gap-1.5 border-t border-[var(--border)] pt-2">
-        {/* a shape can have several outlines: a running run to steady it, then a satin edge on top */}
+      <div className="flex items-center gap-2">
+        <span className="flex-none text-[length:var(--fs-xs)] font-medium text-[var(--muted)]">Style</span>
         <Btn
           variant="secondary"
           size="small"
-          className="h-7 gap-1 rounded-[var(--r-full)] px-2.5 text-[length:var(--fs-xs)]"
-          title="Add an outline on the same paths and keep the stitch this part has — the parts are grouped, so one click picks them all. Add a running outline first to steady the shape, then a satin edge on top"
-          onClick={() => addOutline()}
+          className="h-8 min-w-0 flex-1 justify-between gap-1.5 px-2 text-[length:var(--fs-sm)]"
+          aria-expanded={open}
+          aria-controls="stitch-style-grid"
+          title="Change the stitch style"
+          onClick={() => setOpen((v) => !v)}
         >
-          <PlusShape width={11} height={11} aria-hidden />
-          {outlines ? "Add another outline" : "Add an outline"}
-        </Btn>
-        {closed && o.stitch.type !== "fill" && o.stitch.type !== "applique" && (
-          <Btn
-            variant="secondary"
-            size="small"
-            className="h-7 gap-1 rounded-[var(--r-full)] px-2.5 text-[length:var(--fs-xs)]"
-            title="Add a fill under this outline on the same shape — the fill and the outline are grouped, so one click picks both"
-            onClick={addFill}
-          >
-            <PlusShape width={11} height={11} aria-hidden />
-            Add a fill
-          </Btn>
-        )}
-        <Btn
-          variant={o.stitch.type === "none" ? "primary" : "secondary"}
-          size="small"
-          className="h-7 gap-1 rounded-[var(--r-full)] px-2.5 text-[length:var(--fs-xs)]"
-          aria-pressed={o.stitch.type === "none"}
-          title="Keep this shape as a non-stitching guide — it will not appear in exported machine files"
-          onClick={() => pickStyle({ ...LINE_STYLES[0], apply: () => ({ type: "none" }) })}
-        >
-          {o.stitch.type === "none" && <Check width={11} height={11} aria-hidden />}
-          No stitches (guide)
-        </Btn>
-        {o.stitch.type === "manual" && (
-          <span className="whitespace-nowrap text-[length:var(--fs-sm)] tabular-nums text-[var(--muted)]" title="Imported individual stitches — choose a style above to replace with editable stitches">
-            Manual stitches (imported)
+          <span className="flex min-w-0 items-center gap-1.5">
+            {activeFill && (
+              <span className="flex-none text-[var(--accent-text)] [&_svg]:h-3.5 [&_svg]:w-5" aria-hidden>
+                {activeFill.icon}
+              </span>
+            )}
+            {activeLine && (
+              <span className="flex-none text-[var(--accent-text)] [&_svg]:h-3.5 [&_svg]:w-5" aria-hidden>
+                {activeLine.icon}
+              </span>
+            )}
+            <span className="truncate">{styleName}</span>
           </span>
-        )}
+          <ChevronDown width={12} height={12} className={`flex-none transition-transform${open ? " rotate-180" : ""}`} aria-hidden />
+        </Btn>
       </div>
+      {open && (
+        <div id="stitch-style-grid" className="mt-0.5">
+          {closed && (
+            <>
+              {heading("Fill")}
+              <div className="grid grid-cols-4 gap-1">{FILL_STYLES.map(card)}</div>
+              {heading(outlineObj ? "Outline" : "Outline style")}
+              <div className="grid grid-cols-4 gap-1">{LINE_STYLES.map(card)}</div>
+              {outlineObj && (
+                <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                  <Btn
+                    variant="subtle"
+                    size="small"
+                    className="h-auto px-0"
+                    title={outlineObj.visible ? "Hide the outline — it stays in the design, ready to show again" : "Show the outline again"}
+                    onClick={() => showOutline(outlineObj.id, !outlineObj.visible)}
+                  >
+                    {outlineObj.visible ? "Hide the outline" : "Show the outline"}
+                  </Btn>
+                  <Btn
+                    variant="subtle"
+                    size="small"
+                    className="h-auto px-0"
+                    title="Remove the outline from the design — the fill stays"
+                    onClick={() => removeOutline(outlineObj.id)}
+                  >
+                    Remove the outline
+                  </Btn>
+                </div>
+              )}
+            </>
+          )}
+          {!closed && (
+            <>
+              {heading("Line")}
+              <div className="grid grid-cols-4 gap-1">{LINE_STYLES.map(card)}</div>
+            </>
+          )}
+          <div className="mt-2 flex flex-wrap items-center gap-1.5 border-t border-[var(--border)] pt-2">
+            {/* a shape can have several outlines: a running run to steady it, then a satin edge on top */}
+            <Btn
+              variant="secondary"
+              size="small"
+              className="h-7 gap-1 rounded-[var(--r-full)] px-2.5 text-[length:var(--fs-xs)]"
+              title="Add an outline on the same paths and keep the stitch this part has — the parts are grouped, so one click picks them all. Add a running outline first to steady the shape, then a satin edge on top"
+              onClick={() => addOutline()}
+            >
+              <PlusShape width={11} height={11} aria-hidden />
+              {outlines ? "Add another outline" : "Add an outline"}
+            </Btn>
+            {closed && o.stitch.type !== "fill" && o.stitch.type !== "applique" && (
+              <Btn
+                variant="secondary"
+                size="small"
+                className="h-7 gap-1 rounded-[var(--r-full)] px-2.5 text-[length:var(--fs-xs)]"
+                title="Add a fill under this outline on the same shape — the fill and the outline are grouped, so one click picks both"
+                onClick={addFill}
+              >
+                <PlusShape width={11} height={11} aria-hidden />
+                Add a fill
+              </Btn>
+            )}
+            <Btn
+              variant={o.stitch.type === "none" ? "primary" : "secondary"}
+              size="small"
+              className="h-7 gap-1 rounded-[var(--r-full)] px-2.5 text-[length:var(--fs-xs)]"
+              aria-pressed={o.stitch.type === "none"}
+              title="Keep this shape as a non-stitching guide — it will not appear in exported machine files"
+              onClick={() => pickStyle({ ...LINE_STYLES[0], apply: () => ({ type: "none" }) })}
+            >
+              {o.stitch.type === "none" && <Check width={11} height={11} aria-hidden />}
+              No stitches (guide)
+            </Btn>
+            {o.stitch.type === "manual" && (
+              <span
+                className="whitespace-nowrap text-[length:var(--fs-sm)] tabular-nums text-[var(--muted)]"
+                title="Imported individual stitches — choose a style above to replace with editable stitches"
+              >
+                Manual stitches (imported)
+              </span>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -643,9 +731,15 @@ export function StitchPreview({ o }: { o: DesignObject }) {
     if (label.current) label.current.textContent = `${n.toLocaleString()} stitch${n === 1 ? "" : "es"} · ${(len / 1000).toFixed(2)} m thread`;
   });
   return (
-    <div className="relative my-1 mb-2.5 overflow-hidden rounded-[var(--r-md)] border border-[var(--border)] bg-[var(--canvas)] [&_canvas]:block [&_canvas]:h-[calc(var(--sp-unit)*23)] [&_canvas]:w-full" title="Live preview of this object's stitches (grey shows underlay and travel stitches)">
+    <div
+      className="relative my-1 mb-2.5 overflow-hidden rounded-[var(--r-md)] border border-[var(--border)] bg-[var(--canvas)] [&_canvas]:block [&_canvas]:h-[calc(var(--sp-unit)*18)] [&_canvas]:w-full"
+      title="Live preview of this object's stitches (grey shows underlay and travel stitches)"
+    >
       <canvas ref={ref} />
-      <span className="absolute bottom-1 right-1.5 rounded-[var(--r-sm)] bg-[color-mix(in_srgb,var(--canvas)_80%,transparent)] px-1 text-[length:var(--fs-xs)] text-[var(--muted)]" ref={label} />
+      <span
+        className="absolute bottom-1 right-1.5 rounded-[var(--r-sm)] bg-[color-mix(in_srgb,var(--canvas)_80%,transparent)] px-1 text-[length:var(--fs-xs)] text-[var(--muted)]"
+        ref={label}
+      />
     </div>
   );
 }
@@ -693,7 +787,10 @@ export function StitchDefaults({ o }: { o: DesignObject }) {
         Ink/Stitch
       </Btn>
       {!on && (
-        <span className="whitespace-nowrap text-[length:var(--fs-sm)] tabular-nums text-[var(--muted)]" title="Some stitch settings differ from the Ink/Stitch defaults — click Ink/Stitch to reset them">
+        <span
+          className="whitespace-nowrap text-[length:var(--fs-sm)] tabular-nums text-[var(--muted)]"
+          title="Some stitch settings differ from the Ink/Stitch defaults — click Ink/Stitch to reset them"
+        >
           Custom
         </span>
       )}

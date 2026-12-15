@@ -18,7 +18,18 @@
 // desktop shell (menu bar, rails, docked panels,
 // bottom bar) is not mounted on a phone; dialogs are the desktop's own, full
 // screen.
-import { ArrowUturnCcwLeft as Undo2, ArrowUturnCwRight as Redo2, Bars as Menu, ChevronDown, ClockArrowRotateLeft as History, FileArrowDown as FileDown, FloppyDisk as Save, Layers, Sliders as SlidersHorizontal, TrashBin as Trash2 } from "@gravity-ui/icons";
+import {
+  ArrowUturnCcwLeft as Undo2,
+  ArrowUturnCwRight as Redo2,
+  Bars as Menu,
+  ChevronDown,
+  ClockArrowRotateLeft as History,
+  FileArrowDown as FileDown,
+  FloppyDisk as Save,
+  Layers,
+  Sliders as SlidersHorizontal,
+  TrashBin as Trash2,
+} from "@gravity-ui/icons";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { saveDocument } from "../../lib/actions";
 import { useAndroidBack } from "../../lib/androidBack";
@@ -92,7 +103,14 @@ export function MobileShell({ canvas }: { canvas: ReactNode }) {
     if (!bar) return;
     const inline = bar.querySelector<HTMLElement>("[data-mobile-options-inline]");
     if (!inline) return;
-    const measure = () => setInlineFits(inline.scrollWidth <= bar.clientWidth + 1);
+    // the context bar scrolls inside its own box, so its content width is its
+    // scrollWidth, plus the Delete button that sits beside it
+    const measure = () => {
+      const ctx = inline.querySelector<HTMLElement>("[data-ctx-scroll]");
+      const del = inline.querySelector<HTMLElement>("[data-mobile-delete]");
+      const need = (ctx?.scrollWidth ?? inline.scrollWidth) + (del?.offsetWidth ?? 0);
+      setInlineFits(need <= bar.clientWidth + 1);
+    };
     measure();
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
     ro?.observe(bar);
@@ -247,10 +265,28 @@ export function MobileShell({ canvas }: { canvas: ReactNode }) {
             <ChevronDown width={13} height={13} className="shrink-0 text-muted" aria-hidden />
           </Btn>
           <span className="h-6 w-px flex-none bg-[var(--border)]" aria-hidden />
-          <Btn variant="subtle" size="small" iconOnly className="size-10 shrink-0" {...undo} disabled={!past} aria-label="Undo" title="Undo — hold to undo several steps">
+          <Btn
+            variant="subtle"
+            size="small"
+            iconOnly
+            className="size-10 shrink-0"
+            {...undo}
+            disabled={!past}
+            aria-label="Undo"
+            title="Undo — hold to undo several steps"
+          >
             <Undo2 width={18} height={18} />
           </Btn>
-          <Btn variant="subtle" size="small" iconOnly className="size-10 shrink-0" {...redo} disabled={!future} aria-label="Redo" title="Redo — hold to redo several steps">
+          <Btn
+            variant="subtle"
+            size="small"
+            iconOnly
+            className="size-10 shrink-0"
+            {...redo}
+            disabled={!future}
+            aria-label="Redo"
+            title="Redo — hold to redo several steps"
+          >
             <Redo2 width={18} height={18} />
           </Btn>
           <Btn
@@ -268,13 +304,13 @@ export function MobileShell({ canvas }: { canvas: ReactNode }) {
           <Btn
             variant="primary"
             size="small"
-            className="h-10 shrink-0 px-2"
+            className="h-10 shrink-0 px-2 max-[420px]:w-10 max-[420px]:justify-center max-[420px]:px-0"
             onClick={() => useStore.getState().setDialog("export")}
             aria-label="Export"
             title="Export the design as a stitch file for your machine"
           >
             <FileDown width={16} height={16} />
-            <span>Export</span>
+            <span className="max-[420px]:hidden">Export</span>
           </Btn>
         </div>
       </header>
@@ -362,7 +398,9 @@ export function MobileShell({ canvas }: { canvas: ReactNode }) {
             <>
               {deleteControl(() => setOptionsOpen(false))}
               <div className="flex-1" />
-              <Btn onClick={() => setOptionsOpen(false)} title="Done">Done</Btn>
+              <Btn onClick={() => setOptionsOpen(false)} title="Done">
+                Done
+              </Btn>
             </>
           }
         >

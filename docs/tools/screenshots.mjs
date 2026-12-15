@@ -88,7 +88,7 @@ async function loadDesign(p) {
   await p.evaluate(() => {
     const s = window.__ss.getState();
     s.select([]);
-    window.__ss.setState({ doc: { ...s.doc, name: "Alpine badge" } });
+    window.__ss.setState({ doc: { ...s.doc, name: "Alpine badge" }, toasts: [] });
   });
   await p.waitForTimeout(900);
 }

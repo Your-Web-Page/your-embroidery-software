@@ -130,8 +130,10 @@ export function TooltipHost() {
       } catch {
         return;
       }
-      const host = findTipHost(el);
-      if (host) activate(host, true);
+      // only a control that carries the tip itself: a text field inside a Row
+      // takes the focus when it is clicked or opened, and must not pop up the
+      // row's tooltip over the panel
+      if (hasTip(el)) activate(el, true);
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
@@ -191,7 +193,7 @@ export function TooltipHost() {
       className={`pointer-events-none fixed z-[calc(var(--z-toast)_+_1)] max-w-[calc(var(--sp-unit)*77.5)] whitespace-pre-line rounded-[var(--r-md)] bg-[var(--inverse)] px-[var(--sp-2-5)] py-[var(--sp-1-5)] text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--inverse-fg)] shadow-[var(--shadow-md),0_0_0_1px_var(--inverse-edge)] transition-[opacity,transform] duration-[var(--dur-fast)] ease-[var(--ease)] motion-reduce:transform-none motion-reduce:transition-none ${
         pos.ready ? "translate-y-0 opacity-100" : "translate-y-[var(--sp-0-5)] opacity-0"
       }`}
-      style={{ left: pos.left, top: pos.top}}
+      style={{ left: pos.left, top: pos.top }}
     >
       {tip.text}
     </div>

@@ -241,7 +241,11 @@ export function ViewModes() {
   const set = useStore((s) => s.setViewMode);
   const finished = useStore((s) => s.finished);
   return (
-    <div className="absolute top-3.5 right-3.5 flex items-center gap-1 rounded-[var(--r-full)] border border-[var(--border)] bg-[var(--bg-3)] p-1 text-[var(--text)] shadow-[var(--shadow-sm)]" role="group" aria-label="View mode">
+    <div
+      className="absolute top-3.5 right-3.5 flex items-center gap-1 rounded-[var(--r-full)] border border-[var(--border)] bg-[var(--bg-3)] p-1 text-[var(--text)] shadow-[var(--shadow-sm)]"
+      role="group"
+      aria-label="View mode"
+    >
       {VIEW_MODE_OPTIONS.map(({ id, number, label, icon: Icon, hint }) => (
         <Btn
           key={id}
@@ -285,7 +289,9 @@ export function EmptyHint() {
   if (n || !picking) return null;
   return (
     <div className="pointer-events-none absolute top-1/2 left-1/2 max-h-[calc(100%-16px)] w-[min(calc(100%-24px),660px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto text-center text-[var(--muted)] [scrollbar-width:thin]">
-      <div className="text-[length:var(--fs-3xl)] leading-[var(--lh-tight)] font-bold tracking-[var(--track-tight)] text-[var(--text)] [font-family:var(--display)]">Start a design</div>
+      <div className="text-[length:var(--fs-3xl)] leading-[var(--lh-tight)] font-bold tracking-[var(--track-tight)] text-[var(--text)] [font-family:var(--display)]">
+        Start a design
+      </div>
       {/* a phone hides the canvas tools menu while this hint is up, so it starts from the cards */}
       <div className="mx-auto mt-1.5 max-w-[48ch] text-[length:var(--fs-md)] leading-[var(--lh-loose)] text-[var(--muted)]">
         {narrow
@@ -321,13 +327,21 @@ export function PlanningIndicator() {
   const err = useStore((s) => s.planError);
   if (err)
     return (
-      <div className="absolute top-3.5 left-3.5 flex items-center gap-2 rounded-[var(--r-lg)] border border-[var(--danger)] bg-[var(--bg-3)] px-2.5 py-1.5 text-[length:var(--fs-xs)] text-[var(--danger-text)] shadow-[var(--shadow-sm)]" role="alert" title="The stitch preview may be out of date — undo your last edit or check the Issues tab">
+      <div
+        className="absolute top-3.5 left-3.5 flex items-center gap-2 rounded-[var(--r-lg)] border border-[var(--danger)] bg-[var(--bg-3)] px-2.5 py-1.5 text-[length:var(--fs-xs)] text-[var(--danger-text)] shadow-[var(--shadow-sm)]"
+        role="alert"
+        title="The stitch preview may be out of date — undo your last edit or check the Issues tab"
+      >
         Could not update stitches: {err}
       </div>
     );
   if (!planning) return null;
   return (
-    <div className="absolute top-3.5 left-3.5 flex items-center gap-2 rounded-[var(--r-lg)] border border-[var(--border)] bg-[var(--bg-3)] px-2.5 py-1.5 text-[length:var(--fs-xs)] text-[var(--muted)] shadow-[var(--shadow-sm)]" role="status" aria-live="polite">
+    <div
+      className="absolute top-3.5 left-3.5 flex items-center gap-2 rounded-[var(--r-lg)] border border-[var(--border)] bg-[var(--bg-3)] px-2.5 py-1.5 text-[length:var(--fs-xs)] text-[var(--muted)] shadow-[var(--shadow-sm)]"
+      role="status"
+      aria-live="polite"
+    >
       <span className="size-[calc(var(--sp-unit)*1.75)] animate-pulse rounded-[var(--r-full)] bg-[var(--accent)]" /> Generating stitches…
     </div>
   );
@@ -336,7 +350,10 @@ export function PlanningIndicator() {
 export function Toasts() {
   const toasts = useStore((s) => s.toasts);
   return (
-    <div className="pointer-events-none fixed bottom-12 left-1/2 z-[90] flex -translate-x-1/2 flex-col items-center gap-1.5" aria-live="polite">
+    <div
+      className="pointer-events-none fixed bottom-[calc(var(--sp-unit)*24)] left-1/2 z-[90] flex max-w-[calc(100vw-16px)] -translate-x-1/2 flex-col items-center gap-1.5 max-[860px]:bottom-auto max-[860px]:top-[calc(var(--sp-unit)*32)]"
+      aria-live="polite"
+    >
       {toasts.map((t) => (
         <div
           key={t.id}

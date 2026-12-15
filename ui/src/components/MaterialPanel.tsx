@@ -38,9 +38,21 @@ export function HoopShapeRow() {
       <Seg
         value={kind}
         options={[
-          ["square", <><Square width={12} height={12} /> Square</>, "Square corners — stitches can fill the full width × height"],
+          [
+            "square",
+            <>
+              <Square width={12} height={12} /> Square
+            </>,
+            "Square corners — stitches can fill the full width × height",
+          ],
           ["rounded", "Rounded", "Rounded square — the corners of the field curve in, the way a frame's field reads"],
-          ["oval", <><Circle width={12} height={12} /> {round ? "Round" : "Oval"}</>, `Round ends (${round ? "round" : "oval"} field) — stitches stay inside the rounded field`],
+          [
+            "oval",
+            <>
+              <Circle width={12} height={12} /> {round ? "Round" : "Oval"}
+            </>,
+            `Round ends (${round ? "round" : "oval"} field) — stitches stay inside the rounded field`,
+          ],
         ]}
         onChange={(v) => (v === "square" ? set(0) : set(fieldShapeRadius(v, hoop.width, hoop.height)))}
       />
@@ -182,15 +194,17 @@ export function MaterialSection() {
       {offered && <PresetSuggestion onDone={() => setOffered(false)} />}
       <Row
         label="Thread"
+        className="row-seg"
         title="Top thread weight — higher number = finer thread (40 wt is standard). Finer thread stitches denser; heavier thread stitches wider"
       >
         <Seg
+          full
           value={weight.weight}
           options={THREAD_WEIGHTS.map((t) => [t.weight, t.weight, `${t.label} — ${t.spacing.toFixed(2)} mm satin spacing, needle ${t.needle}`] as const)}
           onChange={(v) => setWeight(v as ThreadWeight)}
         />
       </Row>
-      <p className="mx-0 my-1 text-[length:var(--fs-sm)] leading-normal text-[var(--muted)]" style={{ margin: "var(--sp-0-5) 0 var(--sp-1)"}}>
+      <p className="mx-0 my-1 text-[length:var(--fs-sm)] leading-normal text-[var(--muted)]" style={{ margin: "var(--sp-0-5) 0 var(--sp-1)" }}>
         Higher number = finer thread · 40 wt is standard
       </p>
       <div className="my-1 mb-1.5 flex flex-col gap-2 rounded-[var(--r-md)] border border-[var(--border)] bg-[var(--bg-2)] px-2.5 py-2 text-[length:var(--fs-sm)]">
@@ -223,7 +237,9 @@ export function MaterialSection() {
           </dd>
         </dl>
         {fabric.confidence !== "agreed" && (
-          <p className={`m-0 flex items-start gap-1.5 rounded-[var(--r-md)] px-2 py-1.5 leading-[var(--lh-ui)] text-[var(--text)] [&>svg]:mt-0.5 [&>svg]:flex-none ${fabric.confidence === "inferred" ? "bg-[var(--bg-3)] [&>svg]:text-[var(--muted)]" : "bg-[color-mix(in_srgb,var(--warning)_10%,transparent)] [&>svg]:text-[var(--warning-text)]"}`}>
+          <p
+            className={`m-0 flex items-start gap-1.5 rounded-[var(--r-md)] px-2 py-1.5 leading-[var(--lh-ui)] text-[var(--text)] [&>svg]:mt-0.5 [&>svg]:flex-none ${fabric.confidence === "inferred" ? "bg-[var(--bg-3)] [&>svg]:text-[var(--muted)]" : "bg-[color-mix(in_srgb,var(--warning)_10%,transparent)] [&>svg]:text-[var(--warning-text)]"}`}
+          >
             <TriangleAlert width={12} height={12} /> {fabric.note}
           </p>
         )}
@@ -280,7 +296,9 @@ function KnockdownSuggestion() {
   const turnOn = () =>
     commit((d) => ({ ...d, options: { ...(d.options ?? defaultDesignOptions()), knockdown: true, knockdownColor: d.options?.knockdownColor || fabricColor } }));
   return (
-    <div className={`my-2 mb-1 flex flex-wrap items-center gap-x-2 gap-y-1.5 rounded-[var(--r-md)] px-2.5 py-2 text-[length:var(--fs-sm)] [&>span]:flex-[1_1_160px] ${on ? "bg-[color-mix(in_srgb,var(--success)_9%,transparent)] [&_svg]:text-[var(--success-text)]" : "bg-[color-mix(in_srgb,var(--accent)_8%,transparent)] [&_svg]:text-[var(--accent-text)]"}`}>
+    <div
+      className={`my-2 mb-1 flex flex-wrap items-center gap-x-2 gap-y-1.5 rounded-[var(--r-md)] px-2.5 py-2 text-[length:var(--fs-sm)] [&>span]:flex-[1_1_160px] ${on ? "bg-[color-mix(in_srgb,var(--success)_9%,transparent)] [&_svg]:text-[var(--success-text)]" : "bg-[color-mix(in_srgb,var(--accent)_8%,transparent)] [&_svg]:text-[var(--accent-text)]"}`}
+    >
       <Knockdown width={12} height={12} />
       {on ? (
         <span>Knockdown is on — a light net flattens the pile first. Adjust in Design ▸ Stitch processing.</span>
