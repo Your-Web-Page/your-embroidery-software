@@ -1,5 +1,5 @@
 // Lettering & logo styles for repeat orders: save the selected objects'
-// stitching and threads, then apply the recipe to another selection. Shapes
+// stitching and colours, then apply the recipe to another selection. Shapes
 // and lettering stay put; every stitch setting and colour follows the style.
 
 import { useEffect, useMemo, useState } from "react";
@@ -117,12 +117,12 @@ export function StyleTemplatesDialog({ onClose }: { onClose: () => void }) {
       }
     >
       <p className="hint" style={{ marginTop: 0 }}>
-        A style keeps every stitch setting, lettering style and thread colour of the selected objects in layer order. Applying it to a repeat order keeps the
-        new shapes, font and layout where they are, and reuses the nearest spool when the colour is nearly identical; other colours are added as new threads.
+        A style keeps every stitch setting, lettering style and colour of the selected objects in layer order. Applying it to a repeat order keeps the new
+        shapes, font and layout where they are, and reuses the nearest colour when it is nearly identical; other colours are added once.
       </p>
 
       <div style={{ padding: 10, marginBottom: 12, border: "1px solid var(--border)", borderRadius: 8, background: "var(--bg)" }}>
-        <Row label="Save selection as" title="The selected objects' stitching, lettering style, names and thread colours are copied into the style">
+        <Row label="Save selection as" title="The selected objects' stitching, lettering style, names and colours are copied into the style">
           <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
             <TextInput
               value={name}
@@ -174,7 +174,7 @@ export function StyleTemplatesDialog({ onClose }: { onClose: () => void }) {
                   <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 4, flexWrap: "wrap" }}>
                     <span>{styleKinds(t)}</span>
                     <span className="hint">{new Date(t.updatedAt).toLocaleDateString()}</span>
-                    <span style={{ display: "flex", gap: 3 }} title="Saved thread colours">
+                    <span style={{ display: "flex", gap: 3 }} title="Saved colours">
                       {styleThreads(t)
                         .slice(0, 10)
                         .map((thread) => (
@@ -247,7 +247,7 @@ export function StyleTemplatesDialog({ onClose }: { onClose: () => void }) {
                 }`
               : "Select the objects that should receive this style."}
             {restylable
-              ? " Each colour is matched to an existing thread (exact or visually nearest); a colour the design doesn't have is added once."
+              ? " Each colour is matched to an existing colour (exact or visually nearest); a colour the design doesn't have is added once."
               : selectedObjects.length
                 ? " Unlock at least one selected object to apply the style."
                 : ""}

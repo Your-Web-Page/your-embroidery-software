@@ -218,7 +218,7 @@ const ported = [
     license: "GPL-3.0-or-later",
     author: "Ink/Stitch authors",
     url: "https://github.com/inkstitch/inkstitch",
-    note: "Stitch algorithms (running, ripple, satin, tatami, contour, meander, guided and circular fills, underlay, lettering layout) and the SVG parameter dialect with commands and markers are ported from Ink/Stitch. Bundled resources: 75 thread charts (palettes/), 75 meander tiles (tiles/), command symbols and markers (symbols/) and the embroidery fonts whose licences allow it (the non-commercial ones are an optional download, Preferences ▸ Downloads).",
+    note: "Stitch algorithms (running, ripple, satin, tatami, contour, meander, guided and circular fills, underlay, lettering layout) and the SVG parameter dialect with commands and markers are ported from Ink/Stitch. Bundled resources: 75 thread charts (palettes/), 75 meander tiles (tiles/), command symbols and markers (symbols/) and the embroidery fonts whose licences allow it.",
     files: [{ file: "LICENSE", text: gpl }],
   },
   {
@@ -233,10 +233,10 @@ const ported = [
   {
     name: "Embroidery Nerds thread charts",
     version: "",
-    license: "none stated · not included",
+    license: "none stated",
     author: "Matthew Enderle, The Embroidery Nerds, LLC",
     url: "https://github.com/Matthewenderle/Embroidery-Thread-Palette-Converter",
-    note: "164 thread charts (corel-swatches, from the embroiderynerd.io thread database). No licence is stated, so they are not included: Preferences ▸ Downloads fetches them from the author's repository and converts them to .gpl on the user's device. Thread names may be trademarks of their owners and are used for description only.",
+    note: "164 thread charts (corel-swatches, from the embroiderynerd.io thread database), converted to .gpl for the app by ui/scripts/bundle-inkstitch.mjs. Thread names may be trademarks of their owners and are used for description only.",
     files: [],
   },
   {

@@ -9,6 +9,7 @@ import { ImagePlus } from "lucide-react";
 import { Digitize } from "../icons/stitch";
 import { applyMat, dist, objectBounds, transformObject, uid, unionBoxes, defaultStitch, type Box } from "../lib/geometry";
 import { activeThreadOf, useStore } from "../store";
+import { ensureNeedleThread } from "../lib/needleBoardStore";
 import type { DesignObject, NodeRef, ReferenceImage, StitchDocument, StitchParams, SubPath, Vec2 } from "../types";
 import { isRailSatin, joinNodes, nodeKey } from "../lib/nodeOps";
 import { addReference, refCenter, refContains, refCorners, refRotateKnob } from "../lib/references";
@@ -648,8 +649,7 @@ export function Canvas() {
 
   const newObject = (paths: SubPath[], stitch: StitchParams, base: string): DesignObject => {
     const s = useStore.getState();
-    let thread = activeThreadOf(s) ?? s.doc.threads[0]?.id;
-    if (!thread) thread = s.ensureThread("#b3203a", "Cherry");
+    const thread = activeThreadOf(s) ?? s.doc.threads[0]?.id ?? ensureNeedleThread(0, true) ?? s.ensureThread("#b3203a", "Cherry");
     return {
       id: uid(),
       name: nextName(useStore.getState().doc.objects, base),

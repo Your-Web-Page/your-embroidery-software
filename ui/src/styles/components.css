@@ -224,7 +224,7 @@
   display: block;
   width: 16px;
   height: 16px;
-  border: 2px solid var(--accent);
+  border: 2px solid var(--text);
   border-radius: 50%;
   background: var(--bg-3);
   box-shadow: var(--shadow-sm);

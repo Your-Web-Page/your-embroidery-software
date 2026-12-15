@@ -1,22 +1,21 @@
 // Machine settings: the one place for the machine you sew on, the hoops on it
-// and the thread in each needle. Pick the machine at the top, add or remove its
-// hoops, add a needle, give each needle its colour, then select parts on the
-// canvas and tap the needle that should sew them. A machine is a device: it
-// stays threaded for every design you open here. A new design opens this screen
-// first.
+// and the needle that sews each design colour. Pick the machine at the top,
+// add or remove its hoops, add a needle, then choose the needle for every
+// colour in the design. A machine is a device: its needles keep their colours
+// for every design you open here. A new design opens this screen first.
 
 import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
-import { useStore } from "../store";
+import { activeThreadOf, useStore } from "../store";
 import { profileValues } from "../lib/machines";
 import { fieldShape, fieldShapeRadius, type FieldShape } from "../lib/materials";
 import { fitHoopToDesign } from "../lib/actions";
-import { assignToNeedle, changeNeedleColour } from "../lib/needleBoardStore";
+import { assignNeedlesForSetup, designColours, needleOfThread, partThreadIds } from "../lib/needleBoard";
+import { assignColoursToNeedle, assignToNeedle, changeNeedleColour } from "../lib/needleBoardStore";
 import {
   MAX_NEEDLES,
   type MachineSetup,
   hoopCopy,
-  needleForColour,
   newMachineSetup,
   ownMachineCopy,
   profileOfSetup,
@@ -27,10 +26,11 @@ import {
   saveMachineSetup,
   setupById,
   setupOfDesign,
+  setupSpools,
   spoolsOf,
   useMachineSetups,
 } from "../lib/needleSetup";
-import type { Hoop } from "../types";
+import type { DesignObject, Hoop } from "../types";
 import { Btn, Dialog, Num, SelectBox, TextInput } from "./ui";
 
 const formatMm = (h: { width: number; height: number }) => `${h.width} × ${h.height} mm`;
@@ -46,6 +46,7 @@ const shapeWord = (h: Hoop) => {
 export function NeedleDialog({ onClose }: { onClose: () => void }) {
   const doc = useStore((s) => s.doc);
   const selection = useStore((s) => s.selection);
+  const activeThread = useStore((s) => activeThreadOf(s));
   const commit = useStore((s) => s.commit);
   const setups = useMachineSetups();
   // no machine is bundled: a new install starts with the Add machine button
@@ -70,32 +71,37 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
   // a new design has no parts yet: the screen sets the machine and hoop first
   const fresh = doc.objects.length === 0;
 
-  const threadColour = (id: string | undefined): string | null => {
-    const t = doc.threads.find((x) => x.id === id);
-    return t ? t.color.toLowerCase() : null;
+  const needleOfColour = (id: string) => {
+    const n = needleOfThread(doc.threads.find((t) => t.id === id));
+    return n >= 0 && n < spools.length ? n : -1;
   };
-  const colourOf = new Map(doc.objects.map((o) => [o.id, threadColour(o.thread)]));
-  const partsOf = (spool: { color: string }) => {
-    const c = spool.color.toLowerCase();
-    return doc.objects.filter((o) => colourOf.get(o.id) === c).map((o) => o.id);
-  };
-  const threadOfObject = (o: { thread?: string }) => doc.threads.find((t) => t.id === o.thread);
-  const needleOfObject = (o: { thread?: string }) => needleForColour(spools, threadOfObject(o)?.color);
-  const usedColours = new Set(doc.threads.filter((t) => doc.objects.some((o) => o.thread === t.id)).map((t) => t.color.toLowerCase()));
-  const boardColours = new Set(spools.map((s) => s.color.toLowerCase()));
-  const loose = [...usedColours].filter((c) => !boardColours.has(c));
-  const looseIds = doc.objects
-    .filter((o) => {
-      const c = colourOf.get(o.id);
-      return !!c && !boardColours.has(c);
-    })
-    .map((o) => o.id);
+  const objectNeedles = (o: DesignObject) => [
+    ...new Set(
+      partThreadIds(o)
+        .map(needleOfColour)
+        .filter((n) => n >= 0),
+    ),
+  ];
+  const needlesById = new Map(doc.objects.map((o) => [o.id, objectNeedles(o)]));
+  const partsOf = (index: number) => doc.objects.filter((o) => needlesById.get(o.id)?.includes(index)).map((o) => o.id);
+  const colours = designColours(doc);
+  const activeColour = doc.threads.find((t) => t.id === (activeThread ?? doc.threads[0]?.id));
+  const activeNeedleRaw = needleOfThread(activeColour);
+  const activeNeedle = activeNeedleRaw >= 0 && activeNeedleRaw < spools.length ? activeNeedleRaw : -1;
 
   /** The board as a machine of your own, so a listed machine is never changed. */
-  const fork = (): MachineSetup => ownMachineCopy(setup, spools);
+  const fork = (): MachineSetup => ownMachineCopy(setup, spools, doc.hoop);
 
-  const switchTo = (id: string) => {
-    commit((d) => ({ ...d, machine: { ...d.machine, profile: id } }));
+  const switchTo = (id: string, keep = true) => {
+    commit((d) => {
+      const nextSetup = setupById(id);
+      const threads = nextSetup ? assignNeedlesForSetup(d, nextSetup, keep) : d.threads;
+      return {
+        ...d,
+        ...(threads !== d.threads ? { threads } : {}),
+        machine: { ...d.machine, profile: id },
+      };
+    });
     rememberSetup(id);
   };
 
@@ -104,11 +110,16 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
     if (!next) return;
     setRenaming(false);
     const values = next.base === "doc" ? null : profileValues(profileOfSetup(next));
-    // a preset without a cutter clears the old one (as the Design tab does)
-    commit((d) => ({
-      ...d,
-      machine: values ? { ...d.machine, cutter: undefined, cutOver: undefined, ...values, profile: next.id } : { ...d.machine, profile: next.id },
-    }));
+    // a preset without a cutter clears the old one (as the Design tab does);
+    // every colour moves to a needle of the new machine
+    commit((d) => {
+      const threads = assignNeedlesForSetup(d, next, false);
+      return {
+        ...d,
+        ...(threads !== d.threads ? { threads } : {}),
+        machine: values ? { ...d.machine, cutter: undefined, cutOver: undefined, ...values, profile: next.id } : { ...d.machine, profile: next.id },
+      };
+    });
     rememberSetup(next.id);
     useStore.getState().toast(`${next.name} selected`, "success");
   };
@@ -118,8 +129,17 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
     if (count === setup.needles) return;
     const target = fork();
     const grown = { ...target, needles: count };
-    saveMachineSetup({ ...grown, threads: spoolsOf(grown, doc.threads) });
-    if (target.id !== setup.id) switchTo(target.id);
+    saveMachineSetup({ ...grown, threads: setupSpools(grown) });
+    const forked = target.id !== setup.id;
+    commit((d) => {
+      const threads = assignNeedlesForSetup(d, grown, true);
+      return {
+        ...d,
+        ...(threads !== d.threads ? { threads } : {}),
+        ...(forked ? { machine: { ...d.machine, profile: target.id } } : {}),
+      };
+    });
+    if (forked) rememberSetup(target.id);
   };
 
   const setSpool = (i: number, color: string) => {
@@ -130,32 +150,32 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
     const r = assignToNeedle(selection, i);
     if (!r) return;
     const s = useStore.getState();
-    if (r.count) s.toast(`${r.count} part${r.count === 1 ? "" : "s"} now sew with needle ${i + 1}`, "success");
-    else s.toast(`Needle ${i + 1} is the active thread — the next parts you draw use it`, "info");
+    if (r.count) {
+      const many = r.threadIds.length > 1 ? ` in ${r.threadIds.length} colours` : "";
+      s.toast(`${r.count} part${r.count === 1 ? "" : "s"}${many} now sew with needle ${i + 1}`, "success");
+    } else s.toast(`Needle ${i + 1} is the active needle — the next parts you draw use it`, "info");
   };
 
-  const assignPart = (o: (typeof doc.objects)[number], i: number) => {
+  const assignColour = (threadId: string, i: number) => {
     if (i < 0 || !spools[i]) return;
-    if (!assignToNeedle([o.id], i)) return;
+    const r = assignColoursToNeedle([threadId], i);
+    if (!r) return;
+    const t = doc.threads.find((x) => x.id === threadId);
+    const name = t?.name || t?.color.toUpperCase() || "Colour";
     const s = useStore.getState();
-    s.select([o.id]);
-    s.toast(`“${o.name || "The part"}” now sews with needle ${i + 1}`, "success");
+    s.toast(`“${name}” now sews with needle ${i + 1}${r.count > 1 ? ` — ${r.count} parts follow` : ""}`, "success");
   };
 
-  const showParts = (ids: string[], i?: number) => {
-    if (!ids.length) {
-      useStore.getState().toast(i == null ? "No parts are off the needle board" : `No parts sew with needle ${(i ?? 0) + 1} yet`, "info");
-      return;
-    }
+  const showColourParts = (threadId: string) => {
+    const ids = doc.objects.filter((o) => partThreadIds(o).includes(threadId)).map((o) => o.id);
+    if (ids.length) useStore.getState().select(ids);
+  };
+
+  const showNeedleParts = (i: number) => {
+    const ids = partsOf(i);
+    if (!ids.length) return;
     useStore.getState().select(ids);
-    useStore
-      .getState()
-      .toast(
-        i == null
-          ? `${ids.length} part${ids.length === 1 ? "" : "s"} in colours that are not on a needle`
-          : `${ids.length} part${ids.length === 1 ? "" : "s"} sew with needle ${i + 1}`,
-        "info",
-      );
+    useStore.getState().toast(`${ids.length} part${ids.length === 1 ? "" : "s"} sew with needle ${i + 1}`, "info");
   };
 
   const addMachine = () => {
@@ -166,13 +186,13 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
     }
     const made = newMachineSetup(newName, newNeedles);
     saveMachineSetup(made);
-    switchTo(made.id);
-    // the new machine starts in its own hoop
-    commit((d) => ({ ...d, hoop: hoopCopy(made.hoops[0]) }));
+    // the new machine starts in its own hoop, with every colour on a needle
+    commit((d) => ({ ...d, threads: assignNeedlesForSetup(d, made, false), machine: { ...d.machine, profile: made.id }, hoop: hoopCopy(made.hoops[0]) }));
+    rememberSetup(made.id);
     rememberHoop(made.hoops[0]);
     setAdding(false);
     setNewName("");
-    useStore.getState().toast(`${made.name} added — give each needle its colour`, "success");
+    useStore.getState().toast(`${made.name} added — choose the needle for each colour`, "success");
   };
 
   const renameMachine = () => {
@@ -196,7 +216,7 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
     if (!confirm(`Forget “${setup.name}” on this device? The design keeps its colours.`)) return;
     removeMachineSetup(setup.id);
     // no machine is bundled: the design falls back to the generic profile
-    switchTo("doc");
+    switchTo("doc", false);
     setRenaming(false);
     useStore.getState().toast(`${setup.name} forgotten`, "info");
   };
@@ -248,7 +268,7 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
   const hoopWord = hoops.length === 1 ? "hoop" : "hoops";
   const facts =
     mine.length === 0
-      ? "No machine yet — add yours below, with its needles and the thread in each."
+      ? "No machine yet — add yours below, with its needles."
       : `${setup.needles} ${needleWord} · ${setup.mine ? "your machine" : setup.name} · ${hoops.length} ${hoopWord} · ${field}`;
 
   return (
@@ -259,11 +279,6 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
       footerClass="nd-foot"
       footer={
         <>
-          {!fresh && (
-            <Btn onClick={() => useStore.getState().setDialog("threads")} title="All thread colours, spool matching and My threads">
-              Thread colours…
-            </Btn>
-          )}
           <div className="spacer" />
           <Btn variant="primary" onClick={onClose}>
             {fresh ? "Start designing" : "Done"}
@@ -273,7 +288,7 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
     >
       {fresh && (
         <p className="nd-intro">
-          {mine.length === 0 ? "Add your machine first: " : "Choose the machine, its hoop and the thread in each needle. "}
+          {mine.length === 0 ? "Add your machine first: " : "Choose the machine, its hoop and the needle for each colour. "}
           Hoops belong to the machine, so add as many as you use. You can change all of it later.
         </p>
       )}
@@ -504,17 +519,23 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
         <h3>Needle board</h3>
         <p>
           {fresh
-            ? "These are the colours the machine will sew with. Change a needle's colour at any time."
+            ? "These are the needles this machine has. Change a needle's colour at any time."
             : selectionCount
-              ? `${selectionCount} part${selectionCount === 1 ? "" : "s"} selected — tap the needle that should sew ${selectionCount === 1 ? "it" : "them"}.`
-              : "Select parts on the canvas, then tap a needle. With nothing selected, a needle becomes the active thread."}
+              ? `${selectionCount} part${selectionCount === 1 ? "" : "s"} selected — tap the needle that should sew ${selectionCount === 1 ? "it" : "its colour"}.`
+              : "Select parts on the canvas, then tap a needle. With nothing selected, a needle becomes the active needle for new parts."}
         </p>
       </div>
 
       <div className="nd-board" role="list">
         {spools.map((spool, i) => {
-          const parts = partsOf(spool);
-          const on = selectionCount > 0 && selection.every((id) => colourOf.get(id) === spool.color.toLowerCase());
+          const parts = partsOf(i);
+          const on =
+            selectionCount > 0
+              ? selection.every((id) => {
+                  const ns = needlesById.get(id) ?? [];
+                  return ns.length > 0 && ns.every((n) => n === i);
+                })
+              : !fresh && activeNeedle === i;
           const named = spool.name && spool.name.toUpperCase() !== spool.color.toUpperCase();
           const meta = [spool.brand, spool.code].filter(Boolean).join(" ") || (named ? spool.color.toUpperCase() : "");
           return (
@@ -524,12 +545,17 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
                   {i + 1}
                 </span>
                 <span className="nd-name">{spool.name || spool.color.toUpperCase()}</span>
+                {!fresh && !selectionCount && i === activeNeedle && (
+                  <span className="nd-active" title="The needle new parts use">
+                    Active
+                  </span>
+                )}
                 <input
                   type="color"
                   className="nd-swatch"
                   value={spool.color}
                   aria-label={`Colour in needle ${i + 1}`}
-                  title="Choose the colour of the thread in this needle — parts sewn with it change too"
+                  title="Choose the colour in this needle — the colour loaded in it changes too"
                   onChange={(e) => setSpool(i, e.target.value)}
                 />
               </div>
@@ -542,14 +568,20 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
                     size="small"
                     variant={on ? "primary" : "secondary"}
                     onClick={() => assign(i)}
-                    title={`Sew the selection with the thread in needle ${i + 1}`}
+                    title={
+                      selectionCount
+                        ? `Sew the selected colours with needle ${i + 1}`
+                        : i === activeNeedle
+                          ? `Needle ${i + 1} is the active needle for new parts`
+                          : `Use needle ${i + 1} for new parts`
+                    }
                   >
-                    {selectionCount ? `Sew selection` : `Use needle ${i + 1}`}
+                    {selectionCount ? `Sew selection` : i === activeNeedle ? "Active needle" : `Use needle ${i + 1}`}
                   </Btn>
                   <button
                     type="button"
                     className="nd-parts"
-                    onClick={() => showParts(parts, i)}
+                    onClick={() => showNeedleParts(i)}
                     disabled={!parts.length}
                     title="Select every part sewn with this needle"
                   >
@@ -562,41 +594,35 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
         })}
       </div>
 
-      {loose.length > 0 && (
-        <div className="nd-loose">
-          <span>
-            {loose.length} colour{loose.length === 1 ? "" : "s"} in the design {loose.length === 1 ? "is" : "are"} not on a needle.
-          </span>
-          <Btn size="small" onClick={() => showParts(looseIds)} title="Select the parts whose colours are not on a needle">
-            {looseIds.length === 1 ? "Select its part" : `Select their ${looseIds.length} parts`}
-          </Btn>
-        </div>
-      )}
-
-      {!fresh && (
-        <section className="nd-parts-sec" aria-label="Parts">
+      {!fresh && colours.length > 0 && (
+        <section className="nd-parts-sec" aria-label="Colours">
           <div className="nd-board-head">
-            <h3>Parts</h3>
-            <p>Pick a part to see it on the canvas, then pick the needle that sews it. Parts of one colour share a needle.</p>
+            <h3>Colours</h3>
+            <p>Pick the needle that sews each colour in the design. Every part of a colour follows it; tap a colour to select its parts.</p>
           </div>
           <ul className="nd-parts-list">
-            {doc.objects.map((o) => {
-              const t = threadOfObject(o);
-              const i = needleOfObject(o);
+            {colours.map(({ thread: t, parts }) => {
+              const i = needleOfThread(t);
+              const name = t.name || t.color.toUpperCase();
+              const selected = selection.some((id) => doc.objects.some((o) => o.id === id && partThreadIds(o).includes(t.id)));
               return (
-                <li key={o.id} className={selection.includes(o.id) ? "sel" : ""}>
-                  <button type="button" className="nd-part" onClick={() => useStore.getState().select([o.id])} title="Select this part on the canvas">
-                    <span className="nd-dot" style={{ background: t?.color ?? "var(--bg-2)" }} />
-                    <span className="nd-part-name">{o.name || "Part"}</span>
-                    {!o.visible && <span className="nd-part-tag">hidden</span>}
+                <li key={t.id} className={selected ? "sel" : ""}>
+                  <button type="button" className="nd-part" onClick={() => showColourParts(t.id)} title={`Select every part of ${name}`}>
+                    <span className="nd-dot" style={{ background: t.color }} />
+                    <span className="nd-part-name">{name}</span>
+                    <span className="nd-part-tag">
+                      {parts} part{parts === 1 ? "" : "s"}
+                    </span>
                   </button>
                   <SelectBox
-                    value={String(i)}
-                    onChange={(e) => assignPart(o, Number(e.target.value))}
-                    aria-label={`Needle for ${o.name || "part"}`}
-                    title="The needle that sews this part"
+                    value={String(i >= 0 && i < spools.length ? i : "")}
+                    onChange={(e) => {
+                      if (e.target.value !== "") assignColour(t.id, Number(e.target.value));
+                    }}
+                    aria-label={`Needle for ${name}`}
+                    title={`The needle that sews ${name}`}
                   >
-                    {i < 0 && <option value="-1">Not on a needle</option>}
+                    {i < 0 || i >= spools.length ? <option value="">Pick a needle</option> : null}
                     {spools.map((s, k) => (
                       <option key={k} value={k}>
                         {k + 1} · {s.name || s.color.toUpperCase()}

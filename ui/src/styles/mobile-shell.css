@@ -176,6 +176,7 @@
 /* ---------------- the tool's options ---------------- */
 
 .moptions {
+  position: relative;
   display: flex;
   min-width: 0;
   overflow: hidden;
@@ -183,58 +184,127 @@
   background: var(--bg);
 }
 
-.moptions > .ctx-scroll {
+.moptions-inline {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  min-width: 0;
+}
+
+.moptions.collapsed .moptions-inline {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.moptions.collapsed .moptions-inline > .ctx-scroll {
+  overflow: visible;
+}
+
+.moptions.wrap .moptions-inline {
+  width: 100%;
+}
+
+.moptions.wrap .moptions-inline > .ctx-scroll {
+  overflow: visible;
+}
+
+.moptions.wrap .moptions-inline > .ctx-scroll > .contextbar {
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  row-gap: var(--sp-1);
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  white-space: normal;
+}
+
+.moptions.wrap .contextbar > .ctx-help:not(:only-child) {
+  flex: 1 0 100%;
+  min-width: 0;
+  font-size: var(--fs-xs);
+  line-height: 1.35;
+  white-space: normal;
+}
+
+.moptions-inline > .ctx-scroll {
   flex: 1 1 auto;
   min-width: 0;
 }
 
-.moptions .contextbar {
+.moptions-inline .contextbar {
   min-height: 44px;
   border-bottom: 0;
 }
 
 /* a finger, not a cursor: the tool's fields were 24 px high */
-.moptions .ctx-field {
+.moptions-inline .ctx-field {
   height: 34px;
 }
-.moptions .ctx-field input {
+
+.moptions-inline .ctx-field input {
   height: 100%;
 }
 
-/* The fixed Delete leaves the strip less room: the quick stitch menu keeps its
-   icon and caret but not the value summary, so it stays clear of the fade. */
-.moptions .ctx-options-sum {
+/* the quick stitch menu keeps its icon and caret but not the value summary */
+.moptions-inline .ctx-options-sum {
   display: none;
 }
 
-/* Keep both fill controls in view beside the fixed Delete at every phone
-   width: a desktop context field is wider than its two- or three-character
-   value needs, and the compact width also works at 320. */
+/* Keep both fill controls in view beside Delete at every phone width */
 @media (max-width: 700px) {
-  .moptions .contextbar {
+  .moptions-inline .contextbar {
     gap: var(--sp-0-5);
     padding: 0 var(--sp-1);
   }
-  .moptions .ctx-field {
+  .moptions-inline .ctx-field {
     gap: var(--sp-0-5);
     padding: 0 var(--sp-0-5);
   }
-  .moptions .ctx-field .num {
+  .moptions-inline .ctx-field .num {
     width: 53px;
   }
 }
 
-/* a More tool has no rail name of its own; say which one is in hand */
-.mtool {
+.moptions-btn {
   display: flex;
-  flex: none;
+  flex: 1 1 auto;
   align-items: center;
-  padding: 0 var(--sp-2);
-  border-right: 1px solid var(--border);
-  color: var(--muted);
-  font-size: var(--fs-xs);
+  gap: var(--sp-2);
+  min-width: 0;
+  height: 44px;
+  padding: 0 var(--sp-3);
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
   font-weight: var(--fw-semibold);
+  text-align: left;
+  cursor: pointer;
+}
+
+.moptions-btn > svg {
+  flex: none;
+  color: var(--muted);
+}
+
+.moptions-btn-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.moptions-btn-chev {
+  margin-left: auto;
 }
 
 /* A selection puts Delete within reach, without hiding it among the options. */
@@ -583,6 +653,9 @@
 }
 .mpanel .layer:not(.group-head) {
   grid-template-columns: 12px 18px 22px 28px minmax(0, 1fr) auto 24px 24px;
+}
+.mpanel .layer.ref-row {
+  grid-template-columns: 28px minmax(0, 1fr) auto 24px 24px 24px 24px 24px 24px;
 }
 .mpanel .layer:not(.group-head) .mini {
   width: 24px;

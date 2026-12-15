@@ -42,7 +42,7 @@ export function TartanSection({ t }: { t: TartanParams }) {
         title="Live preview of the stripe pattern — horizontal (across) and vertical (down) threads interlaced"
       />
       <p className="hint" style={{ margin: "0 0 6px" }}>
-        {colours.length} thread colour{colours.length === 1 ? "" : "s"}, each sewn as its own layer.
+        {colours.length} colour{colours.length === 1 ? "" : "s"}, each sewn as its own layer.
       </p>
       {!equal && (
         <Seg

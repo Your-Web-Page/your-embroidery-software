@@ -1,6 +1,7 @@
 // Store-level operations for parametric lettering.
 
 import { activeThreadOf, useStore } from "../store";
+import { ensureNeedleThread, needleThreadForColour } from "./needleBoardStore";
 import type { DesignObject, StitchDocument, Vec2 } from "../types";
 import { DEFAULT_FONT, fontLabel, loadFont } from "./fonts";
 import { uid } from "./geometry";
@@ -53,16 +54,23 @@ async function withPalette(spec: TextSpec): Promise<TextSpec> {
   const f = await loadFont(spec.font);
   if (f.kind !== "embroidery" || f.colors.length < 2) return { ...spec, palette: undefined };
   if (spec.palette && spec.palette.length >= f.colors.length) return spec;
-  const s = useStore.getState();
-  const palette = f.colors.map((c, i) => spec.palette?.[i] ?? (/^#[0-9a-f]{6}$/i.test(c) ? s.ensureThread(c, `${f.name} ${i + 1}`) : spec.thread));
+  const used = new Set<number>();
+  const byColour = new Map<string, string>();
+  const palette = f.colors.map((c, i) => {
+    if (spec.palette?.[i]) return spec.palette[i];
+    if (!/^#[0-9a-f]{6}$/i.test(c)) return spec.thread;
+    const colour = c.toLowerCase();
+    const hit = byColour.get(colour) ?? needleThreadForColour(c, used);
+    if (hit) byColour.set(colour, hit);
+    return hit ?? spec.thread;
+  });
   return { ...spec, palette };
 }
 
 /** New lettering at `p` with the last used settings (and `patch`); returns its group. */
 export async function createTextAt(p: Vec2, content = "Text", patch: Partial<TextSpec> = {}): Promise<string> {
   const s = useStore.getState();
-  let thread = activeThreadOf(s) ?? s.doc.threads[0]?.id;
-  if (!thread) thread = s.ensureThread("#1f2a56", "Navy");
+  const thread = activeThreadOf(s) ?? s.doc.threads[0]?.id ?? ensureNeedleThread(0, true) ?? s.ensureThread("#1f2a56", "Navy");
   const d = defaults();
   const spec: TextSpec = {
     ...DEFAULT_TEXT,

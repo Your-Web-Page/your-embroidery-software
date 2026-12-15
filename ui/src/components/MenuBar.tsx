@@ -1,5 +1,5 @@
 import { Check, ChevronRight, Redo2, Save, Search, Undo2 } from "lucide-react";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { useShallow } from "zustand/react/shallow";
 import { useDismiss } from "./ui";
@@ -53,13 +53,60 @@ export function MenuBar() {
   // Escape is the menu bar's own (see the keyboard handling below)
   useDismiss(!!open, () => setOpen(null), [".menu", ".menu-btn"], { escape: false });
 
+  const wide = useSyncExternalStore(watchWideMenus, wideMenus, serverWide);
   const all = buildMenus();
-  // A short bar: the everyday menus stay out, the rest live under More.
+  // A wide desktop bar has room for all nine menus. A narrow desktop window
+  // keeps the everyday menus out and folds the rest under More.
   const primary = ["File", "Edit", "View"].filter((n) => all[n]);
   const extra = Object.keys(all).filter((n) => !primary.includes(n));
-  const names = extra.length ? [...primary, "More"] : primary;
-  const menus: Record<string, MenuItem[]> = extra.length ? { ...all, More: extra.map((n) => ({ label: n, sub: all[n] })) } : all;
+  const folded = !wide && extra.length > 0;
+  const names = folded ? [...primary, "More"] : Object.keys(all);
+  const menus: Record<string, MenuItem[]> = folded ? { ...all, More: extra.map((n) => ({ label: n, sub: all[n] })) } : all;
+  const tabAt = Math.min(barAt, names.length - 1);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+  const focusWithin = useRef(false);
+  const openRef = useRef(open);
+  openRef.current = open;
+  const namesRef = useRef(names);
+  namesRef.current = names;
+  const barAtRef = useRef(barAt);
+  barAtRef.current = barAt;
+  const wideRef = useRef(wide);
+  // Track focus in the bar without clearing it when a focused button is removed
+  // by the fold: a pointer press or focus outside the bar clears it.
+  useEffect(() => {
+    const onFocusIn = (e: FocusEvent) => {
+      const target = e.target as Node;
+      // A removed focused button leaves focus on the body: keep the last state
+      // so the fold can put focus back on a menu button.
+      if (target === document.body || target === document.documentElement) return;
+      focusWithin.current = !!ref.current?.contains(target);
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      if (!ref.current?.contains(e.target as Node)) focusWithin.current = false;
+    };
+    document.addEventListener("focusin", onFocusIn);
+    document.addEventListener("pointerdown", onPointerDown, true);
+    return () => {
+      document.removeEventListener("focusin", onFocusIn);
+      document.removeEventListener("pointerdown", onPointerDown, true);
+    };
+  }, []);
+  // When the bar folds or expands, a menu or a focused button can disappear.
+  // Close the menu and keep keyboard focus on a button that is still there.
+  useEffect(() => {
+    if (wideRef.current === wide) return;
+    wideRef.current = wide;
+    const hadFocus = focusWithin.current || openRef.current !== null;
+    const target = namesRef.current[Math.min(barAtRef.current, namesRef.current.length - 1)];
+    setOpen(null);
+    if (!hadFocus) return;
+    const btn = [...(ref.current?.querySelectorAll<HTMLButtonElement>(".menu-btn") ?? [])].find((b) => b.textContent === target);
+    if (btn) {
+      setBarAt(namesRef.current.indexOf(target));
+      btn.focus();
+    }
+  }, [wide]);
   const showMenu = (name: string, el: HTMLElement) => {
     const r = el.getBoundingClientRect();
     setPos({ x: r.left, y: r.bottom + 2 });
@@ -124,7 +171,7 @@ export function MenuBar() {
               buttons.current[i] = el;
             }}
             role="menuitem"
-            tabIndex={barAt === i ? 0 : -1}
+            tabIndex={tabAt === i ? 0 : -1}
             aria-haspopup="menu"
             aria-expanded={open === name}
             aria-controls={open === name ? `menu-${name}` : undefined}
@@ -196,6 +243,29 @@ export function MenuBar() {
       {open && menus[open] && <Menu key={open} id={`menu-${open}`} items={menus[open]} x={pos.x} y={pos.y} onClose={() => closeMenu(true)} />}
     </div>
   );
+}
+
+/** Desktop width with room to show all nine menus in the top bar. */
+const WIDE_MENUS_PX = 900;
+const WIDE_MENUS_QUERY = `(min-width: ${WIDE_MENUS_PX}px)`;
+
+const wideMenus = () => window.matchMedia(WIDE_MENUS_QUERY).matches;
+const serverWide = () => true;
+
+function watchWideMenus(onChange: () => void) {
+  const mq = window.matchMedia(WIDE_MENUS_QUERY);
+  let wide = mq.matches;
+  const check = () => {
+    if (mq.matches === wide) return;
+    wide = mq.matches;
+    onChange();
+  };
+  mq.addEventListener("change", check);
+  window.addEventListener("resize", check);
+  return () => {
+    mq.removeEventListener("change", check);
+    window.removeEventListener("resize", check);
+  };
 }
 
 /**

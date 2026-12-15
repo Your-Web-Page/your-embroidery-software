@@ -13,7 +13,7 @@
 - [Auto-digitize](Auto-Digitize.md)
 - [Lettering](Lettering.md)
 - [Create and finishing tools](Create.md)
-- [Threads and colours](Threads-and-Colours.md)
+- [Needles and colours](Threads-and-Colours.md)
 
 **Make it**
 

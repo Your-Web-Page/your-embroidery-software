@@ -21,10 +21,10 @@ Yes reads 40 machine formats. Machine files only contain stitches, not shapes, s
 No. The models are bundled with Yes and run on your own computer. See [Auto-digitize](Auto-Digitize.md#on-device-ai).
 
 **Can I sell designs made with the bundled fonts?**
-The bundled ones, yes, within their licences (SIL OFL, Creative Commons BY / BY-SA / BY-ND or public domain). **Help ▸ Licences** lists every font with its licence. The eight non-commercial fonts aren't bundled. If you download them in **Preferences ▸ Downloads**, you accept their licence (CC BY-NC-SA 4.0), which rules out commercial use.
+The bundled ones, yes, within their licences (SIL OFL, Creative Commons BY / BY-SA / BY-ND or public domain). **Help ▸ Licences** lists every font with its licence. The eight non-commercial fonts aren't bundled.
 
-**Why are some fonts and thread charts a separate download?**
-Yes only includes content it may share with everyone, including people who sell or redistribute it. Eight fonts allow only non-commercial use, and the Embroidery Nerds thread charts have no licence at all, so they can't be part of Yes. **Preferences ▸ Downloads** shows each one's licence, and one click downloads it from its author to your device. Nothing else changes: they then work like the bundled ones.
+**Why are some fonts missing?**
+Yes only includes content it may share with everyone, including people who sell or redistribute it. Eight fonts allow only non-commercial use (CC BY-NC-SA 4.0), so they can't be part of Yes.
 
 ## Saving
 
@@ -40,28 +40,28 @@ Machine files hold only stitches. Keep the `.yes` project. It keeps every shape,
 
 - Check that the design fits your machine's hoop. The Export dialog warns you if it doesn't.
 - Yes writes DST, the most widely read machine format. If your machine wants PES, PEC or another format, convert the DST in the software that came with the machine.
-- DST stores no thread colours: the machine stops at every colour change, so load the threads in the dialog's colour sequence.
+- DST stores no colours: the machine stops at every colour change, so load the needles in the dialog's colour sequence.
 - Choose the right machine in the Export dialog's **Machine** section, and check its stitch and colour-change limits.
 
 **The colours on my machine's screen are different.**
-DST stores no thread colours: the machine stops at every colour change and asks for the next thread, and the Export dialog lists them in that order. The `.yes` project keeps the real threads for editing. A PES, JEF or other imported file keeps the colours that format stores.
+DST stores no colours: the machine stops at every colour change and asks for the next needle, and the Export dialog lists them in that order. The `.yes` project keeps the real colours for editing. A PES, JEF or other imported file keeps the colours that format stores.
 
 **The stitching puckers or the fabric shows through.**
 
-- Choose the right **Fabric** preset in the title bar. It sets density, underlay and the starting pull compensation for that fabric (Wilcom's values, on each side: 0.20 mm on cotton, 0.35 mm on T-shirts, 0.40 mm on fleece; a satin's setting is both sides together). Adjust it under **Design ▸ Fabric & thread ▸ Pull comp.**, or calibrate the fabric (next point) to measure your own (see [Production tools](Production-Tools.md#fabric-and-thread)).
+- Choose the right **Fabric** preset in the title bar. It sets density, underlay and the starting pull compensation for that fabric (Wilcom's values, on each side: 0.20 mm on cotton, 0.35 mm on T-shirts, 0.40 mm on fleece; a satin's setting is both sides together). Adjust it under **Design ▸ Fabric ▸ Pull comp.**, or calibrate the fabric (next point) to measure your own (see [Production tools](Production-Tools.md#fabric-and-thread)).
 - Check the **Density map** (<kbd>Shift</kbd>+<kbd>D</kbd>) for areas that are too dense.
-- Use the recommended **backing** and **topping** (**Design ▸ Fabric & thread**).
+- Use the recommended **backing** and **topping** (**Design ▸ Fabric**).
 - **Calibrate the fabric** (the ruler button next to the fabric): sew one swatch, measure it, and new objects start from the pull compensation your setup needs (see [Production tools](Production-Tools.md#calibrate-a-fabric)).
 - Sew **Test swatches** with a few densities or pull compensations and keep the best (see [Production tools](Production-Tools.md)).
 - On towels and fleece, add **Knockdown** stitches.
 
 **Small text looks messy.**
-Use a pre-digitized embroidery font made for small sizes, and a finer thread. The **Issues** tab warns you about lettering too small for your thread, and **Design ▸ Fabric & thread** shows the smallest recommended text.
+Use a pre-digitized embroidery font made for small sizes, and a finer thread. The **Issues** tab warns you about lettering too small for your thread, and **Design ▸ Fabric** shows the smallest recommended text.
 
 ## The app
 
 **How do I add a machine, hoop or needle?**
-Open **Edit ▸ Preferences… ▸ Machine**. **Add machine** sets its name and needle count; **Add hoop** sets a hoop's name, size and shape; **Add needle** adds one to the machine. **Needle board…** sets the thread in each needle. See [Machine and hoop reference](Reference-Machines-and-Hoops.md).
+Open **Edit ▸ Machine settings…**. **Add machine** sets its name and needle count; **Add or remove hoops…** sets a hoop's name, size and shape; **Add needle** adds one to the machine. The needle board sets the colour in each needle. See [Machine and hoop reference](Reference-Machines-and-Hoops.md).
 
 **How do I find a command?**
 On the desktop, press <kbd>Ctrl</kbd>+<kbd>K</kbd> and type. On a phone, open **☰ Menu** and use **Search every command**. Press <kbd>?</kbd> for every keyboard shortcut.

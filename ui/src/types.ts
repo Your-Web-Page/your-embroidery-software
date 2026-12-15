@@ -461,6 +461,8 @@ export interface DesignObject {
   routed?: boolean;
   /** Parametric lettering this object belongs to (regenerated when edited). */
   text?: import("./lib/text").TextSpec;
+  /** Outline-font lettering: which paths of the merged shapes form each letter, in reading order, for Break apart. */
+  textGlyphs?: { name: string; paths: number[] }[];
   /** Objects with the same group are selected and transformed together. */
   group?: string;
   /** Stitch patterns drawn over the object (Ink/Stitch pattern markers). */
@@ -481,6 +483,8 @@ export interface Thread {
   color: string;
   brand: string;
   code: string;
+  /** The machine needle (0-based) this design colour is sewn on. */
+  needle?: number;
   /** Weight number (No. 40 …) when it differs from the design's thread weight. */
   weight?: number;
   /** Shortest stitch for this thread (mm; absent: the machine's): metallics and thick threads. An object's own wins. */

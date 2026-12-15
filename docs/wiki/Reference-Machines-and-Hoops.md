@@ -1,8 +1,8 @@
 # Machine and hoop reference
 
-The machine, its hoops and the thread in each needle are one setup, and they live together. **Machine settings** is the place to set all three. Open it from **Edit ▸ Preferences… ▸ Machine**, from the machine chip in the title bar, or from the first screen of a new design. To pick the needle for one object and change that needle's colour, use the **Thread** section of **Properties** while the object is selected.
+The machine, its hoops and the needle that sews each colour are one setup, and they live together. **Machine settings** is the place to set all three. Open it from **Edit ▸ Machine settings…**, from the machine chip in the title bar, or from the first screen of a new design. To pick the needle for a colour, use the **Colours** list in **Machine settings**, or select a part and use the **Needle** section of **Properties**. To change a needle's colour, use **Machine settings**.
 
-A new design opens that screen first. It starts on the machine you used last, in one of that machine's hoops. Choose the machine, its hoop and the thread in each needle, then choose **Start designing**.
+A new design opens that screen first. It starts on the machine you used last, in one of that machine's hoops. Choose the machine, its hoop and the colour in each needle, then choose **Start designing**.
 
 ## The machine
 
@@ -10,13 +10,13 @@ Yes starts with no machine in the list: every machine is one you add. **Generic 
 
 Add as many machines as you use. Each one keeps:
 
-- its **needles** (1 to 16), each with its own thread colour,
+- its **needles** (1 to 16), each with its own colour,
 - its **hoops**, which belong to the machine, not to a global hoop list,
 - its own settings for the stitch-out and time estimates.
 
 A machine of your own starts with one round 100 × 100 mm hoop. Add more hoops in the same screen.
 
-To add a machine, choose **Add machine** in **Preferences ▸ Machine**, give it a name and its needle count, and choose **Add machine**. It opens on its first hoop. Changing the needles or a thread colour on a listed machine makes your own copy of it, so the machine you added stays as it comes.
+To add a machine, choose **Add machine** in **Machine settings**, give it a name and its needle count, and choose **Add machine**. It opens on its first hoop. Changing the needles or a needle's colour on a listed machine makes your own copy of it, so the machine you added stays as it comes.
 
 **Rename** changes the name of one of your own machines: choose it, type the new name and choose **Save**. Two machines cannot share a name.
 
@@ -26,7 +26,7 @@ The facts line under the machine lists its needles, its hoops and its field. **F
 
 The **Hoop** list holds the hoops of the selected machine. Choose one, or choose **Fit to the design** to make a custom hoop round the whole design with a 10 mm margin.
 
-Choose **Add hoop** in **Preferences ▸ Machine** or **Add or remove hoops…** in Machine settings to change the machine's hoops:
+Choose **Add or remove hoops…** in Machine settings to change the machine's hoops:
 
 - **Add hoop** takes a name, a width, a height and a shape: **Square**, **Rounded** or **Oval** (a round hoop when the sides are equal). The name defaults to the size.
 - **Remove** takes a hoop off the machine. A machine keeps at least one hoop.
@@ -38,24 +38,23 @@ The hoop's width, height and shape are also in **Design ▸ Hoop**. The shape is
 
 Each machine has its own board: one card for each needle, with the thread in it. The board stays threaded from one design to the next, because it belongs to the machine, not to the design.
 
-- Choose a needle's colour with its swatch. Parts that sewed with the old colour change too.
-- Select parts on the canvas, then choose the needle that should sew them. **Sew selection** moves the selected parts to that needle.
-- **Parts** lists every part and the needle it uses, so you can change one without selecting it on the canvas.
-- A colour in the design that is not on any needle is listed below the board, with a button to select its parts.
+- Choose a needle's colour with its swatch. The design colour loaded in that needle changes too. When several colours share a needle for rethreading, only the loaded colour changes and the others keep theirs. Two needles that share a colour are separate choices here, but they sew as one colour block in the machine file.
+- **Colours** lists every colour in the design, how many parts use it, and a list of needles. Choose a needle for a colour to move every part of that colour. Tap a colour to select its parts on the canvas.
+- Select parts on the canvas, then choose a needle on the board or **Sew selection**. The colours of the selected parts move to that needle.
+- With nothing selected, **Use needle** makes that needle the active needle for new parts; the card shows **Active**.
+- When you add a machine, switch machine, open a design, paste new parts, undo or redo, every colour gets a needle automatically. A colour that matches a needle's thread takes it first; other colours take free needles, and share the closest needle when there are more colours than needles.
 
-A new design has no parts yet, so the board only shows the needle colours. Add a needle with **Add needle** in **Preferences ▸ Machine**; remove the last one with **Remove needle**.
+A new design has no parts yet, so the board only shows the needle colours. Add a needle with **Add needle** in **Machine settings**; remove the last one with **Remove needle**.
 
 ## Where to change it
 
 | Where                             | What it opens                                                      |
 | --------------------------------- | ------------------------------------------------------------------ |
-| **Edit ▸ Preferences ▸ Machine**  | Add machines, hoops and needles; open the needle board      |
+| **Edit ▸ Machine settings…**     | Machines, hoops, needles and their colours        |
 | New design                        | Machine settings, before the canvas                         |
 | The machine chip in the title bar | Machine settings                                            |
 | The title bar Hoop picker         | The machine's hoops, custom sizes and **Machine settings…** |
-| The spool button on the rail      | Machine settings                                            |
 | **Design ▸ Machine**              | A summary, plus a button to Machine settings                |
-| **Threads ▸ Thread colours…**     | The design's palette; the needle board sets the spool        |
 | **Design ▸ Hoop**                 | The design's hoop size, shape and **Machine settings…**     |
 
 Your machines and their hoops are saved on this device and, on a Yes server, in its settings, so another computer that unlocks the same server sees them too. A design keeps its own machine and hoop in its `.yes` file, so it opens the same way on another computer.

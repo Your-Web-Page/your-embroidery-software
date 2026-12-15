@@ -2,12 +2,15 @@
 // real placement/tack-down/rim geometry and the operator steps, then add the
 // whole template to the design in one undo step.
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { buildIth, ITH_TEMPLATES, ithPresetSize, type IthOptions, type IthTemplate } from "../lib/ith";
 import { flatten } from "../lib/geometry";
+import { ensureNeedleThread, withNeedleThread } from "../lib/needleBoardStore";
+import { setupOfDesign, spoolsOf, useMachineSetups } from "../lib/needleSetup";
 import { useStore } from "../store";
 import type { DesignObject } from "../types";
-import { Btn, Dialog, Num, Row, Seg, SelectBox, Toggle } from "./ui";
+import { NeedleSelect } from "./NeedleSelect";
+import { Btn, Dialog, Num, Row, Seg, Toggle } from "./ui";
 
 function pathData(o: DesignObject): string {
   return o.paths
@@ -29,6 +32,12 @@ const previewStroke = (o: DesignObject, color: string): { stroke: string; dash?:
 
 export function IthDialog({ onClose }: { onClose: () => void }) {
   const doc = useStore((s) => s.doc);
+  useMachineSetups();
+  const spools = spoolsOf(setupOfDesign(doc.machine.profile), doc.threads);
+  const [needle, setNeedle] = useState(0);
+  const safeNeedle = spools.length ? Math.min(Math.max(0, needle), spools.length - 1) : 0;
+  const base = useMemo(() => withNeedleThread(doc, safeNeedle), [doc, safeNeedle]);
+  const thread = base?.threadId ?? "";
   const first = ITH_TEMPLATES[0];
   const [template, setTemplate] = useState<IthTemplate>(first.id);
   const [width, setWidth] = useState(() => ithPresetSize(first, doc, 3).width);
@@ -37,12 +46,10 @@ export function IthDialog({ onClose }: { onClose: () => void }) {
   const [placement, setPlacement] = useState(true);
   const [hardware, setHardware] = useState(first.hardware);
   const [guideline, setGuideline] = useState(false);
-  const [thread, setThread] = useState(doc.threads[0]?.id ?? "");
   const opts: IthOptions = { template, width, height, borderWidth, thread, placement, hardware, guideline };
-  const built = buildIth(doc, opts);
+  const built = buildIth(base?.doc ?? doc, opts);
   const preset = ITH_TEMPLATES.find((p) => p.id === template) ?? first;
-  const chosenThread = doc.threads.some((t) => t.id === thread) ? thread : (doc.threads[0]?.id ?? "");
-  const color = doc.threads.find((t) => t.id === chosenThread)?.color ?? "#1f2a56";
+  const color = spools[safeNeedle]?.color ?? "#1f2a56";
   const view = { x: built.box.x - 5, y: built.box.y - 5, w: built.box.w + 10, h: built.box.h + 10 };
 
   const choose = (id: IthTemplate) => {
@@ -62,7 +69,8 @@ export function IthDialog({ onClose }: { onClose: () => void }) {
 
   const apply = () => {
     const s = useStore.getState();
-    const made = buildIth(s.doc, opts);
+    const threadId = ensureNeedleThread(safeNeedle, true) ?? thread;
+    const made = buildIth(useStore.getState().doc, { ...opts, thread: threadId });
     if (!made.objects.length) return s.toast("Nothing was made for this template", "error");
     s.addObjects(made.objects, made.threads);
     s.select(made.objects.map((o) => o.id));
@@ -119,19 +127,8 @@ export function IthDialog({ onClose }: { onClose: () => void }) {
           <Row label="Centre guideline" title="A light vertical line to help place a name or monogram">
             <Toggle on={guideline} onChange={setGuideline} />
           </Row>
-          <Row label="Thread">
-            {doc.threads.length ? (
-              <SelectBox value={doc.threads.some((t) => t.id === thread) ? thread : doc.threads[0].id} onChange={(e) => setThread(e.target.value)}>
-                {doc.threads.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name}
-                    {t.code ? ` (${t.code})` : ""}
-                  </option>
-                ))}
-              </SelectBox>
-            ) : (
-              <span className="hint">A new ITH thread will be added</span>
-            )}
+          <Row label="Needle" title="The machine needle that sews the project">
+            <NeedleSelect value={safeNeedle} onChange={setNeedle} title="The machine needle that sews the project" />
           </Row>
           <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 4 }}>
             <Btn size="small" onClick={resetSize} title="Use the project's standard size again" disabled={width === preset.width && height === preset.height}>

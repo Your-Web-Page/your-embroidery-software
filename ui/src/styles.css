@@ -33,19 +33,16 @@
 @import "./styles/transform.css";
 @import "./styles/threads.css";
 @import "./styles/shape-effects.css";
-@import "./styles/thread-chart-selector.css";
 @import "./styles/meander-pattern-picker.css";
 @import "./styles/digitizer-region-editor.css";
-@import "./styles/my-threads.css";
-@import "./styles/thread-manager-fitting.css";
 @import "./styles/needles.css";
-@import "./styles/thread-matching.css";
 @import "./styles/command-palette.css";
 @import "./styles/fabric-calibration.css";
 @import "./styles/hidden-stitching.css";
 @import "./styles/utilities.css";
 @import "./styles/mobile.css";
 @import "./styles/mobile-shell.css";
+@import "./styles/studio.css";
 
 /* ---------------- global tooltips (components/TooltipHost.tsx) ---------------- */
 .yes-tip {

@@ -245,7 +245,7 @@ function pin(c: Ctx, h: Handle) {
     const th = 12 / scale;
     const x = left ? head[0] - r * 0.95 - w : head[0] + r * 0.95;
     ctx.beginPath();
-    ctx.roundRect(x, head[1] - th / 2, w, th, th / 2);
+    ctx.roundRect(x, head[1] - th / 2, w, th, 0);
     ctx.fillStyle = color;
     ctx.fill();
     ctx.lineWidth = 1 / scale;
@@ -599,7 +599,7 @@ export function paintInteractive(c: Ctx, o: { selected: DesignObject[]; overlay:
     const sy = py - 14 < 40 ? py + 30 : py - 14;
     ctx.fillStyle = c.dark ? "rgba(20,20,20,.92)" : "rgba(30,30,30,.88)";
     ctx.beginPath();
-    ctx.roundRect(sx - 7, sy - 15, tw + 14, 22, 6);
+    ctx.roundRect(sx - 7, sy - 15, tw + 14, 22, 0);
     ctx.fill();
     ctx.fillStyle = "#fff";
     ctx.fillText(text, sx, sy);

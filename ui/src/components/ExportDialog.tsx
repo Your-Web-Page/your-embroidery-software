@@ -199,6 +199,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
       wide
       title="Export"
       onClose={onClose}
+      footerClass="xp-foot"
       footer={
         <>
           <span className={`xp-verdict ${planning || formatChecking ? "ok" : errors ? "error" : warnings ? "warn" : "ok"}`}>
@@ -376,7 +377,7 @@ function MachineColours({ colours, note }: { colours: MachineColorInfo[]; note: 
           return (
             <div key={c.block} className="exp-colour">
               <span className="ec-n">{c.block + 1}</span>
-              <i style={{ background: c.color }} title={`Design thread: ${[c.brand, c.code, c.name].filter(Boolean).join(" ")}`} />
+              <i style={{ background: c.color }} title={`Design colour: ${[c.brand, c.code, c.name].filter(Boolean).join(" ")}`} />
               {shown && (
                 <i
                   className="ec-shown"

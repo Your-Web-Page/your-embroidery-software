@@ -50,8 +50,11 @@ check(files.includes("stitchFileName(name)"), "the saved file name is always DST
 check(!files.includes("threadlist") && !files.includes("targetBytes"), "the export helpers only write design files");
 
 const settings = src("src/components/SettingsDialog.tsx");
-check(settings.includes("DST is the only machine export") || settings.includes("Every machine export writes DST"), "Settings says DST is the only export");
-check(settings.includes("still open and import") || settings.includes("import"), "Settings keeps the import promise");
+check(
+  ["Appearance", "Editing", "Digitizer", "Files & data", "Keyboard"].every((label) => settings.includes(`label: "${label}"`)),
+  "Preferences has its five tabs",
+);
+check(!settings.includes('label: "Machine"') && !settings.includes('label: "Export"'), "Preferences has no Machine or Export tab");
 
 const menu = src("src/components/menuModel.ts");
 check(!menu.includes("Batch export formats"), "the multi-format batch export is gone");

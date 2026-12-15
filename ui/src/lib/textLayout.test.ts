@@ -311,6 +311,17 @@ check(variantId("→") === "ltr" && variantId("↓") === "ttb" && variantId("btt
     objs.length === 1 && objs[0].stitch.type === "fill" && objs[0].stitch.nonzero === true,
     "outline lettering: the letters' contours add up where they cross (one fill, non-zero rule)",
   );
+  const glyphs = objs[0].textGlyphs ?? [];
+  check(
+    glyphs.map((g) => g.name).join("") === "AB" && glyphs.every((g) => g.paths.length === 1),
+    "outline lettering: each letter's paths are recorded for Break apart",
+  );
+  objs = await layoutText(ospec("AB\nAB"), outline);
+  const lineGlyphs = objs[0].textGlyphs ?? [];
+  check(
+    lineGlyphs.map((g) => g.name).join("") === "ABAB" && lineGlyphs.map((g) => g.paths.join(",")).join("|") === "0|1|2|3",
+    "outline lettering: the letters of every line keep their path order",
+  );
 
   // --- transforms keep the lettering parametric ---------------------------------------
   {

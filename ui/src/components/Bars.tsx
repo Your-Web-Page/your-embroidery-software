@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ChevronDown, House, Route, SlidersHorizontal, X } from "lucide-react";
-import { Digitize, Fabric as FabricIcon, Hoop, PatchBorder, Spool, StitchFill, StitchRunning, StitchSatin } from "../icons/stitch";
+import { Digitize, Fabric as FabricIcon, Hoop, PatchBorder, StitchFill, StitchRunning, StitchSatin } from "../icons/stitch";
 import { TOOL_ICONS } from "../icons/toolIcons";
 import { autoRouteSatins, autoRouteSelection } from "../lib/autoRoute";
 import { openRoute } from "./RouteDialog";
@@ -11,7 +11,7 @@ import { ArrangeButtons, openOutline, THICKNESS_PRESET } from "./ArrangeTools";
 import { BuilderToolBar, GuidesToolBar, NodeToolBar, ToolOptionsBar } from "./ToolOptions";
 import { TextBar, useSelectedTextGroup } from "./Lettering";
 import { ConvertMenuButton } from "./ConvertTools";
-import { Circle, CircleCheck, FileDown, FilePlus, Import, Layers3 } from "lucide-react";
+import { Circle, CircleCheck, Cog, FileDown, FilePlus, Import, Layers3 } from "lucide-react";
 import { fitHoopToDesign, importFile, newDocument } from "../lib/actions";
 import { OptimizeButton } from "./OptimizeMenu";
 import { normAngle, satinBandsPerOutline } from "../lib/geometry";
@@ -39,7 +39,7 @@ function MachineChip() {
       aria-label={`Machine settings: ${setup.name}`}
       onClick={() => setDialog("needles")}
     >
-      <Spool size={14} />
+      <Cog size={14} />
       <span>{setup.name}</span>
     </button>
   );
@@ -603,10 +603,10 @@ export function ToolRail() {
       <button
         className="icon-btn"
         aria-label="Machine settings"
-        title="Machine settings — your machine, its hoops and the thread in each needle"
+        title="Machine settings — your machine, its hoops and the colour in each needle"
         onClick={() => setDialog("needles")}
       >
-        <Spool size={17} />
+        <Cog size={17} />
       </button>
     </nav>
   );

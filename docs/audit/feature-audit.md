@@ -191,7 +191,6 @@ This report records what I tested in the app, what passed, what failed, and what
 
 | Feature | Result | Notes |
 | --- | --- | --- |
-| Monogram library | Pass (dialog) | Dialog opened with initials, layout and ornament. |
 | Border and frame | Pass (dialog) | Dialog opened with satin, wreath, scrollwork, geometric and scalloped styles. |
 | Thickness | Not run | Disabled until a selection is made. |
 | Quilting designer | Pass (dialog) | Dialog opened with echo, meander and rings. |

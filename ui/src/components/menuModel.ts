@@ -5,10 +5,9 @@
 //   File     the document and files (open, import, auto-digitize, save, export)
 //   Edit     undo, the clipboard, selection, preferences
 //   Object   arranging objects (align, mirror, repeat, group, combine)
-//   Create   ready-made designs (monogram, border, quilting, in-the-hoop)
+//   Create   ready-made designs (border, quilting, in-the-hoop)
 //   Path     the geometry of shapes (effects, nodes, conversions, routing)
 //   Stitch   how shapes are sewn (appliqué, gradients, cross stitch, design-wide sewing options)
-//   Threads  colours and palettes
 //   View     what the canvas shows, panels, theme
 //   Tools    the drawing and editing tools
 //   Help
@@ -85,7 +84,6 @@ import {
   Knockdown,
   PatchBorder,
   SewOrder,
-  Spool,
   StitchCross,
   StitchOut,
   StitchRunning,
@@ -127,11 +125,13 @@ import {
   ungroupSelection,
   unlockAll,
 } from "../lib/arrange";
+import { breakApartSelection } from "../lib/breakApartActions";
 import { applies } from "../lib/convertActions";
 import { defaultDesignOptions } from "../lib/geometry";
-import { openExternal, openFile } from "../lib/platform";
+import { isTauri, openExternal, openFile } from "../lib/platform";
+import { browseStoredFiles } from "../lib/filesDialog";
+import { serverAvailable } from "../lib/serverFiles";
 import { optimizeSteps, optimizesNothing } from "../lib/prefs";
-import { selectThreadObjects } from "../lib/threadSelection";
 import { addReference } from "../lib/references";
 import { divideSelection } from "../lib/shapeBuilder";
 import { cleanupDocument } from "../lib/shapeCheck";
@@ -142,18 +142,7 @@ import { lastInOrder, linkMenu } from "./linkMenu";
 import { isNarrow, setPanel, showDesign, showIssues, togglePanels } from "../lib/panelActions";
 import { openSection } from "./ui";
 import { reversePath, sharpen } from "../lib/shapeOps";
-import {
-  chartLabel,
-  fitThreads,
-  importPalette,
-  matchAll,
-  mergeSimilarColours,
-  mergeTolerance,
-  removeUnused,
-  revertFit,
-  sortBySewOrder,
-  STITCH_COLORS,
-} from "../lib/threads";
+import { STITCH_COLORS } from "../lib/threads";
 import { useStore } from "../store";
 import type { Tool, ViewMode } from "../types";
 import { CONVERSIONS, openConvert } from "./ConvertTools";
@@ -163,8 +152,6 @@ import { openRoute } from "./RouteDialog";
 import { runCutwork } from "./CutworkPanel";
 import { EFFECTS, lineAsFillGuide, openEffect, pathCommand, simplifySelectionForStitching } from "./ShapeEffects";
 import { openOutline, THICKNESS_PRESET } from "./ArrangeTools";
-import { chooseThreadList } from "./ThreadListDialog";
-import { lastChart } from "./ThreadPicker";
 import { OBJECT_STEPS, ORDER_STEPS, SCOPE_STEPS, type OptimizeStep } from "../lib/optimizeSteps";
 import { flattenMenuTree } from "../lib/menuTree";
 import { closePlayer, openPlayer, recordVideo, seek } from "./StitchOut";
@@ -249,12 +236,18 @@ const clipboardWrite = (text: string | null) => {
 function openFabricSettings() {
   showDesign();
   // a panel that is not in view takes the request when its section mounts
-  openSection("design", "Fabric & thread");
+  openSection("design", "Fabric");
 }
 
 async function addReferencePicture() {
   const f = await openFile([{ name: "Pictures", extensions: ["png", "jpg", "jpeg", "webp", "bmp", "gif"] }]);
   if (f) await addReference(f.name, f.bytes);
+}
+
+/** Open the editor's folder browser; the desktop app uses its own file dialog instead. */
+async function browseFiles() {
+  if (isTauri || !(await serverAvailable())) return openDocument(true);
+  browseStoredFiles();
 }
 
 /** The application's menus, for the current state. */
@@ -359,6 +352,12 @@ export function buildMenus(): Record<string, MenuItem[]> {
       "-",
       { label: "New design", icon: FilePlus, kbd: `${mod}N`, run: newDocument, hint: "Start a blank design — choose the machine, hoop and needles first" },
       { label: "Open…", icon: FolderOpen, kbd: `${mod}O`, run: openDocument, hint: "Open a saved .yes project or embroidery file" },
+      {
+        label: "Files…",
+        icon: FolderOpen,
+        run: () => void browseFiles(),
+        hint: "Browse the editor's folder: open a file, or upload, rename, make or delete folders and files",
+      },
       "-",
       {
         label: "Import artwork or embroidery…",
@@ -424,7 +423,7 @@ export function buildMenus(): Record<string, MenuItem[]> {
         icon: Printer,
         kbd: `${mod}P`,
         run: () => s.setDialog("production"),
-        hint: "Print a production job sheet with thread sequence, stitch counts and actual-size template",
+        hint: "Print a production job sheet with colour sequence, stitch counts and actual-size template",
       },
     ],
     Edit: [
@@ -443,6 +442,12 @@ export function buildMenus(): Record<string, MenuItem[]> {
         icon: HistoryIcon,
         run: () => s.setDialog("history"),
         hint: "Every change in this editing session — click a step to restore it, or compare its stitches and colours with the design as it is now",
+      },
+      {
+        label: "Machine settings…",
+        icon: Settings,
+        run: () => s.setDialog("needles"),
+        hint: "Add and choose machines, hoops and needles, give each needle a colour, then sew the selected parts with it",
       },
       "-",
       {
@@ -531,7 +536,7 @@ export function buildMenus(): Record<string, MenuItem[]> {
         disabled: !hasSel,
         disabledHint: "Select an object first",
         sub: [
-          { label: "Colour", run: () => selectSimilar("color"), disabled: !hasSel, hint: "Select every object that uses the same thread colour" },
+          { label: "Colour", run: () => selectSimilar("color"), disabled: !hasSel, hint: "Select every object that uses the same colour" },
           {
             label: "Stitch type",
             run: () => selectSimilar("type"),
@@ -557,14 +562,14 @@ export function buildMenus(): Record<string, MenuItem[]> {
             kbd: `${mod}⇧V`,
             run: () => pasteProperties(false),
             disabled: !hasSel || !hasCopiedProperties(),
-            hint: "Apply copied stitch settings to the selection without changing its thread colour",
+            hint: "Apply copied stitch settings to the selection without changing its colour",
             disabledHint: hasCopiedProperties() ? "Select an object first" : "Copy stitch properties from an object first",
           },
           {
             label: "Paste with colour",
             run: () => pasteProperties(true),
             disabled: !hasSel || !hasCopiedProperties(),
-            hint: "Apply both the copied stitch settings and thread colour to the selection",
+            hint: "Apply both the copied stitch settings and colour to the selection",
             disabledHint: hasCopiedProperties() ? "Select an object first" : "Copy stitch properties from an object first",
           },
         ],
@@ -575,7 +580,7 @@ export function buildMenus(): Record<string, MenuItem[]> {
         icon: Settings,
         kbd: `${mod},`,
         run: () => s.openSettings(),
-        hint: "Theme, nudge distances, AI helpers and optional downloads",
+        hint: "Theme, nudge distances and AI helpers",
       },
     ],
     Object: [
@@ -734,6 +739,14 @@ export function buildMenus(): Record<string, MenuItem[]> {
         hint: "Break the selected group back into individual objects",
         disabledHint: "Select a grouped object first",
       },
+      {
+        label: "Break apart",
+        icon: Unlink,
+        run: breakApartSelection,
+        disabled: !hasSel,
+        hint: "Split the selected item into independent pieces — letters, shape parts and group members",
+        disabledHint: "Select an item to break apart first",
+      },
       "-",
       {
         label: "Hide",
@@ -818,12 +831,6 @@ export function buildMenus(): Record<string, MenuItem[]> {
     ],
     Create: [
       {
-        label: "Monogram library…",
-        icon: Tag,
-        run: () => s.setDialog("monogram"),
-        hint: "Add one to three editable initials in a classic layout with an ornament frame",
-      },
-      {
         label: "Thickness (satin border)…",
         icon: PatchBorder,
         run: () => openOutline(THICKNESS_PRESET),
@@ -853,20 +860,20 @@ export function buildMenus(): Record<string, MenuItem[]> {
         label: "Photo stitch…",
         icon: ImagePlus,
         run: () => s.setDialog("photo"),
-        hint: "Turn a photograph into a bounded thread mosaic with one fill per colour",
+        hint: "Turn a photograph into a bounded stitch mosaic with one fill per colour",
       },
       "-",
       {
         label: "Lettering & logo styles…",
         icon: Tag,
         run: () => s.setDialog("styles"),
-        hint: "Save a stitching and thread recipe from a finished logo, then apply it to repeat orders",
+        hint: "Save a stitching and colour recipe from a finished logo, then apply it to repeat orders",
       },
       {
         label: "Fabric preset & compensation",
         icon: Ruler,
         run: openFabricSettings,
-        hint: "Open Design ▸ Fabric & thread: choose knit, towel, cap, leather or another fabric, and start new objects from its density, underlay and pull compensation",
+        hint: "Open Design ▸ Fabric: choose knit, towel, cap, leather or another fabric, and start new objects from its density, underlay and pull compensation",
       },
     ],
     Path: [
@@ -1066,7 +1073,7 @@ export function buildMenus(): Record<string, MenuItem[]> {
             icon: Blend,
             run: gradient("blend", "Drag across the shape: this colour fades out while the next colour fades in"),
             disabled: !oneFill,
-            hint: "Fade smoothly from this colour into a second thread colour",
+            hint: "Fade smoothly from this colour into a second colour",
             disabledHint: "Select a single fill shape first",
           },
           {
@@ -1074,7 +1081,7 @@ export function buildMenus(): Record<string, MenuItem[]> {
             icon: DensityMap,
             run: gradient("density", "Drag across the shape: dense stitches where you start, open where you end"),
             disabled: !oneFill,
-            hint: "Shade with one thread colour from dense rows to light, open spacing",
+            hint: "Shade with one colour from dense rows to light, open spacing",
             disabledHint: "Select a single fill shape first",
           },
         ],
@@ -1185,97 +1192,6 @@ export function buildMenus(): Record<string, MenuItem[]> {
       },
       { label: "Troubleshoot", run: () => showIssues(), hint: "Open the Issues tab to review and fix anything that could sew poorly" },
     ],
-    Threads: [
-      {
-        label: "Machine settings…",
-        icon: Spool,
-        run: () => s.setDialog("needles"),
-        hint: "Add and choose machines, hoops and needles, give each needle a colour, then sew the selected parts with it",
-      },
-      { label: "Thread colours…", icon: Spool, run: () => s.setDialog("threads"), hint: "Manage design threads, pick real brand spools and track My threads" },
-      {
-        label: "Select the active thread's objects",
-        icon: Spool,
-        hint: "Select every object sewn in the active thread colour — the same as its crosshair in Thread colours",
-        disabled: !s.activeThread,
-        disabledHint: "Set the active thread first — focus a colour in Properties ▸ Object",
-        run: () => {
-          const id = s.activeThread;
-          if (!id) return;
-          if (!selectThreadObjects(id)) return s.toast("No objects use this thread", "info");
-        },
-      },
-      "-",
-      {
-        label: "Fit design to My threads",
-        hint: "Map every design colour to the closest spool in your personal thread stash",
-        run: async () => {
-          const r = await fitThreads({ kind: "mine" });
-          if (!r) return s.toast("No spools in My threads yet — add the spools you own in Thread colours ▸ My threads, then fit again", "info");
-          s.toast(
-            `Fitted ${r.fitted} thread${r.fitted === 1 ? "" : "s"} to your spools${r.shared ? ` · ${r.shared} sharing a spool` : ""}${r.far.length ? ` · ${r.far.length} without a close spool` : ""}`,
-            r.far.length ? "info" : "success",
-          );
-        },
-      },
-      {
-        label: "Revert fitted colours",
-        hint: "Restore threads back to their original colours before fitting to spools",
-        disabledHint: "No threads have been fitted to spools yet",
-        run: () => {
-          const n = revertFit();
-          s.toast(n ? `Restored ${n} thread${n === 1 ? "" : "s"} to original colours` : "No fitted threads to revert");
-        },
-        disabled: !Object.keys(s.doc.threadSources ?? {}).length,
-      },
-      {
-        label: `Match all to ${chartLabel(lastChart())}`,
-        hint: "Snap every design colour to the closest spool in your last-used thread chart",
-        run: async () => {
-          const n = await matchAll(lastChart());
-          s.toast(`Matched ${n} thread${n === 1 ? "" : "s"} to ${chartLabel(lastChart())}`, "success");
-        },
-      },
-      "-",
-      {
-        label: `Merge similar colours (ΔE < ${mergeTolerance()})`,
-        run: mergeSimilarColours,
-        hint: "Combine nearly identical thread colours into one spool (adjust tolerance in Thread colours)",
-      },
-      {
-        label: "Remove unused threads",
-        hint: "Delete palette entries that no object is currently using",
-        run: () => {
-          const n = removeUnused();
-          s.toast(n ? `Removed ${n} unused thread${n === 1 ? "" : "s"}` : "Every thread is in use");
-        },
-      },
-      { label: "Sort threads by sew order", run: sortBySewOrder, hint: "Order the thread palette to match the sequence colours are stitched" },
-      "-",
-      {
-        label: "Palette",
-        sub: [
-          {
-            label: "Import thread palette (.gpl)…",
-            hint: "Add colours from a .gpl thread palette file to this design",
-            run: async () => {
-              const n = await importPalette();
-              if (n > 0) s.toast(`Added ${n} thread${n === 1 ? "" : "s"}`, "success");
-            },
-          },
-        ],
-      },
-      {
-        label: "Thread list",
-        sub: [
-          {
-            label: "Apply thread list (TXT, COL, EDR, INF)…",
-            hint: "Restore real colours to a stitch file (such as DST or EXP) from its companion colour list",
-            run: chooseThreadList,
-          },
-        ],
-      },
-    ],
     View: [
       mode("vector", "Vector view", "1", "Clean shapes and outlines for drawing and node editing"),
       mode("stitch", "Stitch view", "2", "Individual stitch lines, needle points and stitch direction"),
@@ -1352,7 +1268,7 @@ export function buildMenus(): Record<string, MenuItem[]> {
           "-",
           {
             label: "Only the active colour",
-            hint: "Dim every other colour so you can inspect one thread at a time",
+            hint: "Dim every other colour so you can inspect one colour at a time",
             disabledHint: "Focus a colour in Properties ▸ Object first",
             run: () => s.set({ colorFocus: !s.colorFocus }),
             checked: s.colorFocus,
@@ -1535,10 +1451,12 @@ export function contextMenu(onObject: boolean): MenuItem[] {
     "-",
     ...find("Object", "Stitch order", "Align", "Rotate", "Mirror horizontally", "Mirror vertically"),
     ...(after
-      ? ([{ label: "After it", hint: "Choose how the thread gets to the next object sewn: automatic, trim, jump or sew", sub: linkMenu(after) }] as MenuItem[])
+      ? ([
+          { label: "After it", hint: "Choose what happens between this object and the next: automatic, trim, jump or sew", sub: linkMenu(after) },
+        ] as MenuItem[])
       : []),
     "-",
-    ...find("Object", "Group", "Ungroup", "Hide", "Lock"),
+    ...find("Object", "Group", "Ungroup", "Break apart", "Hide", "Lock"),
     "-",
     ...find("Edit", "Select same", "Stitch properties"),
     "-",

@@ -1,303 +1,150 @@
-"""yes logo: an "E" sewn in running stitches, built as Grease Pencil in Blender.
+"""Yes logo: a white thread spiral with a needle on a navy tile.
 
-Run inside Blender (Text Editor > Run Script, the Blender MCP, or
-`blender --background --python assets/logo/yeslogo.py`).
-It builds a "yes Logo" scene, renders the PNGs and writes the SVGs
-next to this file. The other scenes in the file are not touched.
+Run it with `python assets/logo/yes_logo.py`. It writes the SVGs next to this
+file: `yes-icon.svg` (the app icon) and `yes-glyph.svg` (the same mark without
+the tile, for the icon set). The PNGs are rendered from the SVGs.
 
-The mark is an "E" on a deep-teal tile: the stem down the left and the three
-arms off it, each run a row of running stitches rather than a solid stroke,
-and a needle standing on the bottom arm's end, set away from the letter.
+The mark is one thread: it starts at the lower left, runs up and over the top,
+then curls into a loop that spirals inward. A needle, pink at its head and
+violet at its point, comes in from the upper right and rests in the middle of
+the loop. The word "filum" sits under the mark in teal. The tile is a navy
+gradient, so the white thread and the needle read at small sizes.
+
 The glyph follows the icon set's rules (Lucide's grid, see
-ui/src/icons/stitch.ts): 24 x 24 canvas, 3 px stitches with round caps, on
-the pixel grid.
+ui/src/icons/stitch.ts): 24 x 24 canvas, 2 px centred strokes, round caps and
+joins. The wordmark outlines come from Sunflower Bold (SIL OFL 1.1), which is
+bundled in ui/public/fonts/google/sunflower.
 """
 
 import math
 import os
 
-import bpy
+HERE = os.path.dirname(os.path.abspath(__file__))
 
-HERE = os.path.dirname(os.path.abspath(bpy.context.space_data.text.filepath)) if (
-    getattr(bpy.context, "space_data", None) and getattr(bpy.context.space_data, "text", None)
-    and bpy.context.space_data.text.filepath) else os.path.dirname(os.path.abspath(__file__))
-
-# the app's colour (ui/src/lib/prefs.ts, APP_COLOR)
-TILE = "#0f766e"
-INK = "#ffffff"
-
-# --------------------------------------------------------------------------------------
-# Geometry, in icon pixels (x right, y down, 24 x 24 canvas)
-
-# The "E" traced in stitches: the stem down the left, the three arms off it.
-TOP_Y = 4.0
-BOT_Y = 18.5
-STEM_X = 5.0
-ARM_END = 14.0
-MID_END = 13.0
-BOTTOM_END = 15.5
-RIGHT_X = 16.0
-
-# the stem, from the top arm down to the bottom arm
-STEM_LINE = [(STEM_X, TOP_Y), (STEM_X, BOT_Y)]
-
-
-# The "E" as runs of stitches, each run a straight line from one point to another.
-TOP_ARM = ((STEM_X, TOP_Y), (ARM_END, TOP_Y))
-MID_Y = BOT_Y - (BOT_Y - TOP_Y) / 2
-MID_ARM = ((STEM_X, MID_Y), (MID_END, MID_Y))
-BOTTOM_ARM = ((STEM_X, BOT_Y), (BOTTOM_END, BOT_Y))
-# The needle, standing on the bottom arm's end, tipped away from the letter.
-NEEDLE_BASE = (RIGHT_X + 1.0, BOT_Y + 1.0)  # where its point meets the cloth
-NEEDLE_TIP = (RIGHT_X + 7.5, BOT_Y - 6.0)  # the blade's far end
-NEEDLE_WIDE = 1.3  # half the blade's width
-
-# The stitch sewn in at the end, across the free lower-right corner
-DIAGONAL = ((RIGHT_X, BOT_Y - 3.0), (RIGHT_X + 4.0, BOT_Y + 1.0))
-
-STITCH_LEN = 1.8
-GAP = 1.1
-
-
-def stitches(run, length=STITCH_LEN, gap=GAP):
-    """Split a straight run into stitches with gaps between them, ends on the stitched line."""
-    (x0, y0), (x1, y1) = run
-    total = math.hypot(x1 - x0, y1 - y0)
-    step = length + gap
-    count = max(1, int(math.floor((total + gap) / step)))
-    seg = (total - gap * (count - 1)) / count
-    out = []
-    for i in range(count):
-        a = (i * (seg + gap)) / total
-        b = (i * (seg + gap) + seg) / total
-        out.append([(x0 + (x1 - x0) * a, y0 + (y1 - y0) * a), (x0 + (x1 - x0) * b, y0 + (y1 - y0) * b)])
-    return out
-
-
-def dashed(p0, p1, length=1.6, gap=1.9):
-    (x0, y0), (x1, y1) = p0, p1
-    total = math.hypot(x1 - x0, y1 - y0)
-    steps = max(1, int(round(total / (length + gap))))
-    seg = (total - gap * (steps - 1)) / steps
-    out = []
-    for i in range(steps):
-        a = (i * (seg + gap)) / total
-        b = (i * (seg + gap) + seg) / total
-        out.append([(x0 + (x1 - x0) * a, y0 + (y1 - y0) * a), (x0 + (x1 - x0) * b, y0 + (y1 - y0) * b)])
-    return out
-
-
-def glyph():
-    return {
-        "E": stitches(STEM_LINE) + stitches(TOP_ARM) + stitches(MID_ARM) + stitches(BOTTOM_ARM),
-    }
-
-
-def needle():
-    """The needle as a closed outline from NEEDLE_BASE to NEEDLE_TIP, with its eye."""
-    (bx, by), (tx, ty) = NEEDLE_BASE, NEEDLE_TIP
-    length = math.hypot(tx - bx, ty - by)
-    ux, uy = (tx - bx) / length, (ty - by) / length
-    px, py = -uy, ux
-    w = NEEDLE_WIDE
-    shoulder = 2.4
-    sx, sy = tx - ux * shoulder, ty - uy * shoulder
-    outline = [
-        (bx + px * w * 0.6 - ux * 1.0, by + py * w * 0.6 - uy * 1.0),
-        (bx + px * w, by + py * w),
-        (sx + px * w, sy + py * w),
-        (tx, ty),
-        (sx - px * w, sy - py * w),
-        (bx - px * w, by - py * w),
-        (bx - px * w * 0.6 - ux * 1.0, by - py * w * 0.6 - uy * 1.0),
-    ]
-    eye = [
-        (bx + ux * 2.0 + px * 0.45, by + uy * 2.0 + py * 0.45),
-        (bx + ux * 3.8 + px * 0.45, by + uy * 3.8 + py * 0.45),
-        (bx + ux * 3.8 - px * 0.45, by + uy * 3.8 - py * 0.45),
-        (bx + ux * 2.0 - px * 0.45, by + uy * 2.0 - py * 0.45),
-    ]
-    return outline, eye
-
+# the tile and the ink
+TILE_TOP = "#1f294c"
+TILE_BOT = "#111730"
+INK = "#f4f8ff"
+TEAL = "#2cc7db"
+NEEDLE_HEAD = "#e46fbe"
+NEEDLE_MID = "#a566d8"
+NEEDLE_TIP = "#5b49c8"
 
 # --------------------------------------------------------------------------------------
-# SVG output (same centrelines as the Grease Pencil strokes)
+# Geometry, in icon pixels (x right, y down, 64 x 64 canvas)
+
+# The thread: up from the lower left, over the top, down the right side, then
+# around the loop and inward to the middle.
+SPIRAL = (
+    "M22.2 28.3"
+    "L22.2 23.4"
+    "C22.2 18.7 26.1 15.7 30.4 15.7"
+    "C33.3 15.7 35.5 16.8 36.9 18.5"
+    "C38.2 20.0 38.5 22.3 37.7 24.0"
+    "C36.8 25.9 34.8 26.8 32.6 26.4"
+    "C30.6 26.0 29.4 24.3 29.5 22.4"
+    "C29.6 20.7 31.0 19.3 32.8 19.3"
+    "C33.3 19.3 33.7 19.6 33.9 20.0"
+)
+SPIRAL_WIDTH = 1.8
+
+# The needle: a rounded head at the upper right and a tapered blade that ends
+# in the middle of the loop.
+HEAD = (40.2, 13.3)
+TIP = (32.6, 22.4)
+HEAD_R = 1.25
+BLADE_W = 0.9
+
+# The wordmark: "filum" in Sunflower Bold, 13.2 wide and 2.7 high, under the mark.
+WORD = (
+    'M34.10-50L34.10-38.60L22-38.60L22 0L8.60 0L8.60-38.60L3.20-38.60L3.20-50L8.60-50L8.60-52.20Q8.60-57.60 9.35-61.25Q10.10-64.90 11.80-67.10Q13.50-69.30 16.30-70.25Q19.10-71.20 23.20-71.20L23.20-71.20Q27.10-71.20 32.50-70.20L32.50-70.20L34.60-69.90L34.40-59Q32.20-59.10 30.35-59.15Q28.50-59.20 27-59.20L27-59.20Q24-59.20 23-57.60Q22-56 22-52.10L22-52.10L22-50L34.10-50ZM41.90 0L55.30 0L55.30-50L41.90-50L41.90 0ZM41.90-56.40L55.30-56.40L55.30-70L41.90-70L41.90-56.40ZM68.30 0L81.70 0L81.70-70L68.30-70L68.30 0ZM122.90-12.20L124.20-12.60L124.20-50L137.60-50L137.60 0L124.30 0L124.30-2.80Q117.20 1.20 111.80 1.20L111.80 1.20Q106.60 1.20 103.20-0.20Q99.80-1.60 97.80-4.60Q95.80-7.60 95-12.35Q94.20-17.10 94.20-23.80L94.20-23.80L94.20-50L107.60-50L107.60-23.60Q107.60-19.90 107.85-17.45Q108.10-15 108.85-13.50Q109.60-12 110.95-11.40Q112.30-10.80 114.60-10.80L114.60-10.80Q118.90-10.80 122.90-12.20L122.90-12.20ZM164.60-37.80L163.40-37.40L163.40 0L150 0L150-50L163.30-50L163.30-47.20Q170.10-51.20 175.10-51.20L175.10-51.20Q183.20-51.20 187.60-46.50L187.60-46.50Q196.80-51.20 204.40-51.20L204.40-51.20Q209.40-51.20 212.75-49.80Q216.10-48.40 218.15-45.45Q220.20-42.50 221.10-37.95Q222-33.40 222-27.10L222-27.10L222 0L208.60 0L208.60-26.70Q208.60-33.10 207.20-36.15Q205.80-39.20 201.60-39.20L201.60-39.20Q198.60-39.20 193.80-37.80L193.80-37.80L192.30-37.30Q192.50-33.50 192.60-30.70Q192.70-27.90 192.70-25.90L192.70-25.90L192.70 0L179.30 0L179.30-25.70Q179.30-29.40 179.05-32Q178.80-34.60 178.05-36.20Q177.30-37.80 175.90-38.50Q174.50-39.20 172.30-39.20L172.30-39.20Q168.50-39.20 164.60-37.80L164.60-37.80Z'
+)
+WORD_WIDTH = 13.2
+WORD_HEIGHT = 2.7
+WORD_CENTER_X = 29.7
+WORD_TOP = 29.8
+
+# The mark is centred in the tile at 1.3 x its reference size.
+SCALE = 1.3
+MARK_CX = 31.2
+MARK_CY = 22.05
+
 
 def n(v):
     return f"{v:.2f}".rstrip("0").rstrip(".")
 
 
-def svg_glyph_paths():
-    g = glyph()
+def needle_path():
+    """The blade as a closed outline from the head's shoulder to the point."""
+    hx, hy = HEAD
+    tx, ty = TIP
+    dx, dy = tx - hx, ty - hy
+    length = math.hypot(dx, dy)
+    ux, uy = dx / length, dy / length
+    px, py = -uy, ux
+    sx, sy = hx + ux * 0.8, hy + uy * 0.8
+    bx, by = tx - ux * 0.45, ty - uy * 0.45
+    return (
+        f"M{n(sx + px * BLADE_W)} {n(sy + py * BLADE_W)}"
+        f"L{n(bx + px * 0.16)} {n(by + py * 0.16)}"
+        f"Q{n(tx)} {n(ty)} {n(bx - px * 0.16)} {n(by - py * 0.16)}"
+        f"L{n(sx - px * BLADE_W)} {n(sy - py * BLADE_W)}Z"
+    )
 
-    def d(lines):
-        return f'<path d="{"".join(f"M{n(a[0])} {n(a[1])}L{n(b[0])} {n(b[1])}" for a, b in lines)}"/>'
 
-    outline, eye = needle()
+def word_transform():
+    sx = WORD_WIDTH / 218.8
+    sy = WORD_HEIGHT / 72.4
+    tx = WORD_CENTER_X - WORD_WIDTH / 2
+    return f"translate({n(tx)} {n(WORD_TOP)}) scale({sx:.5f} {sy:.5f}) translate(-3.2 71.2)"
 
-    def poly(points, fill):
-        return f'<path d="{"M" + "L".join(f"{n(x)} {n(y)}" for x, y in points)}Z" fill="{fill}" stroke="none"/>'
 
-    return f'<g stroke-width="3">{d(g["E"])}</g>{poly(outline, "currentColor")}{poly(eye, "{tile}")}'
+def icon_svg():
+    tx = 32 - MARK_CX * SCALE
+    ty = 32 - MARK_CY * SCALE
+    return (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
+        "<defs>"
+        '<linearGradient id="tile" x1="0" y1="0" x2="0" y2="64" gradientUnits="userSpaceOnUse">'
+        f'<stop offset="0" stop-color="{TILE_TOP}"/><stop offset="1" stop-color="{TILE_BOT}"/>'
+        "</linearGradient>"
+        f'<linearGradient id="needle" x1="{HEAD[0]}" y1="{HEAD[1]}" x2="{TIP[0]}" y2="{TIP[1]}" gradientUnits="userSpaceOnUse">'
+        f'<stop offset="0" stop-color="{NEEDLE_HEAD}"/><stop offset="0.45" stop-color="{NEEDLE_MID}"/><stop offset="1" stop-color="{NEEDLE_TIP}"/>'
+        "</linearGradient>"
+        "</defs>"
+        '<rect width="64" height="64" rx="14" fill="url(#tile)"/>'
+        f'<g transform="translate({n(tx)} {n(ty)}) scale({SCALE})">'
+        f'<path d="{needle_path()}" fill="url(#needle)"/>'
+        f'<circle cx="{HEAD[0]}" cy="{HEAD[1]}" r="{HEAD_R}" fill="{NEEDLE_HEAD}"/>'
+        f'<path d="{SPIRAL}" fill="none" stroke="{INK}" stroke-width="{SPIRAL_WIDTH}" stroke-linecap="round" stroke-linejoin="round"/>'
+        f'<g transform="{word_transform()}"><path d="{WORD}" fill="{TEAL}"/></g>'
+        "</g></svg>\n"
+    )
+
+
+def glyph_svg():
+    # the mark alone on the 24 px icon grid, centred with 2 px of padding
+    s = 0.9
+    tx = 12 - MARK_CX * s
+    ty = 12 - 19.95 * s
+    return (
+        '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" '
+        'stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">'
+        f'<g transform="translate({n(tx)} {n(ty)}) scale({s})">'
+        f'<path d="{needle_path()}" fill="currentColor" stroke="none"/>'
+        f'<circle cx="{HEAD[0]}" cy="{HEAD[1]}" r="{HEAD_R}" fill="currentColor" stroke="none"/>'
+        f'<path d="{SPIRAL}" stroke-width="2.2"/>'
+        "</g></svg>\n"
+    )
 
 
 def write_svgs():
-    attrs = 'fill="none" stroke-linecap="round"'
-    # Lucide-style glyph: currentColor, drop-in next to the other icons
-    with open(os.path.join(HERE, "yes.svg"), "w") as f:
-        f.write(f'<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" '
-                f'stroke="currentColor" {attrs}>{svg_glyph_paths().replace("{tile}", "none")}</svg>\n')
-    # App icon: the glyph on the tile, glyph canvas = 3/4 of the tile
-    with open(os.path.join(HERE, "yes-icon.svg"), "w") as f:
-        f.write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
-                f'<rect width="64" height="64" rx="14" fill="{TILE}"/>'
-                f'<g transform="translate(8 8) scale(2)" color="{INK}" stroke="{INK}" {attrs}>{svg_glyph_paths().replace("{tile}", TILE)}</g></svg>\n')
-    # The favicon: the same mark, larger on the tile so it reads at 16 px
-    with open(os.path.join(HERE, "yes-icon-32.svg"), "w") as f:
-        f.write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
-                f'<rect width="64" height="64" rx="14" fill="{TILE}"/>'
-                f'<g transform="translate(5 5) scale(2.25)" color="{INK}" stroke="{INK}" {attrs}>{svg_glyph_paths().replace("{tile}", TILE)}</g></svg>\n')
-
-
-# --------------------------------------------------------------------------------------
-# Blender scene
-
-def srgb_to_linear(c):
-    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
-
-
-def hex_rgba(h):
-    h = h.lstrip("#")
-    return tuple(srgb_to_linear(int(h[i:i + 2], 16) / 255) for i in (0, 2, 4)) + (1.0,)
-
-
-def gp_material(name, stroke=None, fill=None):
-    m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
-    if not m.is_grease_pencil:
-        bpy.data.materials.create_gpencil_data(m)
-    gs = m.grease_pencil
-    gs.show_stroke = stroke is not None
-    gs.show_fill = fill is not None
-    if stroke:
-        gs.color = hex_rgba(stroke)
-    if fill:
-        gs.fill_color = hex_rgba(fill)
-    return m
-
-
-def to_world(p):
-    # icon px -> front view: X right, Z up, canvas centred on the origin, 1 px = 1 unit
-    return (p[0] - 12.0, 0.0, 12.0 - p[1])
-
-
-def add_strokes(drawing, paths, radius, cyclic=False, fill=False):
-    first = len(drawing.strokes)
-    drawing.add_strokes([len(p) for p in paths])
-    for i, p in enumerate(paths):
-        s = drawing.strokes[first + i]
-        s.cyclic = cyclic
-        if fill:
-            s.fill_id = 1  # strokes are only filled when they belong to a fill group
-        s.start_cap = 0  # round
-        s.end_cap = 0
-        for pt, xy in zip(s.points, p):
-            pt.position = to_world(xy)
-            pt.radius = radius
-            pt.opacity = 1.0
-
-
-def new_gp_object(collection, name):
-    old = bpy.data.objects.get(name)
-    if old:
-        bpy.data.objects.remove(old, do_unlink=True)
-    data = bpy.data.grease_pencils.get(name)
-    if data:
-        bpy.data.grease_pencils.remove(data)
-    data = bpy.data.grease_pencils.new(name)
-    ob = bpy.data.objects.new(name, data)
-    collection.objects.link(ob)
-    return ob
-
-
-def rounded_square(size, r, seg=16):
-    h = size / 2
-    pts = []
-    for qx, qy, a0 in ((h - r, h - r, 0), (-h + r, h - r, 90), (-h + r, -h + r, 180), (h - r, -h + r, 270)):
-        for i in range(seg + 1):
-            a = math.radians(a0 + 90 * i / seg)
-            pts.append((12 + qx + r * math.cos(a), 12 + qy + r * math.sin(a)))
-    return pts
-
-
-def build_scene(g):
-    scene = bpy.data.scenes.get("yes Logo") or bpy.data.scenes.new("yes Logo")
-    coll = scene.collection
-
-    glyph_ob = new_gp_object(coll, "yes Glyph")
-    glyph_ob.data.materials.append(gp_material("Logo Ink", stroke=INK))
-    # the stitches carry their own width; the needle is a filled outline
-    layer = glyph_ob.data.layers.new("E")
-    layer.use_lights = False  # flat colour, the scene has no lights
-    add_strokes(layer.frames.new(1).drawing, g["E"], radius=1.0)
-    outline, eye = needle()
-    needle_layer = glyph_ob.data.layers.new("Needle")
-    needle_layer.use_lights = False
-    add_strokes(needle_layer.frames.new(1).drawing, [outline], radius=0.0, cyclic=True, fill=True)
-    # the eye shows the tile through the blade
-    eye_ob = new_gp_object(coll, "yes Needle Eye")
-    eye_ob.data.materials.append(gp_material("Logo Tile", fill=TILE))
-    eye_layer = eye_ob.data.layers.new("Eye")
-    eye_layer.use_lights = False
-    add_strokes(eye_layer.frames.new(1).drawing, [eye], radius=0.0, cyclic=True, fill=True)
-    eye_ob.location.y = 0.5  # in front of the glyph, behind nothing
-
-    # Tile: the glyph's 24 px canvas is 3/4 of it, corner radius 14/64 as before
-    tile_ob = new_gp_object(coll, "yes Tile")
-    tile_ob.data.materials.append(gp_material("Logo Tile", fill=TILE))
-    layer = tile_ob.data.layers.new("Tile")
-    layer.use_lights = False
-    add_strokes(layer.frames.new(1).drawing, [rounded_square(32, 7)], radius=0.0, cyclic=True, fill=True)
-    tile_ob.location.y = 1.0  # behind the glyph
-    tile_ob.rotation_euler = (0.0, 0.0, 0.0)
-
-    cam_ob = bpy.data.objects.get("Logo Camera")
-    if cam_ob is None:
-        cam_ob = bpy.data.objects.new("Logo Camera", bpy.data.cameras.new("Logo Camera"))
-        coll.objects.link(cam_ob)
-    cam_ob.data.type = "ORTHO"
-    cam_ob.data.ortho_scale = 32.0
-    cam_ob.location = (0.0, -50.0, 0.0)
-    cam_ob.rotation_euler = (math.radians(90), 0.0, 0.0)
-    scene.camera = cam_ob
-
-    r = scene.render
-    r.engine = "BLENDER_EEVEE"
-    r.resolution_x = r.resolution_y = 1024
-    r.resolution_percentage = 100
-    r.film_transparent = True
-    r.image_settings.file_format = "PNG"
-    r.image_settings.color_mode = "RGBA"
-    scene.view_settings.view_transform = "Standard"
-    scene.view_settings.look = "None"
-    return scene, glyph_ob, tile_ob
-
-
-def render(scene, path):
-    scene.render.filepath = path
-    with bpy.context.temp_override(scene=scene):
-        bpy.ops.render.render(write_still=True, scene=scene.name)
-
-
-def main(do_render=True):
-    g = glyph()
-    write_svgs()
-    scene, _glyph_ob, _tile_ob = build_scene(g)
-    if bpy.context.window:
-        bpy.context.window.scene = scene
-    if do_render:
-        render(scene, os.path.join(HERE, "yes-1024.png"))
-    return scene
+    with open(os.path.join(HERE, "yes-icon.svg"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(icon_svg())
+    with open(os.path.join(HERE, "yes-glyph.svg"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(glyph_svg())
 
 
 if __name__ == "__main__":
-    main()
+    write_svgs()
+    print("Wrote yes-icon.svg and yes-glyph.svg")

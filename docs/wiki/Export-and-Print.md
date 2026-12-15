@@ -7,7 +7,7 @@ Click **Export** in the title bar (<kbd>Ctrl</kbd>+<kbd>E</kbd>).
 Yes writes **DST**, the common commercial format and the one every machine reads. Any supported embroidery file can still be **opened or imported**.
 
 1. **Machine**: the design's machine is shown, with its needles and hoops and a button to **Machine settings**. The dialog checks the design against its hoop and limits.
-2. **Format**: **DST — Tajima**, fixed. There is no format picker; the note says what DST stores about thread colours.
+2. **Format**: **DST — Tajima**, fixed. There is no format picker; the note says what DST stores about colours.
 3. **Origin — where the needle starts**: whether the design is centred on the needle position (the machine default) or starts from a fixed point. The nine-square picker puts the start on a corner, the middle of a side or the centre of the design — clicking a square switches Origin to **Point** — and X and Y take any other point. The **End point — frame out on stops** section just after it does the same for the spot the needle — and so your machine's laser — sits on at every stop.
 4. **Repeats**: copies side by side or below each other in one file. Each colour sews all copies before the next colour; the dialog warns when copies overlap.
 5. **File name**: the name, saved as `.dst`. Brother machines hide names with spaces or special characters, so the dialog cleans them and says so.
@@ -16,15 +16,15 @@ The top of the dialog shows the stitch count, colours, size and time. A **pre-fl
 
 ### What DST stores
 
-DST stores the stitches and every colour change, and machines from Tajima, Brother, Janome, Melco, Pfaff, Singer, Barudan and others can read it — sometimes through their own software or a USB stick. It stores **no thread colours**: the machine stops at each colour change and asks for the next thread, and the dialog's colour sequence is the loading order. For record-level checks and repairs, use the [DST workshop](DST-Workshop.md).
+DST stores the stitches and every colour change, and machines from Tajima, Brother, Janome, Melco, Pfaff, Singer, Barudan and others can read it — sometimes through their own software or a USB stick. It stores **no colours**: the machine stops at each colour change and asks for the next thread, and the dialog's colour sequence is the loading order. For record-level checks and repairs, use the [DST workshop](DST-Workshop.md).
 
-The `.yes` project keeps the exact threads for editing, and the print job sheet lists them for the operator. The editor does not write a separate thread file.
+The `.yes` project keeps the exact colours for editing, and the print job sheet lists them for the operator.
 
 ### Import any format
 
 **File ▸ Open…** and **File ▸ Import artwork or embroidery…** accept every format Yes can read, including DST, PES, PEC, JEF, EXP, VP3, XXX, U01, TBF, SEW, HUS, SHV, PCS and the other machine formats, Ink/Stitch SVG, `.yes` projects and pictures. Importing is not restricted to DST. See [Files and data](Reference-Files-and-Data.md#file-formats) for the full list.
 
-An imported machine file arrives as editable objects, so you can recolour, resize, combine and re-export it as DST. A PES or JEF file's colours are read where the format stores them; a DST has none. If you have its companion thread list, **Threads ▸ Thread list ▸ Apply thread list…** reads it — importing is still supported even though Yes does not write one.
+An imported machine file arrives as editable objects, so you can recolour, resize, combine and re-export it as DST. A PES or JEF file's colours are read where the format stores them; a DST has none. Set the needle colours in **Machine settings**, or assign needles to the colour blocks in **File ▸ DST workshop…**.
 
 ### If the design doesn't fit
 
@@ -38,7 +38,7 @@ Yes opens Ink/Stitch SVGs with their stitch settings, so you can keep editing an
 
 ## Save the project
 
-**File ▸ Save** (<kbd>Ctrl</kbd>+<kbd>S</kbd>) writes the editable `.yes` project, which keeps every object, stitch setting and thread. This is separate from Export: a machine file holds only the finished stitches, so keep the `.yes` file for future editing. **Save as…** writes a copy under another name.
+**File ▸ Save** (<kbd>Ctrl</kbd>+<kbd>S</kbd>) writes the editable `.yes` project, which keeps every object, stitch setting and colour. This is separate from Export: a machine file holds only the finished stitches, so keep the `.yes` file for future editing. **Save as…** writes a copy under another name.
 
 ## Print a job sheet
 

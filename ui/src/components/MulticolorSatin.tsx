@@ -4,14 +4,21 @@
 import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { splitSatin, type Stripe } from "../lib/multicolorSatin";
+import { needleOfThread } from "../lib/needleBoard";
+import { ensureNeedleThread } from "../lib/needleBoardStore";
+import { setupOfDesign, spoolsOf, useMachineSetups } from "../lib/needleSetup";
 import { useStore } from "../store";
 import type { DesignObject } from "../types";
-import { ThreadPicker } from "./ThreadPicker";
+import { NeedleColourPicker } from "./NeedleColourPicker";
 import { Num, Row, Btn } from "./ui";
 
 export function MulticolorSatin({ o }: { o: DesignObject }) {
-  const threads = useStore((s) => s.doc.threads);
-  const other = threads.find((t) => t.id !== o.thread)?.id ?? o.thread;
+  const doc = useStore((s) => s.doc);
+  useMachineSetups();
+  const spools = spoolsOf(setupOfDesign(doc.machine.profile), doc.threads);
+  const currentNeedle = needleOfThread(doc.threads.find((t) => t.id === o.thread));
+  const otherNeedle = spools.findIndex((_, i) => i !== currentNeedle);
+  const other = otherNeedle >= 0 ? (doc.threads.find((t) => needleOfThread(t) === otherNeedle)?.id ?? o.thread) : o.thread;
   const [stripes, setStripes] = useState<Stripe[]>([
     { thread: o.thread, width: 1 },
     { thread: other, width: 1 },
@@ -42,7 +49,7 @@ export function MulticolorSatin({ o }: { o: DesignObject }) {
       {stripes.map((st, i) => (
         <div key={i} className="mc-stripe">
           <span className="stat">{i + 1}</span>
-          <ThreadPicker value={st.thread} onPick={(t) => set(i, { thread: t })} />
+          <NeedleColourPicker value={st.thread} onPick={(t) => set(i, { thread: t })} label={`Stripe ${i + 1} needle`} />
           <span title="Relative width of this stripe compared with the others (e.g. 2× is twice as wide as 1×)">
             <Num value={st.width} step={0.5} min={0.1} max={10} digits={1} unit="×" onChange={(v) => set(i, { width: v })} />
           </span>
@@ -64,7 +71,12 @@ export function MulticolorSatin({ o }: { o: DesignObject }) {
           variant="subtle"
           size="small"
           title="Add another colour stripe across the satin column"
-          onClick={() => setStripes([...stripes, { thread: threads[(stripes.length + 1) % Math.max(1, threads.length)]?.id ?? o.thread, width: 1 }])}
+          onClick={() => {
+            const used = new Set(stripes.map((st) => needleOfThread(doc.threads.find((t) => t.id === st.thread))));
+            let next = spools.findIndex((_, i) => !used.has(i));
+            if (next < 0 && spools.length) next = stripes.length % spools.length;
+            setStripes([...stripes, { thread: (next >= 0 ? ensureNeedleThread(next, false, false) : null) ?? o.thread, width: 1 }]);
+          }}
         >
           <Plus size={12} /> Stripe
         </Btn>

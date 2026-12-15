@@ -14,13 +14,11 @@ import { pending } from "../lib/actions";
 import { useStore } from "../store";
 import { Btn, Dialog, TextInput } from "./ui";
 import { DigitizeDialog } from "./DigitizeDialog";
-import { ThreadListDialog } from "./ThreadListDialog";
 import { RebuildShapesDialog } from "./RebuildShapes";
 import { PrintDialog } from "./PrintDialog";
 import { ExportDialog } from "./ExportDialog";
 import { LargeDesignDialog } from "./LargeDesignDialog";
 import { SettingsDialog } from "./SettingsDialog";
-import { ThreadManager } from "./ThreadManager";
 import { NeedleDialog } from "./NeedleDialog";
 import { ShapeEffectsDialog } from "./ShapeEffects";
 import { FilesDialog } from "./FilesDialog";
@@ -33,7 +31,6 @@ import { RenameDialog } from "./RenameDialog";
 import { AppliqueCutDialog } from "./AppliqueCutDialog";
 import { SpecialtyDialog } from "./SpecialtyDialog";
 import { PhotoStitchDialog } from "./PhotoStitchDialog";
-import { MonogramDialog } from "./MonogramDialog";
 import { BorderDialog } from "./BorderDialog";
 import { QuiltDialog } from "./QuiltDialog";
 import { IthDialog } from "./IthDialog";
@@ -288,16 +285,12 @@ export function Dialogs() {
       );
     case "fonts":
       return <FontPickerDialog onClose={close} />;
-    case "threads":
-      return <ThreadManager onClose={close} />;
     case "needles":
       return <NeedleDialog onClose={close} />;
     case "settings":
       return <SettingsDialog onClose={close} />;
     case "production":
       return <PrintDialog onClose={close} />;
-    case "threadlist":
-      return <ThreadListDialog onClose={close} />;
     case "rebuild":
       return <RebuildShapesDialog onClose={close} />;
     case "files":
@@ -342,8 +335,6 @@ export function Dialogs() {
       return <SpecialtyDialog onClose={close} />;
     case "photo":
       return <PhotoStitchDialog onClose={close} />;
-    case "monogram":
-      return <MonogramDialog onClose={close} />;
     case "border":
       return <BorderDialog onClose={close} />;
     case "quilt":

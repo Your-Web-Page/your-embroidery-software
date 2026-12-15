@@ -37,6 +37,7 @@ import type { SamImage } from "../lib/ml";
 // the model runtime loads only when the digitizer uses it
 const ml = () => import("../lib/ml");
 import { createLettering } from "../lib/textOps";
+import { needleThreadForColour } from "../lib/needleBoardStore";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { engine } from "../engine/client";
 import { pending } from "../lib/actions";
@@ -75,14 +76,11 @@ import {
   type DigitizePreview,
   type DigitizeResult,
   type FillMethod,
-  type PaletteEntry,
   type PlanData,
   type RegionEdit,
   type SegMask,
 } from "../types";
-import { ChartSelect } from "./ThreadPicker";
 import { RegionEditor, regionAt } from "./RegionEditor";
-import { chartLabel, loadChart } from "../lib/threads";
 import { CheckBox, Dialog, fmtTime, Num, Row, Seg, Slider, Toggle, Btn, SelectBox } from "./ui";
 import { CameraCapture } from "./CameraCapture";
 import { loadMerged, safeSetItem } from "../lib/storage";
@@ -160,7 +158,7 @@ const MASK_MODES: [SegMask["mode"], string, string][] = [
 type Pane = "style" | "colours" | "shapes" | "lines" | "stitches" | "cross" | "ai";
 const PANES: { id: Pane; label: string; hint: string; icon: ReactNode }[] = [
   { id: "style", label: "Style", hint: "Output, preset, the look and the size", icon: <Sparkles size={15} /> },
-  { id: "colours", label: "Colours", hint: "Palette, thread chart and background", icon: <Palette size={15} /> },
+  { id: "colours", label: "Colours", hint: "Palette and background", icon: <Palette size={15} /> },
   { id: "shapes", label: "Shapes", hint: "Tracing and cleanup", icon: <Shapes size={15} /> },
   { id: "lines", label: "Lines", hint: "Satin strokes, line art and outlines", icon: <StitchSatin size={15} /> },
   { id: "stitches", label: "Stitches", hint: "Fill method, density and direction", icon: <StitchFill size={15} /> },
@@ -379,8 +377,6 @@ function useDigitize(onClose: () => void) {
   const [regionEdits, setRegionEdits] = useState<RegionEdit[]>([]);
   /** Thread recolouring: reduced colour (hex) → chosen thread colour (hex). */
   const [overrides, setOverrides] = useState<Record<string, string>>({});
-  const [chart, setChart] = useState("");
-  const [chartEntries, setChartEntries] = useState<PaletteEntry[]>([]);
   const [preview, setPreview] = useState<DigitizePreview | null>(null);
   /** The traced result (shapes output). */
   const [traced, setTraced] = useState<DigitizeResult | null>(null);
@@ -586,32 +582,13 @@ function useDigitize(onClose: () => void) {
       fillColors,
       edgeColors,
       colorOrder,
-      palette: chartEntries,
-      paletteBrand: chart ? chartLabel(chart) : "",
       masks: segMasks,
       edgeMap: wantMap && edgeKind === wantMap ? edgeMap : null,
       regionEdits,
       // cross stitch: flat colours only (gradients and zig-zag photos are shapes)
       ...(output === "cross" ? { gradients: false, photoZigzag: false } : {}),
     }),
-    [
-      output,
-      settings,
-      widthMm,
-      fixedColors,
-      skipColors,
-      lineColors,
-      fillColors,
-      edgeColors,
-      colorOrder,
-      chartEntries,
-      chart,
-      segMasks,
-      edgeMap,
-      edgeKind,
-      wantMap,
-      regionEdits,
-    ],
+    [output, settings, widthMm, fixedColors, skipColors, lineColors, fillColors, edgeColors, colorOrder, segMasks, edgeMap, edgeKind, wantMap, regionEdits],
   );
 
   // live pipeline: colour preview (fast) → trace shapes → stitch plan
@@ -654,11 +631,11 @@ function useDigitize(onClose: () => void) {
     return crossStitchDesign(
       { ...preview, colours: preview.colors.length, colors: preview.colors },
       cross,
-      chart ? chartLabel(chart) : "",
+      "",
       img?.name.replace(/\.[^.]+$/, "") || "Cross stitch",
       () => uid(),
     );
-  }, [output, preview, cross, chart, img]);
+  }, [output, preview, cross, img]);
   const result = useMemo<DigitizeResult | null>(
     () =>
       output === "cross"
@@ -763,18 +740,6 @@ function useDigitize(onClose: () => void) {
     if (f) loadBytes(f.name, new Uint8Array(await f.arrayBuffer()));
   };
 
-  // thread chart
-  useEffect(() => {
-    if (!chart) return setChartEntries([]);
-    let cancel = false;
-    loadChart(chart)
-      .then((es) => !cancel && setChartEntries(es.map((e) => ({ name: e.name, code: e.code, rgb: hexToRgb(e.color) }))))
-      .catch(() => useStore.getState().toast("Could not load thread chart", "error"));
-    return () => {
-      cancel = true;
-    };
-  }, [chart]);
-
   const colors: ColorInfo[] = result?.colors ?? preview?.colors ?? [];
   const aspect = preview ? preview.heightMm / Math.max(preview.widthMm, 1e-9) : 0.75;
   const heightMm = widthMm * aspect;
@@ -858,7 +823,7 @@ function useDigitize(onClose: () => void) {
       ? set({ edgeOutlines: settings.edgeOutlines !== "none" ? settings.edgeOutlines : "running", lineArt: "none" })
       : set({ edgeOutlines: "none", lineArt: v });
   const outlineColourRow = (
-    <Row label="Colour" title="Thread colour for the colour edges and border">
+    <Row label="Colour" title="Colour for the colour edges and border">
       <span className="dz-inline">
         <input type="color" className="color-big" value={rgbToHex(settings.outlineColor)} onChange={(e) => set({ outlineColor: hexToRgb(e.target.value) })} />
         <span className="stat mono">{rgbToHex(settings.outlineColor).toUpperCase()}</span>
@@ -873,7 +838,6 @@ function useDigitize(onClose: () => void) {
     let n = (Object.keys(PANE_OF) as (keyof Settings)[]).filter((k) => PANE_OF[k] === p && JSON.stringify(settings[k]) !== JSON.stringify(DEFAULTS[k])).length;
     if (p === "colours")
       n +=
-        (chart ? 1 : 0) +
         (fixedColors.length ||
         skipColors.length ||
         lineColors.length ||
@@ -882,8 +846,7 @@ function useDigitize(onClose: () => void) {
         colorOrder.length ||
         Object.keys(overrides).length
           ? 1
-          : 0) +
-        regionEdits.length;
+          : 0) + regionEdits.length;
     return n;
   };
   const resetPane = (p: Pane) => {
@@ -899,7 +862,6 @@ function useDigitize(onClose: () => void) {
     for (const k of Object.keys(PANE_OF) as (keyof Settings)[]) if (PANE_OF[k] === p) (back as Record<string, unknown>)[k] = DEFAULTS[k];
     set(back);
     if (p === "colours") {
-      setChart("");
       resetColours();
       setRegionEdits([]);
     }
@@ -1003,7 +965,8 @@ function useDigitize(onClose: () => void) {
               best = [d[i], d[i + 1], d[i + 2]];
             }
           }
-          const thread = useStore.getState().ensureThread(rgbToHex(best));
+          const colour = rgbToHex(best);
+          const thread = needleThreadForColour(colour) ?? useStore.getState().ensureThread(colour);
           const anchor = transformObject(
             { ...objs[0], paths: [{ closed: false, nodes: [{ p: [((l.bbox.x0 + l.bbox.x1) / 2) * mmPerPx, l.bbox.y1 * mmPerPx] }] }] },
             m,
@@ -1052,10 +1015,6 @@ function useDigitize(onClose: () => void) {
     setRegionEdits,
     overrides,
     setOverrides,
-    chart,
-    setChart,
-    chartEntries,
-    setChartEntries,
     preview,
     setPreview,
     traced,
@@ -1330,7 +1289,7 @@ export function DigitizeDialog({ onClose }: { onClose: () => void }) {
                   value={stitchLook}
                   options={
                     [
-                      ["realistic", "Realistic", "3D thread preview on the current fabric"],
+                      ["realistic", "Realistic", "3D stitch preview on the current fabric"],
                       ["stitch", "Stitch", "Flat stitch lines"],
                     ] as const
                   }
@@ -1450,7 +1409,7 @@ export function DigitizeDialog({ onClose }: { onClose: () => void }) {
                       : `${counts.fill} fill${counts.fill === 1 ? "" : "s"} · ${counts.satin} satin${counts.satin === 1 ? "" : "s"} · ${counts.running} running`}
                   </span>
                   <span>
-                    <b>{result.threads.length}</b> thread{result.threads.length === 1 ? "" : "s"}
+                    <b>{result.threads.length}</b> colour{result.threads.length === 1 ? "" : "s"}
                   </span>
                 </>
               )}
@@ -1498,7 +1457,7 @@ function StylePane({ v }: { v: Digitize }) {
         title="Output"
         hint={
           output === "cross"
-            ? "The picture's colours on a grid of crosses — every colour setting (palette, thread chart, background, left-out areas, AI masks) applies."
+            ? "The picture's colours on a grid of crosses — every colour setting (palette, background, left-out areas, AI masks) applies."
             : settings.photoZigzag
               ? "One colour, rows of zigzags: wider and denser where the picture is darker, empty where it is light."
               : "Traced shapes: fills, satin columns and lines."
@@ -1664,8 +1623,6 @@ function ColoursPane({ v }: { v: Digitize }) {
     setRegionEdits,
     overrides,
     setOverrides,
-    chart,
-    setChart,
     preview,
     tab,
     setTab,
@@ -1689,7 +1646,7 @@ function ColoursPane({ v }: { v: Digitize }) {
   return (
     <>
       <Group title="Palette">
-        <Row label="Colours" title="Maximum number of thread colours to reduce the picture to">
+        <Row label="Colours" title="Maximum number of colours to reduce the picture to">
           {fixedColors.length ? (
             <span className="badge" title="The palette is locked so colour regions stay fixed — unlock below to re-pick colours automatically">
               <Lock size={11} /> Locked · {fixedColors.length}
@@ -1698,11 +1655,8 @@ function ColoursPane({ v }: { v: Digitize }) {
             <Slider min={2} max={16} step={1} digits={0} value={settings.colors} onChange={(v) => set({ colors: v })} />
           )}
         </Row>
-        <Row label="Merge similar" title="Merge colours closer than this colour difference (ΔE; 0 = off — under 3 is barely noticeable in thread)">
+        <Row label="Merge similar" title="Merge colours closer than this colour difference (ΔE; 0 = off — under 3 is barely noticeable)">
           <Slider min={0} max={12} step={0.5} digits={1} unit="ΔE" value={settings.mergeDeltaE} onChange={(v) => set({ mergeDeltaE: v })} />
-        </Row>
-        <Row label="Thread chart" title="Match colours to real thread spools from a chart">
-          <ChartSelect value={chart} onChange={setChart} none="Exact colours" />
         </Row>
       </Group>
       <Group
@@ -1802,12 +1756,7 @@ function ColoursPane({ v }: { v: Digitize }) {
         <div className="dz-colours">
           {colors.map((c, i) => (
             <div key={i} className={`dz-colour ${c.background ? "off" : ""}`}>
-              <input
-                type="color"
-                value={overrides[c.hex] ?? c.hex}
-                onChange={(e) => editColour(i, e.target.value)}
-                title="Choose the thread colour for this region"
-              />
+              <input type="color" value={overrides[c.hex] ?? c.hex} onChange={(e) => editColour(i, e.target.value)} title="Choose the colour for this region" />
               <span className="dz-cname" title={c.code ? `${c.name} ${c.code}` : c.name}>
                 {overrides[c.hex] ? overrides[c.hex].toUpperCase() : c.name}
                 {c.code && <span className="stat"> {c.code}</span>}

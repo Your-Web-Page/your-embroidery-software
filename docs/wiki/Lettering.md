@@ -8,7 +8,7 @@ Press <kbd>T</kbd> (or pick the **Lettering** card on an empty design), click wh
 
 Click the font name in the context bar (**Choose font**) to open the **Fonts** dialog. It has one tab per font folder in `ui/public/fonts/sets.json`: Windows, Google, Ink/Stitch and Custom. Every font comes from the app's own folder, `ui/public/fonts`. On a phone the tabs and the search stay pinned at the top while the two-column font shelf scrolls under them; tap a card to use that font.
 
-- **Embroidery fonts**: **134** pre-digitized fonts from the Ink/Stitch community collection are bundled, and 8 more are an optional download (see below). Every letter was digitized by hand with its own satin columns and underlay, so these give the best results. Each font is designed for a range of sizes (for example 18–37 mm), and Yes warns you if you go outside it. The collection includes right-to-left and multi-colour fonts, and everything works offline.
+- **Embroidery fonts**: **134** pre-digitized fonts from the Ink/Stitch community collection are bundled. Eight fonts that allow only non-commercial use are not included. Every letter was digitized by hand with its own satin columns and underlay, so these give the best results. Each font is designed for a range of sizes (for example 18–37 mm), and Yes warns you if you go outside it. The collection includes right-to-left and multi-colour fonts, and everything works offline.
 - **Outline fonts**: TTF/OTF fonts, stitched by Yes as a fill, a satin edge, a fill with an edge, or a triple-run outline. The Windows and Google tabs hold these; the Custom folder is where your own go.
 - **Google fonts**: the Google Fonts collection, every family saved in `ui/public/fonts/google`, under its own licence. A desktop or Android build leaves this folder (and the Windows font folder) out of the app: see [Building from source](Building-from-Source.md).
 
@@ -18,11 +18,9 @@ To add your own outline font, put the `.ttf` or `.otf` file in `ui/public/fonts/
 
 > **Licences:** most embroidery fonts use the SIL Open Font License, and some use Creative Commons licences. **Help ▸ Licences** lists every font with its licence.
 
-### Non-commercial fonts: an optional download
+## Editable text and shapes
 
-Eight fonts (Flowery Crosses, Flowery Crosses Multicolor, Handkerchief, Ladie's present, Magic Crosses, Nautical, Priscilla and Very crossy) are licensed for **non-commercial use only** (CC BY-NC-SA 4.0), so Yes doesn't include them. They appear in the font picker as **Optional download**. Click one, or open **Preferences ▸ Downloads** (also **Help ▸ Optional downloads…**), read the licence and click **Accept & download**. Yes fetches them from the Ink/Stitch font repository (about 15 MB) and keeps them on your device. They then work like every other font. Designs that use one keep their stitches either way; to change their text, download the font.
-
-![Preferences ▸ Downloads](images/downloads.webp)
+Double-click lettering to edit it. **Convert to shapes** in the **Selection** panel turns the text into ordinary shapes. **Object ▸ Break apart** then splits converted Google Font text into separate letter shapes, with dots and holes kept with their letter. A fill-with-border lettering keeps a separate fill and border shape for each letter. The same command breaks apart editable lettering, groups and shapes made of several parts; gradient, tartan and colour-blend layers stay together.
 
 ## Shaping the text
 
@@ -49,5 +47,5 @@ The **Stitches** section sets whether the machine sews **back and forth** along 
 
 ## Tips
 
-- For text smaller than about 5 mm cap height, use a pre-digitized embroidery font made for small sizes, and a fine thread (No. 60 or 75). **Design ▸ Fabric & thread** shows the smallest recommended text for your fabric and thread.
+- For text smaller than about 5 mm cap height, use a pre-digitized embroidery font made for small sizes, and a fine thread (No. 60 or 75). **Design ▸ Fabric** shows the smallest recommended text for your fabric and thread.
 - Satin letters on towels and fleece sink into the pile. Add **Knockdown** stitches underneath (see [Production tools](Production-Tools.md)).

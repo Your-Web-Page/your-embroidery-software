@@ -1,9 +1,8 @@
 // The machine you sew on, and the thread loaded in each of its needles.
 //
 // A machine is a device, not a design: it stays threaded from one design to the
-// next, so its needle board lives in local storage. Assigning a part to a
-// needle only writes that needle's colour into the design's own thread palette,
-// which keeps every design's colours its own.
+// next, so its needle board lives in local storage. Each design colour (thread)
+// remembers its needle (Thread.needle), so every part of that colour follows it.
 
 import { useSyncExternalStore } from "react";
 import { MACHINES, machineById, type Frame, type MachineProfile } from "./machines";
@@ -222,7 +221,7 @@ export function removeMachineSetup(id: string) {
  * A listed machine (one not yours) as a copy of your own, carrying the board's
  * spools. A machine that is already yours stays as it is.
  */
-export function ownMachineCopy(setup: MachineSetup, spools: readonly NeedleThread[]): MachineSetup {
+export function ownMachineCopy(setup: MachineSetup, spools: readonly NeedleThread[], hoop?: Hoop): MachineSetup {
   return setup.mine
     ? setup
     : {
@@ -231,6 +230,7 @@ export function ownMachineCopy(setup: MachineSetup, spools: readonly NeedleThrea
         name: setup.base === "doc" ? "My machine" : `My ${setup.name}`,
         mine: true,
         threads: [...spools],
+        hoops: setup.hoops.length ? setup.hoops : hoop ? [hoopCopy(hoop)] : [],
       };
 }
 
@@ -252,21 +252,27 @@ export function defaultSpools(count: number): NeedleThread[] {
   return Array.from({ length: clamp(count) }, (_, i) => ({ ...NEEDLE_COLOURS[i % NEEDLE_COLOURS.length] }));
 }
 
-/** The needle (0-based) that sews a colour, or -1 when no needle has that colour. */
-export function needleForColour(spools: readonly NeedleThread[], color: string | null | undefined): number {
-  const c = color?.toLowerCase();
-  return c ? spools.findIndex((s) => s.color.toLowerCase() === c) : -1;
+/** The board as saved on the machine, with a default colour in any empty slot. */
+export function setupSpools(setup: MachineSetup): NeedleThread[] {
+  return Array.from({ length: setup.needles }, (_, i) => ({ ...(setup.threads[i] ?? NEEDLE_COLOURS[i % NEEDLE_COLOURS.length]) }));
 }
 
 /**
- * What each needle holds: the board's own thread, else the design's thread in
- * that place (so the board starts as the design's colours), else a default.
+ * What each needle holds: the design thread assigned to that needle (so the
+ * board follows the design's colours), else the board's own saved thread, else
+ * an unlinked design thread in that place, else a default.
  */
-export function spoolsOf(setup: MachineSetup, designThreads: readonly NeedleThread[]): NeedleThread[] {
+export function spoolsOf(setup: MachineSetup, designThreads: readonly (NeedleThread & { needle?: number })[]): NeedleThread[] {
+  const loose = designThreads.filter((t) => t.needle === undefined);
   return Array.from({ length: setup.needles }, (_, i) => {
     const own = setup.threads[i];
+    const linked = designThreads.filter((t) => t.needle === i);
+    if (linked.length) {
+      const pick = (own && linked.find((t) => t.color.toLowerCase() === own.color.toLowerCase())) || linked[0];
+      return { color: pick.color, name: pick.name, brand: pick.brand, code: pick.code };
+    }
     if (own) return own;
-    const design = designThreads[i];
+    const design = loose[i];
     if (design) return { color: design.color, name: design.name, brand: design.brand, code: design.code };
     return { ...NEEDLE_COLOURS[i % NEEDLE_COLOURS.length] };
   });
@@ -275,7 +281,9 @@ export function spoolsOf(setup: MachineSetup, designThreads: readonly NeedleThre
 /** The name and maker of a colour the design already uses, else the hex. */
 export function spoolForColour(color: string, designThreads: readonly NeedleThread[]): NeedleThread {
   const hit = designThreads.find((t) => t.color.toLowerCase() === color.toLowerCase());
-  return hit ? { ...hit } : { color: color.toLowerCase(), name: color.toUpperCase(), brand: "", code: "" };
+  return hit
+    ? { color: hit.color, name: hit.name, brand: hit.brand, code: hit.code }
+    : { color: color.toLowerCase(), name: color.toUpperCase(), brand: "", code: "" };
 }
 
 export const useMachineSetups = () => useSyncExternalStore(onMachineSetupsChange, machineSetups, machineSetups);

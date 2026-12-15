@@ -1,23 +1,8 @@
 # Create menu and finishing tools
 
-**Create** gathers the commands that build a new piece of the design for you: a monogram, a frame, quilting, an in-the-hoop project, a photo mosaic and reusable logo styles. Most of them preview the result and add ordinary, editable objects in one undo step, so the generator is a starting point rather than a locked effect. **Lettering & logo styles** applies a saved recipe to the current selection, and **Fabric preset & compensation** opens the design's fabric settings without adding anything.
+**Create** gathers the commands that build a new piece of the design for you: a frame, quilting, an in-the-hoop project, a photo mosaic and reusable logo styles. Most of them preview the result and add ordinary, editable objects in one undo step, so the generator is a starting point rather than a locked effect. **Lettering & logo styles** applies a saved recipe to the current selection, and **Fabric preset & compensation** opens the design's fabric settings without adding anything.
 
 This page also covers the finishing dialogs that live in **File** and **Stitch**: customer mockups, appliqué cutting files, specialty textures and device guides, and Smart edit. For every command and shortcut, see [Menu and command reference](Reference-Menus.md).
-
-## Monogram library…
-
-**Create ▸ Monogram library…** builds one to three initials (letters or digits) in a formal layout, with an optional ornamental frame. The screen preview is schematic; the canvas shows the exact stitched result after **Add monogram**.
-
-| Setting            | Choices                                                                                                               |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------- |
-| **Initials**       | One to three letters or digits, made uppercase; punctuation and spaces are ignored                                    |
-| **Layout**         | **Classic** (one baseline), **Oval** (side initials lifted), **Diamond** (middle initial raised), **Crest** (compact) |
-| **Lettering font** | Any installed embroidery font                                                                                         |
-| **Frame**          | **No frame**, **Ellipse**, **Diamond**, **Ribbon**, **Laurel** or **Shield**                                          |
-| **Overall size**   | About 20–120 mm across the finished monogram                                                                          |
-| **Thread**         | One thread for both the letters and the ornament; a new thread is added when the design has none                      |
-
-The letters remain parametric lettering: double-click them on the canvas to edit the text again. If the monogram is larger than the hoop, **Add monogram** fits the placed result inside it.
 
 ## Border & frame…
 
@@ -37,7 +22,7 @@ The letters remain parametric lettering: double-click them on the canvas to edit
 - A satin frame has **Relief**: **Flat**, **Raised** from inner layers, or **Raised over foam**. Raised needs enough width to build the layers.
 - **Wreath** and **Scalloped** set how many **Leaves** or **Scallops** repeat around the frame.
 - **Corner ornaments** adds small stitched flowers at the corners of a rectangle, or compass points on an oval.
-- **Thread** chooses the frame colour; a new border thread is added when the design has none.
+- **Needle** chooses the machine needle that sews the frame.
 
 Margins, width and ornaments all count toward the finished dimensions. Raise the margin or lower the width when the frame is tight against the hoop.
 
@@ -64,7 +49,7 @@ A border under 1 mm is too narrow for a clean satin. For a thin line, choose **T
 | **Echo**    | **Rings** (1–20), **Spacing** between neighbouring lines. Lines are inset from the selected outline and sewn as running stitch |
 | **Meander** | **Scale** of the curves, **Angle** across the shape, **Smoothness** from angular (0) to flowing (1)                            |
 
-The dialog reports how many echo rings fit at the chosen spacing and reduces the count when the shape is too small. Choose the **Thread** for the quilting, then **Add echo lines** or **Add meander**. A shape too small for even one ring leaves the button disabled.
+The dialog reports how many echo rings fit at the chosen spacing and reduces the count when the shape is too small. Choose the **Needle** for the quilting, then **Add echo lines** or **Add meander**. A shape too small for even one ring leaves the button disabled.
 
 ## In-the-hoop project…
 
@@ -75,7 +60,7 @@ The dialog reports how many echo rings fit at the chosen spacing and reduces the
 - **Placement outline** sews a line first so you can stop and place the fabric inside it.
 - **Hardware mark** marks an eyelet or split-ring position near the top. It is available for the projects that use hardware.
 - **Centre guideline** adds a light vertical line for placing a name or monogram.
-- **Thread** chooses the colour for the project; a new ITH thread is added when needed.
+- **Needle** chooses the machine needle that sews the project.
 
 The dialog shows the project size, the number of objects and the **Operator steps** in sewing order. **Reset size** restores the template's dimensions. **Add template** is disabled when the project and its rim do not fit the current hoop; reduce the size or choose a larger hoop. The template is added centred in the hoop.
 
@@ -85,7 +70,7 @@ The dialog shows the project size, the number of objects and the **Operator step
 
 1. **Open a picture…** and wait for the preview.
 2. Set **Finished width**; the height follows the picture's aspect ratio.
-3. Set **Cells across** for detail, **Colours** for the number of thread colours, and **Palette** to **Design threads** or **From picture**.
+3. Set **Cells across** for detail and **Colours** for the number of colours.
 4. Choose whether to **Centre on** the **Hoop** or the **Selection**.
 5. Adjust **Remove background** (near-white and transparent pixels stay unstitched), **Brightness** and **Contrast**.
 6. Check the cell count, size and stitch estimate in the footer, then **Add to design**.
@@ -94,16 +79,16 @@ The dialog shows the project size, the number of objects and the **Operator step
 
 ## Lettering & logo styles…
 
-**Create ▸ Lettering & logo styles…** saves the sewing recipe of a finished logo and applies it to a later order. A style keeps every stitch setting, the lettering style and layout, the object names and the thread colours of the selection, in layer order. Styles are stored in this browser and stay available between designs.
+**Create ▸ Lettering & logo styles…** saves the sewing recipe of a finished logo and applies it to a later order. A style keeps every stitch setting, the lettering style and layout, the object names and the colours of the selection, in layer order. Styles are stored in this browser and stay available between designs.
 
 - To save: select the finished lettering or logo, type a name under **Save selection as**, then **Save style**.
 - To apply: select the new objects, choose the saved style and press **Apply style**. The objects keep their own shapes, text and placement; stitching, colours and (with **Also apply object names**) names follow the style.
-- Saved colours are matched to the nearest existing spool; a colour the design does not have is added once. When more objects are selected than the style has layers, the saved styles repeat in order.
+- Saved colours are matched to the nearest existing colour; a colour the design does not have is added once. When more objects are selected than the style has layers, the saved styles repeat in order.
 - **Rename** and **Delete** manage the saved style. Deleting cannot be undone.
 
 ## Fabric preset & compensation
 
-**Create ▸ Fabric preset & compensation** opens **Properties ▸ Design ▸ Fabric & thread** rather than adding anything to the canvas. Choose the fabric the design will sew on — knit, towel, cap, leather and the other presets — and new objects start from its density, underlay and pull compensation. The panel also recommends backing, topping, needle and the smallest reliable text. [Production tools](Production-Tools.md#fabric-and-thread) explains how the fabric changes the stitch settings.
+**Create ▸ Fabric preset & compensation** opens **Properties ▸ Design ▸ Fabric** rather than adding anything to the canvas. Choose the fabric the design will sew on — knit, towel, cap, leather and the other presets — and new objects start from its density, underlay and pull compensation. The panel also recommends backing, topping, needle and the smallest reliable text. [Production tools](Production-Tools.md#fabric-and-thread) explains how the fabric changes the stitch settings.
 
 ## File finishing commands
 
@@ -141,7 +126,7 @@ Choose **Export SVG** (millimetres, 1 user unit = 1 mm) or **Export DXF** (ASCII
 - **Cording** makes two channel guide lines at the chosen **Cord width**, plus a **Cover width** satin sewn over the cord.
 - **Boring** puts a stopped cross mark of the chosen **Hole size** at each hole position.
 
-Choose the **Guide thread**, then **Add guides**. Stop and fit the attachment where the dialog tells you to; interchange formats do not carry proprietary device commands.
+Choose the **Guide needle**, then **Add guides**. Stop and fit the attachment where the dialog tells you to; interchange formats do not carry proprietary device commands.
 
 ### Smart edit
 

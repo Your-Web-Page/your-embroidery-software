@@ -33,11 +33,11 @@ The features in Yes, grouped by what you want to do. Each row links to the page 
 | [Title bar](Reference-Panels.md)                            | Design name, fabric, hoop, Optimise and Export                                             |
 | [Context bar](Reference-Panels.md)                          | Tool options, lettering settings or quick actions for the selection                        |
 | [Mobile editor](Mobile-Editor.md)                           | The phone and tablet workspace: canvas menu, options bar, task bar and panels              |
-| [Ten menus](Reference-Menus.md)                             | File, Edit, Object, Create, Path, Stitch, Threads, View, Tools and Help                    |
+| [Nine menus](Reference-Menus.md)                            | File, Edit, Object, Create, Path, Stitch, View, Tools and Help                             |
 | [Command palette](Tour-of-the-Editor.md)                    | Finds and runs any menu command by name                                                    |
-| [Layers panel](Reference-Panels.md)                         | Every object in sewing order, with visibility, selection, thread and position controls     |
+| [Layers panel](Reference-Panels.md)                         | Every object in sewing order, with visibility, selection, colour and position controls     |
 | [Sewing details](Reference-Panels.md)                       | A second line per object: stitch count, locks, what follows it, and whether it is hidden   |
-| [Find and organise layers](Reference-Panels.md)             | Searches names and threads, filters by stitch type, and groups by thread or stitch type    |
+| [Find and organise layers](Reference-Panels.md)             | Searches names and colours, filters by stitch type, and groups by colour or stitch type    |
 | [Issues panel](Reference-Panels.md)                         | Lists everything that could sew poorly, with a fix where Yes can offer one                 |
 | [Properties panel](Reference-Panels.md)                     | Selection and Design tabs for the selected object or the whole design                      |
 | [Vector, Stitch and Realistic views](Tour-of-the-Editor.md) | Clean shapes, individual stitches, or thread sheen and fabric                              |
@@ -51,7 +51,7 @@ The features in Yes, grouped by what you want to do. Each row links to the page 
 | [Snapping and smart guides](Reference-Menus.md)             | Snaps to points, edges, centres and the hoop                                               |
 | [Panels and layout](Reference-Menus.md)                     | Shows or hides each panel, moves Layers to the left, or resets the layout                  |
 | [Light and dark themes](Reference-Preferences.md)           | Switches the interface theme                                                               |
-| [Preferences](Reference-Preferences.md)                     | Appearance, editing, export, threads, digitizer, downloads, files and keyboard settings    |
+| [Preferences](Reference-Preferences.md)                     | Appearance, editing, digitizer, files & data and keyboard settings                         |
 | [History](Reference-Panels.md)                              | Lists the changes since the design opened, up to the last 100, and goes back to a step     |
 | [Keyboard shortcuts](Keyboard-Shortcuts.md)                 | Every shortcut on one page, and the searchable list in the app                             |
 | [Hints line](Reference-Panels.md)                           | Shows what each click and key does for the current tool                                    |
@@ -93,13 +93,13 @@ The features in Yes, grouped by what you want to do. Each row links to the page 
 | [Use line as fill guide](Reference-Menus.md)           | Bends a fill's rows to follow an open line                                                       |
 | [Outlines and offsets](Reference-Panels.md)            | Draws a border, backing fill or appliqué outline around a selection                              |
 | [Convert shapes](Reference-Panels.md)                  | Changes fills to satins or centre lines, satins to rails, and rebuilds shapes from stitches      |
+| [Break apart](Reference-Menus.md)                      | Splits a selected item into independent pieces: letters, shape parts and group members           |
 | [Route](Reference-Panels.md)                           | Joins running lines or satin columns into a continuous path, or turns jumps into stitches        |
 | [Stitch order](Reference-Menus.md)                     | Moves objects earlier or later in the sewing order                                               |
 | [Repeat pattern](Reference-Menus.md)                   | Makes a wreath, kaleidoscope, mirror or grid of copies                                           |
 | [Start and end points](Drawing-and-Stitch-Types.md)    | Drags the S and E pins to choose where an object begins and ends                                 |
-| [Stitch properties copy and paste](Reference-Menus.md) | Copies stitch settings, with or without the thread colour                                        |
+| [Stitch properties copy and paste](Reference-Menus.md) | Copies stitch settings, with or without the needle colour                                        |
 | [Select same](Reference-Menus.md)                      | Selects every object with the same colour or stitch type                                         |
-| [Notes](Reference-Panels.md)                           | Saves a note with an object; it is never stitched or exported                                    |
 
 ## Stitch types and settings
 
@@ -112,7 +112,7 @@ The features in Yes, grouped by what you want to do. Each row links to the page 
 | [Satin underlay](Reference-Stitch-Settings.md)                             | Centre walk, contour and zig-zag underlay for satins                            |
 | [3D satin](Reference-Stitch-Settings.md)                                   | Raises a satin over foam or with layered inner stitches                         |
 | [Bisatin](Drawing-and-Stitch-Types.md)                                     | Sews a wide column as two half-width columns                                    |
-| [Colour stripes](Reference-Stitch-Settings.md)                             | Splits a satin column into stripes of different threads                         |
+| [Colour stripes](Reference-Stitch-Settings.md)                             | Splits a satin column into stripes of different needle colours                  |
 | [Tatami fill](Reference-Stitch-Settings.md)                                | The standard flat fill, with density, angle, staggers and row patterns          |
 | [Carved and shading fills](Drawing-and-Stitch-Types.md)                    | Lines the needle points into a pattern, or opens the rows across the shape      |
 | [Cross stitch](Reference-Stitch-Settings.md)                               | A grid of little crosses for a hand-embroidered look                            |
@@ -120,7 +120,7 @@ The features in Yes, grouped by what you want to do. Each row links to the page 
 | [Curved, contour, spiral and sunburst fills](Reference-Stitch-Settings.md) | Rows that follow the outline, rings, a continuous spiral, or rays from a centre |
 | [Maze, stipple and meander fills](Reference-Stitch-Settings.md)            | Continuous textured or quilted lines with few jumps                             |
 | [Guided and circular fills](Reference-Stitch-Settings.md)                  | Rows that follow a guide line, or a spiral around a draggable centre            |
-| [Gradient fills](Threads-and-Colours.md)                                   | Blends two or more thread colours across a shape                                |
+| [Gradient fills](Threads-and-Colours.md)                                   | Blends two or more needle colours across a shape                                |
 | [Flow fills](Auto-Digitize.md)                                             | Rows that follow a picture's shading and contours                               |
 | [Appliqué](Production-Tools.md)                                            | Placement line, tack-down and cover border for a fabric patch                   |
 | [Manual and imported stitches](Reference-Stitch-Settings.md)               | Keeps stitches exactly as drawn or imported, with optional splitting            |
@@ -146,13 +146,12 @@ The features in Yes, grouped by what you want to do. Each row links to the page 
 | [Text shaping](Lettering.md)            | Cap height, alignment, arc, letter spacing and line height                                                                                  |
 | [Text on a path](Lettering.md)          | Bends editable text along a path                                                                                                            |
 | [Batch lettering](Lettering.md)         | Makes a row of names or numbers from one text                                                                                               |
-| [Lettering and logo styles](Create.md)  | Saves a finished logo's stitching and threads, then applies the recipe to a later selection                                                 |
+| [Lettering and logo styles](Create.md)  | Saves a finished logo's stitching and colours, then applies the recipe to a later selection                                                 |
 
 ## Create and finishing
 
 | Feature                                                | What it does                                                                                             |
 | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
-| [Monogram library](Create.md)                          | Builds one to three editable initials in a classic, oval, diamond or crest layout                        |
 | [Border and frame](Create.md)                          | Draws a satin, wreath, scrollwork, geometric or scalloped frame around a selection or the hoop           |
 | [Thickness](Create.md)                                 | Opens Outlines and offsets with a satin border ready to set                                              |
 | [Quilting designer](Create.md)                         | Adds echo quilting lines or a meander fill inside closed shapes                                          |
@@ -177,24 +176,16 @@ The features in Yes, grouped by what you want to do. Each row links to the page 
 | [Cross stitch from a picture](Auto-Digitize.md) | Turns a picture into a cross-stitch grid with its own settings                                |
 | [On-device AI helpers](Auto-Digitize.md)        | Optional helpers that run on your own device                                                  |
 
-## Threads and colours
+## Needles and colours
 
 | Feature                                                  | What it does                                                                          |
 | -------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| [Thread colours dialog](Threads-and-Colours.md)          | The design's palette, thread counts, metres, minimum stitch and chart or spool        |
-| [Thread charts](Threads-and-Colours.md)                  | Replaces a thread from a chart, or fits the whole design to one                       |
-| [My threads](Threads-and-Colours.md)                     | Your own spools, with brands and colours                                              |
-| [Fit design to My threads](Reference-Menus.md)           | Maps every colour to the closest spool you own                                        |
-| [Revert fitted colours](Reference-Menus.md)              | Restores the colours from before fitting                                              |
-| [Match all to a chart](Reference-Menus.md)               | Snaps every design colour to the last chart you used                                  |
-| [Merge similar colours](Reference-Menus.md)              | Joins nearly identical colours to save colour changes                                 |
-| [Remove unused threads](Reference-Menus.md)              | Deletes palette entries no object uses                                                |
-| [Sort threads by sew order](Reference-Menus.md)          | Orders the palette the way the machine sews it                                        |
-| [Thread palettes and thread lists](Reference-Menus.md)   | Imports a `.gpl` palette, or restores colours from a TXT, COL, EDR or INF thread list |
-| [Gradients](Threads-and-Colours.md)                      | Blends colours, or shades one colour from dense to open rows                          |
-| [Colour sequence and monochrome](Reference-Menus.md)     | Colours stitches by thread, by sewing sequence, or in one colour                      |
+| [Machine settings](Reference-Machines-and-Hoops.md)      | Add machines and hoops, set the needle count and give each needle its colour          |
+| [Choose a colour's needle](Threads-and-Colours.md)       | Pick the needle for each colour in **Machine settings ▸ Colours** or **Properties ▸ Needle** |
+| [Change a needle's colour](Threads-and-Colours.md)       | Changes the design colour loaded in that needle                                      |
+| [Gradients](Threads-and-Colours.md)                      | Blends needle colours, or shades one colour from dense to open rows                   |
+| [Colour sequence and monochrome](Reference-Menus.md)     | Colours stitches by design colour, by sewing sequence, or in one colour               |
 | [Active colour](Reference-Menus.md)                      | Dims every colour but the one focused in Properties                                  |
-| [Select the active thread's objects](Reference-Menus.md) | Selects every object sewn in the focused thread colour                                |
 | [Thread weight](Production-Tools.md)                     | Sets No. 75 to No. 12 and recommends backing, topping, needle and smallest text       |
 
 ## Production and machine
@@ -229,11 +220,11 @@ The features in Yes, grouped by what you want to do. Each row links to the page 
 | [Pre-flight check](Export-and-Print.md)         | Checks the frame, machine limits, uncut jumps and oval-frame reach before export |
 | [Origin and end point](Reference-Panels.md)     | Sets where the needle starts, and where the frame moves out on stops             |
 | [Repeats](Reference-Panels.md)                  | Copies the design across and down in one file                                    |
-| [Colour sequence](Reference-Panels.md)          | Shows the threads in the order the machine asks for them                         |
+| [Colour sequence](Reference-Panels.md)          | Shows the colours in the order the machine asks for them                         |
 | [Customer mockup](Create.md)                    | Places the design on a shirt or a garment photo and saves a PNG                  |
 | [Print and PDF](Export-and-Print.md)            | Makes client and operator job sheets, pattern pages and information sheets       |
 | [Open Ink/Stitch designs](Export-and-Print.md)  | Opens Ink/Stitch SVGs and keeps their stitches                                   |
-| [Save the project](Reference-Files-and-Data.md) | Saves the editable `.yes` project with its threads, settings and notes           |
+| [Save the project](Reference-Files-and-Data.md) | Saves the editable `.yes` project with its colours, settings and notes           |
 | [Stitch-out video](Export-and-Print.md)         | Records the player from the start at its speed and saves the video               |
 
 ## Cloud and data
@@ -242,11 +233,11 @@ The features in Yes, grouped by what you want to do. Each row links to the page 
 | ----------------------------------------------------------- | ----------------------------------------------------------------------------- |
 | [Yes Cloud account](Yes-Cloud.md)                           | Signs in, saves designs to the server, and opens or deletes saved designs     |
 | [Server deployment](Yes-Cloud.md)                           | Runs the server with Docker Compose or Dokploy, with its database and storage |
-| [What is stored on the device](Reference-Files-and-Data.md) | Preferences, autosave, thread lists, palettes, pictures and calibration       |
+| [What is stored on the device](Reference-Files-and-Data.md) | Preferences, autosave, machine setups, pictures and calibration               |
 | [Privacy](Reference-Files-and-Data.md)                      | What stays on the device and what the server keeps                            |
 | [Project and machine files](Reference-Files-and-Data.md)    | The `.yes` project, machine formats, imports and exports                      |
 | [Autosave and recovery](Reference-Files-and-Data.md)        | Keeps a recovery copy and offers it after a crash                             |
-| [Thread lists and palettes](Reference-Files-and-Data.md)    | Where your spools and imported palettes are kept                              |
+| [Machines and needles](Reference-Files-and-Data.md)         | Where your machines, hoops, needles and their colours are kept                |
 | [Pictures and references](Reference-Files-and-Data.md)      | Where reference pictures and digitizer pictures are kept                      |
 
 ## Help and learning
@@ -258,7 +249,6 @@ The features in Yes, grouped by what you want to do. Each row links to the page 
 | [Keyboard shortcuts](Keyboard-Shortcuts.md)    | The searchable shortcut list, and every shortcut on one page              |
 | [Check for updates](Reference-Menus.md)        | Looks for a newer build and downloads it                                  |
 | [Ink/Stitch documentation](Reference-Menus.md) | Opens the external stitch-method reference                                |
-| [Optional downloads](Reference-Preferences.md) | Downloads the non-commercial fonts and thread charts, with their licences |
 | [Licences](Reference-Menus.md)                 | Every bundled font, package and crate with its licence                    |
 | [About](Reference-Menus.md)                    | Version, credits and open-source details                                  |
 | [FAQ and troubleshooting](FAQ.md)              | Common questions, fixes and where the data lives                          |

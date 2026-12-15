@@ -6,14 +6,14 @@ On a phone or a small tablet the same editor gets a touch shell; see [the mobile
 
 From top to bottom, the window has:
 
-1. **Menu bar**: File, Edit, Object, Create, Path, Stitch, Threads, View, Tools and Help. On the right are save, undo and redo buttons and a magnifier that opens the command palette.
+1. **Menu bar**: File, Edit, Object, Create, Path, Stitch, View, Tools and Help. On a narrower desktop window, File, Edit and View stay out and the other six menus sit under **More**. On the right are save, undo and redo buttons and a magnifier that opens the command palette.
 2. **Title bar**: the design's name and whether it's saved, the **Fabric** and **Hoop** pickers, the machine chip that opens **Machine settings**, **Optimise** and **Export**.
 3. **Context bar**: options for the current tool or selection. Examples are the stitch type, the satin width or the font of a lettering object.
-4. **Tool rail** (left edge): the drawing and editing tools. At the bottom are Import, Auto-digitize and Machine settings (the machine, its hoop and the thread in each needle).
+4. **Tool rail** (left edge): the drawing and editing tools. At the bottom are Import, Auto-digitize and Machine settings (the machine, its hoop and the colour in each needle).
 5. **Layers / Issues** (left panel): every object in the design, in sew order.
 6. **Canvas**: the hoop and your design, with rulers. The buttons in its top-right corner switch the view.
 7. **Selection / Design** (right panel): the settings for what you've selected, or for the whole design.
-8. **Bottom bar**: the threads in sew order, the stitch count, size and sewing time, **Animate** and **Video**. **Animate** slides the stitch-out player up out of the bar: a timeline of the colour blocks with the objects in them, their trims and thread changes. The canvas makes room for it: when the hoop no longer fits, the view zooms out to keep all of it in sight, and zooms back when the player closes.
+8. **Bottom bar**: the colours in sew order, the stitch count, size and sewing time, **Animate** and **Video**. **Animate** slides the stitch-out player up out of the bar: a timeline of the colour blocks with the objects in them, their trims and colour changes. The canvas makes room for it: when the hoop no longer fits, the view zooms out to keep all of it in sight, and zooms back when the player closes.
 9. **Hints line**: what the mouse and keys do right now. Hold <kbd>Shift</kbd>, <kbd>Ctrl</kbd> or <kbd>Alt</kbd> and it shows only what that key changes.
 
 ## The three views
@@ -42,11 +42,11 @@ The **View** menu has more: jump stitches, every object's start and end points, 
 
 **Layers** lists your objects. The top row is sewn **last**, so it sits on top. Drag rows to change the sew order, click the eye to hide an object, and tick boxes to select several. The **References** list underneath holds pictures you've placed to trace over. They're never stitched.
 
-A **group** (<kbd>Ctrl</kbd>+<kbd>G</kbd>) shows as one header row with its name, how many objects it holds and their thread colours; its members are listed indented under it. Click the arrow (or press <kbd>←</kbd> / <kbd>→</kbd> on a focused header) to fold or unfold it, and the button at the top of the panel folds or unfolds every group at once. Clicking the header selects the whole group, its eye and lock buttons act on all members, and a double-click renames it. Grouping gathers the objects at the place of the topmost one in the sew order. Drag a header to move the whole group; drag an object onto a group's member to put it in the group, or out of the group's rows to take it out. The colour layers of a gradient or tartan show as a group too, and always stay together.
+A **group** (<kbd>Ctrl</kbd>+<kbd>G</kbd>) shows as one header row with its name, how many objects it holds and their needle colours; its members are listed indented under it. Click the arrow (or press <kbd>←</kbd> / <kbd>→</kbd> on a focused header) to fold or unfold it, and the button at the top of the panel folds or unfolds every group at once. Clicking the header selects the whole group, its eye and lock buttons act on all members, and a double-click renames it. Grouping gathers the objects at the place of the topmost one in the sew order. Drag a header to move the whole group; drag an object onto a group's member to put it in the group, or out of the group's rows to take it out. The colour layers of a gradient or tartan show as a group too, and always stay together.
 
-Groups nest. Select a group and another object (or another group) and press <kbd>Ctrl</kbd>+<kbd>G</kbd>: the group goes inside the new one, and the panel shows it one level further in. A click on the canvas selects the outermost group; <kbd>Ctrl</kbd>-click picks a single object inside. Ungroup (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd>) opens one level at a time. Drag a group header onto a row inside another group to put it there.
+Groups nest. Select a group and another object (or another group) and press <kbd>Ctrl</kbd>+<kbd>G</kbd>: the group goes inside the new one, and the panel shows it one level further in. A click on the canvas selects the outermost group; <kbd>Ctrl</kbd>-click picks a single object inside. Ungroup (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd>) opens one level at a time. **Object ▸ Break apart** splits a selected item into independent pieces: group members leave their groups, lettering becomes separate letter shapes, and multi-part shapes split apart. Drag a group header onto a row inside another group to put it there.
 
-To find your way in a big design, type in the search box at the top of the Layers tab: it finds objects by name or thread, and groups by name (the groups open around what matches). The list next to it shows one stitch type only (fills, satins, lines or lettering). <kbd>Shift</kbd>-click selects every row between the one you clicked last and this one; <kbd>Ctrl</kbd>-click adds or removes one. <kbd>Alt</kbd>-click an eye to show only that row, and again to show everything. Right-click a row for its commands: group, ungroup, **Move to group** (or out of every group), select the same colour or stitch type, show only this, lock and delete. The **Organise** button groups the loose objects by thread or by stitch type without changing the stitch order, ungroups everything, folds or unfolds every group, and shows or unlocks everything.
+To find your way in a big design, type in the search box at the top of the Layers tab: it finds objects by name or colour, and groups by name (the groups open around what matches). The list next to it shows one stitch type only (fills, satins, lines or lettering). <kbd>Shift</kbd>-click selects every row between the one you clicked last and this one; <kbd>Ctrl</kbd>-click adds or removes one. <kbd>Alt</kbd>-click an eye to show only that row, and again to show everything. Right-click a row for its commands: group, ungroup, **Move to group** (or out of every group), select the same colour or stitch type, show only this, lock and delete. The **Organise** button groups the loose objects by thread or by stitch type without changing the stitch order, ungroups everything, folds or unfolds every group, and shows or unlocks everything.
 
 The **Sewing details** button at the top of the panel gives every object a second line with what a digitizer checks before sewing: how many stitches it sews, its lock stitches at the start and at the end, what follows it (red scissors for a trim, a blue hop for a jump without a trim, a green link for a connection sewn through, or a colour change), and a stop after it. An object that objects sewn on top cover completely says **Hidden under others** instead of a count: hidden stitching (**Design ▸ Hidden stitching**) leaves all its stitches out, and **Keep its stitches** in **Selection ▸ Hidden stitching** sews it anyway. **No stitches** means the shape sews nothing for another reason, such as being too small; **Issues** says more. The mark of what follows is faint while Yes decides and in full colour when you chose it by hand; click it for the **Trim / Jump / Sew / Automatic** menu. Click a lock or the stop to turn it on or off, one undo step each. A warning sign marks a connection sewn through that nothing sewn later covers; click it to see the issue in **Issues**. The button remembers its setting; off, the list keeps one line per object.
 
@@ -58,11 +58,10 @@ The **Sewing details** button at the top of the panel gives every object a secon
 
 The right panel has two tabs, and Yes switches between them for you:
 
-- **Selection** shows what's selected: _Transform_, _Thread_, _Stitch patterns_, _Stitch options_, _Notes_, _Commands_ and _Element info_. Lettering has its own sections: _Text_, _On a path_, _Shape_, _Stitches_, _Batch lettering_ and _Font_.
-- **Notes** keeps a note about the selected object — a client's instruction, a thread to match, a size to check. It is saved with the design, shown when you hover the object in Layers, and never stitched or exported.
+- **Selection** shows what's selected: _Transform_, _Thread_, _Stitch patterns_, _Stitch options_, _Commands_ and _Element info_. Lettering has its own sections: _Text_, _On a path_, _Shape_, _Stitches_, _Batch lettering_ and _Font_.
 - **Edit ▸ Rename selected…** names several objects or groups in order (_Badge 1_, _Badge 2_ …) — quick after a repeat or batch lettering, so every file and row is easy to tell apart.
 - With **several objects** selected, _Stitch options_ appears once per stitch type (for example _Fill (3)_ and _Satin (1)_). A change there, a slider, a style card or a defaults button, goes to every selected object of that type in one undo step; a line under the heading names the settings that still differ between them. Linked clones, locked objects, gradients and tartans are left out (edit them one at a time). To edit the outlines of several objects together, select them and press <kbd>A</kbd>: the node tool shows all their points. Drag a box from an empty spot to pick the points inside it (they light up as you drag; <kbd>Shift</kbd> adds to the points already picked, <kbd>Alt</kbd> takes them away), or <kbd>Shift</kbd>-click points one by one, then move, align or change them together.
-- **Design** covers the whole design: _Hoop_, _Fabric & thread_, _Stitch processing_, _Machine_, _Stitch-out_, _Time estimates_, _Fabric look_ and _Design info_.
+- **Design** covers the whole design: _Hoop_, _Fabric_, _Stitch processing_, _Machine_, _Stitch-out_, _Time estimates_, _Fabric look_ and _Design info_.
 
 Lost a setting? Type into **Search properties** (<kbd>Ctrl</kbd>+<kbd>F</kbd>) at the top of the panel.
 
@@ -74,7 +73,7 @@ Every command lives in a menu, and most also appear in the right-click menu for 
 
 If you don't know where something is, press <kbd>Ctrl</kbd>+<kbd>K</kbd> and type what you want, like "satin", "mirror" or "trim". The **command palette** searches every menu command, and the ones you've used recently come first.
 
-**Edit ▸ History…** lists every change since the design opened, newest last, with what each step did (_2 objects changed_, _threads changed_, _renamed_). Click a step to go back to it; the steps after it stay available as **Redo**. It is the long way round of <kbd>Ctrl</kbd>+<kbd>Z</kbd> when you want to see where you were ten steps ago.
+**Edit ▸ History…** lists every change since the design opened, newest last, with what each step did (_2 objects changed_, _colours changed_, _renamed_). Click a step to go back to it; the steps after it stay available as **Redo**. It is the long way round of <kbd>Ctrl</kbd>+<kbd>Z</kbd> when you want to see where you were ten steps ago.
 
 **Help ▸ Docs** (<kbd>F1</kbd>) opens this guide inside the app, with a search box that reads every page.
 
@@ -86,15 +85,14 @@ If you don't know where something is, press <kbd>Ctrl</kbd>+<kbd>K</kbd> and typ
 
 - **Appearance**: light or dark theme, plus a highlight colour (Yes violet, Crimson, Orange, Teal, Green, Blue, Raspberry, Graphite or your own).
 - **Editing**: snapping, and how far the arrow keys nudge.
-- **Export**: DST, the machine file Export writes, and the machine and hoop for new designs.
-- **Threads**: colour matching and your own threads.
 - **Digitizer**: its settings and the on-device AI.
-- **Downloads**: optional fonts and thread charts Yes can't include, each with its licence and a one-click **Accept & download**, plus a list of what's included and under which licences.
 - **Files & data**: autosave.
 - **Keyboard**: shortcut hints.
 
+Machine, hoops and needles are in **Edit ▸ Machine settings…**, not in Preferences.
+
 You can rearrange the panels too: **View ▸ Panels** puts the layers on the left or above the properties, hides the panels (<kbd>Ctrl</kbd>+<kbd>\\</kbd>), or resets the layout.
 
-![Preferences](images/preferences.webp)
+![Preferences](images/option-settings.png)
 
 ![The dark theme](images/editor-dark.webp)

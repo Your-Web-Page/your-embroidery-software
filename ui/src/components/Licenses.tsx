@@ -186,8 +186,7 @@ export function LicensesDialog({ onClose }: { onClose: () => void }) {
       ) : (
         <>
           <p className="hint" style={{ padding: "6px 2px" }}>
-            {tab === "embroidery" &&
-              "Every Ink/Stitch embroidery font with the licence file shipped by its author. Fonts marked optional download aren't included with Your Embroidery Software; you can download them in Edit ▸ Preferences ▸ Downloads. "}
+            {tab === "embroidery" && "Every Ink/Stitch embroidery font with the licence file shipped by its author. "}
             {tab === "ported" && "Projects whose code or data Your Embroidery Software's engine is derived from. "}
             {tab === "npm" && "JavaScript packages in the app's user interface. "}
             {tab === "cargo" && "Rust crates compiled into the stitch engine and the desktop app (all platforms). "}

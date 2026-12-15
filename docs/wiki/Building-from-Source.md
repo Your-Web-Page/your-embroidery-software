@@ -125,7 +125,7 @@ The Windows job in the **CI** workflow builds the portable app and uploads it:
 
 The publish job publishes the same portable `.exe` to the app's own update feed after a versioned release, and the Android APK beside it.
 
-The app's icons come from `src-tauri/icons/icon.png`, the desktop mark. `npx tauri icon` keeps the source's tile in the Android foreground layer, so the launcher drew a white ring around it. The Android set in `src-tauri/icons/android` is drawn from `icon.png` instead: the white E alone, on a transparent canvas at 60% size, for `ic_launcher_foreground.png`; `icon.png` itself for `ic_launcher.png`; and the E on a teal disc for `ic_launcher_round.png`. The adaptive background in `values/ic_launcher_background.xml` is `#0F766E`.
+The app's icons come from `src-tauri/icons/icon.png`, the desktop mark. `npx tauri icon` keeps the source's tile in the Android foreground layer, so the launcher drew a white ring around it. The Android set in `src-tauri/icons/android` is drawn from `icon.png` instead: the white thread mark alone, on a transparent canvas at 60% size, for `ic_launcher_foreground.png`; `icon.png` itself for `ic_launcher.png`; and the mark on a navy disc for `ic_launcher_round.png`. The adaptive background in `values/ic_launcher_background.xml` is `#121831`.
 
 `npx tauri android init` writes the Tauri template's own launcher icon (a cyan and yellow mark) into `src-tauri/gen/android/app/src/main/res`, and it does not read `src-tauri/icons/android`. That folder is generated on every CI run, so the APK showed the template mark in the phone's installer sheet and on the home screen. `scripts/sync-android-icons.mjs` copies the repository's set over the generated one; the build runs it through `beforeBuildCommand` in `src-tauri/tauri.conf.json`, right after `tauri android init` and before Gradle packs the resources. For a hand-made Android build, run `npx tauri android init`, then `node scripts/sync-android-icons.mjs`, then `npx tauri android build`.
 
@@ -151,7 +151,7 @@ Pull requests are welcome. A few house rules:
 
 - **Describe behaviour in Yes's own words.** Code comments, UI text and docs say what a feature does ("a light net sewn first under the design"), not which other program has something similar. The wording check in `npm test` flags names of other editors and digitizing programs. Machine and thread brands (for formats, hoops and charts), the projects Yes builds on (Ink/Stitch, pystitch …) and research papers are fine.
 - **Keep attributions.** Ported code keeps its attribution headers, and new dependencies show up under Help ▸ Licences (`npm run licenses`).
-- **Only bundle what everyone may share.** Content under non-commercial or unknown licences goes into an optional download (`ui/public/downloads/`), not into the app.
+- **Only bundle what everyone may share.** Content under non-commercial or unknown licences does not go into the app.
 
 ## Project layout
 
@@ -179,8 +179,8 @@ npm run fonts -- ../embroidery-fonts/src
 npm run licenses
 
 # Ink/Stitch thread charts, meander tiles and command symbols, and the Embroidery Nerds
-# download manifest (ui/public/downloads/embroiderynerd-charts.json); pin with
-# INKSTITCH_SHA=<commit> EN_SHA=<commit> to rebuild from the same upstream commits
+# thread charts; pin with INKSTITCH_SHA=<commit> EN_SHA=<commit> to rebuild from the
+# same upstream commits
 npm --prefix ui run inkstitch
 
 # the digitizer's AI models (downloaded and cached, not committed; also runs before every build)
@@ -189,17 +189,19 @@ npm --prefix ui run models
 
 ## The logo
 
-The logo is an "E" on a deep-teal tile (`#0f766e`, the app's `APP_COLOR` in `ui/src/lib/prefs.ts`). Its stem and three arms are rows of running stitches rather than solid strokes, with a needle standing on the bottom arm's end, so a letter of type reads as thread too. It is drawn on the same 24 px grid and stroke rules as the app's icons (`ui/src/icons/stitch.ts`). It's built with Grease Pencil in Blender (tested with 5.3) by `assets/logo/yes_logo.py`. That script is the single source of the logo: it holds the stitch geometry, builds the Blender scene, renders the PNG and writes the SVGs.
+The logo is a white thread spiral with a pink-to-violet needle on a navy tile (`#121831`), with the word "filum" in teal below. The thread starts at the lower left, runs up and over the top, then curls into a loop that spirals inward; the needle comes in from the upper right and rests in the middle of the loop. It is drawn on the same 24 px grid and stroke rules as the app's icons (`ui/src/icons/stitch.ts`). `assets/logo/yes_logo.py` holds the geometry and writes the SVGs; the PNGs are rendered from the SVGs.
 
 ```bash
-blender --background --python assets/logo/yes_logo.py
+python assets/logo/yes_logo.py
 cp assets/logo/yes-icon.svg assets/icon.svg
 cp assets/logo/yes-icon.svg ui/public/icon.svg
 cp assets/logo/yes-icon.svg ui/public/favicon.svg
-npx tauri icon assets/logo/yes-icon-1024.png -o src-tauri/icons
+npx tauri icon assets/logo/yes-icon-1024.png -o src-tauri/icons --ios-color "#121831"
 ```
 
-`ui/public/icon.svg` is the in-app mark (menu bar, unlock screen). `ui/public/favicon.svg`, which `ui/index.html` loads as the browser tab's icon, is the same file: the browser tab, the app window, the Android launcher and the desktop all show the same E on the teal tile.
+The Android set is then drawn from the same SVG: the mark alone for `ic_launcher_foreground.png`, the full icon for `ic_launcher.png`, and the mark on a navy disc for `ic_launcher_round.png`. The iOS icons come from a full-bleed square copy of the icon, so the tile's rounded corners do not leave a seam.
+
+`ui/public/icon.svg` is the in-app mark (menu bar, unlock screen). `ui/public/favicon.svg`, which `ui/index.html` loads as the browser tab's icon, is the same file: the browser tab, the app window, the Android launcher and the desktop all show the same thread mark on the navy tile.
 
 ## The screenshots
 

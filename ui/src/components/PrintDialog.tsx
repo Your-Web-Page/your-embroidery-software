@@ -19,7 +19,7 @@ const VIEWS: [PrintView, string, string][] = [
   ["clientOverview", "Client overview", "The design, its colours and a line for the client's signature"],
   ["clientDetailed", "Client detailed view", "One page per colour"],
   ["operatorOverview", "Operator overview", "Job details, estimated time, fabric and stabiliser"],
-  ["operatorDetailed", "Operator detailed view", "Every colour block with thread, stitches, time, trims, stops and your notes"],
+  ["operatorDetailed", "Operator detailed view", "Every colour block with colour, stitches, time, trims, stops and your notes"],
   ["pattern", "Full page pattern", "The design printed as large as the page allows"],
   ["info", "Information sheet", "A page of your own text (care instructions, contact details, terms…)"],
 ];

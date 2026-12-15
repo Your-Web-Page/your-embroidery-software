@@ -284,7 +284,9 @@ export function makeApplique() {
   s.commit((d) => ({
     ...d,
     objects: d.objects.map((o) =>
-      ids.includes(o.id) ? { ...o, paths: o.paths.filter((p) => p.closed && p.nodes.length >= 3), stitch: { type: "applique", ...defaultApplique() } } : o,
+      ids.includes(o.id)
+        ? { ...o, paths: o.paths.filter((p) => p.closed && p.nodes.length >= 3), textGlyphs: undefined, stitch: { type: "applique", ...defaultApplique() } }
+        : o,
     ),
   }));
   s.toast(`${ids.length} appliqué${ids.length > 1 ? "s" : ""}: placement → stop → tack-down → stop → cover`, "success");

@@ -39,6 +39,12 @@
   min-width: 100%;
   overflow: visible;
 }
+.ctx-group {
+  display: inline-flex;
+  align-items: center;
+  gap: inherit;
+  white-space: nowrap;
+}
 .contextbar .obj-name {
   display: flex;
   align-items: center;

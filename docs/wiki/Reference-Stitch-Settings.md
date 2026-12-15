@@ -28,7 +28,7 @@ The bar at the top of the panel has three parts:
 | **Circular** | A round spiral centred on a draggable point                  | Centre X and Centre Y, Repeats and bean passes                                                                                                               |
 | **Cross**    | A grid of crosses for a hand-embroidered texture             | Cell, Cell height, Coverage, Stitches, Dense, Split longer, Cross order                                                                                      |
 | **Tartan**   | A woven multi-colour plaid in a diagonal ribbed weave        | The stripes and weave in the Tartan section; see [Fills](Drawing-and-Stitch-Types.md#fills)                                                                  |
-| **Gradient** | Two or more thread colours blended across the shape          | The colours and direction in the Gradient section; see [Gradients](Threads-and-Colours.md#gradients)                                                         |
+| **Gradient** | Two or more needle colours blended across the shape          | The colours and direction in the Gradient section; see [Gradients](Threads-and-Colours.md#gradients)                                                         |
 | **Flow**     | Rows following a picture's shading and contours              | Only for fills made by Auto-digitize with Flow; see [Auto-digitize](Auto-Digitize.md)                                                                        |
 
 ### Shared fill settings
@@ -44,7 +44,7 @@ The bar at the top of the panel has three parts:
 | **Random length**                       | Varies stitch length by a percentage for a less mechanical look, with **Shuffle** for a new variation.                                                              |
 | **Gradient end**                        | Row spacing at the far end of the shape, for a density change across the fill. 0 turns it off.                                                                      |
 | **Even blend**                          | With a Gradient end, varies density rather than spacing so two opposite layers add up evenly.                                                                       |
-| **Pull comp.**                          | Extends each row at both ends by a fixed distance and a percentage of its length, countering fabric pull. Starts at the fabric's each-side value (Design ▸ Fabric & thread). |
+| **Pull comp.**                          | Extends each row at both ends by a fixed distance and a percentage of its length, countering fabric pull. Starts at the fabric's each-side value (Design ▸ Fabric). |
 | **Travel stitch**                       | Length of hidden running stitches that travel inside the shape between sections.                                                                                    |
 | **Underpath**                           | Tatami only: travel inside the shape under rows sewn later instead of along the outline.                                                                            |
 | **Gap rows**                            | Tatami only: extra rows past the end of each section, so no gap opens on stretchy fabric. Always an even number.                                                    |
@@ -93,7 +93,7 @@ A satin column's geometry sets its width; a single-path satin, and a satin borde
 | **Reverse**                         | Sews from the opposite end.                                                                                                               |
 | **Swap rails**                      | Swaps left and right if stitches start on the wrong side.                                                                                 |
 | **Rail direction**                  | Auto detects a rail drawn backwards (which twists the satin), or you can set it by hand.                                                  |
-| **Colour stripes**                  | Splits the column into stripes of different threads.                                                                                      |
+| **Colour stripes**                  | Splits the column into stripes on chosen needles.                                                                                      |
 
 ### Satin underlay
 

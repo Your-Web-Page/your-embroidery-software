@@ -84,9 +84,9 @@ import { Btn, Dialog, Num, Row, Seg, SelectBox, Toggle } from "./ui";
 import { DstStudio, type DstBookmark } from "./DstStudio";
 
 const DST_FILTER = [{ name: "Tajima DST", extensions: ["dst", "tbf"] }];
-const JSON_FILTER = [{ name: "Thread manifest", extensions: ["json"] }];
+const JSON_FILTER = [{ name: "Colour manifest", extensions: ["json"] }];
 
-type Tab = "file" | "stitches" | "studio" | "transform" | "threads" | "qc" | "compare";
+type Tab = "file" | "stitches" | "studio" | "transform" | "colours" | "qc" | "compare";
 
 /** One undo point: the records plus the record selection they belong to. */
 interface DstHistoryState {
@@ -424,11 +424,11 @@ export function DstWorkshopDialog({ onClose }: { onClose: () => void }) {
   };
 
   const saveSidecar = async () => {
-    if (!pattern || guardDraft("saving the thread manifest")) return;
+    if (!pattern || guardDraft("saving the colour manifest")) return;
     const sidecar = sidecarOf(pattern, needles, name);
     const json = new TextEncoder().encode(`${JSON.stringify(sidecar, null, 2)}\n`);
     const path = await saveFile(`${baseName(name)}.threads.json`, json, JSON_FILTER);
-    if (path) toast("Saved the thread manifest", "success");
+    if (path) toast("Saved the colour manifest", "success");
   };
 
   const saveBoth = async () => {
@@ -443,7 +443,7 @@ export function DstWorkshopDialog({ onClose }: { onClose: () => void }) {
       const entries = [
         { name: `${baseName(name)}_a.dst`, bytes: a },
         { name: `${baseName(name)}_b.dst`, bytes: b },
-        // the thread manifests only when they were asked for: the ZIP is two DSTs by default
+        // the colour manifests only when they were asked for: the ZIP is two DSTs by default
         ...(withSidecar
           ? [
               {
@@ -523,7 +523,7 @@ export function DstWorkshopDialog({ onClose }: { onClose: () => void }) {
             {busy || `${stats?.records.toLocaleString()} logical records · ${fmt(stats?.width ?? 0)} × ${fmt(stats?.height ?? 0)} mm`}
           </span>
           <Btn onClick={() => void saveSidecar()} disabled={recordDirty} title={recordDirty ? "Apply or Revert the record draft first" : undefined}>
-            <FileDown size={14} /> Thread manifest
+            <FileDown size={14} /> Colour manifest
           </Btn>
           <Btn
             variant="primary"
@@ -547,7 +547,7 @@ export function DstWorkshopDialog({ onClose }: { onClose: () => void }) {
             ["stitches", "Records"],
             ["studio", "Studio"],
             ["transform", "Transform"],
-            ["threads", "Threads"],
+            ["colours", "Colours"],
             ["qc", "QC"],
             ["compare", "Compare"],
           ]}
@@ -698,8 +698,8 @@ export function DstWorkshopDialog({ onClose }: { onClose: () => void }) {
           </div>
 
           <Row
-            label="Save thread manifest"
-            title="Off by default, so an export asks for one file only. When it is on, a JSON file with each colour block's thread and needle is saved beside the DST, because DST stores no colours."
+            label="Save colour manifest"
+            title="Off by default, so an export asks for one file only. When it is on, a JSON file with each colour block's needle is saved beside the DST, because DST stores no colours."
           >
             <Toggle on={withSidecar} onChange={setWithSidecar} />
           </Row>
@@ -895,11 +895,11 @@ export function DstWorkshopDialog({ onClose }: { onClose: () => void }) {
         </div>
       ) : null}
 
-      {tab === "threads" ? (
+      {tab === "colours" ? (
         <div className="dst-panel">
           <p className="hint">
-            DST stores no thread colours. Each colour change starts the next block below; give each block the needle loaded on the machine. The manifest is
-            saved next to the DST and the production sheet prints this list in colour-change order.
+            DST stores no colours. Each colour change starts the next block below; give each block the needle loaded on the machine. The manifest is saved next
+            to the DST and the production sheet prints this list in colour-change order.
           </p>
           <div className="dst-actions">
             <Btn onClick={() => chooseNeedles(defaultNeedles(blocks.length, Math.max(1, blocks.length)))}>
@@ -914,7 +914,7 @@ export function DstWorkshopDialog({ onClose }: { onClose: () => void }) {
               <tr>
                 <th>#</th>
                 <th>Colour</th>
-                <th>Thread</th>
+                <th>Name</th>
                 <th>Needle</th>
                 <th>Stitches</th>
                 <th>Trims</th>
@@ -954,7 +954,7 @@ export function DstWorkshopDialog({ onClose }: { onClose: () => void }) {
           </table>
           <div className="dst-manifest">
             <div className="dst-manifest-head">
-              <b>Thread manifest preview</b>
+              <b>Colour manifest preview</b>
               <Btn size="small" onClick={() => void saveSidecar()}>
                 <FileDown size={14} /> Save JSON
               </Btn>
@@ -1002,7 +1002,7 @@ export function DstWorkshopDialog({ onClose }: { onClose: () => void }) {
             <div>
               <h3 className="dst-h">Playback</h3>
               <Playback pattern={pattern} at={at} setAt={setAt} playing={playing} setPlaying={setPlaying} />
-              <p className="hint">Orange: jumps · red: trims · blue: colour changes · purple: stops · thread colour: penetrations.</p>
+              <p className="hint">Orange: jumps · red: trims · blue: colour changes · purple: stops · colour: penetrations.</p>
             </div>
           </div>
           <h3 className="dst-h">Density heatmap</h3>

@@ -88,7 +88,7 @@ export function readTheme(el: HTMLElement): Theme {
     rulerText: v("--ruler-text"),
     rulerLine: v("--ruler-line"),
     hoop: v("--hoop"),
-    select: v("--select"),
+    select: v("--select-canvas"),
     success: v("--success"),
     danger: v("--danger"),
     fabric: v("--fabric-canvas"),
@@ -685,7 +685,7 @@ function paintBackground(ctx: CanvasRenderingContext2D, r: RenderInput, area: Mm
   const cx = hw / 2;
   const cy = hh / 2;
   // the fabric in the hoop: textured in the realistic view (by WebGL when it
-  // draws the stitches — this layer then lays its shadow), flat in the others
+  // draws the stitches), flat in the others
   const realistic = r.mode === "realistic";
   if (realistic || r.fabricAll !== false) {
     const fabricPath = () => {
@@ -696,16 +696,10 @@ function paintBackground(ctx: CanvasRenderingContext2D, r: RenderInput, area: Mm
       if (fa) ctx.roundRect(ox + fa.x * scale, oy + fa.y * scale, fa.w * scale, fa.h * scale, Math.min(12, 6 * scale));
       else ctx.roundRect(ox, oy, hw * scale, hh * scale, radius);
     };
-    // a soft shadow lifts the fabric off the canvas
     const fabricColor = canvasFabric(r.fabricColor, theme);
-    ctx.save();
-    ctx.shadowColor = theme.dark ? "rgba(0,0,0,0.5)" : "rgba(40,30,20,0.22)";
-    ctx.shadowBlur = 14;
-    ctx.shadowOffsetY = 3;
     ctx.fillStyle = fabricColor;
     fabricPath();
     ctx.fill();
-    ctx.restore();
     if (realistic && (opts.fabric !== false || hasBehind(r))) {
       ctx.fillStyle = anchoredFabric(ctx, fabricColor, ox, oy);
       fabricPath();

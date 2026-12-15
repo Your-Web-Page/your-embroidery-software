@@ -17,6 +17,8 @@ import { loadJson, safeRemoveItem, safeSetItem } from "./lib/storage";
 import { accountScope, adoptLegacyKeys } from "./lib/accountScope";
 import * as cloudSync from "./lib/cloudSync";
 import { checkDoc, DOC_VERSION } from "./lib/docCheck";
+import { assignNeedlesForSetup } from "./lib/needleBoard";
+import { setupOfDesign } from "./lib/needleSetup";
 import { INKSTITCH_DEFAULTS } from "./lib/machines";
 import type {
   DensityField,
@@ -55,7 +57,6 @@ export type DialogName =
   | "largeexport"
   | "digitize"
   | "fonts"
-  | "threads"
   | "needles"
   | "production"
   | "shortcuts"
@@ -66,7 +67,6 @@ export type DialogName =
   | "effects"
   | "convert"
   | "settings"
-  | "threadlist"
   | "rebuild"
   | "files"
   | "history"
@@ -78,7 +78,6 @@ export type DialogName =
   | "appliquecut"
   | "specialty"
   | "photo"
-  | "monogram"
   | "border"
   | "quilt"
   | "ith"
@@ -432,29 +431,32 @@ export const planOf = new WeakMap<StitchDocument, PlanData>();
  * shows the stitches of the design that was there before) and the stitch-out
  * player at the start.
  */
-const shownTab = (m: TabMemory, anim: State["anim"]) => ({
-  doc: m.doc,
-  past: m.past,
-  future: m.future,
-  historyTrimmed: m.historyTrimmed,
-  saved: m.saved,
-  filePath: m.filePath,
-  recentId: m.recentId,
-  selection: m.selection,
-  activeThread: m.activeThread,
-  view: m.view,
-  plan: planOf.get(m.doc) ?? null,
-  planning: false,
-  planError: null,
-  anim: { ...anim, playing: false, index: null },
-  nodeSel: [],
-  gradNodes: [],
-  live: null,
-  hiddenShapes: null,
-  density: null,
-  editingText: null,
-  refEdit: null,
-});
+const shownTab = (m: TabMemory, anim: State["anim"]) => {
+  const doc = withAssignedNeedles(m.doc);
+  return {
+    doc,
+    past: m.past,
+    future: m.future,
+    historyTrimmed: m.historyTrimmed,
+    saved: m.saved,
+    filePath: m.filePath,
+    recentId: m.recentId,
+    selection: m.selection,
+    activeThread: m.activeThread,
+    view: m.view,
+    plan: planOf.get(doc) ?? null,
+    planning: false,
+    planError: null,
+    anim: { ...anim, playing: false, index: null },
+    nodeSel: [],
+    gradNodes: [],
+    live: null,
+    hiddenShapes: null,
+    density: null,
+    editingText: null,
+    refEdit: null,
+  };
+};
 
 /** Whether a tab has changes not in a file (the shown one from the store, the others from their memory). */
 const itemSaved = (s: State, id: string): boolean => (id === s.activeTab ? s.saved : (tabMemory.get(id)?.saved ?? true));
@@ -475,6 +477,12 @@ function tabsToSave(s: State): TabSave[] {
     if (m) tabs.push({ id, doc: m.doc, dirty: !m.saved, filePath: m.filePath, recentId: m.recentId });
   }
   return tabs;
+}
+
+/** Put every colour in a design on a needle of its machine, so no part starts off the board. */
+function withAssignedNeedles(doc: StitchDocument): StitchDocument {
+  const threads = assignNeedlesForSetup(doc, setupOfDesign(doc.machine.profile), true);
+  return threads === doc.threads ? doc : { ...doc, threads };
 }
 
 export const emptyDoc = (): StitchDocument => ({
@@ -557,7 +565,7 @@ export const useStore = create<State>((set, get) => ({
 
   setDoc: (doc0, opts) => {
     const s = get();
-    const doc = followGuides(settleTexts(syncClones(doc0)));
+    const doc = withAssignedNeedles(followGuides(settleTexts(syncClones(doc0))));
     pendingCheckpoint = null;
     const added = opts?.history === false ? null : nextPast(s, s.doc);
     set({
@@ -578,11 +586,12 @@ export const useStore = create<State>((set, get) => ({
       const taken = new Set(s.tabs.map((id) => (id === s.activeTab ? s.doc.name : (tabMemory.get(id)?.doc.name ?? ""))));
       for (let n = 2; taken.has(doc.name); n++) doc = { ...doc, name: `Untitled ${n}` };
     }
+    doc = withAssignedNeedles(followGuides(settleTexts(syncClones(doc))));
     // the tab on screen keeps its place in the tab strip (a closed one is not kept)
     if (s.tabs.includes(s.activeTab)) tabMemory.set(s.activeTab, tabSnapshot(s));
     const id = nextTabId();
     const opened: TabMemory = {
-      doc: followGuides(settleTexts(syncClones(doc))),
+      doc,
       past: [],
       future: [],
       historyTrimmed: false,
@@ -687,7 +696,7 @@ export const useStore = create<State>((set, get) => ({
     );
     docs.forEach((d, n) =>
       tabMemory.set(tabs[n], {
-        doc: d.doc,
+        doc: withAssignedNeedles(d.doc),
         past: [],
         future: [],
         historyTrimmed: false,
@@ -730,12 +739,12 @@ export const useStore = create<State>((set, get) => ({
       set({ past: s.past.slice(0, -1), future: cp.future, saved: cp.saved, historyTrimmed: cp.historyTrimmed });
   },
   // clones follow their originals; a lettering moved apart letter by letter becomes plain shapes
-  liveUpdate: (fn) => set({ doc: settled(fn(get().doc), get().doc), saved: false }),
-  liveTransform: (live, fn) => set(fn ? { live, doc: settled(fn(get().doc), get().doc), saved: false } : { live }),
+  liveUpdate: (fn) => set({ doc: withAssignedNeedles(settled(fn(get().doc), get().doc)), saved: false }),
+  liveTransform: (live, fn) => set(fn ? { live, doc: withAssignedNeedles(settled(fn(get().doc), get().doc)), saved: false } : { live }),
   commit: (fn) => {
     const s = get();
     pendingCheckpoint = null;
-    const doc = settled(fn(s.doc), s.doc);
+    const doc = withAssignedNeedles(settled(fn(s.doc), s.doc));
     // ids of objects the change removed leave the selection
     let selection = s.selection;
     if (selection.length && doc.objects !== s.doc.objects) {
@@ -757,7 +766,7 @@ export const useStore = create<State>((set, get) => ({
     if (!prev) return;
     pendingCheckpoint = null;
     set({
-      doc: prev,
+      doc: withAssignedNeedles(prev),
       past: s.past.slice(0, -1),
       future: [s.doc, ...s.future],
       selection: s.selection.filter((id) => prev.objects.some((o) => o.id === id)),
@@ -773,7 +782,7 @@ export const useStore = create<State>((set, get) => ({
     if (!next) return;
     pendingCheckpoint = null;
     set({
-      doc: next,
+      doc: withAssignedNeedles(next),
       past: [...s.past, s.doc],
       future: s.future.slice(1),
       selection: s.selection.filter((id) => next.objects.some((o) => o.id === id)),
@@ -788,7 +797,7 @@ export const useStore = create<State>((set, get) => ({
     const all = [...s.past, s.doc, ...s.future];
     const at = Math.max(0, Math.min(all.length - 1, Math.round(to)));
     if (at === s.past.length) return;
-    const doc = all[at];
+    const doc = withAssignedNeedles(all[at]);
     pendingCheckpoint = null;
     set({
       doc,
@@ -835,14 +844,16 @@ export const useStore = create<State>((set, get) => ({
       const names = groupNames && Object.keys(groupNames).length ? { ...d.groupNames, ...groupNames } : d.groupNames;
       // groups a paste holds only one thing of dissolve (one object copied out of a group);
       // a gradient or tartan copied only in part is renumbered (one layer: a plain fill)
-      return pruneGroups(
-        repairLayers({
-          ...d,
-          threads: [...d.threads, ...add],
-          objects: [...d.objects, ...placed],
-          ...(parents ? { groupParents: parents } : {}),
-          ...(names ? { groupNames: names } : {}),
-        }),
+      return withAssignedNeedles(
+        pruneGroups(
+          repairLayers({
+            ...d,
+            threads: [...d.threads, ...add],
+            objects: [...d.objects, ...placed],
+            ...(parents ? { groupParents: parents } : {}),
+            ...(names ? { groupNames: names } : {}),
+          }),
+        ),
       );
     }),
   deleteSelection: () => {

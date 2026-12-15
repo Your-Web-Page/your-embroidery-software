@@ -6,10 +6,9 @@
   display: grid;
   place-items: center;
   background: var(--scrim);
-  backdrop-filter: blur(3px);
 }
 .backdrop.live {
-  backdrop-filter: none;
+  background: var(--scrim);
 }
 /* a sheet of paper on the desk, stitched under its heading */
 .dialog {
@@ -109,8 +108,8 @@
   font-size: var(--fs-sm);
 }
 .fmt.on {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 2px var(--accent-soft);
+  border-color: var(--select);
+  box-shadow: 0 0 0 2px var(--select-soft);
 }
 .stats-grid {
   display: grid;
@@ -165,7 +164,56 @@ textarea.input {
   resize: vertical;
   font-size: var(--fs-xl);
 }
-/* the container's folder: what is saved in it (components/FilesDialog) */
+/* the editor's folder: a file browser (components/FilesDialog) */
+.files-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin: var(--sp-2) 0;
+}
+.files-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+.files-crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+button.files-crumb:hover {
+  background: var(--bg-2);
+  color: var(--text);
+}
+.files-crumb.on {
+  color: var(--text);
+  font-weight: var(--fw-semibold);
+}
+.files-sep {
+  flex: none;
+  color: var(--faint);
+}
+.files-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+  flex: none;
+}
 .files-list {
   display: flex;
   flex-direction: column;
@@ -181,7 +229,19 @@ textarea.input {
 .files-row {
   display: flex;
   align-items: center;
+  gap: 2px;
+  border-radius: var(--r-sm);
+}
+.files-row:hover:not(.editing),
+.files-row.on {
+  background: var(--bg-2);
+}
+.files-main {
+  display: flex;
+  align-items: center;
   gap: var(--sp-2);
+  flex: 1;
+  min-width: 0;
   padding: var(--sp-1-5) var(--sp-2);
   border: 0;
   border-radius: var(--r-sm);
@@ -191,25 +251,48 @@ textarea.input {
   text-align: left;
   cursor: pointer;
 }
-.files-row svg {
+.files-main:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.files-main svg,
+.files-row.editing > svg {
   flex: none;
   color: var(--muted);
 }
-.files-row .nm {
+.files-main .nm {
   flex: 1;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.files-row:hover:not(:disabled),
-.files-row.on {
+.files-main .stat {
+  flex: none;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+.files-row.folder .files-main svg {
+  color: var(--accent);
+}
+.files-row-actions {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  padding-right: var(--sp-1);
+}
+.files-action {
+  width: 26px;
+  height: 26px;
+}
+.files-row.editing {
+  gap: var(--sp-1-5);
+  padding: var(--sp-1) var(--sp-2);
   background: var(--bg-2);
 }
-.files-row.on {
-  box-shadow: inset 0 0 0 1px var(--accent);
-}
-.files-row:disabled {
-  opacity: 0.5;
+.files-rename {
+  flex: 1;
+  min-width: 0;
 }
 
 /* Yes Cloud (components/CloudDialog): the account and the designs saved on
@@ -385,7 +468,7 @@ textarea.input {
   background: var(--accent-soft);
 }
 .dst-record-table tr.range {
-  box-shadow: inset 3px 0 0 var(--accent);
+  background: var(--accent-soft);
 }
 .dst-record-table tbody tr {
   cursor: pointer;
@@ -560,7 +643,7 @@ textarea.input {
   flex: none;
   width: 18px;
   height: 18px;
-  border-radius: 50%;
+  border-radius: 0;
   display: grid;
   place-items: center;
   font-weight: var(--fw-semibold);
@@ -1058,7 +1141,7 @@ textarea.input {
   font-variant-numeric: tabular-nums;
 }
 .dst-filter-chip.on {
-  border-color: var(--accent);
+  border-color: var(--text);
   background: var(--accent-soft);
   color: var(--accent-text);
 }
@@ -1113,7 +1196,7 @@ textarea.input {
   cursor: pointer;
 }
 .dst-block-card.on {
-  border-color: var(--accent);
+  border-color: var(--text);
   background: var(--accent-soft);
 }
 .dst-block-card b {
@@ -1283,7 +1366,7 @@ textarea.input {
 .dst-note {
   margin: 0;
   padding: var(--sp-1-5) var(--sp-2);
-  border-left: 3px solid var(--accent);
+  border: 1px solid var(--border);
   border-radius: var(--r-xs);
   background: var(--accent-soft);
   color: var(--text);
@@ -1343,7 +1426,7 @@ textarea.input {
   display: inline-block;
   width: 10px;
   height: 10px;
-  border-radius: 50%;
+  border-radius: 0;
 }
 @media (max-width: 980px) {
   .dst-studio {

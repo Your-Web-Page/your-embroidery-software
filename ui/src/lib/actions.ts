@@ -6,7 +6,6 @@ import type { DesignObject, Hoop, StitchDocument } from "../types";
 import { objectBounds, transformObject, translateMat, unionBoxes, uid } from "./geometry";
 import { fitObjects } from "./fitHoop";
 import { dec, isTauri, openFile, pickComputerFile, saveFile } from "./platform";
-import { pendingThreadList, THREAD_LIST_EXT } from "./threadList";
 import { freshCopies } from "./copies";
 import { checkDoc } from "./docCheck";
 import { projectBytes } from "./projectFile";
@@ -86,21 +85,20 @@ async function handleBytes(name: string, path: string | null, bytes: Uint8Array,
   const ext = name.split(".").pop()?.toLowerCase() ?? "";
   try {
     if (IMAGE_EXT.includes(ext)) {
+      // the picture is ready before the tab work: the digitizer reads it as it opens
+      pending.image = { name, bytes };
       pending.imageNew = mode === "openNew";
       if (mode === "openNew") {
         // the artwork gets a tab of its own, not the design behind the start screen
-        s.newTab();
-        dropPlaceholderTab(s);
+        try {
+          s.newTab();
+          dropPlaceholderTab(s);
+        } catch {
+          // the tab bookkeeping must not stop the picture from opening
+          s.set({ home: false });
+        }
       } else s.set({ home: false });
-      pending.image = { name, bytes };
       s.setDialog("digitize");
-      return true;
-    }
-    // thread lists: apply their colours to the design
-    if (THREAD_LIST_EXT.includes(ext)) {
-      s.set({ home: false });
-      Object.assign(pendingThreadList, { name, bytes });
-      s.setDialog("threadlist");
       return true;
     }
     let doc: StitchDocument;
@@ -153,15 +151,17 @@ export async function openDocumentBytes(name: string, bytes: Uint8Array): Promis
 }
 
 /**
- * Open a file from the container's folder: it gets a tab of its own, and a Yes
- * project saves back to that file (the folder dialog lists files, not merges).
+ * Open a file from the container's folder (`path` is its folder-relative path):
+ * it gets a tab of its own, and a Yes project saves back to that file.
  */
-export async function openStoredDocument(name: string, bytes: Uint8Array): Promise<boolean> {
-  return handleBytes(name, name, bytes, "openNew");
+export async function openStoredDocument(path: string, bytes: Uint8Array): Promise<boolean> {
+  return handleBytes(path.split("/").pop() || path, path, bytes, "openNew");
 }
 
 const OPEN_FILTERS: Parameters<typeof openFile>[0] = [
-  { name: "All supported", extensions: ["yes", "svg", ...MACHINE_EXT, ...IMAGE_EXT] },
+  // pictures before the long machine list: a system dialog cuts a long filter
+  // short, and a picture at its end could not be picked
+  { name: "All supported", extensions: ["yes", "svg", ...IMAGE_EXT, ...MACHINE_EXT] },
   { name: "Yes project", extensions: ["yes"] },
   { name: "SVG artwork", extensions: ["svg"] },
   { name: "Embroidery files", extensions: MACHINE_EXT },
@@ -199,7 +199,14 @@ async function pickFile(filters: Parameters<typeof openFile>[0]) {
 }
 
 export async function importFile(asNew = false) {
-  const f = await pickFile([{ name: "Artwork & embroidery", extensions: ["svg", ...MACHINE_EXT, ...IMAGE_EXT] }]);
+  const f = await pickFile([
+    // artwork first, in its own short filter: a system dialog cuts a long
+    // filter list short, and PNG at the end of the machine list could not be
+    // picked from the start screen
+    { name: "Artwork & pictures", extensions: ["svg", ...IMAGE_EXT] },
+    { name: "Embroidery files", extensions: MACHINE_EXT },
+    { name: "All supported", extensions: ["svg", ...IMAGE_EXT, ...MACHINE_EXT] },
+  ]);
   if (f) await handleBytes(f.name, f.path, f.bytes, asNew ? "openNew" : "import");
 }
 

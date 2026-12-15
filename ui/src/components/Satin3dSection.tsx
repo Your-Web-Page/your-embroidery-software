@@ -3,6 +3,9 @@
 // `layered` block). The stitches come from the core (stitches/foam.rs,
 // stitches/layered3d.rs).
 
+import { needleOfThread } from "../lib/needleBoard";
+import { ensureNeedleThread } from "../lib/needleBoardStore";
+import { setupOfDesign, spoolsOf, useMachineSetups } from "../lib/needleSetup";
 import { defaultFoam, defaultLayered, FOAM_DENSITY_FACTOR, FOAM_MAX_CONTOUR_PASSES, LAYERED3D_MAX_LAYERS, LAYERED3D_MIN_LAYERS } from "../lib/relief";
 import type { DesignObject, FoamOptions, LayeredOptions, SatinParams } from "../types";
 import type { StitchPatch } from "../store";
@@ -13,7 +16,11 @@ type Mode = "none" | "foam" | "layered";
 const modeOf = (st: SatinParams): Mode => (st.foam ? "foam" : st.layered ? "layered" : "none");
 
 export function Satin3dSection({ o, st, up }: { o: DesignObject; st: SatinParams; up: (p: StitchPatch) => void }) {
-  const threads = useStore((s) => s.doc.threads);
+  const doc = useStore((s) => s.doc);
+  useMachineSetups();
+  const spools = spoolsOf(setupOfDesign(doc.machine.profile), doc.threads);
+  const columnNeedle = needleOfThread(doc.threads.find((t) => t.id === o.thread));
+  const baseNeedle = needleOfThread(doc.threads.find((t) => t.id === st.layered?.baseThread));
   const mode = modeOf(st);
   const foam = st.foam;
   const layered = st.layered;
@@ -110,18 +117,27 @@ export function Satin3dSection({ o, st, up }: { o: DesignObject; st: SatinParams
             />
           </Row>
           <Row
-            label="Inner thread"
-            title="Thread for the inner layers, e.g. polyester under a metallic so the metallic only sews on top. A colour change comes before the top layer"
+            label="Inner needle"
+            title="Needle for the inner layers, e.g. polyester under a metallic so the metallic only sews on top. A colour change comes before the top layer"
           >
-            <SelectBox style={{ width: "100%" }} value={layered.baseThread ?? ""} onChange={(e) => setLayered({ baseThread: e.target.value || undefined })}>
+            <SelectBox
+              style={{ width: "100%" }}
+              value={baseNeedle >= 0 ? String(baseNeedle) : ""}
+              onChange={(e) => {
+                const v = e.target.value;
+                if (!v) return setLayered({ baseThread: undefined });
+                const id = ensureNeedleThread(Number(v), false, false);
+                setLayered({ baseThread: id ?? undefined });
+              }}
+            >
               <option value="">Same as the column</option>
-              {threads
-                .filter((t) => t.id !== o.thread)
-                .map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {[t.name, t.brand, t.code].filter(Boolean).join(" · ")}
+              {spools.map((sp, i) =>
+                i === columnNeedle ? null : (
+                  <option key={i} value={i}>
+                    Needle {i + 1} · {sp.name || sp.color.toUpperCase()}
                   </option>
-                ))}
+                ),
+              )}
             </SelectBox>
           </Row>
         </>

@@ -57,6 +57,7 @@ import {
   type KindFilter,
 } from "../lib/layerTools";
 import { groupSelection, selectSimilar, showAll, ungroupSelection, unlockAll } from "../lib/arrange";
+import { breakApartSelection } from "../lib/breakApartActions";
 import { Menu } from "./MenuBar";
 import { lastInOrder, linkMenu } from "./linkMenu";
 import { describeConnection, hasTie, linkChoiceOf, tiesOf, tiesPatch, withTie, type LinkChoice } from "../lib/links";
@@ -555,7 +556,7 @@ const GroupHeader = memo(function GroupHeader({
           </>
         )}
       </span>
-      <span className="grp-sw" role="img" aria-label={`${colors.length} ${colors.length === 1 ? "thread" : "threads"}`}>
+      <span className="grp-sw" role="img" aria-label={`${colors.length} ${colors.length === 1 ? "colour" : "colours"}`}>
         {shown.map((c, k) => (
           <i key={k} style={{ background: c }} />
         ))}
@@ -775,6 +776,12 @@ export function LayersPanel() {
             disabledHint: "None of the selected objects is in a group",
           },
           {
+            label: "Break apart",
+            run: breakApartSelection,
+            disabled: !objs.length,
+            disabledHint: "Select an item to break apart first",
+          },
+          {
             label: "Move to group",
             disabled: !targets.length && !objs.some((o) => o.group),
             disabledHint: "There's no other group to move it to",
@@ -879,7 +886,7 @@ export function LayersPanel() {
       x: r.left,
       y: r.bottom + 2,
       items: [
-        { label: "Group loose objects by thread", run: run(groupByThread, "thread"), hint: "One group per thread colour — the stitch order is unchanged" },
+        { label: "Group loose objects by colour", run: run(groupByThread, "colour"), hint: "One group per colour — the stitch order is unchanged" },
         {
           label: "Group loose objects by stitch type",
           run: run(groupByKind, "stitch type"),
@@ -908,7 +915,7 @@ export function LayersPanel() {
           <input
             type="search"
             placeholder="Find layers"
-            aria-label="Find layers by name or thread"
+            aria-label="Find layers by name or colour"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => e.key === "Escape" && setQuery("")}
@@ -928,7 +935,7 @@ export function LayersPanel() {
         </SelectBox>
         <button
           className="icon-btn"
-          title="Organise layers — group by thread or stitch type, fold groups, show or unlock everything"
+          title="Organise layers — group by colour or stitch type, fold groups, show or unlock everything"
           aria-label="Organise layers"
           onClick={organise}
         >

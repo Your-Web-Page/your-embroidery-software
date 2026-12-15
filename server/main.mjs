@@ -16,7 +16,7 @@
 import { createServer } from "node:http";
 import { loadEnvFile } from "node:process";
 import { createReadStream } from "node:fs";
-import { mkdir, readdir, readFile, rename, stat, unlink, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rename, rm, stat, unlink, writeFile } from "node:fs/promises";
 import { createHash, randomBytes } from "node:crypto";
 import { dirname, extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -63,78 +63,6 @@ if (store.meta.get("auth_key") !== keyStamp) {
 }
 const cloud = CMS_OFF ? null : createCloud({ store, dataDir: DATA, secret: sessionSecret, authKey });
 
-// What the editor opens and saves: designs, machine files, pictures to
-// digitize, fonts and thread lists, and the files it exports.
-const EXT = new Set([
-  "yes",
-  "svg",
-  "json",
-  "dst",
-  "pes",
-  "pec",
-  "jef",
-  "exp",
-  "vp3",
-  "xxx",
-  "u01",
-  "u00",
-  "u02",
-  "tbf",
-  "sew",
-  "hus",
-  "shv",
-  "pcs",
-  "pcd",
-  "pcq",
-  "pcm",
-  "ksm",
-  "max",
-  "spx",
-  "phb",
-  "phc",
-  "jpx",
-  "dsb",
-  "dsz",
-  "zxy",
-  "tap",
-  "dat",
-  "stx",
-  "emd",
-  "exy",
-  "e00",
-  "e01",
-  "e02",
-  "fxy",
-  "f00",
-  "f01",
-  "f02",
-  "zhs",
-  "10o",
-  "100",
-  "bro",
-  "gt",
-  "inb",
-  "mit",
-  "new",
-  "stc",
-  "png",
-  "jpg",
-  "jpeg",
-  "webp",
-  "bmp",
-  "gif",
-  "ttf",
-  "otf",
-  "gpl",
-  "txt",
-  "col",
-  "edr",
-  "inf",
-  "zip",
-  "mp4",
-  "webm",
-]);
-
 const MIME = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
@@ -174,11 +102,37 @@ function sharedSettings(value) {
   return out;
 }
 
-/** A name the folder accepts: no path in it, no dot at the front, a known extension. */
-function nameOk(name) {
+/** One part of a path in the folder: no separator, no dot at the front, no control character. */
+function partOk(part) {
   return (
-    name.length <= 120 && name[0] !== "." && name.trim() === name && !/[\\/:*?"<>|\u0000-\u001f]/.test(name) && EXT.has(extname(name).slice(1).toLowerCase())
+    typeof part === "string" && part.length > 0 && part.length <= 120 && part[0] !== "." && part.trim() === part && !/[\\/:*?"<>|\u0000-\u001f]/.test(part)
   );
+}
+
+/** The folder-relative path the request parts name, or null if a part is not a safe name. */
+function relOk(parts) {
+  return parts.every(partOk) ? parts.join("/") : null;
+}
+
+/** The path inside the account's folder, or null when it would leave that folder. */
+function insideFolder(root, rel) {
+  const base = resolve(root);
+  const path = resolve(
+    base,
+    ...String(rel || "")
+      .split("/")
+      .filter(Boolean),
+  );
+  return path === base || path.startsWith(base + sep) ? path : null;
+}
+
+/** A small JSON body, or null when it is not valid JSON. */
+async function requestJson(req, limit = 64 * 1024) {
+  try {
+    return JSON.parse((await body(req, limit)).toString("utf8"));
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -219,24 +173,30 @@ function body(req, limit) {
 /**
  * Written under a temporary name first and then put in its place: a save cut
  * off by a crash or a full disk leaves the old file whole (src-tauri/src/safe_write.rs
- * does the same on the desktop).
+ * does the same on the desktop). The temporary name starts with a dot, so the
+ * folder browser does not list a write in progress.
  */
 async function writeAtomic(file, bytes) {
-  const temp = `${file}.${randomBytes(6).toString("hex")}.tmp`;
+  const temp = join(dirname(file), `.tmp-${randomBytes(6).toString("hex")}`);
   await writeFile(temp, bytes);
   await rename(temp, file);
 }
 
-/** The files in one account's folder, newest first. */
-async function listDesigns(dir = DESIGNS) {
-  const out = [];
+/** The folders and files in one folder of the account: folders first, then files newest first. */
+async function listFolder(dir) {
+  const folders = [];
+  const files = [];
   await mkdir(dir, { recursive: true }).catch(() => {});
   for (const e of await readdir(dir, { withFileTypes: true }).catch(() => [])) {
-    if (!e.isFile() || !nameOk(e.name)) continue;
-    const s = await stat(join(dir, e.name)).catch(() => null);
-    if (s) out.push({ name: e.name, size: s.size, modified: s.mtimeMs });
+    if (e.name.startsWith(".") || !partOk(e.name)) continue;
+    const info = await stat(join(dir, e.name)).catch(() => null);
+    if (!info) continue;
+    if (info.isDirectory()) folders.push({ name: e.name, modified: info.mtimeMs });
+    else if (info.isFile()) files.push({ name: e.name, size: info.size, modified: info.mtimeMs });
   }
-  return out.sort((a, b) => b.modified - a.modified);
+  folders.sort((a, b) => a.name.localeCompare(b.name));
+  files.sort((a, b) => b.modified - a.modified || a.name.localeCompare(b.name));
+  return { folders, files };
 }
 
 async function readSettings(file = SETTINGS) {
@@ -307,31 +267,84 @@ async function api(req, res, url) {
   const settingsPath = accountKey ? join(DATA, "settings", `${accountKey}.json`) : SETTINGS;
 
   if (head === "files") {
-    if (!rest.length && req.method === "GET") return json(res, 200, { files: await listDesigns(designsDir) });
-    const name = rest.join("/");
-    if (rest.length !== 1 || !nameOk(name)) return json(res, 400, { error: "the folder does not take that name" });
-    const file = join(designsDir, name);
-    if (req.method === "GET") {
+    const method = req.method;
+    // /api/files?path=a/b lists a folder; DELETE on it removes a folder and its content
+    if (!rest.length && (method === "GET" || method === "DELETE")) {
+      const parts = (url.searchParams.get("path") || "").split("/").filter(Boolean);
+      const rel = relOk(parts);
+      if (rel === null) return json(res, 400, { error: "the folder does not take that path" });
+      const dir = insideFolder(designsDir, rel);
+      if (!dir) return json(res, 400, { error: "the folder does not take that path" });
+      if (method === "GET") {
+        const info = await stat(dir).catch(() => null);
+        if (rel && !info?.isDirectory()) return json(res, 404, { error: "there is no such folder in the folder" });
+        return json(res, 200, { path: rel, ...(await listFolder(dir)) });
+      }
+      if (!rel) return json(res, 400, { error: "the main folder cannot be deleted" });
+      const info = await stat(dir).catch(() => null);
+      if (!info?.isDirectory()) return json(res, 404, { error: "there is no such folder in the folder" });
+      await rm(dir, { recursive: true, force: false });
+      return json(res, 200, { path: rel });
+    }
+    // POST /api/files/folders makes a folder; POST /api/files/rename renames a file or folder in place
+    if (method === "POST" && rest.length === 1 && (rest[0] === "folders" || rest[0] === "rename")) {
+      const data = await requestJson(req);
+      if (!data || typeof data !== "object" || Array.isArray(data)) return json(res, 400, { error: "the request has to be JSON" });
+      const clean = typeof data.name === "string" ? data.name.trim() : "";
+      if (!partOk(clean)) return json(res, 400, { error: 'a name cannot be empty, start with a dot, or contain / \\ : * ? " < > |' });
+      if (rest[0] === "folders") {
+        const parentParts = (typeof data.path === "string" ? data.path : "").split("/").filter(Boolean);
+        const parentRel = relOk(parentParts);
+        if (parentRel === null) return json(res, 400, { error: "the folder does not take that path" });
+        const parent = insideFolder(designsDir, parentRel);
+        const target = parent ? insideFolder(parent, clean) : null;
+        if (!target) return json(res, 400, { error: "the folder does not take that name" });
+        if (await stat(target).catch(() => null)) return json(res, 400, { error: `${clean} is already in this folder.` });
+        await mkdir(target, { recursive: true });
+        return json(res, 200, { path: parentRel ? `${parentRel}/${clean}` : clean, name: clean });
+      }
+      const oldParts = (typeof data.path === "string" ? data.path : "").split("/").filter(Boolean);
+      const rel = oldParts.length ? relOk(oldParts) : null;
+      if (!rel) return json(res, 400, { error: "the folder does not take that path" });
+      const oldPath = insideFolder(designsDir, rel);
+      const info = oldPath ? await stat(oldPath).catch(() => null) : null;
+      if (!oldPath || !info) return json(res, 404, { error: "there is no such file or folder in the folder" });
+      if (oldParts[oldParts.length - 1] === clean) return json(res, 400, { error: "that is the same name" });
+      const target = insideFolder(dirname(oldPath), clean);
+      if (!target) return json(res, 400, { error: "the folder does not take that name" });
+      if (await stat(target).catch(() => null)) return json(res, 400, { error: `${clean} is already in this folder.` });
+      await rename(oldPath, target);
+      const next = [...oldParts.slice(0, -1), clean].join("/");
+      return json(res, 200, { from: rel, to: next, name: clean });
+    }
+    // a file at /api/files/<folder>/<name>: read it, write it, or delete it
+    const rel = rest.length ? relOk(rest) : null;
+    if (!rel) return json(res, 400, { error: "the folder does not take that name" });
+    const file = insideFolder(designsDir, rel);
+    if (!file) return json(res, 400, { error: "the folder does not take that name" });
+    if (method === "GET") {
       const bytes = await readFile(file).catch(() => null);
       if (!bytes) return json(res, 404, { error: "there is no such file in the folder" });
       res.writeHead(
         200,
         headers({
-          "Content-Type": MIME[extname(name).toLowerCase()] || "application/octet-stream",
+          "Content-Type": MIME[extname(file).toLowerCase()] || "application/octet-stream",
           "Content-Length": bytes.length,
           "Cache-Control": "no-store",
         }),
       );
       return res.end(bytes);
     }
-    if (req.method === "PUT") {
-      await mkdir(designsDir, { recursive: true });
+    if (method === "PUT") {
+      await mkdir(dirname(file), { recursive: true });
       await writeAtomic(file, await body(req, FILE_LIMIT));
-      return json(res, 200, { name });
+      return json(res, 200, { name: rel });
     }
-    if (req.method === "DELETE") {
+    if (method === "DELETE") {
+      const info = await stat(file).catch(() => null);
+      if (!info?.isFile()) return json(res, 404, { error: "there is no such file in the folder" });
       await unlink(file).catch(() => {});
-      return json(res, 200, { name });
+      return json(res, 200, { name: rel });
     }
     return json(res, 405, { error: "that is not something I can do with a file" });
   }

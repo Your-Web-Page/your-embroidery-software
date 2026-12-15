@@ -164,7 +164,7 @@
 .docs-body blockquote {
   margin: 0 0 var(--sp-3);
   padding: var(--sp-2) var(--sp-3);
-  border-left: 2px solid var(--accent);
+  border-left: 2px solid var(--select);
   border-radius: var(--r-sm);
   background: var(--accent-soft);
 }

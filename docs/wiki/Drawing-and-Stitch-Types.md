@@ -20,7 +20,7 @@ Every object in Yes is a shape plus a **stitch type**. Draw a shape with a tool,
 | Rectangle         | <kbd>R</kbd>                     | Rectangles, polygons and stars, with rounded corners.                                                                                                                                                                                                                          |
 | Ellipse           | <kbd>E</kbd>                     | Ellipses. Hold <kbd>Shift</kbd> for a circle.                                                                                                                                                                                                                                  |
 | Lettering         | <kbd>T</kbd>                     | Click and type. See [Lettering](Lettering.md).                                                                                                                                                                                                                                 |
-| Gradient          | <kbd>G</kbd>                     | Drag across a fill for a colour gradient, a density gradient or a blend of two colours. See [Threads and colours](Threads-and-Colours.md).                                                                                                                                     |
+| Gradient          | <kbd>G</kbd>                     | Drag across a fill for a colour gradient, a density gradient or a blend of two colours. See [Needles and colours](Threads-and-Colours.md).                                                                                                                                     |
 | Shape builder     | <kbd>B</kbd>                     | Drag across overlapping shapes to merge them. <kbd>Alt</kbd>+drag deletes pieces.                                                                                                                                                                                              |
 
 While a tool is active, the hints line at the bottom shows what each click and key does.
@@ -59,7 +59,7 @@ For borders, columns and lettering:
 | **S-stitch** | Short slanted stitches in an S rhythm, for a corded edge |
 | **Blanket**  | E-stitch / blanket stitch, for appliqué edges            |
 
-Satins have underlay (centre walk, contour, zig-zag), pull compensation and a width you set per point. Pull compensation starts at your fabric's value for the satin, both sides together (**Design ▸ Fabric & thread**): adjust it per object here, or for the whole design there. A fill gets the each-side value. **Path ▸ Convert** turns fills into satins, satins into centre lines and back again.
+Satins have underlay (centre walk, contour, zig-zag), pull compensation and a width you set per point. Pull compensation starts at your fabric's value for the satin, both sides together (**Design ▸ Fabric**): adjust it per object here, or for the whole design there. A fill gets the each-side value. **Path ▸ Convert** turns fills into satins, satins into centre lines and back again.
 
 **3D satins.** The **3D** section of a satin's stitch options raises it off the fabric, in one of two ways from the Punch digitizing book:
 

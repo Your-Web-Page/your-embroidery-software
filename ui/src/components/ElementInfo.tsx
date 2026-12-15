@@ -141,9 +141,9 @@ function Panel({ ids }: { ids: string[] }) {
             <dd>
               {mm(t.width)} × {mm(t.height)} mm
             </dd>
-            <dt title="Distinct thread colours used">Colours</dt>
+            <dt title="Distinct colours used">Colours</dt>
             <dd>{t.colors}</dd>
-            <dt title="How many times the machine pauses to switch thread colour (Optimise stitch order can reduce this)">Colour changes</dt>
+            <dt title="How many times the machine pauses to change colour (Optimise stitch order can reduce this)">Colour changes</dt>
             <dd>{t.colorChanges}</dd>
             <dt title="Non-stitching needle moves between shapes or stitch sections">Jumps</dt>
             <dd>{t.jumps}</dd>

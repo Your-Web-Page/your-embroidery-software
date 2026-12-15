@@ -8,7 +8,7 @@ The window decides the shell: **desktop** above **860 px** wide, **phone and sma
 
 | Part              | Desktop                                                           | Phone and small tablet                                                      |
 | ----------------- | ----------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| Menus             | The menu bar along the top; ten menus                             | **☰ Menu**, a sheet with the same ten menus and their submenus             |
+| Menus             | The menu bar along the top; nine menus                            | **☰ Menu**, a sheet with the same nine menus and their submenus            |
 | Command search    | **Command palette** (magnifier or <kbd>Ctrl</kbd>+<kbd>K</kbd>)   | **Search every command** in **☰ Menu**                                     |
 | Open designs      | Design tabs under the title bar; **Ctrl+T** / **Ctrl+W**          | Tap the design's name (it opens **Designs**)                                |
 | Tool options      | Context bar under the design tabs                                 | The same context bar under the top bar                                      |
@@ -26,7 +26,7 @@ The window decides the shell: **desktop** above **860 px** wide, **phone and sma
 
 From top to bottom:
 
-1. **Menu bar**: **File**, **Edit**, **Object**, **Create**, **Path**, **Stitch**, **Threads**, **View**, **Tools** and **Help**. On the right are **Save**, **Undo**, **Redo** and the magnifier that opens the **Command palette**.
+1. **Menu bar**: **File**, **Edit**, **Object**, **Create**, **Path**, **Stitch**, **View**, **Tools** and **Help**. On a narrower desktop window, **File**, **Edit** and **View** stay out and the other six menus sit under **More**. On the right are **Save**, **Undo**, **Redo** and the magnifier that opens the **Command palette**.
 2. **Title bar**: the design's name and whether it is saved, the **Fabric** and **Hoop** pickers, the machine chip that opens **Machine settings**, **Optimise** and **Export**.
 3. **Design tabs**: every open design; double-click a name to rename it, × closes it, and **+** starts another.
 4. **Context bar**: the options for the tool or selection in hand — the stitch type, satin width, font, shape, fill angle and so on.
@@ -43,30 +43,29 @@ From top to bottom:
 
 1. **Top bar**: **☰ Menu**, the design's name (it opens **Designs**), **Undo**, **Redo**, **Save** and **Export**. At 330 px or narrower, **Export** leaves the top bar for **File** and the command sheet so the name keeps its room.
 2. **Options bar**: the same context bar the desktop shows under the design tabs. With a selection, **Delete** is pinned at its right end.
-3. **Zoom pill** (the bottom right of the canvas): the **Tools** button shows the tool in hand and opens the tools drawer; **−**, the zoom readout, **+** and **Fit** change the zoom; and **⋯** opens the **Canvas menu** with **Vector view**, **Stitch view**, **Realistic view** and **Finished piece**. The drawer holds one tile per kind of work; **Draw** and **Shapes** open their own lists, and **More tools** holds **Measure**, **Direction** and **Builder**. **Import** and **Auto-digitize** sit at the foot of the drawer. **Thread colours** is in **☰ ▸ Threads**, and the needle board is in **Machine settings**. **New design** opens this screen first, to set the machine and hoop.
+3. **Zoom pill** (the bottom right of the canvas): the **Tools** button shows the tool in hand and opens the tools drawer; **−**, the zoom readout, **+** and **Fit** change the zoom; and **⋯** opens the **Canvas menu** with **Vector view**, **Stitch view**, **Realistic view** and **Finished piece**. The drawer holds one tile per kind of work; **Draw** and **Shapes** open their own lists, and **More tools** holds **Measure**, **Direction** and **Builder**. **Import** and **Auto-digitize** sit at the foot of the drawer. **New design** opens **Machine settings** first, to set the machine, its needle colours and its hoop.
 4. **Canvas**: the hoop, rulers and design, with the zoom pill and its tool button at the bottom, and the **size readout** beside them.
 5. **Task bar**: **Layers**, **Properties** and **History**. One panel opens at a time, floats over the canvas, has a chevron to grow it and a × to close it; an open panel is replaced by the next task-bar button.
-6. **☰ Menu**: the command sheet. It opens on the ten menus; a menu or submenu opens in place; **Search every command** finds a command by its name, its menu or its hint.
+6. **☰ Menu**: the command sheet. It opens on the nine menus; a menu or submenu opens in place; **Search every command** finds a command by its name, its menu or its hint.
 7. **Dialog**: every dialog fills the screen. The **Designs** drawer is the file and design hub.
 
 The desktop menu bar, title bar, design tabs, docked panels, bottom bar and hints line are not mounted on a phone. Their actions are all in the top bar, the canvas menu, the task bar, the command sheet or the panels.
 
-## The ten menus
+## The nine menus
 
 The menu labels, checkmarks, disabled states and hints are the same in both shells. The route differs only at the start.
 
 | Menu        | What it holds                                                                                                                                                                                         | Desktop route          | Phone route          |
 | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- | -------------------- |
 | **File**    | New, open, import, the digitizer, references, save, Yes Cloud, export (one file, or a large design in pieces), DST workshop, customer mockup, print                                    | Menu bar ▸ **File**    | **☰** ▸ **File**    |
-| **Edit**    | Undo, redo, history, clipboard, duplicate, clones, select all, stitch-property clipboard, Preferences                                                                                                 | Menu bar ▸ **Edit**    | **☰** ▸ **Edit**    |
+| **Edit**    | Undo, redo, history, machine settings, clipboard, duplicate, clones, select all, stitch-property clipboard, Preferences                                                                                                 | Menu bar ▸ **Edit**    | **☰** ▸ **Edit**    |
 | **Object**  | Align, centre, fit the hoop, stitch order, rotate, mirror, repeat, groups, visibility, locks, combine shapes                                                                                          | Menu bar ▸ **Object**  | **☰** ▸ **Object**  |
-| **Create**  | Monogram, border and frame, quilting, in-the-hoop projects, photo stitch, logo styles, fabric presets                                                                                                 | Menu bar ▸ **Create**  | **☰** ▸ **Create**  |
+| **Create**  | Border and frame, quilting, in-the-hoop projects, photo stitch, logo styles, fabric presets                                                                                                             | Menu bar ▸ **Create**  | **☰** ▸ **Create**  |
 | **Path**    | Cutwork, offset, simplify, reverse, break and join, routing, conversion to satin or running, stitch effects                                                                                           | Menu bar ▸ **Path**    | **☰** ▸ **Path**    |
-| **Stitch**  | Stitch settings, appliqué and its cutting file, specialty stitching, Optimise stitch order, **What Optimise may change**, production tools, test swatches, hidden stitching, Smart edit, cross stitch | Menu bar ▸ **Stitch**  | **☰** ▸ **Stitch**  |
-| **Threads** | Thread charts, **Thread colours**, fit to My threads, colour tools, gradients and tartans, thread lists                                                                                               | Menu bar ▸ **Threads** | **☰** ▸ **Threads** |
+| **Stitch**  | Stitch settings, appliqué and its cutting file, specialty stitching, gradients, tartans, Optimise stitch order, **What Optimise may change**, production tools, test swatches, hidden stitching, Smart edit, cross stitch | Menu bar ▸ **Stitch**  | **☰** ▸ **Stitch**  |
 | **View**    | View modes, Show toggles, stitch colours, the active colour, snapping, zoom and calibration, the stitch-out player and its transport, panels, theme, shortcut hints                                   | Menu bar ▸ **View**    | **☰** ▸ **View**    |
 | **Tools**   | All sixteen tools, each with its shortcut                                                                                                                                                             | Menu bar ▸ **Tools**   | **☰** ▸ **Tools**   |
-| **Help**    | Docs, Command palette, Keyboard shortcuts, Ink/Stitch documentation, optional downloads, licences, about                                                                                              | Menu bar ▸ **Help**    | **☰** ▸ **Help**    |
+| **Help**    | Docs, Command palette, Keyboard shortcuts, Ink/Stitch documentation, licences, about                                                                                                                  | Menu bar ▸ **Help**    | **☰** ▸ **Help**    |
 
 On the desktop, <kbd>Ctrl</kbd>+<kbd>K</kbd> or the magnifier opens the **Command palette**, which searches the same commands. On a phone the search lives in **☰ Menu**. Right-clicking an object or the canvas on the desktop opens a short menu of the commands that fit what was clicked; on a phone use the menus, the panels and the layer row's **•••** (or press and hold a layer row).
 
@@ -92,7 +91,7 @@ The desktop's Tools menu names the command; on a phone, tap the **Tools** button
 | **Stitch direction** (<kbd>D</kbd>) | **Direction**    | Tools button ▸ **More tools** ▸ **Direction** |
 | **Shape builder** (<kbd>B</kbd>)    | **Builder**      | Tools button ▸ **More tools** ▸ **Builder**   |
 
-The tools use their phone labels in the drawer, the options bar and the tool's tooltip. **Import** and **Auto-digitize** are at the foot of the drawer; **Thread colours** is in **☰ ▸ Threads** and in **Machine settings**. On the desktop, **Import** and **Auto-digitize** are at the foot of the rail, and the spool button there opens **Machine settings**. **Thread colours** is in **Threads**.
+The tools use their phone labels in the drawer, the options bar and the tool's tooltip. **Import** and **Auto-digitize** are at the foot of the drawer. On the desktop, **Import** and **Auto-digitize** are at the foot of the rail. Open **Edit ▸ Machine settings…** (or the machine chip in the title bar) to set each needle's colour.
 
 The options bar keeps the desktop's labels on both: the tool's stitch type, **Fill angle**, **Row spacing**, satin width, the shape, the font, and the selection's transform and stitch settings.
 
@@ -122,7 +121,7 @@ The desktop panel is docked at the left; the phone turns it into the **Layers** 
 | Sewing details    | The **Sewing details** button                                       | The same button in the panel                                                                     |
 | Issues            | The **Issues** tab; markers on the canvas while it is open          | The **Issues** tab in the **Layers** panel                                                       |
 
-The row's **•••** opens the same commands as the desktop right-click menu: **Group**, **Ungroup**, **Move to group**, **Select same ▸ Colour / Stitch type**, **After it** (trim, jump or sew), **Show only this**, **Show all**, **Lock / Unlock** and **Delete**. A group header has its own **•••** for **Rename**, **Fold / Unfold** and the bulk actions.
+The row's **•••** opens the same commands as the desktop right-click menu: **Group**, **Ungroup**, **Break apart**, **Move to group**, **Select same ▸ Colour / Stitch type**, **After it** (trim, jump or sew), **Show only this**, **Show all**, **Lock / Unlock** and **Delete**. A group header has its own **•••** for **Rename**, **Fold / Unfold** and the bulk actions.
 
 With a selection, the phone's options bar also pins **Delete** at its right end, so deleting does not need a trip to a menu. It removes the selected objects; **Undo** brings them back. If any selected object is locked, the button reads **Locked** and refuses; unlock it in **Layers** first. **Delete** in a layer row's **•••** menu follows the same rule.
 
@@ -137,14 +136,14 @@ The **References** list under the layers holds pictures placed to trace; they ar
 | Search the settings       | The **Search properties…** box (<kbd>Ctrl</kbd>+<kbd>F</kbd>)           | Scroll the panel; the same sections, named the same way       |
 | Hoop, fabric, machine     | **Properties ▸ Design** and the **Fabric** / **Hoop** title-bar pickers | **Properties ▸ Design**; the same pickers are in the sections |
 | Stitch settings           | **Properties ▸ Selection** or the context bar                           | **Properties ▸ Object** or the options bar                    |
-| Transform, thread, notes  | **Properties ▸ Selection**                                              | **Properties ▸ Object**                                       |
+| Transform, needle, notes  | **Properties ▸ Selection**                                              | **Properties ▸ Object**                                       |
 | Show or hide a side panel | **View ▸ Panels**                                                       | The task-bar button; the panel's × closes it                  |
 
 The phone's **Object** tab is the desktop's **Selection** tab; the name is the only difference. With nothing selected, the phone's Object tab is disabled and the panel shows **Design**, just as the desktop switches to Design when the selection empties.
 
-## Thread colours and History
+## Needle colours and History
 
-- **Thread colours**: **Threads ▸ Thread colours…** or **Thread colours…** in **Machine settings**. It lists the design's threads, **My threads**, the charts and matching tools. The spool button at the foot of the desktop rail opens **Machine settings**, where each needle's spool is set. The crosshair beside a thread selects every object using it and makes that thread active; the focus button in the **Thread** section of **Properties** focuses a colour without selecting the objects.
+- **Needle colours**: colours belong to the needles on your machine. Open **Edit ▸ Machine settings…** to add or colour needles and choose the needle for each design colour; select a part and use **Properties ▸ Needle** to pick the needle for its colour. Every part of that colour follows it. There is no separate colour palette dialog.
 - **History**: **Edit ▸ History…** on the desktop; **History** on the phone's task bar. Both list every change since the design opened and step back to a point.
 
 ## Files, dialogs and help
@@ -152,8 +151,8 @@ The phone's **Object** tab is the desktop's **Selection** tab; the name is the o
 - **Open, save and switch designs**: the desktop's design tabs and **File** menu; the phone's **Designs** drawer (open designs, **New design**, **Rename**, **Save**, **Close this design**, **Files**, **Yes Cloud**), opened by tapping the design's name; the **Save** icon and the **Export** button (on phones wider than 330 px; narrower phones export from **File** or the command sheet).
 - **Export**: **File ▸ Export embroidery…**, the title-bar **Export**, or the phone's **Export**. The dialog writes DST and has the same pre-flight checks on both.
 - **Print**: **File ▸ Print / PDF…** on the desktop. On a phone the same command is in the command sheet and the sheet fills the screen.
-- **Preferences**: **Edit ▸ Preferences…** on the desktop; the same command in the phone's command sheet. The tabs are **Appearance**, **Editing**, **Export**, **Threads**, **Digitizer**, **Downloads**, **Files & data** and **Keyboard** in both.
-- **Dialogs**: Export, Print, Thread colours, History, Files, Yes Cloud, Digitizer, Machine settings, Screen calibration, Licences and About open from the same commands in both. Dialogs are windows on the desktop; on a phone they fill the screen.
+- **Preferences**: **Edit ▸ Preferences…** on the desktop; the same command in the phone's command sheet. The tabs are **Appearance**, **Editing**, **Digitizer**, **Files & data** and **Keyboard** in both.
+- **Dialogs**: Export, Print, History, Files, Yes Cloud, Digitizer, Machine settings, Screen calibration, Licences and About open from the same commands in both. Dialogs are windows on the desktop; on a phone they fill the screen.
 - **Docs**: **Help ▸ Docs** (<kbd>F1</kbd>) on the desktop, and **☰ Menu ▸ Help ▸ Docs** on a phone. The guide is the same, with a search, a page list, links that stay in the reader and Back; on a phone it opens without raising the keyboard.
 - **Command palette**: <kbd>Ctrl</kbd>+<kbd>K</kbd> or the menu bar's magnifier on the desktop. On a phone the command sheet's **Search every command** does the same job.
 - **Shortcuts**: **Help ▸ Keyboard shortcuts**; the phone sheet has the same page. A hardware keyboard uses the shortcuts in either shell.
@@ -162,7 +161,7 @@ The phone's **Object** tab is the desktop's **Selection** tab; the name is the o
 
 Ask in this order:
 
-1. **Desktop**: the command palette (<kbd>Ctrl</kbd>+<kbd>K</kbd>) for a command, the menu bar for its menu, the side panels for a setting, the bottom bar for the zoom, stitch count and player, and the **Threads** menu for threads.
+1. **Desktop**: the command palette (<kbd>Ctrl</kbd>+<kbd>K</kbd>) for a command, the menu bar for its menu, the side panels for a setting, the bottom bar for the zoom, stitch count and player, and **Edit ▸ Machine settings…** for needle colours.
 2. **Phone**: **☰ Menu** and its **Search every command** for a command, the task bar for Layers, Properties and History, the **Tools** button beside the zoom pill for a tool, the **Canvas menu** beside it for a view, **Delete** in the options bar for a selection, **☰ Menu ▸ Help ▸ Docs** for the guide, the zoom pill for zoom, and the player for playback.
 3. **Either**: **Help ▸ Docs** for the full page.
 

@@ -82,14 +82,15 @@ export const engineTypesMatch = {
   subPath: ok<SameFields<U.SubPath, E.SubPath>>(),
   tackdownKind: ok<SameUnion<U.TackdownKind, E.TackdownKind>>(),
   tartanParams: ok<SameFields<U.TartanParams, E.TartanParams>>(),
-  thread: ok<SameFields<U.Thread, E.Thread>>(),
+  // the editor's own: the machine needle the thread is sewn on (the engine reads the thread's colour)
+  thread: ok<SameFields<U.Thread, E.Thread, "needle">>(),
   threadSource: ok<SameFields<U.ThreadSource, E.ThreadSource>>(),
   transitionCurve: ok<SameUnion<U.TransitionCurve, E.TransitionCurve>>(),
   // the editor's own: reference pictures (never sent to the engine) and the layer groups' names and nesting
   // the editor's own: reference pictures, layer groups and the DST needle map (sidecar data, not stitches)
   stitchDocument: ok<SameFields<U.StitchDocument, E.Document, "references" | "groupNames" | "groupParents" | "needles">>(),
-  // the editor's own: the object's layer group, the lettering it belongs to, a line made by Auto-route, the digitiser's note
-  designObject: ok<SameFields<U.DesignObject, E.Object, "group" | "text" | "routed" | "note">>(),
+  // the editor's own: the object's layer group, the lettering it belongs to, its outline-letter paths, a line made by Auto-route, the digitiser's note
+  designObject: ok<SameFields<U.DesignObject, E.Object, "group" | "text" | "textGlyphs" | "routed" | "note">>(),
   pathNode: ok<SameFields<U.PathNode, E.Node>>(),
   densityHotspot: ok<SameFields<U.DensityHotspot, E.Hotspot>>(),
 };

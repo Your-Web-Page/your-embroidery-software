@@ -1,12 +1,13 @@
 /* ---------------- menu bar ---------------- */
-/* The studio header: the mark, four menus, the document tools and the window
-   controls. File, Edit and View stay out; every other menu lives under More. */
+/* The studio header: the mark, the menus, the document tools and the window
+   controls. A wide desktop bar shows all nine menus; a narrower window folds
+   the six extra menus under More. */
 .menubar {
   display: flex;
   align-items: center;
-  gap: var(--sp-1);
-  min-height: 34px;
-  padding: 0 var(--sp-2) 0 var(--sp-4);
+  gap: var(--sp-1-5);
+  min-height: 38px;
+  padding: 0 var(--sp-3) 0 var(--sp-4);
   border-bottom: 1px solid var(--border);
   background: var(--bg);
   min-width: 0;
@@ -29,7 +30,7 @@
 .menus {
   display: flex;
   align-items: center;
-  gap: var(--sp-0-5);
+  gap: var(--sp-1);
   min-width: 0;
 }
 .title-drag {
@@ -78,8 +79,8 @@
   color: var(--muted);
 }
 .menubar .menu-btn {
-  height: var(--control-sm);
-  padding: 0 var(--sp-2-5);
+  height: var(--control-md);
+  padding: 0 var(--sp-3);
   border: 0;
   border-radius: var(--r-full);
   background: none;

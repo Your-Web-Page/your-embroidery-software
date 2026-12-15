@@ -58,7 +58,7 @@
   color: var(--muted);
 }
 .lic-meta a {
-  color: var(--select);
+  color: var(--accent-text);
 }
 .lic-body pre,
 .lic-full {

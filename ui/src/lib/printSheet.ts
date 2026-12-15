@@ -176,7 +176,7 @@ export function sheetHtml(input: SheetInput, job: PrintJob, s: PrintSettings): s
   if (s.views.clientDetailed)
     blocks.forEach((b, i) =>
       pages.push(`<section class="page">${head}
-<div class="details"><dl><dt>Colour ${i + 1}</dt><dd>${esc(b.thread.name)}</dd><dt>rgb</dt><dd>${rgbOf(b.thread.color).join(", ")}</dd><dt>Thread</dt><dd>${esc(threadLabel(b.thread) || "—")}</dd></dl>
+<div class="details"><dl><dt>Colour ${i + 1}</dt><dd>${esc(b.thread.name)}</dd><dt>rgb</dt><dd>${rgbOf(b.thread.color).join(", ")}</dd><dt>Colour code</dt><dd>${esc(threadLabel(b.thread) || "—")}</dd></dl>
 <dl><dt># stitches</dt><dd>${b.stitches.toLocaleString()}</dd><dt># trims</dt><dd>${b.trims}</dd><dt>Stop after?</dt><dd>${b.stops ? "yes" : "no"}</dd></dl>
 ${s.clientTimes ? `<dl class="time"><dt>Estimated time</dt><dd>${duration(blockSeconds(b, s))}</dd></dl>` : ""}</div>
 <figure class="big"><img src="${input.blockPictures[i]}" alt=""><i class="chip" style="background:${b.thread.color}"></i></figure></section>`),

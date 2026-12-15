@@ -11,8 +11,10 @@ import { colorSequence } from "../lib/threads";
 import { useStore } from "../store";
 import { FLAG, NO_OBJECT, type DesignObject, type PlanData } from "../types";
 import { fmtTime, followPointer, SelectBox } from "./ui";
-import { threadTitle } from "./ThreadPicker";
 import { safeSetItem } from "../lib/storage";
+
+const colourTitle = (t: { name?: string; brand?: string; code?: string; color?: string }) =>
+  [t.name, [t.brand, t.code].filter(Boolean).join(" "), (t.color ?? "").toUpperCase()].filter(Boolean).join(" · ");
 
 // ---------------------------------------------------------------------------
 // Playback
@@ -340,7 +342,7 @@ const Tracks = memo(function Tracks({ rows, total, gap }: { rows: RowInfo[]; tot
               style={{ left: pct(b.end, total) }}
               title={
                 b.ending === "color"
-                  ? "Trim and change to the next thread"
+                  ? "Trim and change to the next colour"
                   : "The machine stops, for example to lay appliqué fabric or foam, and waits for you to restart it"
               }
             >
@@ -465,7 +467,7 @@ export function StitchOutPanel() {
       for (let i = b.start; i < b.end && !obj; i++) if (plan.objects[i] < doc.objects.length) obj = doc.objects[plan.objects[i]];
       const g = obj?.stitch.type === "fill" ? obj.stitch.gradient : undefined;
       const title = [
-        `${b.index + 1}. ${t ? threadTitle(t) : name}`,
+        `${b.index + 1}. ${t ? colourTitle(t) : name}`,
         g ? `Colour ${g.layer + 1} of ${g.stops.length} of a gradient (${obj!.name.replace(/ · colour \d+$/, "")})` : obj ? obj.name : "",
         `${b.stitches.toLocaleString()} stitches · ${fmtTime(seconds)} on the machine`,
         b.trims.length ? `${b.trims.length} trim${b.trims.length === 1 ? "" : "s"}` : "",
@@ -615,7 +617,7 @@ export function StitchOutPanel() {
             <span> / {stitches.toLocaleString()}</span>
           </span>
           <span className="so-pct">{Math.round((100 * at) / total)}%</span>
-          <span className="so-clock" title={`Machine time at ${doc.machine.spm} stitches/min, including trims and thread changes`}>
+          <span className="so-clock" title={`Machine time at ${doc.machine.spm} stitches/min, including trims and colour changes`}>
             {fmtTime(tl.secondsAt[at])}
             <span> / {fmtTime(tl.secondsAt[total])}</span>
           </span>
@@ -669,10 +671,10 @@ export function StitchOutPanel() {
       <div className="so-body" ref={bodyRef} style={{ ["--rows" as string]: rows.length, gridTemplateColumns: `${LABEL_W}px ${trackW}px` }}>
         <div className="so-labels">
           <div className="so-corner">
-            <span title="Colour blocks, in sewing order: a new one starts at each thread change or stop">
+            <span title="Colour blocks, in sewing order: a new one starts at each colour change or stop">
               {rows.length} block{rows.length === 1 ? "" : "s"}
             </span>
-            <span title="Thread cuts: trims and thread changes">
+            <span title="Cuts: trims and colour changes">
               <Trim size={11} /> {cuts}
             </span>
           </div>

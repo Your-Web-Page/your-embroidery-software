@@ -1,6 +1,6 @@
 # Options gallery
 
-This page shows where every option lives in Yes. It covers the desktop workspace, its panels, all ten menus, every dialog, all eight Preferences tabs and the main phone screens. Each picture comes from the running app, with a test design open so the options are visible.
+This page shows where every option lives in Yes. It covers the desktop workspace, its panels, all nine menus, every dialog, all five Preferences tabs and the main phone screens. Each picture comes from the running app, with a test design open so the options are visible.
 
 The pictures are contact sheets: each tile is one capture with its name underneath. The text reference beside each topic goes deeper:
 
@@ -15,12 +15,12 @@ The pictures are contact sheets: each tile is one capture with its name undernea
 | ------------------ | ----- | ------------------------------------------------------------------------------------------------------------------- |
 | Desktop workspace  | 1     | Menu bar, title bar, context bar, Layers, canvas, Properties and bottom bar                                         |
 | Docked panels      | 4     | Layers, Issues, Properties for the selection and Properties for the design                                          |
-| Menus              | 10    | File, Edit, View, Object, Create, Path, Stitch, Threads, Tools and Help, with their submenus where they have one    |
-| Dialogs            | 41    | Every dialog in the editor, including Preferences. The eight Preferences tabs are on their own sheet                  |
-| Preferences tabs   | 8     | Appearance, Editing, Machine, Export, Threads, Digitizer, Files & data and Keyboard                                 |
-| Phone screens      | 12    | Editor, Menu, File menu, Tools, Canvas menu, Designs, Layers, Properties, History, Fonts, Threads and Export        |
+| Menus              | 9     | File, Edit, View, Object, Create, Path, Stitch, Tools and Help, with their submenus where they have one            |
+| Dialogs            | 40    | Every dialog in the editor, including Preferences. The five Preferences tabs are on their own sheet                  |
+| Preferences tabs   | 5     | Appearance, Editing, Digitizer, Files & data and Keyboard                                                          |
+| Phone screens      | 11    | Editor, Menu, File menu, Tools, Canvas menu, Designs, Layers, Properties, History, Fonts and Export                |
 
-The menus hold **222 commands in 10 menus**. On a wide window the bar shows **File**, **Edit**, **View** and **More**; **More** holds the other seven menus. On a phone, **☰ Menu** opens all ten as cards.
+The menus hold **212 commands in 9 menus**. On a wide desktop window the bar shows all nine menus; on a narrower desktop window it shows **File**, **Edit** and **View**, and **More** holds the other six menus. On a phone, **☰ Menu** opens all nine as cards.
 
 ## Desktop workspace
 
@@ -32,26 +32,25 @@ The two side panels each have two tabs. These are captured on their own so their
 
 ![The Layers and Issues tabs, and the Selection and Design tabs of Properties](images/option-panels.jpg)
 
-- **Layers** lists every object in sewing order, with visibility, selection, thread, find, filter, organise and References.
+- **Layers** lists every object in sewing order, with visibility, selection, colour, find, filter, organise and References.
 - **Issues** lists sewing problems with a fix where Yes can offer one.
-- **Properties — selection** holds Transform, Thread, stitch options, hidden stitching, notes, commands and element info.
-- **Properties — design** holds Hoop, Fabric & thread, Hidden stitching, Stitch processing, Machine, Stitch-out, time estimates, Fabric look and Design info.
+- **Properties — selection** holds Transform, Needle, stitch options, hidden stitching, notes, commands and element info.
+- **Properties — design** holds Hoop, Fabric, Hidden stitching, Stitch processing, Machine, Stitch-out, time estimates, Fabric look and Design info.
 
 See [Panel reference](Reference-Panels.md) for every field in each section.
 
 ## Menus
 
-![All ten menus with their commands](images/option-menus.jpg)
+![All nine menus with their commands](images/option-menus.jpg)
 
 | Menu        | What it holds                                                                                                                 |
 | ----------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | **File**    | Start screen, new design, open, import artwork or embroidery, auto-digitize, cross stitch from a picture, add reference picture, save, save as, Yes Cloud, export, large design export, DST workshop, customer mockup and print |
-| **Edit**    | Undo, redo, history, cut, copy, paste, paste in place, rename, duplicate, delete, select all, select same, stitch properties and Preferences |
+| **Edit**    | Undo, redo, history, machine settings, cut, copy, paste, paste in place, rename, duplicate, delete, select all, select same, stitch properties and Preferences |
 | **Object**  | Centring, scale to fit, stitch order, rotate, mirror, repeat pattern, group, hide, show all, lock, unlock all and combine shapes |
-| **Create**  | Monogram library, Thickness (satin border), Border & frame, Quilting designer, In-the-hoop project, Photo stitch, Lettering & logo styles and Fabric preset & compensation |
+| **Create**  | Thickness (satin border), Border & frame, Quilting designer, In-the-hoop project, Photo stitch, Lettering & logo styles and Fabric preset & compensation |
 | **Path**    | Effects, Outlines & offsets, Join, Compound path, Nodes, Convert, Route, Cutwork segmentation and Use line as fill guide |
-| **Stitch**  | Make appliqué, Appliqué cutting file, Specialty stitching, Knockdown, Cross stitch shapes, Gradient, Test swatches, Calibrate fabric, Basting, Optimise stitch order and What Optimise may change, Remove and Show hidden stitching, Clean up tiny objects, Reduce stitch count, Fix tiny objects, Cap design mode and Troubleshoot |
-| **Threads** | Machine settings, Thread colours, selecting the active thread's objects, fitting and reverting colours, merging and removing threads, palettes and thread lists |
+| **Stitch**  | Make appliqué, Appliqué cutting file, Specialty stitching, Knockdown, Cross stitch shapes, Gradient (including colour blending, density gradient, tartan and ramp), Test swatches, Calibrate fabric, Basting, Optimise stitch order and What Optimise may change, Remove and Show hidden stitching, Clean up tiny objects, Reduce stitch count, Fix tiny objects, Cap design mode and Troubleshoot |
 | **View**    | Vector, Stitch and Realistic views, Finished piece, Show overlays (including Start and end points, Underlay, Grid, Grid spacing and Density map), Stitch colours, Snapping, zoom and screen calibration, Stitch-out player and its controls, Record stitch-out video, Follow the needle, Playback speed, Panels, Theme and Shortcut hints |
 | **Tools**   | Select, Pan, Ruler, Edit nodes, Pen, Curvature, Freehand, Satin column, Stitch direction, Shape, Ellipse, Lettering, Gradient and Shape builder |
 | **Help**    | Docs, Command palette, Keyboard shortcuts, Check for updates, Ink/Stitch documentation, Licences and About |
@@ -60,15 +59,15 @@ Every command in these menus has its shortcut and description in the [menu and c
 
 ## Dialogs
 
-The dialog index lists every dialog. The dialog sheets cover the 40 dialogs other than Preferences, in index order, with up to six tiles on each sheet; Preferences has its own sheet below. The screenshots use a test design with a rectangle and an ellipse. A dialog that needs a picture, file or particular stitch type shows its empty or choose-file state; the controls it offers are still visible.
+The dialog index lists every dialog. The dialog sheets cover the 39 dialogs other than Preferences, in index order, with up to six tiles on each sheet; Preferences has its own sheet below. The screenshots use a test design with a rectangle and an ellipse. A dialog that needs a picture, file or particular stitch type shows its empty or choose-file state; the controls it offers are still visible.
 
 ### Dialogs 1–6
 
-![Export, Large design export, Auto-digitize, Fonts, Threads and colours, and Machine settings](images/option-dialogs-1.jpg)
+![Dialog tiles including export, auto-digitize, fonts and machine settings](images/option-dialogs-1.jpg)
 
 ### Dialogs 7–12
 
-![Print production, Thread list, Rebuild shapes, Files, Yes Cloud, and History](images/option-dialogs-2.jpg)
+![Dialog tiles including print production, rebuild shapes, files, Yes Cloud and history](images/option-dialogs-2.jpg)
 
 ### Dialogs 13–18
 
@@ -84,13 +83,13 @@ The dialog index lists every dialog. The dialog sheets cover the 40 dialogs othe
 
 ### Dialogs 31–36
 
-![Monogram library, Border and frame, Quilting designer, In-the-hoop project, Smart edit, and Lettering and logo styles](images/option-dialogs-6.jpg)
+![Border and frame, Quilting designer, In-the-hoop project, Smart edit, Lettering and logo styles, and Customer mockup](images/option-dialogs-6.jpg)
 
-### Dialogs 37–40
+### Dialogs 37–39
 
-![Customer mockup, Command palette, Knockdown, and Route](images/option-dialogs-7.jpg)
+![Command palette, Knockdown, and Route](images/option-dialogs-7.jpg)
 
-The last sheet has four tiles: Customer mockup, Command palette, Knockdown and Route.
+The last sheet has three tiles: Command palette, Knockdown and Route.
 
 ## Every dialog at a glance
 
@@ -102,11 +101,9 @@ The dialog name links to the page that explains it in full.
 | [Large design export](Export-and-Print.md)                                         | **File ▸ Export for a large design…**, or **Larger than the hoop** in Export                  | Rows, columns, overlap and piece order for a design bigger than the hoop, saved as machine files in one ZIP                       |
 | [Auto-digitize](Auto-Digitize.md)                                                  | **File ▸ Auto-digitize picture…**, or the Auto-digitize button on the rail                    | Picture, preset, number of colours, shape and line detail, stitch settings, cross stitch and the on-device AI helpers             |
 | [Fonts](Lettering.md)                                                              | The font name in the lettering context bar                                                    | Embroidery, outline and Google font tabs; search; preview; apply; import an Ink/Stitch font; make a font from letters            |
-| [Threads and colours](Threads-and-Colours.md)                                      | **Threads ▸ Thread colours…**                                                                 | Design palette, stitch and metre counts, thread charts, My threads, fitting colours, merging, removing unused threads and `.gpl` palettes |
-| [Machine settings](Reference-Machines-and-Hoops.md)                                | **Threads ▸ Machine settings…**, the machine chip in the title bar, or the spool button        | Machines, hoops, needle count, needle board, needle colours and which parts sew on each needle                                    |
-| [Preferences](Reference-Preferences.md)                                            | **Edit ▸ Preferences…**, <kbd>Ctrl</kbd>+<kbd>,</kbd>                                          | Eight tabs of app settings: appearance, editing, machine, export, threads, digitizer, files and keyboard                          |
+| [Machine settings](Reference-Machines-and-Hoops.md)                                | **Edit ▸ Machine settings…**, or the machine chip in the title bar                            | Machines, hoops, needle count, needle board, needle colours and which needle sews each colour in the design                                    |
+| [Preferences](Reference-Preferences.md)                                            | **Edit ▸ Preferences…**, <kbd>Ctrl</kbd>+<kbd>,</kbd>                                          | Five tabs of app settings: appearance, editing, digitizer, files and keyboard                                                     |
 | [Print production](Export-and-Print.md)                                            | **File ▸ Print / PDF…**, <kbd>Ctrl</kbd>+<kbd>P</kbd>                                          | Client and operator layouts, paper, pictures, job details, operator notes, time allowances, branding and page preview              |
-| [Thread list](Threads-and-Colours.md)                                              | **Threads ▸ Thread list ▸ Apply thread list (TXT, COL, EDR, INF)…**                           | Restore thread colours from a TXT, COL, EDR or INF file, block by block, and match lines that have no colour to a chart          |
 | [Rebuild shapes](Drawing-and-Stitch-Types.md)                                      | **Path ▸ Convert ▸ Rebuild shapes from stitches…**                                            | Turn imported machine stitches back into editable fills or running outlines                                                        |
 | [Files](Reference-Files-and-Data.md)                                               | **Save** or **Open**, when the server folder answers                                         | Browse, open and name files in the server folder, or choose **This computer** to use the local disk                               |
 | [Yes Cloud](Yes-Cloud.md)                                                          | **File ▸ Yes Cloud…**, or the cloud entry in the phone's Designs sheet                       | Sign in, see saved designs on the server, open, save or delete them                                                               |
@@ -123,18 +120,17 @@ The dialog name links to the page that explains it in full.
 | [Shape effects](Reference-Panels.md)                                               | **Path ▸ Effects ▸** an effect                                                                | Round corners, pucker and bloat, zig-zag, roughen, twist, warp, simplify, smooth and add anchors, with a live preview             |
 | [Convert shapes](Reference-Panels.md)                                              | **Path ▸ Convert ▸** a conversion, or **Convert** in the context bar                          | Fill to satin, fill to centre line, satin to centre line, rails, zig-zag, patterned satin, break apart, remove duplicates and connect lines |
 | [Test swatches](Production-Tools.md)                                               | **Stitch ▸ Test swatches…**                                                                   | A grid of copies, each with one stitch setting changed, to compare on a sewn sample                                              |
-| [Calibrate fabric](Production-Tools.md)                                            | **Stitch ▸ Calibrate fabric…**, or the button in **Properties ▸ Design ▸ Fabric & thread**    | Sew a swatch, measure it and save the fabric's pull compensation                                                                 |
+| [Calibrate fabric](Production-Tools.md)                                            | **Stitch ▸ Calibrate fabric…**, or the button in **Properties ▸ Design ▸ Fabric**            | Sew a swatch, measure it and save the fabric's pull compensation                                                                   |
 | [Screen calibration](Reference-Panels.md)                                          | **View ▸ Calibrate the screen…** (shown as **Not calibrated — calibrate the screen…** until set), or the zoom menu | Match an on-screen ruler to a real ruler or bank card, save the result for this device, or forget it                              |
 | [Cross stitch shapes](Reference-Stitch-Settings.md)                                | **Stitch ▸ Cross stitch shapes…**                                                             | Cell size, stitches used, coverage, snap to grid, no overlaps and grid on the cells                                              |
 | [Appliqué cutting file](Create.md)                                                 | **Stitch ▸ Appliqué cutting file…**                                                           | Export the selected appliqué pieces as an SVG or DXF cutting file, with seam allowance and optional registration marks             |
 | [Specialty stitching](Create.md)                                                   | **Stitch ▸ Specialty stitching…**                                                             | Chenille or moss texture, row spacing, surface stitch and fill angle; sequin, cording and boring guides                         |
-| [Photo stitch](Create.md)                                                          | **Create ▸ Photo stitch…**                                                                    | Choose a picture, set the colour count and grid, and build a bounded thread mosaic of editable fills                            |
-| [Monogram library](Create.md)                                                      | **Create ▸ Monogram library…**                                                                | Initials, layout, lettering font, frame, overall size, thread and placement                                                       |
-| [Border & frame](Create.md)                                                        | **Create ▸ Border & frame…**                                                                  | Satin, wreath, scrollwork, geometric or scalloped frame, shape, margin, width, relief, corners and thread                      |
-| [Quilting designer](Create.md)                                                     | **Create ▸ Quilting designer…**                                                               | Echo or meander quilting, number of rings, spacing and thread                                                                      |
-| [In-the-hoop project](Create.md)                                                   | **Create ▸ In-the-hoop project…**                                                             | Bag tag, bookmark, key fob, coaster or luggage tag, size, ribbon width, placement, hardware marks and thread                    |
+| [Photo stitch](Create.md)                                                          | **Create ▸ Photo stitch…**                                                                    | Choose a picture, set the colour count and grid, and build a bounded stitch mosaic of editable fills                            |
+| [Border & frame](Create.md)                                                        | **Create ▸ Border & frame…**                                                                  | Satin, wreath, scrollwork, geometric or scalloped frame, shape, margin, width, relief, corners and needle                      |
+| [Quilting designer](Create.md)                                                     | **Create ▸ Quilting designer…**                                                               | Echo or meander quilting, number of rings, spacing and needle                                                                      |
+| [In-the-hoop project](Create.md)                                                   | **Create ▸ In-the-hoop project…**                                                             | Bag tag, bookmark, key fob, coaster or luggage tag, size, ribbon width, placement, hardware marks and needle                    |
 | [Smart edit](Create.md)                                                            | **Stitch ▸ Reduce stitch count…**, **Fix tiny objects…** or **Cap design mode…**              | Reduce density, fix tiny objects and pre-distort for a cap, on the selection or the whole design                                  |
-| [Lettering & logo styles](Create.md)                                               | **Create ▸ Lettering & logo styles…**                                                         | Save the stitching and thread recipe of a finished selection, then apply that style to another selection                          |
+| [Lettering & logo styles](Create.md)                                               | **Create ▸ Lettering & logo styles…**                                                         | Save the stitching and colour recipe of a finished selection, then apply that style to another selection                          |
 | [Customer mockup](Create.md)                                                       | **File ▸ Customer mockup…**                                                                   | Garment type or photo, fabric colour, design width, position, rotation, size, stitch count and PNG export                        |
 | [Command palette](Reference-Menus.md)                                              | <kbd>Ctrl</kbd>+<kbd>K</kbd>, or the search button in the menu bar                            | Search and run any menu command by name, with its hint and shortcut                                                              |
 | [Knockdown](Production-Tools.md)                                                   | **Stitch ▸ Knockdown…**                                                                       | A net under the whole design or the selection: reach, keep holes, corners, shape, stitch length, colour and cut-out option      |
@@ -142,25 +138,24 @@ The dialog name links to the page that explains it in full.
 
 ## Preferences tabs
 
-![The eight Preferences tabs: Appearance, Editing, Machine, Export, Threads, Digitizer, Files and data, and Keyboard](images/option-settings.jpg)
+![The Preferences dialog with its five tabs: Appearance, Editing, Digitizer, Files and data, and Keyboard](images/option-settings.png)
 
-The Preferences dialog keeps its eight tabs in one place. Every setting and its storage location is listed in the [Preferences reference](Reference-Preferences.md).
+The Preferences dialog keeps its five tabs in one place. Every setting and its storage location is listed in the [Preferences reference](Reference-Preferences.md).
 
 ## Phone screens
 
-![The editor, Menu, File menu, Tools, Canvas menu, Designs, Layers, Properties, History, Fonts, Threads and Export on a phone](images/option-mobile.jpg)
+![The editor, Menu, File menu, Tools, Canvas menu, Designs, Layers, Properties, History, Fonts and Export on a phone](images/option-mobile.jpg)
 
 The phone uses the same command model and the same panels in sheets built for touch. From left to right, top to bottom:
 
 - **Editor**: the top bar, options bar, canvas, zoom pill with the tool button and Canvas menu, and the three-button task bar (Layers, Properties, History).
-- **Menu**: ten menu cards with an icon and a one-line hint; search finds any command.
+- **Menu**: nine menu cards with an icon and a one-line hint; search finds any command.
 - **File menu**: a menu's commands as rows, with hints and shortcuts.
 - **Tools**: nine two-column tool tiles, with **Import** and **Auto-digitize** at the foot.
 - **Canvas menu**: Vector, Stitch and Realistic views, plus **Finished piece** with the reason it is unavailable in Vector view.
 - **Designs**: open tabs, new design, rename, save, close and the files entry.
 - **Layers**, **Properties** and **History**: the desktop panels in sheets over the canvas.
 - **Fonts**: tabs and search pinned above a two-column font shelf.
-- **Threads**: the design palette in a full-screen sheet.
 - **Export**: the export options and pre-flight check in a full-screen sheet.
 
 The rest of the phone shell is described in [The mobile editor](Mobile-Editor.md).
@@ -169,11 +164,11 @@ The rest of the phone shell is described in [The mobile editor](Mobile-Editor.md
 
 The pictures come from a test run of the editor against a local test server with empty data.
 
-- Every dialog in the index opened: 40 dialog tiles and all eight Preferences tabs.
-- All ten menus opened, and the seven menus under **More** opened with their submenus.
-- All 12 phone screens opened at 390 × 844.
+- Every dialog in the index opened: 39 dialog tiles and all five Preferences tabs.
+- All nine menus opened, and on a narrower window the six menus under **More** opened with their submenus.
+- All 11 phone screens opened at 390 × 844.
 - The Layers, Issues, Selection and Design panels rendered with the test design.
 - The browser reported no page errors during the capture run.
-- The menu check reported **222 commands in 10 menus**.
+- The menu check reported **212 commands in 9 menus**.
 
 The test design has a rectangle and an ellipse. Dialogs that need a picture, a file or a particular stitch type show their empty state; the Route and Appliqué cutting file pictures add a running line and an appliqué to show their controls with a suitable object. Each dialog, tab and phone screen was opened in the editor; the menu pictures were taken by opening each menu, not by choosing a command through it. The run did not press destructive actions such as delete, remove, send, print or overwrite. The shortcuts and command text come from the menu check, not from pressing every command.

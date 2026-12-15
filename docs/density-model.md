@@ -117,4 +117,4 @@ These are judgement calls anchored to the sources above, not measurements. Test 
 - **Show / Next**, which zooms to each too-dense place and selects what stitches there.
 - When fills stack on fills, **Hidden stitching** (Design ▸ Hidden stitching) leaves out what's under them, with rules for what hides (width, row spacing, textures, appliqué) and per-object overrides.
 
-Changing the fabric or a thread's weight (Threads ▸ manager, "wt") re-judges the same stitches.
+Changing the fabric or thread weight re-judges the same stitches.

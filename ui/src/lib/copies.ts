@@ -44,18 +44,23 @@ export function mergeThreads(have: Thread[], incoming: Thread[]): { add: Thread[
   const all = [...have];
   for (const t of incoming) {
     // the same colour of the same thread (a Madeira red and an Isacord red stay two threads);
-    // a thread without a brand or code (a DST's, a colour picked by hand) matches any of its colour
+    // a thread without a brand or code (a DST's, a colour picked by hand) matches any of its colour;
+    // a thread linked to a machine needle only matches the same needle; a new
+    // thread from another design starts unlinked, so its old needle number
+    // cannot put it on the wrong spool here
     const color = (x: Thread) => x.color.toLowerCase() === t.color.toLowerCase();
     const fits = (a?: string, b?: string) => !a || !b || a.trim().toLowerCase() === b.trim().toLowerCase();
-    const exact = (x: Thread) => color(x) && (x.code ?? "") === (t.code ?? "") && (x.brand ?? "") === (t.brand ?? "");
-    const loose = (x: Thread) => color(x) && fits(x.brand, t.brand) && fits(x.code, t.code);
+    const sameNeedle = (x: Thread) => (x.needle ?? -1) === (t.needle ?? -1);
+    const exact = (x: Thread) => sameNeedle(x) && color(x) && (x.code ?? "") === (t.code ?? "") && (x.brand ?? "") === (t.brand ?? "");
+    const loose = (x: Thread) => sameNeedle(x) && color(x) && fits(x.brand, t.brand) && fits(x.code, t.code);
     const same = all.find((x) => x.id === t.id && exact(x)) ?? all.find(exact) ?? all.find((x) => x.id === t.id && loose(x)) ?? all.find(loose);
     if (same) {
       map.set(t.id, same.id);
       continue;
     }
     const id = all.some((x) => x.id === t.id) ? uid("t") : t.id;
-    const nt = { ...t, id };
+    const nt: Thread = { ...t, id };
+    delete nt.needle;
     add.push(nt);
     all.push(nt);
     map.set(t.id, id);

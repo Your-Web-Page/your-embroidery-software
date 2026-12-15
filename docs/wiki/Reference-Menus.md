@@ -1,6 +1,6 @@
 # Menu and command reference
 
-Every command in Yes lives in one of the ten menus. The same commands are searchable by name in the **command palette** (<kbd>Ctrl</kbd>+<kbd>K</kbd>), and most of them also appear when you right-click an object or the canvas.
+Every command in Yes lives in one of the nine menus. The same commands are searchable by name in the **command palette** (<kbd>Ctrl</kbd>+<kbd>K</kbd>), and most of them also appear when you right-click an object or the canvas.
 
 For where a command and its panel or button sit in each shell, and for the exact label a phone uses, see [Desktop and phone reference](Reference-Desktop-and-Phone.md). Every command below is at **Menu bar ▸ Menu** on the desktop and at **☰ ▸ Menu** on a phone, with the same label.
 
@@ -15,6 +15,7 @@ Shortcuts are written for Windows and Linux. On macOS, use <kbd>⌘</kbd> instea
 | Start screen                  | —                                             | Shows recent designs, a blank design, a project or artwork to open; designs open in tabs stay open behind it                                                                           |
 | New design                    | <kbd>Ctrl</kbd>+<kbd>N</kbd>                  | Opens a blank design in its own tab, then **Machine settings** to set the machine and hoop                                                                                      |
 | Open…                         | <kbd>Ctrl</kbd>+<kbd>O</kbd>                  | Opens a `.yes` project in a new tab, or a picture in the digitizer. An SVG or machine file merges into the current design when it already has objects, otherwise it opens in a new tab |
+| Files…                        | —                                             | Opens the file browser for the editor's folder: open a file, or upload, rename, make or delete folders and files                                                    |
 | Import artwork or embroidery… | <kbd>Ctrl</kbd>+<kbd>I</kbd>                  | Brings in SVG, DST, PES, JEF and the other formats, or a picture to digitize                                                                                                           |
 | Auto-digitize picture…        | —                                             | Opens the digitizer with its **Shapes** output                                                                                                                                         |
 | Cross stitch from a picture…  | —                                             | Opens the digitizer with its **Cross stitch** output                                                                                                                                   |
@@ -35,6 +36,7 @@ Shortcuts are written for Windows and Linux. On macOS, use <kbd>⌘</kbd> instea
 | Undo                                  | <kbd>Ctrl</kbd>+<kbd>Z</kbd>                                                  | Steps back one change                                                                        |
 | Redo                                  | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> or <kbd>Ctrl</kbd>+<kbd>Y</kbd> | Reapplies the last undone change                                                             |
 | History…                              | —                                                                             | Lists the changes since the design opened, up to the last 100; click a step to go back to it |
+| Machine settings…                     | —                                                                             | Opens Machine settings to add machines, hoops and needles, set needle colours and sew parts |
 | Cut                                   | <kbd>Ctrl</kbd>+<kbd>X</kbd>                                                  | Removes the unlocked selection and puts it on the clipboard; unlock a locked object first    |
 | Copy                                  | <kbd>Ctrl</kbd>+<kbd>C</kbd>                                                  | Copies the selection, including between windows                                              |
 | Paste                                 | <kbd>Ctrl</kbd>+<kbd>V</kbd>                                                  | Pastes with a small offset so the copy doesn't hide the original                             |
@@ -45,11 +47,11 @@ Shortcuts are written for Windows and Linux. On macOS, use <kbd>⌘</kbd> instea
 | Unlink clone                          | —                                                                             | Turns the selected clone into an ordinary object                                             |
 | Delete                                | <kbd>Delete</kbd> or <kbd>Backspace</kbd>                                     | Deletes the selection; locked objects stay and must be unlocked in Layers first              |
 | Select all                            | <kbd>Ctrl</kbd>+<kbd>A</kbd>                                                  | Selects every unlocked, visible object (with the node tool: every point)                     |
-| Select same ▸ Colour                  | —                                                                             | Selects every object using the same thread colour                                            |
+| Select same ▸ Colour                  | —                                                                             | Selects every object using the same colour                                                   |
 | Select same ▸ Stitch type             | —                                                                             | Selects every object of the same stitch type                                                 |
-| Stitch properties ▸ Copy              | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>                                 | Copies the stitch settings without the shape or thread                                       |
+| Stitch properties ▸ Copy              | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>                                 | Copies the stitch settings without the shape or colour                                      |
 | Stitch properties ▸ Paste             | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>                                 | Applies copied stitch settings, keeping each object's colour                                 |
-| Stitch properties ▸ Paste with colour | —                                                                             | Applies the copied stitch settings and thread colour                                         |
+| Stitch properties ▸ Paste with colour | —                                                                             | Applies the copied stitch settings and colour                                               |
 | Preferences…                          | <kbd>Ctrl</kbd>+<kbd>,</kbd>                                                  | Opens the Preferences dialog (see [Preferences](Reference-Preferences.md))                   |
 
 ## Object
@@ -67,6 +69,7 @@ Shortcuts are written for Windows and Linux. On macOS, use <kbd>⌘</kbd> instea
 | Repeat pattern…                                                                    | —                                                                                 | Wreath, kaleidoscope, symmetrical mirror or grid copies                                               |
 | Group                                                                              | <kbd>Ctrl</kbd>+<kbd>G</kbd>                                                      | Groups the selected objects; groups can be nested                                                     |
 | Ungroup                                                                            | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd>                                     | Opens one group level                                                                                 |
+| Break apart                                                                        | —                                                                                 | Splits the selected item into independent pieces: group members leave their groups, lettering becomes separate letter shapes, and a shape made of several parts splits into separate objects. Gradient, tartan and colour-blend layers stay together |
 | Hide                                                                               | <kbd>Ctrl</kbd>+<kbd>3</kbd>                                                      | Hides the selection; hidden objects are not stitched or exported                                      |
 | Show all                                                                           | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>3</kbd>                                       | Makes every hidden object visible again                                                               |
 | Lock                                                                               | <kbd>Ctrl</kbd>+<kbd>2</kbd>                                                      | Locks the selection against moving and editing                                                        |
@@ -81,14 +84,13 @@ Shortcuts are written for Windows and Linux. On macOS, use <kbd>⌘</kbd> instea
 
 | Command                        | What it does                                                                                                       |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| Monogram library…              | Builds one to three editable initials with a classic, oval, diamond or crest layout and an optional ornament frame |
 | Thickness (satin border)…      | Opens Outlines & offsets with a satin border on the selected shapes' edge, ready to set the thickness              |
 | Border & frame…                | Draws a satin, wreath, scrollwork, geometric or scalloped frame around the selection or the hoop                   |
 | Quilting designer…             | Adds echo quilting lines or a meander fill inside selected closed shapes                                           |
 | In-the-hoop project…           | Starts a bag tag, bookmark, key fob, coaster or luggage tag with placement, tack-down, hardware marks and a rim    |
-| Photo stitch…                  | Turns a photograph into a bounded thread mosaic, one editable fill per colour                                      |
-| Lettering & logo styles…       | Saves a finished logo's stitching and threads, then applies the recipe to a later selection                        |
-| Fabric preset & compensation | Opens Design ▸ Fabric & thread so new objects start from that fabric's density, underlay and pull compensation |
+| Photo stitch…                  | Turns a photograph into a bounded colour mosaic, one editable fill per colour                                      |
+| Lettering & logo styles…       | Saves a finished logo's stitching and colours, then applies the recipe to a later selection                        |
+| Fabric preset & compensation | Opens Design ▸ Fabric so new objects start from that fabric's density, underlay and pull compensation |
 
 [Create menu and finishing tools](Create.md) walks through every dialog and its settings.
 
@@ -130,7 +132,7 @@ Shortcuts are written for Windows and Linux. On macOS, use <kbd>⌘</kbd> instea
 | Specialty stitching…                                          | Makes chenille or moss textures, or adds sequin, cording or boring guides                                                                                                                             |
 | Knockdown…                                                    | Adds a light netting under the design for towels, fleece and velvet                                                                                                                                   |
 | Cross stitch shapes…                                          | Converts selected fills into a cross-stitch grid                                                                                                                                                      |
-| Gradient ▸ Colour blending                                    | Fades the fill's colour into a second thread colour                                                                                                                                                   |
+| Gradient ▸ Colour blending                                    | Fades the fill's colour into a second needle colour                                                                                                  |
 | Gradient ▸ Density gradient                                   | Shades one colour from dense to open rows                                                                                                                                                             |
 | Test swatches…                                                | Makes a grid of copies, each with one stitch setting changed                                                                                                                                          |
 | Calibrate fabric…                                             | Sews a swatch, measures it and stores the fabric's pull compensation                                                                                                                                  |
@@ -144,22 +146,6 @@ Shortcuts are written for Windows and Linux. On macOS, use <kbd>⌘</kbd> instea
 | Fix tiny objects…                                             | Enlarges shapes too small to stitch and removes empty paths                                                                                                                                           |
 | Cap design mode…                                              | Pre-distorts a design for a cap crown and tightens it for pile                                                                                                                                        |
 | Troubleshoot                                                  | Opens the Issues tab                                                                                                                                                                                  |
-
-## Threads
-
-| Command                                                           | What it does                                                                          |
-| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| Machine settings…                                          | Your machine, its hoop, the colour in each needle and which needle sews the selection |
-| Thread colours…                                                   | The design's threads, thread charts and **My threads**                                |
-| Select the active thread's objects                                | Selects every object sewn in the focused thread colour                                |
-| Fit design to My threads                                          | Maps every colour to the closest spool you own                                        |
-| Revert fitted colours                                             | Restores the colours from before fitting                                              |
-| Match all to _chart_ (for example **Match all to Madeira Rayon**) | Snaps every design colour to the last chart you used                                  |
-| Merge similar colours (ΔE < 6)                                    | Joins nearly identical colours to save colour changes                                 |
-| Remove unused threads                                             | Deletes palette entries no object uses                                                |
-| Sort threads by sew order                                         | Orders the palette the way the machine sews it                                        |
-| Palette ▸ Import thread palette (.gpl)…                           | Reads a GIMP/Inkscape thread palette                                                  |
-| Thread list ▸ Apply thread list (TXT, COL, EDR, INF)…             | Restores real colours to a stitch file from its companion list                        |
 
 ## View
 
@@ -175,7 +161,7 @@ Shortcuts are written for Windows and Linux. On macOS, use <kbd>⌘</kbd> instea
 | Show ▸ Grid / Grid spacing                                                                   | —                                            | A millimetre grid: **Automatic (5 / 10 mm)**, 1 mm, 2 mm, 2.5 mm, 5 mm or 10 mm                                                                                            |
 | Show ▸ Fabric in the hoop                                                                    | —                                            | The fabric colour inside the hoop, or only its outline                                                                                                                     |
 | Show ▸ Density map                                                                           | <kbd>Shift</kbd>+<kbd>D</kbd>                | Where stitches pile up too thickly                                                                                                                                         |
-| Stitch colours ▸ Thread colours / Colour sequence / Monochrome                               | —                                            | How stitches are coloured                                                                                                                                                  |
+| Stitch colours ▸ Design colours / Colour sequence / Monochrome                              | —                                            | How stitches are coloured                                                     |
 | Stitch colours ▸ Only the active colour                                                      | —                                            | Dims every colour but the one focused in Properties ▸ Object                                                                                                               |
 | Snapping ▸ Smart guides / Snap to points                                                     | —                                            | Edge, centre and hoop snapping; point snapping                                                                                                                             |
 | Zoom in / Zoom out                                                                           | <kbd>+</kbd> / <kbd>−</kbd>                  | Zooms around the middle of the canvas                                                                                                                                      |
@@ -207,13 +193,11 @@ The menu lists every tool with its key: **Select** <kbd>V</kbd>, **Pan** <kbd>H<
 | Keyboard shortcuts (<kbd>?</kbd>)               | The searchable shortcut list                                                     |
 | Check for updates…                              | Looks for a newer build and downloads it                                         |
 | Ink/Stitch documentation                        | Opens the external stitch-method reference                                       |
-| Optional downloads…                             | Opens **Preferences ▸ Downloads** for the non-commercial fonts and thread charts |
 | Licences…                                       | Every bundled font, package and crate with its licence                           |
 | About Your Embroidery Software                  | Version, credits and open-source details                                         |
 
 ## Where else commands live
 
 - **Right-click an object** for cut, copy, paste, duplicate, delete, stitch order, align, rotate, mirror, **After it** (trim, jump or sew), group, hide, lock, select-same, stitch properties and convert. Right-click an empty spot for paste, select all, show all, unlock all, fit, add a reference picture and auto-digitize.
-- **Right-click a layer** for the same commands, plus **Move to group**, show only this and the block's thread.
+- **Right-click a layer** for the same commands, plus **Move to group**, show only this and the block's colour.
 - **Click a jump or a connection mark** in the canvas or the Layers list to choose what happens between two objects.
-- **Threads ▸ Select the active thread's objects** selects every object sewn in the focused thread colour. **The crosshair in Thread colours** does the same.

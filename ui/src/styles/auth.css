@@ -50,7 +50,7 @@
   gap: var(--sp-6);
   padding: var(--sp-6);
   border-right: 1px solid var(--border);
-  background: radial-gradient(circle at 18% 18%, var(--accent-soft), transparent 58%), linear-gradient(155deg, var(--bg-3), var(--bg-2));
+  background: var(--panel);
 }
 
 .auth-logo {

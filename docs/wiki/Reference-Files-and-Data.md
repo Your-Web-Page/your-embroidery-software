@@ -4,7 +4,7 @@ Yes keeps three kinds of file apart, and mixing them up is the commonest way to 
 
 On a phone, **☰ Menu ▸ File** carries **New design**, **Open…**, **Import artwork or embroidery…**, **Save**, **Save as…**, **Export embroidery…** and **Print / PDF…**; the top bar also has **Save**, **Designs** and **Export**. **Designs** opens the design list, **Files** and **Yes Cloud**; dialogs open as full-screen sheets. See [Desktop and phone reference](Reference-Desktop-and-Phone.md) for the rest of the shell map.
 
-- a **`.yes` project** — every object, shape, stitch setting, thread, note and machine setting. This is the file to keep and back up.
+- a **`.yes` project** — every object, shape, stitch setting, colour, note and machine setting. This is the file to keep and back up.
 - a **machine file** — stitches and colour changes only. Yes writes DST; you can open or import every supported machine format. The machine file is what you sew.
 - the **autosave recovery copy** — the designs you had open, kept in app storage in case the browser or app closes before you save. It is not a backup and not a project file.
 
@@ -27,7 +27,7 @@ A project file is ordinary JSON, so it is readable and diffable; Yes writes numb
 **File ▸ Open** (<kbd>Ctrl</kbd>+<kbd>O</kbd>) accepts:
 
 - **`.yes` projects** — reopened exactly as saved, with their hoop, fabric, machine and processing settings, in a tab of their own.
-- **Machine files** — the stitches arrive as objects you can edit, recolour and reorder. Their colours come from the file where the format stores them; for a format without colours, use **Threads ▸ Thread list ▸ Apply thread list…** to load a companion list. Yes does not find that list by itself.
+- **Machine files** — the stitches arrive as objects you can edit, recolour and reorder. Their colours come from the file where the format stores them; for a format without colours, choose the needle colours in **Machine settings** or assign needles in **File ▸ DST workshop…**.
 - **Ink/Stitch SVGs** — with their Ink/Stitch stitch settings.
 - **Pictures** (PNG, JPEG, WebP, GIF, BMP) — the digitizer opens on the picture.
 
@@ -42,14 +42,14 @@ A machine file has no objects, only stitches, so Yes rebuilds editable shapes fr
 | **Import or open**  | `.yes`, DST, PES, PEC, JEF, EXP, VP3, XXX, U01, TBF, SEW, Ink/Stitch SVG, HUS, SHV, PCS, PCD, PCQ, PCM, KSM, MAX, SPX, PHB, PHC, JPX, DSB, DSZ, ZXY, TAP, DAT, STX, EMD, EXY, FXY, ZHS, 10O, 100, BRO, GT, INB, MIT, NEW, STC |
 | **Design export**   | **DST**                                                                                                                                                                                                                       |
 | **Project save**    | `.yes`                                                                                                                                                                                                                        |
-| **Companion input** | Thread lists (TXT, COL, EDR, INF) and thread palettes (GPL) can be imported; neither is written                                                                                                                               |
+| **Colours**         | Kept on the machine needles; DST stores no colours, the `.yes` project does                                                                                  |
 | **Other output**    | Print/PDF job sheets and stitch-out video (WebM); neither is a stitch file                                                                                                                                                    |
 
 Machine files store stitches and colours, not objects: a PES cannot hold a fill's angle, a satin's width or an object's name. That is why the `.yes` project is the one to archive, even when the machine file is the one you sew.
 
 A `.yes` project is Yes's own JSON file: only Yes opens it. Other embroidery software cannot read it, so export a machine file to use the design elsewhere.
 
-DST has its own limits: stitch count, colour changes, hoop size, and no stored thread colours. The Export dialog's pre-flight check reports a design that the machine cannot take before you write the file, and its colour sequence tells the operator which thread to load at each change. [Export and print](Export-and-Print.md) covers DST, machines and hoop-by-hoop export in detail.
+DST has its own limits: stitch count, colour changes, hoop size, and no stored colours. The Export dialog's pre-flight check reports a design that the machine cannot take before you write the file, and its colour sequence tells the operator which thread to load at each change. [Export and print](Export-and-Print.md) covers DST, machines and hoop-by-hoop export in detail.
 
 ## Autosave and recovery
 
@@ -69,19 +69,18 @@ Undo history is not saved with the design: it begins when the design opens and e
 | ------------------------------------------------------- | ---------------------------------------------------------------------------------- | ---------------------- |
 | Preferences, theme, highlight colour                    | Browser/app storage; mirrored to the server's `settings/` folder when it is used   | Yes                    |
 | Autosave recovery copy                                  | Browser/app storage; cleared as above                                              | Every open tab         |
-| My threads, thread charts, downloaded packs             | Browser/app storage; downloaded files stay on the device                           | Yes                    |
-| Your machines and their hoops, with each needle board   | Browser/app storage; on a server, its settings folder                              | Yes                    |
+| Downloaded packs and installed fonts                    | Browser/app storage; downloaded files stay on the device                           | Yes                    |
+| Your machines, their hoops and their needles            | Browser/app storage; on a server, its settings folder                              | Yes                    |
 | Drawing tool defaults, screen calibration               | Browser/app storage                                                                | Yes                    |
-| Design, threads, notes, machine, processing, references | Inside the `.yes` file                                                             | No, per design         |
+| Design, colours, notes, machine, processing, references | Inside the `.yes` file                                                             | No, per design         |
 
 The server's data folder holds `designs/<owner>/` and the settings files for the browser editor, plus `db/yes.db`, the saved-design database, and `media/`, where the designs saved to Yes Cloud and the app's installers are kept. Machines and their hoops are part of the settings, so they follow the server to another device. The server-folder designs are the only copy of those files unless you save to **Yes Cloud**: back up that folder like any other work, database and `media/` included.
 
-## Thread lists and palettes
+## Machines and needle colours
 
-- **Threads ▸ Palette ▸ Import thread palette (.gpl)…** reads a GIMP/Inkscape palette into the design's threads.
-- **Threads ▸ Thread list ▸ Apply thread list…** restores real colours from a `.txt`, `.col`, `.edr` or `.inf` file beside a machine file.
-- These are imports only. Yes does not write a thread list or palette; the machine formats carry their own colour information, and the `.yes` project keeps the real threads.
-- A **My threads** inventory and the thread charts are device data, not design data; the same design fitted on another computer uses that computer's spools. See [Threads and colours](Threads-and-Colours.md).
+- Colours belong to the needles of your machines. Each machine keeps its needles and their colours on this device and, on a Yes server, in the server's settings folder; another computer that unlocks the same server sees the same machines.
+- A `.yes` project keeps the colour of every part and the machine setup it was sewn on. Imported or copied colours get a needle on your machine automatically; choose another needle for a colour in **Machine settings ▸ Colours** or in **Properties ▸ Needle**.
+- There is no separate colour palette inventory to back up: change colours in **Machine settings**, and see [Needles and colours](Threads-and-Colours.md).
 
 ## Pictures and references
 
@@ -106,7 +105,6 @@ Saved designs are the same `.yes` format as **File ▸ Save**, so they carry obj
 
 Yes needs a Yes server to unlock before the editor opens; after that, designs, threads, notes and pictures stay on the device or in your server's data folder. The network is used for the unlock check at start, and for what you ask for:
 
-- **Preferences ▸ Downloads** fetches an optional font or thread pack from its author's repository, after you accept its licence.
 - **Fonts ▸ Google fonts** downloads a family from Google's font repository when you pick it, and loads previews from Google's font service while you browse.
 - **File ▸ Yes Cloud…** sends a design to your own server only when you press **Save to cloud**, and downloads one only when you press **Open**. The server stores it in its own data folder; no third party is involved.
 

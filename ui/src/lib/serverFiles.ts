@@ -15,8 +15,23 @@ export interface StoredFile {
   modified: number;
 }
 
+export interface StoredFolder {
+  name: string;
+  modified: number;
+}
+
+export interface StoredListing {
+  path: string;
+  folders: StoredFolder[];
+  files: StoredFile[];
+}
+
 /** Where the API is, relative to the page, so a subpath works too. */
 const base = () => new URL("api/", document.baseURI);
+
+/** A folder-relative path as API parts: each name is encoded, so the slashes stay. */
+const rel = (path: string) => path.split("/").filter(Boolean).map(encodeURIComponent).join("/");
+const fileUrl = (path: string) => new URL(`files/${rel(path)}`, base());
 
 /** A quick list or settings call, and a design transfer. A dead server must not hold Save. */
 const QUICK_TIMEOUT = 15_000;
@@ -57,23 +72,63 @@ async function ok(r: Response): Promise<Response> {
   throw new Error(body?.error ?? `${r.status} ${r.statusText}`);
 }
 
-/** The files in the folder, newest first. */
-export async function storedFiles(): Promise<StoredFile[]> {
-  const r = await ok(await fetch(new URL("files", base()), { headers: authHeaders({ Accept: "application/json" }), signal: timed(QUICK_TIMEOUT) }));
+/** The folders and files in one folder (the root when path is ""). */
+export async function storedListing(path = ""): Promise<StoredListing> {
+  const url = new URL("files", base());
+  if (path) url.searchParams.set("path", path);
+  const r = await ok(await fetch(url, { headers: authHeaders({ Accept: "application/json" }), signal: timed(QUICK_TIMEOUT) }));
   // a host that answers with a page instead of the API must not show a parse error
-  const body = (await r.json().catch(() => null)) as { files?: StoredFile[] } | null;
+  const body = (await r.json().catch(() => null)) as Partial<StoredListing> | null;
   if (!body) throw new Error("The folder did not send its file list. Try again, or save the file on this computer.");
-  return Array.isArray(body.files) ? body.files : [];
+  return {
+    path: typeof body.path === "string" ? body.path : path,
+    folders: Array.isArray(body.folders) ? body.folders : [],
+    files: Array.isArray(body.files) ? body.files : [],
+  };
 }
 
-export async function readStored(name: string): Promise<Uint8Array> {
-  const r = await ok(await fetch(new URL(`files/${encodeURIComponent(name)}`, base()), { headers: authHeaders(), signal: timed(TRANSFER_TIMEOUT) }));
+/** A small JSON request to the folder API. */
+async function postStored(path: string, body: unknown): Promise<void> {
+  await ok(
+    await fetch(new URL(path, base()), {
+      method: "POST",
+      body: JSON.stringify(body),
+      headers: authHeaders({ "Content-Type": "application/json" }),
+      signal: timed(QUICK_TIMEOUT),
+    }),
+  );
+}
+
+/** Make a folder inside `parent`. */
+export async function createStoredFolder(parent: string, name: string): Promise<void> {
+  await postStored("files/folders", { path: parent, name });
+}
+
+/** Rename a file or folder where it is. */
+export async function renameStored(path: string, name: string): Promise<void> {
+  await postStored("files/rename", { path, name });
+}
+
+/** Delete one file. */
+export async function deleteStoredFile(path: string): Promise<void> {
+  await ok(await fetch(fileUrl(path), { method: "DELETE", headers: authHeaders(), signal: timed(QUICK_TIMEOUT) }));
+}
+
+/** Delete a folder and everything in it. */
+export async function deleteStoredFolder(path: string): Promise<void> {
+  const url = new URL("files", base());
+  url.searchParams.set("path", path);
+  await ok(await fetch(url, { method: "DELETE", headers: authHeaders(), signal: timed(QUICK_TIMEOUT) }));
+}
+
+export async function readStored(path: string): Promise<Uint8Array> {
+  const r = await ok(await fetch(fileUrl(path), { headers: authHeaders(), signal: timed(TRANSFER_TIMEOUT) }));
   return new Uint8Array(await r.arrayBuffer());
 }
 
-export async function writeStored(name: string, bytes: Uint8Array): Promise<void> {
+export async function writeStored(path: string, bytes: Uint8Array): Promise<void> {
   await ok(
-    await fetch(new URL(`files/${encodeURIComponent(name)}`, base()), {
+    await fetch(fileUrl(path), {
       method: "PUT",
       body: bytes as BodyInit,
       headers: authHeaders({ "Content-Type": "application/octet-stream" }),

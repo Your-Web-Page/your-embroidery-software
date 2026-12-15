@@ -6,15 +6,12 @@ import { Eye, EyeOff, Lock, Unlock } from "lucide-react";
 import { HiddenStitchingSection, ObjectHiddenSection } from "./HiddenStitching";
 import { StitchOptions } from "./StitchOptions";
 import { CommandsSection } from "./CommandsSection";
-import { NotesSection } from "./NotesSection";
 import { MachineSettings } from "./MachineSettings";
 import { FabricLookRows } from "./FabricLook";
 import { openKnockdown } from "./KnockdownDialog";
 import { TextProperties, useSelectedTextGroup } from "./Lettering";
 import { TransformPanel } from "./TransformPanel";
-import { ThreadCard, ThreadPicker } from "./ThreadPicker";
 import { NeedlePicker } from "./NeedlePicker";
-import { setObjectsThread } from "../lib/textSettle";
 import { defaultDesignOptions, nodeCount } from "../lib/geometry";
 import { useStore } from "../store";
 import type { DesignObject, DesignOptions } from "../types";
@@ -110,7 +107,7 @@ export function ScenePanel() {
             <Btn
               variant="subtle"
               size="small"
-              title="Change the machine, add or remove its hoops, and set the thread in each needle"
+              title="Change the machine, add or remove its hoops, and set the colour in each needle"
               onClick={() => useStore.getState().setDialog("needles")}
             >
               Machine settings…
@@ -121,7 +118,7 @@ export function ScenePanel() {
           <Toggle on={fabricAll} onChange={(v) => useStore.getState().set({ fabricAll: v })} />
         </Row>
       </Section>
-      <Section title="Fabric & thread">
+      <Section title="Fabric">
         <MaterialSection />
       </Section>
       <HiddenStitchingSection />
@@ -203,7 +200,6 @@ function KnockdownRow({ o, set }: { o: DesignOptions; set: (p: Partial<DesignOpt
 
 /** Properties of several selected objects: transform, align, colour. */
 function MultiProperties({ objects }: { objects: DesignObject[] }) {
-  const threads = useStore((s) => s.doc.threads);
   const ids = objects.map((o) => o.id);
   const types = [...new Set(objects.map((o) => STITCH_TYPE_LABEL[o.stitch.type]))];
   return (
@@ -267,24 +263,8 @@ function MultiProperties({ objects }: { objects: DesignObject[] }) {
         <TransformPanel objects={objects} />
       </Section>
       <MultiStitchOptions objects={objects} />
-      <Section title="Thread">
+      <Section title="Needle">
         <NeedlePicker objects={objects} />
-        <Row
-          label="Palette"
-          className="thread-stack thread-palette"
-          title="Pick another colour from the design's thread list, or add one from thread charts or a custom hex."
-        >
-          <ThreadPicker
-            value={objects[0]?.thread}
-            mixed={!objects.every((o) => o.thread === objects[0]?.thread)}
-            // letters: their lettering keeps the colour (all its letters of that colour take it)
-            onPick={(id) => useStore.getState().commit((d) => ({ ...d, objects: setObjectsThread(d.objects, ids, id) }))}
-          />
-        </Row>
-        {!objects.every((o) => o.thread === objects[0]?.thread) && (
-          <p className="hint">{new Set(objects.map((o) => o.thread)).size} colours — pick one to apply it to all selected objects.</p>
-        )}
-        {threads.length === 0 && <p className="hint">No threads yet.</p>}
       </Section>
       <CommandsSection objects={objects} />
       <ElementInfoSection ids={ids} />
@@ -394,16 +374,8 @@ export function PropertiesPanel() {
         </Row>
       </Section>
       {!oneGradient && (
-        <Section title="Thread">
-          <ThreadCard threadId={o.thread} />
+        <Section title="Needle">
           <NeedlePicker objects={[o]} />
-          <Row
-            label="Palette"
-            className="thread-stack thread-palette"
-            title="Pick another colour from the design's thread list, or add one from thread charts or a custom hex."
-          >
-            <ThreadPicker value={o.thread} onPick={(id) => useStore.getState().updateObject(o.id, { thread: id })} />
-          </Row>
         </Section>
       )}
       {!!o.patterns?.length && (
@@ -421,7 +393,6 @@ export function PropertiesPanel() {
         </Section>
       )}
       {!o.clone && <ObjectHiddenSection o={o} />}
-      <NotesSection o={o} />
       <CommandsSection objects={oneGradient ? sel : [o]} />
       <ElementInfoSection ids={oneGradient ? sel.map((x) => x.id) : [o.id]} />
     </div>

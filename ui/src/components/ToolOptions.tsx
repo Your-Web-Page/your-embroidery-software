@@ -69,16 +69,18 @@ export function ToolOptionsBar({ tool }: { tool: DrawTool }) {
           <span className="sr-only">Stitch length</span>
           <Num value={opts.pen.length} unit="mm" step={0.1} min={0.5} max={8} onChange={(v) => set("pen", { length: v })} />
         </label>
-        <span className="ctx-label">Closed shapes</span>
-        <Seg
-          label="Closed shapes"
-          value={opts.pen.closed}
-          options={[
-            ["run", "Outline", "A closed path stays a stitched outline"],
-            ["fill", "Fill", "A closed path becomes a filled area"],
-          ]}
-          onChange={(v) => set("pen", { closed: v })}
-        />
+        <span className="ctx-group">
+          <span className="ctx-label">Closed shapes</span>
+          <Seg
+            label="Closed shapes"
+            value={opts.pen.closed}
+            options={[
+              ["run", "Outline", "A closed path stays a stitched outline"],
+              ["fill", "Fill", "A closed path becomes a filled area"],
+            ]}
+            onChange={(v) => set("pen", { closed: v })}
+          />
+        </span>
         <HelpLine
           text={
             tool === "curve"
@@ -134,16 +136,18 @@ export function ToolOptionsBar({ tool }: { tool: DrawTool }) {
           checked={opts.freehand.lines ?? true}
           onChange={(_, d) => set("freehand", { lines: !!d.checked })}
         />
-        <span className="ctx-label">Closed shapes</span>
-        <Seg
-          label="Closed shapes"
-          value={opts.freehand.closed}
-          options={[
-            ["run", "Outline", "A stroke that loops back to its start stays an outline"],
-            ["fill", "Fill", "A stroke that loops back to its start becomes a filled area"],
-          ]}
-          onChange={(v) => set("freehand", { closed: v })}
-        />
+        <span className="ctx-group">
+          <span className="ctx-label">Closed shapes</span>
+          <Seg
+            label="Closed shapes"
+            value={opts.freehand.closed}
+            options={[
+              ["run", "Outline", "A stroke that loops back to its start stays an outline"],
+              ["fill", "Fill", "A stroke that loops back to its start becomes a filled area"],
+            ]}
+            onChange={(v) => set("freehand", { closed: v })}
+          />
+        </span>
         <HelpLine text="Your sketch becomes a smooth, editable curve — refine points afterwards with Edit nodes (A)" />
       </div>
     );
@@ -198,7 +202,7 @@ export function GradientToolBar() {
         [
           ["colour", "Colour", "Multi-colour gradient across a shape (linear, radial, mesh or freeform points)"],
           ["density", "Density", "Single-colour shading — rows transition from dense to open along your drag"],
-          ["blend", "Blend", "Two-colour fade — the shape's colour opens up while a second thread colour fills in"],
+          ["blend", "Blend", "Two-colour fade — the shape's colour opens up while a second needle colour fills in"],
         ] as const
       }
       onChange={(id) => setOpts("gradient", { mode: id })}
@@ -207,7 +211,7 @@ export function GradientToolBar() {
   if (ramped || gmode !== "colour") return <RampToolBar modeSeg={modeSeg} />;
   const help =
     kind === "mesh"
-      ? `Click inside to split the mesh · Drag points to warp · Shift-click to select several · ${altName}-click / Del removes lines · Pick a thread to colour selected points`
+      ? `Click inside to split the mesh · Drag points to warp · Shift-click to select several · ${altName}-click / Del removes lines · Pick a needle to colour selected points`
       : kind === "freeform"
         ? `Click the shape to add a colour point · Drag points to move · Drag the outer ring to adjust its reach · ${altName}-click / Del removes it`
         : `Drag the ends to steer · Drag stops along the line · Click the line to add a stop · ${altName}-click a stop to remove it`;
@@ -225,8 +229,10 @@ export function GradientToolBar() {
         </>
       ) : (
         <>
-          <span className="ctx-label">New</span>
-          <KindPicker value={mode} compact onChange={(k) => setOpts("gradient", { kind: k })} />
+          <span className="ctx-group">
+            <span className="ctx-label">New</span>
+            <KindPicker value={mode} compact onChange={(k) => setOpts("gradient", { kind: k })} />
+          </span>
           <HelpLine
             text={
               is2D(mode)
@@ -255,12 +261,14 @@ export function ShapeToolBar() {
         <Shapes size={14} />
         <span>Shape</span>
       </span>
-      <span className="ctx-label">Shape</span>
-      <Btn size="small" title="Pick the shape to draw — then drag on the canvas to place it" aria-haspopup="dialog" onClick={() => setPicking(true)}>
-        <ShapeGlyph kind={o.kind} size={14} />
-        {SHAPE_KINDS.find((s) => s.kind === o.kind)?.name ?? "Shape"}
-        <ChevronDown size={12} />
-      </Btn>
+      <span className="ctx-group">
+        <span className="ctx-label">Shape</span>
+        <Btn size="small" title="Pick the shape to draw — then drag on the canvas to place it" aria-haspopup="dialog" onClick={() => setPicking(true)}>
+          <ShapeGlyph kind={o.kind} size={14} />
+          {SHAPE_KINDS.find((s) => s.kind === o.kind)?.name ?? "Shape"}
+          <ChevronDown size={12} />
+        </Btn>
+      </span>
       {counted && (
         <label
           className="ctx-field"
@@ -493,7 +501,7 @@ function RampToolBar({ modeSeg }: { modeSeg: React.ReactNode }) {
           o
             ? `${members.length > 1 ? "Colour blend" : "Density gradient"} · Drag the filled dot (dense end) or open ring (light end) · Drag across again to change direction`
             : opts.mode === "blend"
-              ? "Drag across a fill: its colour fades out while the active thread colour fades in"
+              ? "Drag across a fill: its colour fades out while the active needle colour fades in"
               : "Drag across a fill: dense where you start, open where you end · Hold Shift for 45° steps"
         }
       />

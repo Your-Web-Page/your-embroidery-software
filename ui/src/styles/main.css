@@ -193,8 +193,7 @@
   line-height: 1.4;
   transition:
     border-color var(--dur-fast) var(--ease),
-    background var(--dur-fast) var(--ease),
-    box-shadow var(--dur-fast) var(--ease);
+    background var(--dur-fast) var(--ease);
 }
 @container (min-width: 340px) {
   .empty-hint .card {

@@ -738,7 +738,7 @@ export function placeGlyphs(f: opentype.Font, line: string, size: number, opts: 
 }
 
 /** Straight layout of outline-font glyph contours (per glyph), mm, first baseline at y = 0. */
-function layoutOutline(spec: TextSpec, font: OutlineFont): Line<{ paths: SubPath[]; unit: Unit }>[] {
+function layoutOutline(spec: TextSpec, font: OutlineFont): Line<{ paths: SubPath[]; unit: Unit; label: string }>[] {
   const f = font.font;
   const os2 = f.tables.os2 as { sCapHeight?: number } | undefined;
   const cap = os2?.sCapHeight || f.unitsPerEm * 0.7;
@@ -746,13 +746,13 @@ function layoutOutline(spec: TextSpec, font: OutlineFont): Line<{ paths: SubPath
   const opts = { kerning: true, letterSpacing: spec.letterSpacing / size } as opentype.RenderOptions;
   const lineH = ((f.ascender - f.descender) / f.unitsPerEm) * size * 1.05 * spec.lineSpacing;
   const ws = spec.wordSpacing ?? 0;
-  const out: Line<{ paths: SubPath[]; unit: Unit }>[] = [];
+  const out: Line<{ paths: SubPath[]; unit: Unit; label: string }>[] = [];
   let letterNo = 0;
   let wordNo = 0;
   spec.content.split("\n").forEach((line, li) => {
     // glyph by glyph, in visual order: spaces separate words (word spacing, Block alignment)
     const placed = placeGlyphs(f, line, size, opts);
-    const items: { paths: SubPath[]; unit: Unit }[] = [];
+    const items: { paths: SubPath[]; unit: Unit; label: string }[] = [];
     let words = 0;
     let inWord = false;
     let inkR = 0;
@@ -773,7 +773,9 @@ function layoutOutline(spec: TextSpec, font: OutlineFont): Line<{ paths: SubPath
       if (!subs.length) continue;
       const bb = path.getBoundingBox();
       inkR = Math.max(inkR, bb.x2 + words * ws);
-      items.push({ paths: subs, unit: { letter: letterNo, word: wordNo, line: li } });
+      const cp = g.unicode && g.unicode > 0 ? g.unicode : g.unicodes?.find((u) => u > 0);
+      const label = cp ? String.fromCodePoint(cp) : "";
+      items.push({ paths: subs, unit: { letter: letterNo, word: wordNo, line: li }, label });
     }
     const gaps = Math.max(0, line.trim().split(/ +/).length - 1);
     out.push({ items, width: placed.width + gaps * ws, ink: inkR, y: li * lineH });
@@ -1091,11 +1093,19 @@ export async function layoutText(spec: TextSpec, font: LoadedFont): Promise<Desi
     lines = glyphLines.map((gl) => {
       const ps: Piece[] = [];
       const paths = gl.items.flatMap((it) => it.paths);
+      // which paths of the merged shape belong to each letter, for Break apart
+      const textGlyphs: { name: string; paths: number[] }[] = [];
+      let at = 0;
+      for (const it of gl.items) {
+        if (it.paths.length) textGlyphs.push({ name: it.label.trim(), paths: it.paths.map((_, k) => at + k) });
+        at += it.paths.length;
+      }
+      const withGlyphs = (o: DesignObject): DesignObject => (textGlyphs.length ? { ...o, textGlyphs } : o);
       if (paths.length) {
         if (spec.style === "fill" || spec.style === "fillBorder")
           ps.push({
             // the letters' contours overlap (a script's joins, a glyph's own crossings): they add up
-            obj: obj(paths, { type: "fill", ...defaultFill(), angle: spec.fillAngle, underlayInset: 0.2, nonzero: true }, spec.thread),
+            obj: withGlyphs(obj(paths, { type: "fill", ...defaultFill(), angle: spec.fillAngle, underlayInset: 0.2, nonzero: true }, spec.thread)),
             role: "fill",
             name: "fill",
             thread: spec.thread,
@@ -1103,7 +1113,9 @@ export async function layoutText(spec: TextSpec, font: LoadedFont): Promise<Desi
         if (spec.style === "border" || spec.style === "fillBorder") {
           const t = spec.style === "fillBorder" ? spec.borderThread : spec.thread;
           ps.push({
-            obj: obj(paths, { type: "satin", ...defaultSatin(), width: spec.borderWidth, multi: true, centerWalk: true, shortStitchInset: 0.25 }, t),
+            obj: withGlyphs(
+              obj(paths, { type: "satin", ...defaultSatin(), width: spec.borderWidth, multi: true, centerWalk: true, shortStitchInset: 0.25 }, t),
+            ),
             role: "border",
             name: "border",
             thread: t,
@@ -1111,7 +1123,7 @@ export async function layoutText(spec: TextSpec, font: LoadedFont): Promise<Desi
         }
         if (spec.style === "outline")
           ps.push({
-            obj: obj(paths, { type: "running", ...defaultRunning(), length: 1.6, beanRepeats: 2 }, spec.thread),
+            obj: withGlyphs(obj(paths, { type: "running", ...defaultRunning(), length: 1.6, beanRepeats: 2 }, spec.thread)),
             role: "outline",
             name: "outline",
             thread: spec.thread,
@@ -1193,8 +1205,19 @@ export async function layoutText(spec: TextSpec, font: LoadedFont): Promise<Desi
     for (const o of out) {
       const k = o.text!.role!;
       const prev = byRole.get(k);
-      if (prev) prev.paths.push(...o.paths);
-      else byRole.set(k, { ...o, paths: [...o.paths], name: `${label} (${k})` });
+      if (prev) {
+        const offset = prev.paths.length;
+        prev.paths.push(...o.paths);
+        const more = o.textGlyphs?.map((g) => ({ name: g.name, paths: g.paths.map((i) => i + offset) }));
+        if (more?.length) prev.textGlyphs = [...(prev.textGlyphs ?? []), ...more];
+      } else {
+        byRole.set(k, {
+          ...o,
+          paths: [...o.paths],
+          ...(o.textGlyphs ? { textGlyphs: o.textGlyphs.map((g) => ({ name: g.name, paths: [...g.paths] })) } : {}),
+          name: `${label} (${k})`,
+        });
+      }
     }
     // fill first, border on top
     return ["fill", "border", "outline"].flatMap((k) => (byRole.has(k) ? [byRole.get(k)!] : []));

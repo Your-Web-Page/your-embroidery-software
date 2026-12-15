@@ -13,13 +13,12 @@
   gap: var(--sp-0-5);
   max-width: 230px;
   padding: var(--sp-1-5) var(--sp-2);
-  border: 1px solid var(--border);
-  border-radius: var(--r-md);
-  background: color-mix(in srgb, var(--bg-3) 94%, transparent);
+  border: 1px solid var(--border-strong);
+  border-radius: 0;
+  background: var(--bg-3);
   box-shadow: var(--shadow);
   font-size: var(--fs-sm);
   pointer-events: none;
-  backdrop-filter: blur(4px);
 }
 .rt-head {
   display: flex;
@@ -84,7 +83,7 @@
 .dz-legend i.drop {
   width: 12px;
   height: 12px;
-  border-radius: 50%;
+  border-radius: 0;
   box-shadow:
     0 0 0 1.5px var(--on-solid),
     0 0 0 2.5px color-mix(in srgb, var(--text) 20%, transparent);

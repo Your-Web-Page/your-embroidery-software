@@ -120,7 +120,7 @@ const TOOL_GROUPS: { title: string; tools: StudioTool[] }[] = [
         label: "Colour filmstrip",
         group: "Navigate",
         blurb: "Browse the sewing sequence",
-        detail: "Every colour block as a card: click one to select its records and see its thread, size and stitch count.",
+        detail: "Every colour block as a card: click one to select its records and see its colour, size and stitch count.",
         icon: Film,
       },
     ],
@@ -223,7 +223,7 @@ const TOOL_GROUPS: { title: string; tools: StudioTool[] }[] = [
         label: "Reorder blocks",
         group: "Sequence",
         blurb: "Move a colour earlier or later",
-        detail: "Change the sewing order of a colour block. The block keeps its thread and the colour changes are rebuilt around it.",
+        detail: "Change the sewing order of a colour block. The block keeps its colour and the colour changes are rebuilt around it.",
         icon: Film,
       },
       {
@@ -231,7 +231,7 @@ const TOOL_GROUPS: { title: string; tools: StudioTool[] }[] = [
         label: "Merge blocks",
         group: "Sequence",
         blurb: "Sew two colours as one",
-        detail: "Merge a colour block into the one before it. The merged stitches take the previous block's thread.",
+        detail: "Merge a colour block into the one before it. The merged stitches take the previous block's colour.",
         icon: Layers,
       },
       {
@@ -239,7 +239,7 @@ const TOOL_GROUPS: { title: string; tools: StudioTool[] }[] = [
         label: "Duplicate block",
         group: "Sequence",
         blurb: "Sew the block twice",
-        detail: "Copy a whole colour block directly after itself, with the same thread and a fresh colour change.",
+        detail: "Copy a whole colour block directly after itself, with the same colour and a fresh colour change.",
         icon: Copy,
       },
       {
@@ -247,7 +247,7 @@ const TOOL_GROUPS: { title: string; tools: StudioTool[] }[] = [
         label: "Delete block",
         group: "Sequence",
         blurb: "Remove a colour and its stitches",
-        detail: "Remove every record in one colour block and its thread. The last remaining block is protected.",
+        detail: "Remove every record in one colour block and its colour. The last remaining block is protected.",
         icon: Trash2,
       },
     ],
@@ -695,7 +695,7 @@ function BlocksTool({ pattern, block, onBlock, onRange, onSelect }: StudioProps)
               ["Records", String(span.to - span.from)],
               ["Trims", String(current.trims)],
               ["Size", box ? `${fmt(box.w)} × ${fmt(box.h)} mm` : "—"],
-              ["Thread", current.thread.name || current.thread.color || "—"],
+              ["Colour", current.thread.name || current.thread.color || "—"],
             ]}
           />
           <p className="hint">
@@ -1217,8 +1217,8 @@ function MoveBlockTool({ pattern, block, onBlock, onRange, onSelect, onEdit }: S
         ))}
       </div>
       <p className="hint">
-        Moving a block carries its colour change and thread with it. A colour change is inserted when a block moves away from the start, so the machine still
-        selects the right needle.
+        Moving a block carries its colour change and colour name with it. A colour change is inserted when a block moves away from the start, so the machine
+        still selects the right needle.
       </p>
     </div>
   );
@@ -1269,9 +1269,9 @@ function MergeBlockTool(props: StudioProps) {
         >
           <Layers size={14} /> Merge into previous
         </Btn>
-        <span className="hint">The second block's stitches take the first block's thread.</span>
+        <span className="hint">The second block's stitches take the first block's colour.</span>
       </div>
-      <p className="hint">The colour change between the blocks is removed and the thread list loses the empty entry.</p>
+      <p className="hint">The colour change between the blocks is removed and the colour list loses the empty entry.</p>
     </div>
   );
 }
@@ -1301,7 +1301,7 @@ function DuplicateBlockTool(props: StudioProps) {
         >
           <Copy size={14} /> Duplicate block {block + 1}
         </Btn>
-        <span className="hint">A fresh colour change selects the same thread for the copy.</span>
+        <span className="hint">A fresh colour change selects the same colour for the copy.</span>
       </div>
       <p className="hint">The copy is sewn directly after the original and before the next colour block.</p>
     </div>

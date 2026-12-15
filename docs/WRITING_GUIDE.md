@@ -151,7 +151,7 @@ Yes uses **British English** consistently across the UI:
 - **Units:** Space before units (`0.25 mm`, `1.5 m`, `120 g/m²`), **no space** before degree or multiplier signs (`15°`, `1×`, `2×`).
 - **Dimensions:** Multiplication sign `×` with spaces (`100 × 100 mm`), not `x`.
 - **Ellipsis:** Single `…` character attached directly to the word (`Open…`, `Export…`, `VP3…`), never `...` and never a leading space (`JEF …`).
-- **Menu & panel breadcrumbs:** Always use `▸` with spaces (`Design ▸ Stitch-out ▸ Min. stitch`, `Edit ▸ Preferences ▸ Downloads`). Never mix `→` for menu navigation (`→` is reserved for directional transitions like `dense → open` or `3 → 1`).
+- **Menu & panel breadcrumbs:** Always use `▸` with spaces (`Design ▸ Stitch-out ▸ Min. stitch`, `Edit ▸ Preferences ▸ Digitizer`). Never mix `→` for menu navigation (`→` is reserved for directional transitions like `dense → open` or `3 → 1`).
 - **Dashes & separators:**
   - `—` (spaced em dash) for explanations: `"Underlay — foundation stitches sewn first"`
   - `·` (spaced middle dot) for compact metadata: `"1,240 stitches · 85 × 42 mm · 2:10"`

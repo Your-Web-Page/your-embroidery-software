@@ -86,7 +86,7 @@ export function PanelDeck({ panel, onClose }: { panel: PanelName; onClose: () =>
               className={`mtab${inspectorTab === "selection" && hasSelection ? " on" : ""}`}
               disabled={!hasSelection}
               onClick={() => set({ inspectorTab: "selection" })}
-              title={hasSelection ? "The selected object's thread, stitch and transform settings" : "Select an object on the canvas to see its settings"}
+              title={hasSelection ? "The selected object's needle, stitch and transform settings" : "Select an object on the canvas to see its settings"}
             >
               Object
             </button>

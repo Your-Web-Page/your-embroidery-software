@@ -36,7 +36,7 @@ import {
 } from "../lib/gradient";
 import { useStore } from "../store";
 import type { DitherMethod, GradientKind, GradientParams, DesignObject } from "../types";
-import { ThreadPicker } from "./ThreadPicker";
+import { NeedleColourPicker } from "./NeedleColourPicker";
 import { followPointer, Num, Row, Section, Seg, Slider, Btn, SelectBox } from "./ui";
 
 /** Paint a dithered preview of the gradient into a canvas. */
@@ -353,9 +353,9 @@ export function KindPicker({ value, onChange, compact }: { value: GradientKind; 
   );
 }
 
-/** Thread swatches (plus charts / custom colours) for stops or selected nodes. */
-function ThreadPick({ value, onPick, disabled }: { value?: string; onPick: (thread: string) => void; disabled?: boolean }) {
-  return <ThreadPicker value={value} onPick={onPick} disabled={disabled} />;
+/** Needle colours for stops or selected nodes. */
+function ColourPick({ value, onPick, disabled }: { value?: string; onPick: (thread: string) => void; disabled?: boolean }) {
+  return <NeedleColourPicker value={value} onPick={onPick} disabled={disabled} />;
 }
 
 /** Mesh / points editing: preview, colours, selected nodes. */
@@ -403,7 +403,7 @@ function Gradient2DEditor({ group }: { group: string }) {
             ? `${valid.length} ${isMesh ? (valid.length === 1 ? "node" : "nodes") : valid.length === 1 ? "point" : "points"} selected`
             : `Select ${isMesh ? "nodes" : "points"} on the canvas to colour them`}
         </span>
-        <ThreadPick value={selThread} disabled={!valid.length} onPick={(t) => colorNodes(group, valid, t)} />
+        <ColourPick value={selThread} disabled={!valid.length} onPick={(t) => colorNodes(group, valid, t)} />
         <div className="grad-stop-row">
           {isMesh ? (
             <>
@@ -515,7 +515,7 @@ export function GradientSection({ group }: { group: string }) {
           <GradientBar group={group} selected={s} onSelect={setSel} />
           <div className="grad-stop-edit">
             <span className="stat">Stop {s + 1}</span>
-            <ThreadPick
+            <ColourPick
               value={stop.thread}
               onPick={(t) =>
                 setStops(
@@ -679,7 +679,7 @@ export function GradientBarCompact({ group }: { group: string }) {
     <>
       {is2D(g.kind) ? (
         <div style={{ maxWidth: 260, overflow: "hidden" }}>
-          <ThreadPick
+          <ColourPick
             value={valid.length ? stops[nodes[valid[0]].c]?.thread : undefined}
             disabled={!valid.length}
             onPick={(t) => colorNodes(group, valid, t)}

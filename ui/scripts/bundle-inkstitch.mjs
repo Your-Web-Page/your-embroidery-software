@@ -1,16 +1,9 @@
-// Bundle the Ink/Stitch resources the app replicates into the repository, and
-// describe the Embroidery Nerds thread charts as an optional download:
+// Bundle the resources the app uses into the repository:
 //
 //   ui/public/palettes/*.gpl              Ink/Stitch thread charts (GPL-3.0)
 //   ui/public/palettes/index.json         chart list: id, name, brand, source, count
-//                                         (download: the pack a chart comes from)
-//   ui/public/downloads/embroiderynerd-charts.json
-//                                         Matthew Enderle / The Embroidery Nerds charts:
-//                                         no licence is stated, so they are not
-//                                         redistributed — the app downloads the
-//                                         corel-swatches XML from the author's repository
-//                                         (pinned commit) when the user asks for them in
-//                                         Preferences ▸ Downloads and converts them there
+//   ui/public/palettes/en/*.gpl           Matthew Enderle / The Embroidery Nerds charts,
+//                                         converted from corel-swatches XML at a pinned commit
 //   crates/yes-core/src/stitches/meander_tiles.json
 //                                         Ink/Stitch meander tiles (tiles/*/tile.svg) as
 //                                         line segments + repeat vectors, in mm
@@ -20,7 +13,7 @@
 //   node ui/scripts/bundle-inkstitch.mjs
 //   INKSTITCH_SHA=<commit> EN_SHA=<commit> node ui/scripts/bundle-inkstitch.mjs   # pinned
 //
-// The outputs are committed; rerun to update. Downloads come from
+// The outputs are committed; rerun to update. Source files come from
 // raw.githubusercontent.com at the commits recorded in index.json.
 
 import fs from "node:fs";

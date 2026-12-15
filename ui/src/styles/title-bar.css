@@ -145,8 +145,7 @@
   font-size: var(--fs-md);
   transition:
     border-color var(--dur-fast) var(--ease),
-    background var(--dur-fast) var(--ease),
-    box-shadow var(--dur-fast) var(--ease);
+    background var(--dur-fast) var(--ease);
 }
 .select {
   appearance: none;
@@ -170,7 +169,7 @@
 .input:focus {
   outline: none;
   border-color: var(--select);
-  box-shadow: 0 0 0 3px var(--accent-soft);
+  box-shadow: 0 0 0 3px var(--select-soft);
 }
 .input::placeholder {
   color: var(--faint);
@@ -207,15 +206,11 @@
   transition:
     background var(--dur-fast) var(--ease),
     border-color var(--dur-fast) var(--ease),
-    color var(--dur-fast) var(--ease),
-    box-shadow var(--dur-fast) var(--ease);
+    color var(--dur-fast) var(--ease);
 }
 .btn:hover:not(:disabled) {
   border-color: var(--border-strong);
   background: var(--bg-2);
-}
-.btn:active:not(:disabled) {
-  transform: translateY(1px);
 }
 .btn.primary {
   border-color: var(--accent);

@@ -5,9 +5,13 @@
 import { useMemo, useState } from "react";
 import { createQuilt, maxEchoRings, quiltSources, type QuiltMode } from "../lib/quilting";
 import { flatten, objectBounds, unionBoxes } from "../lib/geometry";
+import { needleOfThread } from "../lib/needleBoard";
+import { ensureNeedleThread, withNeedleThread } from "../lib/needleBoardStore";
+import { setupOfDesign, spoolsOf, useMachineSetups } from "../lib/needleSetup";
 import { useStore } from "../store";
 import type { DesignObject } from "../types";
-import { Btn, Dialog, Num, Row, Seg, SelectBox } from "./ui";
+import { NeedleSelect } from "./NeedleSelect";
+import { Btn, Dialog, Num, Row, Seg } from "./ui";
 
 function pathData(o: DesignObject): string {
   return o.paths
@@ -22,20 +26,26 @@ function pathData(o: DesignObject): string {
 export function QuiltDialog({ onClose }: { onClose: () => void }) {
   const doc = useStore((s) => s.doc);
   const selection = useStore((s) => s.selection);
+  useMachineSetups();
+  const spools = spoolsOf(setupOfDesign(doc.machine.profile), doc.threads);
+  const pickedThread = doc.objects.find((o) => selection.includes(o.id))?.thread;
+  const pickedNeedle = needleOfThread(doc.threads.find((t) => t.id === pickedThread));
+  const [needle, setNeedle] = useState(() => Math.max(0, pickedNeedle));
+  const safeNeedle = spools.length ? Math.min(Math.max(0, needle), spools.length - 1) : 0;
+  const base = useMemo(() => withNeedleThread(doc, safeNeedle), [doc, safeNeedle]);
+  const thread = base?.threadId ?? "";
   const [mode, setMode] = useState<QuiltMode>("echo");
   const [rings, setRings] = useState(4);
   const [spacing, setSpacing] = useState(5);
   const [angle, setAngle] = useState(0);
   const [smoothness, setSmoothness] = useState(0.25);
-  const [thread, setThread] = useState(doc.threads[0]?.id ?? "");
   const [busy, setBusy] = useState(false);
   const sources = useMemo(() => quiltSources(doc, selection), [doc, selection]);
   const box = useMemo(() => unionBoxes(sources.map(objectBounds)), [sources]);
   const maxRings = maxEchoRings(box, spacing);
   const effectiveRings = Math.max(1, Math.min(rings, Math.max(1, maxRings)));
   const tooMany = maxRings > 0 && rings > maxRings;
-  const chosenThread = doc.threads.some((t) => t.id === thread) ? thread : (doc.threads[0]?.id ?? "");
-  const color = doc.threads.find((t) => t.id === chosenThread)?.color ?? "#2f6b4f";
+  const color = spools[safeNeedle]?.color ?? "#2f6b4f";
   const view = box
     ? { x: box.x - Math.max(6, spacing * 2), y: box.y - Math.max(6, spacing * 2), w: box.w + Math.max(12, spacing * 4), h: box.h + Math.max(12, spacing * 4) }
     : { x: 0, y: 0, w: doc.hoop.width, h: doc.hoop.height };
@@ -58,13 +68,14 @@ export function QuiltDialog({ onClose }: { onClose: () => void }) {
     try {
       const s = useStore.getState();
       const current = s.selection.filter((id) => s.doc.objects.some((o) => o.id === id && o.visible));
-      const result = await createQuilt(s.doc, current, {
+      const threadId = ensureNeedleThread(safeNeedle, true) ?? thread;
+      const result = await createQuilt(useStore.getState().doc, current, {
         mode,
         rings: effectiveRings,
         spacing,
         angle,
         smoothness,
-        thread: thread || s.doc.threads[0]?.id || "",
+        thread: threadId,
       });
       if (!result.objects.length) {
         s.toast("No quilting was made — select a closed shape with enough room inside", "error");
@@ -157,19 +168,8 @@ export function QuiltDialog({ onClose }: { onClose: () => void }) {
               <p className="hint">Adds a new meander fill over the selected closed shapes. The original artwork stays underneath untouched.</p>
             </>
           )}
-          <Row label="Thread">
-            {doc.threads.length ? (
-              <SelectBox value={doc.threads.some((t) => t.id === thread) ? thread : doc.threads[0].id} onChange={(e) => setThread(e.target.value)}>
-                {doc.threads.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name}
-                    {t.code ? ` (${t.code})` : ""}
-                  </option>
-                ))}
-              </SelectBox>
-            ) : (
-              <span className="hint">A new quilting thread will be added</span>
-            )}
+          <Row label="Needle" title="The machine needle that sews the quilting">
+            <NeedleSelect value={safeNeedle} onChange={setNeedle} title="The machine needle that sews the quilting" />
           </Row>
           {!sources.length && (
             <p className="hint warn">

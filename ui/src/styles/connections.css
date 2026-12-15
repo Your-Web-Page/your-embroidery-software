@@ -1,8 +1,9 @@
 /* ---------------------------------------------------------------- connections (after it) */
 .cmd-now {
-  margin: calc(-1 * var(--sp-1)) 0 var(--sp-2);
+  margin: var(--sp-1) 0 var(--sp-2-5);
   color: var(--muted);
   font-size: var(--fs-xs);
+  line-height: 1.45;
 }
 .cmd-now.warn {
   color: var(--warning-text);

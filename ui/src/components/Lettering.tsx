@@ -245,15 +245,6 @@ export function TextProperties({ group }: { group: string }) {
     }
     updateText(group, patch, true);
   };
-  const swatches = (cur: string | undefined, pick: (id: string) => void) => (
-    <div className="thread-pick">
-      {doc.threads.map((t) => (
-        <button key={t.id} title={t.name} className={t.id === cur ? "on" : ""} style={{ background: t.color }} onClick={() => pick(t.id)} />
-      ))}
-    </div>
-  );
-  const threadPick = (key: "thread" | "borderThread") => swatches(spec[key], (id) => updateText(group, { [key]: id }));
-  const palette = spec.palette;
   const range = emb ? [emb.size * emb.minScale, emb.size * emb.maxScale] : null;
   const outOfRange = !!range && range[1] > range[0] && (spec.size < range[0] * 0.98 || spec.size > range[1] * 1.02);
   const count = members(doc.objects, group).length;
@@ -467,23 +458,9 @@ export function TextProperties({ group }: { group: string }) {
             />
           </Row>
         )}
-        {palette && palette.length > 1 ? (
-          palette.map((tid, i) => (
-            <Row key={i} label={`Colour ${i + 1}`}>
-              {swatches(tid, (id) => {
-                const next = [...palette];
-                next[i] = id;
-                updateText(group, { palette: next, ...(i === 0 ? { thread: id } : {}) });
-              })}
-            </Row>
-          ))
-        ) : (
-          <Row label={spec.style === "fillBorder" && outline ? "Fill colour" : "Colour"}>{threadPick("thread")}</Row>
-        )}
-        {spec.style === "fillBorder" && outline && <Row label="Edge colour">{threadPick("borderThread")}</Row>}
       </Section>
       {threadSlots.length > 0 && (
-        <Section title="Thread">
+        <Section title="Needle">
           {threadSlots.length > 1 ? (
             threadSlots.map(([slot, objs]) => (
               <div key={String(slot)} className="text-thread-slot">

@@ -23,8 +23,8 @@ Yes's documentation is a single set of Markdown pages in [`wiki/`](wiki/). They 
 | [Drawing and stitch types](wiki/Drawing-and-Stitch-Types.md) | The drawing tools and every stitch type, with when to use each                           |
 | [Auto-digitize](wiki/Auto-Digitize.md)                       | Pictures to stitches, presets, colours, cross stitch                                     |
 | [Lettering](wiki/Lettering.md)                               | Embroidery fonts, your own TTF/OTF fonts, arcs and text on a path, batch names           |
-| [Create and finishing tools](wiki/Create.md)                 | Monograms, frames, quilting, in-the-hoop projects, photo stitch, logo styles, Smart edit |
-| [Threads and colours](wiki/Threads-and-Colours.md)           | Thread charts, My threads, colour matching, gradients                                    |
+| [Create and finishing tools](wiki/Create.md)                 | Frames, quilting, in-the-hoop projects, photo stitch, logo styles, Smart edit           |
+| [Needles and colours](wiki/Threads-and-Colours.md)           | Machine needle colours, choosing a needle for a part, gradients                          |
 
 ## Making it sew
 

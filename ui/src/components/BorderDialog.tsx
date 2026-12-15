@@ -5,10 +5,14 @@
 import { useMemo, useState } from "react";
 import { buildBorder, borderContentBox, type BorderShape, type BorderStyle } from "../lib/borders";
 import { flatten } from "../lib/geometry";
+import { needleOfThread } from "../lib/needleBoard";
+import { ensureNeedleThread, withNeedleThread } from "../lib/needleBoardStore";
+import { setupOfDesign, spoolsOf, useMachineSetups } from "../lib/needleSetup";
 import { RAISED_MIN_WIDTH, RELIEF_OPTIONS, type Relief } from "../lib/relief";
 import { useStore } from "../store";
 import type { DesignObject } from "../types";
-import { Btn, Dialog, Num, Row, Seg, SelectBox, Toggle } from "./ui";
+import { NeedleSelect } from "./NeedleSelect";
+import { Btn, Dialog, Num, Row, Seg, Toggle } from "./ui";
 
 const STYLES: [BorderStyle, string, string][] = [
   ["satin", "Satin frame", "A clean satin column around the design — classic patch and badge border"],
@@ -31,6 +35,14 @@ function previewPath(o: DesignObject): string {
 export function BorderDialog({ onClose }: { onClose: () => void }) {
   const doc = useStore((s) => s.doc);
   const selection = useStore((s) => s.selection);
+  useMachineSetups();
+  const spools = spoolsOf(setupOfDesign(doc.machine.profile), doc.threads);
+  const pickedThread = doc.objects.find((o) => selection.includes(o.id))?.thread;
+  const pickedNeedle = needleOfThread(doc.threads.find((t) => t.id === pickedThread));
+  const [needle, setNeedle] = useState(() => Math.max(0, pickedNeedle));
+  const safeNeedle = spools.length ? Math.min(Math.max(0, needle), spools.length - 1) : 0;
+  const base = useMemo(() => withNeedleThread(doc, safeNeedle), [doc, safeNeedle]);
+  const thread = base?.threadId ?? "";
   const [style, setStyle] = useState<BorderStyle>("satin");
   const [shape, setShape] = useState<BorderShape>("rect");
   const [margin, setMargin] = useState(5);
@@ -38,15 +50,13 @@ export function BorderDialog({ onClose }: { onClose: () => void }) {
   const [relief, setRelief] = useState<Relief>("flat");
   const [repeats, setRepeats] = useState(18);
   const [ornaments, setOrnaments] = useState(false);
-  const [thread, setThread] = useState(doc.threads[0]?.id ?? "");
   const ids = useMemo(() => selection.filter((id) => doc.objects.some((o) => o.id === id && o.visible)), [selection, doc.objects]);
   const built = useMemo(
-    () => buildBorder(doc, ids, { style, shape, margin, width, thread, ornaments, repeats, relief }),
-    [doc, ids, style, shape, margin, width, thread, ornaments, repeats, relief],
+    () => buildBorder(base?.doc ?? doc, ids, { style, shape, margin, width, thread, ornaments, repeats, relief }),
+    [base, doc, ids, style, shape, margin, width, thread, ornaments, repeats, relief],
   );
   const content = borderContentBox(doc, ids);
-  const chosenThread = doc.threads.some((t) => t.id === thread) ? thread : (doc.threads[0]?.id ?? "");
-  const color = doc.threads.find((t) => t.id === chosenThread)?.color ?? "#1f2a56";
+  const color = spools[safeNeedle]?.color ?? "#1f2a56";
   const view = { x: -2, y: -2, w: doc.hoop.width + 4, h: doc.hoop.height + 4 };
   const pathCount = built.objects.reduce((n, o) => n + o.paths.length, 0);
   const size = built.box;
@@ -54,7 +64,9 @@ export function BorderDialog({ onClose }: { onClose: () => void }) {
   const apply = () => {
     const s = useStore.getState();
     const current = s.selection.filter((id) => s.doc.objects.some((o) => o.id === id && o.visible));
-    const made = buildBorder(s.doc, current, { style, shape, margin, width, thread: thread || s.doc.threads[0]?.id || "", ornaments, repeats, relief });
+    const threadId = ensureNeedleThread(safeNeedle, true) ?? thread;
+    const now = useStore.getState();
+    const made = buildBorder(now.doc, current, { style, shape, margin, width, thread: threadId, ornaments, repeats, relief });
     if (!made.objects.length) return s.toast("Nothing was made — choose another style", "error");
     s.addObjects(made.objects, made.threads);
     s.select(made.objects.map((o) => o.id));
@@ -128,19 +140,8 @@ export function BorderDialog({ onClose }: { onClose: () => void }) {
           <Row label="Corner ornaments" title="Add little stitched flowers at the corners (or compass points on an oval)">
             <Toggle on={ornaments} onChange={setOrnaments} />
           </Row>
-          <Row label="Thread">
-            {doc.threads.length ? (
-              <SelectBox value={doc.threads.some((t) => t.id === thread) ? thread : doc.threads[0].id} onChange={(e) => setThread(e.target.value)}>
-                {doc.threads.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name}
-                    {t.code ? ` (${t.code})` : ""}
-                  </option>
-                ))}
-              </SelectBox>
-            ) : (
-              <span className="hint">A new border thread will be added</span>
-            )}
+          <Row label="Needle" title="The machine needle that sews the frame">
+            <NeedleSelect value={safeNeedle} onChange={setNeedle} title="The machine needle that sews the frame" />
           </Row>
           <p className="hint">
             {ids.length
@@ -201,7 +202,7 @@ export function BorderDialog({ onClose }: { onClose: () => void }) {
             </svg>
           </div>
           <p className="hint" style={{ marginBottom: 0 }}>
-            Preview shows the stitched frame in the selected thread. The dashed line is the hoop; the shaded box is the current selection.
+            Preview shows the stitched frame in the selected needle's colour. The dashed line is the hoop; the shaded box is the current selection.
           </p>
         </div>
       </div>

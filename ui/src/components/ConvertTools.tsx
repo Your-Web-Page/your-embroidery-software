@@ -11,7 +11,7 @@ import type { DesignObject, SubPath, Vec2 } from "../types";
 import { flattenSubPath } from "../lib/bezier";
 import { patternSatin, SATIN_PATTERNS, type SatinPattern, type ZigzagPattern } from "../lib/convert";
 import { applies, applyPlan, DEFAULT_CONVERT, planConversion, UNDERLAYS, type ConvertId, type ConvertOptions, type ConvertPlan } from "../lib/convertActions";
-import { Dialog, Num, Row, Seg, Slider, Toggle, useDismiss, Btn } from "./ui";
+import { Dialog, Num, placeNear, Row, Seg, Slider, Toggle, useDismiss, Btn } from "./ui";
 import { safeSetItem } from "../lib/storage";
 import { defaultSatin } from "../lib/geometry";
 
@@ -599,7 +599,9 @@ export function ConvertMenuButton({ objects }: { objects: DesignObject[] }) {
         title="Convert the selection — fill ↔ satin, centre lines, editable rails, patterned satins or repair"
         onClick={(e) => {
           const r = e.currentTarget.getBoundingClientRect();
-          setAt(at ? null : { x: r.left, y: r.bottom + 4 });
+          const h = Math.min(items.length * 34 + 16, window.innerHeight - 8);
+          const p = placeNear(r, 236, { height: h, margin: 4 });
+          setAt(at ? null : { x: p.left, y: p.top });
         }}
       >
         <ArrowRightLeft size={13} /> Convert <ChevronDown size={11} />

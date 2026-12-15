@@ -417,7 +417,7 @@ export const FILL_STYLES: Style[] = [
   {
     id: "gradient",
     label: "Gradient",
-    title: "Gradient — blends two or more thread colours smoothly across the shape; drag its direction with the Gradient tool (G)",
+    title: "Gradient — blends two or more needle colours smoothly across the shape; drag its direction with the Gradient tool (G)",
     icon: fillIcon(
       <>
         <defs>
@@ -534,7 +534,7 @@ export function StylePicker({ o }: { o: DesignObject }) {
         return c.id ? makeTartan(c.doc, c.id) : d;
       });
       reselect(kept);
-      st.toast("Tartan created — one layer per thread colour; edit the stripes in the Tartan section");
+      st.toast("Tartan created — one layer per colour; edit the stripes in the Tartan section");
       return;
     }
     if (r === "gradient") {

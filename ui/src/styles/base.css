@@ -75,7 +75,7 @@ body {
   grid-template-columns: minmax(0, 1fr);
   /* menu, document bar, design tabs (their own height, 0 with one design),
      context bar (its own height), workspace (the rest), shortcut hints */
-  grid-template-rows: 34px 54px auto auto minmax(0, 1fr) auto;
+  grid-template-rows: 38px 54px auto auto minmax(0, 1fr) auto;
   height: 100%;
   background: var(--bg);
 }

@@ -324,8 +324,7 @@ async function inkPacks(): Promise<[string, InkPack][]> {
 /**
  * Pack an Ink/Stitch embroidery font folder (font.json + the Inkscape files of
  * its variants, e.g. "→.svg" or a "→" folder) like the bundled collection
- * (lib/inkFontPack.mjs). Used by Import Ink/Stitch font and by the optional
- * downloads (Preferences ▸ Downloads).
+ * (lib/inkFontPack.mjs). Used by Import Ink/Stitch font.
  */
 export async function packInkFolder(
   files: { path: string; text: () => Promise<string> }[],

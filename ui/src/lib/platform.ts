@@ -66,7 +66,7 @@ export async function openFile(filters: FileFilter[]): Promise<OpenedFile | null
     const a = await askFiles({ mode: "open", name: "", filters });
     if (!a?.bytes) return null;
     // the dialog read the folder's file; one from this computer comes with its bytes
-    return { name: a.name, path: a.kind === "stored" ? a.name : null, bytes: a.bytes };
+    return { name: a.name, path: a.kind === "stored" ? (a.path ?? a.name) : null, bytes: a.bytes };
   }
   return pickLocalFile(filters);
 }
@@ -139,15 +139,16 @@ export async function saveFile(suggestedName: string, bytes: Uint8Array, filters
   }
   if (await serverAvailable()) {
     // a design opened from the folder saves back into it, without a dialog (Ctrl+S)
-    if (existingPath && !/[\\/]/.test(existingPath)) {
+    if (existingPath && !/^([a-zA-Z]:[\\/]|[\\/])/.test(existingPath)) {
       await writeStored(existingPath, bytes);
       return existingPath;
     }
     const a = await askFiles({ mode: "save", name: suggestedName, filters });
     if (!a) return null;
-    if (a.kind === "local") return saveLocalFile(suggestedName, bytes, filters);
-    await writeStored(a.name, bytes);
-    return a.name;
+    if (a.kind === "local") return saveLocalFile(a.name || suggestedName, bytes, filters);
+    const path = a.path ?? a.name;
+    await writeStored(path, bytes);
+    return path;
   }
   return saveLocalFile(suggestedName, bytes, filters);
 }

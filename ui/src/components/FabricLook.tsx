@@ -76,9 +76,7 @@ export function FabricLookRows() {
       </Row>
       <Row
         label="Texture"
-        title={
-          "Fabric weave shown in Realistic view — visual preview only\nDoes not alter stitch settings; change the fabric preset in Design ▸ Fabric & thread"
-        }
+        title={"Fabric weave shown in Realistic view — visual preview only\nDoes not alter stitch settings; change the fabric preset in Design ▸ Fabric"}
       >
         <SelectBox style={{ width: "100%" }} value={texture} onChange={(e) => set({ fabricTexture: e.target.value as typeof texture })}>
           <option value="auto">Auto — {fabricInfo(fabric).label}</option>

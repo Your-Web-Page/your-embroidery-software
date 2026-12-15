@@ -19,19 +19,21 @@
 // bottom bar) is not mounted on a phone; dialogs are the desktop's own, full
 // screen.
 import { ChevronDown, FileDown, History, Layers, Menu, Redo2, Save, SlidersHorizontal, Trash2, Undo2 } from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { saveDocument } from "../../lib/actions";
 import { useAndroidBack } from "../../lib/androidBack";
 import { useHold } from "../../lib/useHold";
 import { useStore } from "../../store";
 import { ContextBar } from "../Bars";
+import { useSelectedTextGroup } from "../Lettering";
 import { buildMenus } from "../menuModel";
+import { Btn, Dialog } from "../ui";
 import { useWindowTitle } from "../WindowControls";
 import { CommandSheet } from "./CommandSheet";
 import { DocumentsSheet } from "./DocumentsSheet";
 import { PanelDeck, type PanelName } from "./PanelDeck";
 import { ToolsSheet } from "./ToolsSheet";
-import { MORE_TOOLS, TOOL_INFO } from "./tools";
+import { TOOL_INFO } from "./tools";
 import { SizeReadout, ZoomPill } from "./ZoomPill";
 
 type Sheet = "commands" | "designs" | "tools" | null;
@@ -49,10 +51,60 @@ export function MobileShell({ canvas }: { canvas: ReactNode }) {
     const objects = new Map(s.doc.objects.map((o) => [o.id, o]));
     return s.selection.some((id) => objects.get(id)?.locked);
   });
-  // the More menu is the only place a tool's name can stand in the options bar
-  const moreTool = useStore((s) => (MORE_TOOLS.tools.includes(s.tool) ? TOOL_INFO[s.tool].label : ""));
+  const tool = useStore((s) => s.tool);
+  const textGroup = useSelectedTextGroup();
+  const selectedName = useStore((s) => (s.selection.length === 1 ? (s.doc.objects.find((o) => o.id === s.selection[0])?.name ?? "") : ""));
+  // the same precedence as ContextBar: a tool's own options win over the selection
+  const hasToolToolbar = tool !== "select" && tool !== "pan" && tool !== "ruler" && tool !== "ellipse" && tool !== "text";
+  const toolBarLabel = hasToolToolbar ? `${TOOL_INFO[tool].label} options` : textGroup ? "Lettering options" : "";
+  const optionsLabel = toolBarLabel || (selectedName ? `${selectedName} options` : selection > 1 ? "Selection options" : "Options");
+  // tool options and the empty hint stay inline and wrap; object menus fold into the button only when they overflow
+  const forceInline = hasToolToolbar || selection === 0;
   const [sheet, setSheet] = useState<Sheet>(null);
   const [panel, setPanel] = useState<PanelName | null>(null);
+  const [optionsOpen, setOptionsOpen] = useState(false);
+  // the inline options stay in the bar while they fit; only an overflow folds them into the dialog
+  const shellRef = useRef<HTMLDivElement>(null);
+  const optionsBar = useRef<HTMLDivElement>(null);
+  const [inlineFits, setInlineFits] = useState(true);
+  const optionsCollapsed = !forceInline && !inlineFits;
+  // the panels use the real bar height, so a wrapped tool bar never covers them
+  useLayoutEffect(() => {
+    const bar = optionsBar.current;
+    const shell = shellRef.current;
+    if (!bar || !shell) return;
+    const publish = () => shell.style.setProperty("--mopts-h", `${Math.ceil(bar.getBoundingClientRect().height)}px`);
+    publish();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(publish) : null;
+    ro?.observe(bar);
+    return () => {
+      ro?.disconnect();
+      shell.style.removeProperty("--mopts-h");
+    };
+  }, []);
+  useLayoutEffect(() => {
+    if (forceInline) {
+      setInlineFits(true);
+      return;
+    }
+    const bar = optionsBar.current;
+    if (!bar) return;
+    const inline = bar.querySelector<HTMLElement>(".moptions-inline");
+    if (!inline) return;
+    const scroll = inline.querySelector<HTMLElement>(".ctx-scroll");
+    const measure = () => {
+      const del = inline.querySelector<HTMLElement>(".mdelete");
+      const need = (scroll?.scrollWidth ?? 0) + (del ? del.offsetWidth : 0);
+      setInlineFits(need <= bar.clientWidth + 1);
+    };
+    measure();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
+    ro?.observe(bar);
+    if (scroll) ro?.observe(scroll);
+    const ctx = inline.querySelector<HTMLElement>(".contextbar");
+    if (ctx) ro?.observe(ctx);
+    return () => ro?.disconnect();
+  }, [doc, selection, tool, textGroup, optionsLabel, forceInline]);
   const [menu, setMenu] = useState<string | null>(null);
   const [toolsGroup, setToolsGroup] = useState<string | null>(null);
   const [search, setSearch] = useState("");
@@ -82,17 +134,26 @@ export function MobileShell({ canvas }: { canvas: ReactNode }) {
   const close = () => {
     setSheet(null);
     setPanel(null);
+    setOptionsOpen(false);
     resetSheet();
   };
   const toggleSheet = (next: Exclude<Sheet, null>) => {
     setPanel(null);
+    setOptionsOpen(false);
     setSheet((s) => (s === next ? null : next));
     resetSheet();
+  };
+  const openOptions = () => {
+    setPanel(null);
+    setSheet(null);
+    resetSheet();
+    setOptionsOpen(true);
   };
   // Back steps out of a submenu, then out of the sheet: a menu three deep
   // takes three presses, as the sheet's own back arrow does
   const closeFront = () => {
-    if (toolsGroup) setToolsGroup(null);
+    if (optionsOpen) setOptionsOpen(false);
+    else if (toolsGroup) setToolsGroup(null);
     else if (menu?.includes(" › ")) setMenu(menu.slice(0, menu.lastIndexOf(" › ")));
     else if (menu) setMenu(null);
     else close();
@@ -103,6 +164,7 @@ export function MobileShell({ canvas }: { canvas: ReactNode }) {
     if (!dialog) return;
     setPanel(null);
     setSheet(null);
+    setOptionsOpen(false);
     setMenu(null);
     setToolsGroup(null);
     setSearch("");
@@ -121,14 +183,38 @@ export function MobileShell({ canvas }: { canvas: ReactNode }) {
   }, [sheet]);
 
   // Android's Back closes the sheet or panel in front, not the app (lib/androidBack)
-  useAndroidBack(closeFront, sheet !== null || panel !== null);
+  useAndroidBack(closeFront, sheet !== null || panel !== null || optionsOpen);
 
   // undo and redo step through while held, so a run of changes is one press
   const undo = useHold(() => useStore.getState().undo());
   const redo = useHold(() => useStore.getState().redo());
 
+  const deleteControl = (after?: () => void) =>
+    selection > 0 ? (
+      <button
+        type="button"
+        className="mdelete"
+        disabled={selectionLocked}
+        onClick={() => {
+          useStore.getState().deleteSelection();
+          after?.();
+        }}
+        aria-label={
+          selectionLocked
+            ? "The selection includes locked objects — unlock them in Layers to delete it"
+            : selection === 1
+              ? "Delete the selected object"
+              : `Delete the ${selection} selected objects`
+        }
+        title={selectionLocked ? "Locked objects cannot be deleted — unlock them in Layers first" : "Delete the selection — Undo in the top bar brings it back"}
+      >
+        <Trash2 size={16} />
+        <span>{selectionLocked ? "Locked" : selection === 1 ? "Delete object" : `Delete ${selection} objects`}</span>
+      </button>
+    ) : null;
+
   return (
-    <div className={`mshell${panel ? " panel-open" : ""}`}>
+    <div className={`mshell${panel ? " panel-open" : ""}`} ref={shellRef}>
       <header className="mtop">
         <div className="mrow">
           <button
@@ -180,27 +266,23 @@ export function MobileShell({ canvas }: { canvas: ReactNode }) {
         </div>
       </header>
 
-      <div className="moptions" role="group" aria-label="This tool's options">
-        {moreTool && <span className="mtool">{moreTool}</span>}
-        <ContextBar />
-        {selection > 0 && (
+      <div className={`moptions${optionsCollapsed ? " collapsed" : ""}${forceInline ? " wrap" : ""}`} ref={optionsBar}>
+        <div className="moptions-inline" aria-hidden={optionsCollapsed} inert={optionsCollapsed}>
+          <ContextBar />
+          {!hasToolToolbar ? deleteControl() : null}
+        </div>
+        {optionsCollapsed && (
           <button
-            className="mdelete"
-            disabled={selectionLocked}
-            onClick={() => useStore.getState().deleteSelection()}
-            aria-label={
-              selectionLocked
-                ? "The selection includes locked objects — unlock them in Layers to delete it"
-                : selection === 1
-                  ? "Delete the selected object"
-                  : `Delete the ${selection} selected objects`
-            }
-            title={
-              selectionLocked ? "Locked objects cannot be deleted — unlock them in Layers first" : "Delete the selection — Undo in the top bar brings it back"
-            }
+            type="button"
+            className="moptions-btn"
+            aria-haspopup="dialog"
+            aria-expanded={optionsOpen}
+            onClick={openOptions}
+            title="Open the stitch, tool and object options"
           >
-            <Trash2 size={16} />
-            <span>{selectionLocked ? "Locked" : "Delete"}</span>
+            <SlidersHorizontal size={16} aria-hidden />
+            <span className="moptions-btn-label">{optionsLabel}</span>
+            <ChevronDown size={16} className="moptions-btn-chev" aria-hidden />
           </button>
         )}
       </div>
@@ -242,6 +324,24 @@ export function MobileShell({ canvas }: { canvas: ReactNode }) {
       {sheet === "designs" && <DocumentsSheet onClose={() => setSheet(null)} />}
       {sheet === "tools" && <ToolsSheet group={toolsGroup} onGroup={setToolsGroup} onClose={close} />}
       {panel && <PanelDeck panel={panel} onClose={() => setPanel(null)} />}
+      {optionsOpen && (
+        <Dialog
+          title={optionsLabel}
+          className="mopt-dialog"
+          onClose={() => setOptionsOpen(false)}
+          footer={
+            <>
+              {deleteControl(() => setOptionsOpen(false))}
+              <div className="spacer" />
+              <Btn onClick={() => setOptionsOpen(false)}>Done</Btn>
+            </>
+          }
+        >
+          <div className="mopt-body">
+            <ContextBar />
+          </div>
+        </Dialog>
+      )}
     </div>
   );
 }

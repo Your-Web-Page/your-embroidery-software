@@ -4,7 +4,7 @@
 // every check mark and every disabled state is the desktop's.
 import { Boxes, ChevronLeft, ChevronRight, CircleHelp, Eye, FolderOpen, PenTool, Search, Sparkles, Spline, Undo2, X } from "lucide-react";
 import { useEffect, useMemo, useRef } from "react";
-import { Spool, StitchSatin } from "../../icons/stitch";
+import { StitchSatin } from "../../icons/stitch";
 import { flattenMenuTree, menuAt } from "../../lib/menuTree";
 import type { MenuItem } from "../menuModel";
 import { trapTab, useModalFocus } from "../ui";
@@ -68,10 +68,9 @@ const MENU_CARDS: Record<string, { hint: string; icon: MenuIcon }> = {
   File: { hint: "Start, open, import, save and export", icon: FolderOpen },
   Edit: { hint: "Undo, clipboard, selection and settings", icon: Undo2 },
   Object: { hint: "Arrange, align, repeat and group", icon: Boxes },
-  Create: { hint: "Monograms, borders and ready-made designs", icon: Sparkles },
+  Create: { hint: "Borders, quilting and ready-made designs", icon: Sparkles },
   Path: { hint: "Nodes, effects, conversions and routing", icon: Spline },
   Stitch: { hint: "Appliqué, gradients and sewing options", icon: StitchSatin },
-  Threads: { hint: "Colours, palettes and thread charts", icon: Spool },
   View: { hint: "Canvas, panels, theme and zoom", icon: Eye },
   Tools: { hint: "The drawing and editing tools", icon: PenTool },
   Help: { hint: "Guides, licences and updates", icon: CircleHelp },

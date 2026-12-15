@@ -448,7 +448,7 @@ export function exportChecks(opts: {
       id: "nocolours",
       level: "warn",
       title: "No colours in the file",
-      detail: "The machine stops at every change; load the threads in the order listed below",
+      detail: "The machine stops at every change; load the colours in the order listed below",
     });
   }
   return out;

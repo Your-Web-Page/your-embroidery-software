@@ -43,9 +43,9 @@ function ColourRow({ value, onChange }: { value: string; onChange: (hex: string)
   const color = value || fabricColor;
   const matches = color.toLowerCase() === fabricColor.toLowerCase();
   return (
-    <Row label="Colour" title="Thread colour for the knockdown net — usually matched to the fabric so it blends in">
+    <Row label="Colour" title="Colour for the knockdown net — usually matched to the fabric so it blends in">
       <div className="kd-color">
-        <input type="color" value={color} onChange={(e) => onChange(e.target.value)} title="Choose knockdown thread colour" />
+        <input type="color" value={color} onChange={(e) => onChange(e.target.value)} title="Choose knockdown colour" />
         <Btn
           variant="subtle"
           size="small"

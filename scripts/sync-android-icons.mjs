@@ -37,5 +37,5 @@ if (!fs.existsSync(res)) {
 fs.cpSync(src, res, { recursive: true, force: true });
 
 // The adaptive icon reads the foreground layer and the background colour, and
-// both are now the app's: the white mark and #0F766E.
+// both are now the app's: the white thread mark and #121831.
 console.log(`Copied the Android icon set into ${path.relative(root, res)}.`);

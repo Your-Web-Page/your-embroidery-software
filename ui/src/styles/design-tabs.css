@@ -39,7 +39,6 @@
 .dt-tab.on {
   border-color: var(--border);
   background: var(--bg-3);
-  box-shadow: inset 0 2px 0 var(--accent);
 }
 .dt-pick,
 .dt-name {

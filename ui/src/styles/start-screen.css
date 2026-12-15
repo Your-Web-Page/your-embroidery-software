@@ -14,9 +14,7 @@
   flex: 1;
   flex-direction: column;
   min-height: 0;
-  background:
-    radial-gradient(900px 520px at 4% -16%, var(--accent-soft), transparent 68%),
-    radial-gradient(760px 420px at 96% 0%, color-mix(in srgb, var(--success) 8%, transparent), transparent 70%), var(--bg);
+  background: var(--bg);
 }
 
 /* ---------------- the top bar (also the window's title bar) ---------------- */
@@ -103,25 +101,6 @@
   padding-top: var(--sp-2);
 }
 
-.start-kicker {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-  margin: 0 0 var(--sp-3);
-  color: var(--accent-text);
-  font-size: var(--fs-xs);
-  font-weight: var(--fw-semibold);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.start-kicker::before {
-  width: var(--sp-6);
-  height: 1px;
-  background: var(--accent);
-  content: "";
-}
-
 .start-title {
   margin: 0;
   color: var(--text);
@@ -160,22 +139,17 @@
   box-shadow: var(--shadow-sm);
   transition:
     background var(--dur-fast) var(--ease),
-    border-color var(--dur-fast) var(--ease),
-    box-shadow var(--dur-fast) var(--ease),
-    transform var(--dur-fast) var(--ease);
+    border-color var(--dur-fast) var(--ease);
 }
 
 .start-action:hover {
   border-color: var(--border-strong);
-  box-shadow: var(--shadow-md);
-  transform: translateY(-1px);
 }
 
 .start-action.primary {
   border-color: var(--accent);
   background: var(--accent);
   color: var(--accent-fg);
-  box-shadow: var(--shadow-md);
 }
 
 .start-action.primary:hover {
@@ -273,16 +247,11 @@
   border-radius: var(--r-lg);
   background: var(--bg-3);
   box-shadow: var(--shadow-sm);
-  transition:
-    border-color var(--dur-fast) var(--ease),
-    box-shadow var(--dur-fast) var(--ease),
-    transform var(--dur-fast) var(--ease);
+  transition: border-color var(--dur-fast) var(--ease);
 }
 
 .start-tile:hover {
   border-color: var(--border-strong);
-  box-shadow: var(--shadow-md);
-  transform: translateY(-1px);
 }
 
 .start-tile-main {

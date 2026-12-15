@@ -16,7 +16,10 @@ export interface FilesRequest {
 export type FilesAnswer = {
   /** `stored` is a file in the folder; `local` one from this computer. */
   kind: "stored" | "local";
+  /** The file's name, without its folders. */
   name: string;
+  /** The file's path relative to the folder (stored files only). */
+  path?: string;
   /** Its bytes to open, or nothing to save (the caller writes them). */
   bytes?: Uint8Array;
 };

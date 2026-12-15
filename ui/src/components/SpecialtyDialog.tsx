@@ -3,14 +3,24 @@
 
 import { useMemo, useState } from "react";
 import { applyTexture, createDeviceGuides, deviceCandidates, specialtyObjects, textureCandidates, type DeviceKind, type TextureKind } from "../lib/specialty";
+import { needleOfThread } from "../lib/needleBoard";
+import { ensureNeedleThread } from "../lib/needleBoardStore";
+import { setupOfDesign, spoolsOf, useMachineSetups } from "../lib/needleSetup";
 import { useStore } from "../store";
-import { Btn, Dialog, Num, Row, Seg, SelectBox, Toggle } from "./ui";
+import { NeedleSelect } from "./NeedleSelect";
+import { Btn, Dialog, Num, Row, Seg, Toggle } from "./ui";
 
 type Mode = "texture" | "device";
 
 export function SpecialtyDialog({ onClose }: { onClose: () => void }) {
   const doc = useStore((s) => s.doc);
   const selection = useStore((s) => s.selection);
+  useMachineSetups();
+  const spools = spoolsOf(setupOfDesign(doc.machine.profile), doc.threads);
+  const firstThread = doc.objects.find((o) => selection.includes(o.id))?.thread ?? doc.threads[0]?.id ?? "";
+  const firstNeedle = needleOfThread(doc.threads.find((t) => t.id === firstThread));
+  const [needle, setNeedle] = useState(() => Math.max(0, firstNeedle));
+  const safeNeedle = spools.length ? Math.min(Math.max(0, needle), spools.length - 1) : 0;
   const [mode, setMode] = useState<Mode>("texture");
   const [texture, setTexture] = useState<TextureKind>("chenille");
   const [spacing, setSpacing] = useState(0.8);
@@ -21,15 +31,12 @@ export function SpecialtyDialog({ onClose }: { onClose: () => void }) {
   const [cordWidth, setCordWidth] = useState(2.5);
   const [coverWidth, setCoverWidth] = useState(4.5);
   const [holeDiameter, setHoleDiameter] = useState(3);
-  const [thread, setThread] = useState("");
 
   const selected = useMemo(() => specialtyObjects(doc, selection), [doc, selection]);
   const textureCount = textureCandidates(doc, selection);
   const textChosen = selected.filter((o) => !!o.text).length;
   const linkedChosen = selected.filter((o) => o.stitch.type === "fill" && (o.stitch.gradient || o.stitch.tartan || o.stitch.ramp?.group)).length;
   const deviceCount = deviceCandidates(doc, selection);
-  const firstThread = selected[0]?.thread ?? doc.threads[0]?.id ?? "";
-  const threadId = doc.threads.some((t) => t.id === thread) ? thread : doc.threads.some((t) => t.id === firstThread) ? firstThread : (doc.threads[0]?.id ?? "");
   const hasSelection = selection.length > 0;
   const canApply = hasSelection && (mode === "texture" ? textureCount > 0 : deviceCount > 0);
 
@@ -44,6 +51,7 @@ export function SpecialtyDialog({ onClose }: { onClose: () => void }) {
           "success",
         );
       } else {
+        const threadId = ensureNeedleThread(safeNeedle, true) ?? undefined;
         const r = createDeviceGuides(selection, device, { cordWidth, coverWidth, holeDiameter, thread: threadId });
         if (!r.changed) return s.toast("Select at least one visible, unlocked object with a path", "error");
         s.toast(
@@ -165,15 +173,13 @@ export function SpecialtyDialog({ onClose }: { onClose: () => void }) {
               ]}
             />
           </Row>
-          <Row label="Guide thread" title="Thread for the placement run, channel lines, cover satin or bore mark">
-            <SelectBox value={threadId} onChange={(e) => setThread(e.target.value)} style={{ minWidth: 170 }}>
-              {doc.threads.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name || t.color}
-                  {t.code ? ` · ${t.code}` : ""}
-                </option>
-              ))}
-            </SelectBox>
+          <Row label="Guide needle" title="Needle for the placement run, channel lines, cover satin or bore mark">
+            <NeedleSelect
+              value={safeNeedle}
+              onChange={setNeedle}
+              style={{ minWidth: 170 }}
+              title="Needle for the placement run, channel lines, cover satin or bore mark"
+            />
           </Row>
           {device === "cording" ? (
             <>

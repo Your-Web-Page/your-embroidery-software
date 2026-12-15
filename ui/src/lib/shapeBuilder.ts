@@ -36,7 +36,7 @@ export async function divideSelection() {
     const style = s.doc.objects.find((o) => o.id === part.owner);
     if (!style) continue;
     const list = byOwner.get(part.owner) ?? [];
-    list.push({ ...style, id: uid(), name: `${style.name} ${list.length + 1}`, paths: part.paths });
+    list.push({ ...style, id: uid(), name: `${style.name} ${list.length + 1}`, paths: part.paths, textGlyphs: undefined });
     byOwner.set(part.owner, list);
   }
   for (const [owner, list] of byOwner)

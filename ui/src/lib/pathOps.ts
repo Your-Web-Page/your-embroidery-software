@@ -133,7 +133,7 @@ export function makeCompound(doc: StitchDocument, ids: string[]): { doc: StitchD
   if (objs.some(isRailSatin)) return { doc, error: "Satin columns can't be combined into one path" };
   const base = objs[0];
   const paths: SubPath[] = objs.flatMap((o) => o.paths);
-  const merged: DesignObject = { ...base, paths, name: base.name };
+  const merged: DesignObject = { ...base, paths, textGlyphs: undefined, name: base.name };
   const gone = new Set(objs.slice(1).map((o) => o.id));
   const objects = doc.objects.filter((o) => !gone.has(o.id)).map((o) => (o.id === base.id ? merged : o));
   return { doc: pruneGroups({ ...doc, objects }) };
@@ -160,7 +160,7 @@ export function releaseCompound(doc: StitchDocument, ids: string[]): { doc: Stit
       o.paths.map((sp, k) => {
         const id = k === 0 ? o.id : uid();
         out.push(id);
-        return { ...o, id, name: k === 0 ? o.name : `${o.name} ${k + 1}`, paths: [sp] };
+        return { ...o, id, name: k === 0 ? o.name : `${o.name} ${k + 1}`, paths: [sp], textGlyphs: undefined };
       }),
     );
   });

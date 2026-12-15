@@ -32,8 +32,12 @@ import {
 import { colourChanges, gridBox, gridCells, gridSequence, MAX_PIECES, type GridColours, type GridOrder } from "../lib/grid";
 import { centerInHoop } from "../lib/actions";
 import { applyMat, objectBounds, unionBoxes } from "../lib/geometry";
+import { needleOfThread } from "../lib/needleBoard";
+import { withNeedleThread } from "../lib/needleBoardStore";
+import { setupOfDesign, spoolsOf, useMachineSetups } from "../lib/needleSetup";
 import { useStore } from "../store";
 import type { DesignObject, Vec2 } from "../types";
+import { NeedleSelect } from "./NeedleSelect";
 import { Dialog, Num, Row, Seg, Toggle, Btn } from "./ui";
 import { RAISED_MIN_WIDTH, RELIEF_OPTIONS, type Relief } from "../lib/relief";
 import { loadMerged, safeSetItem } from "../lib/storage";
@@ -81,17 +85,6 @@ const selectionBox = () => {
   const s = useStore.getState();
   return unionBoxes(s.doc.objects.filter((o) => s.selection.includes(o.id)).map(objectBounds));
 };
-
-function ThreadSwatches({ value, onChange }: { value: string; onChange: (id: string) => void }) {
-  const threads = useStore((s) => s.doc.threads);
-  return (
-    <div className="thread-pick">
-      {threads.map((t) => (
-        <button key={t.id} title={t.name} className={t.id === value ? "on" : ""} style={{ background: t.color }} onClick={() => onChange(t.id)} />
-      ))}
-    </div>
-  );
-}
 
 /** Small schematic of where the copies of a repeat go. */
 function RepeatPreview({ mode, copies, center }: { mode: RepeatMode; copies: number; center: Vec2 }) {
@@ -375,10 +368,17 @@ export function openOutline(preset: Partial<OutlineSettings>): void {
 export function OutlineDialog({ onClose }: { onClose: () => void }) {
   // the design and selection as they were when the dialog opened (the preview is added to it)
   const [orig] = useState(() => useStore.getState().doc);
+  useMachineSetups();
+  const spools = spoolsOf(setupOfDesign(orig.machine.profile), orig.threads);
   const [ids] = useState(() => useStore.getState().selection.filter((id) => orig.objects.some((o) => o.id === id && o.visible)));
   const firstThread = orig.objects.find((o) => ids.includes(o.id))?.thread ?? orig.threads[0]?.id ?? "";
+  const firstNeedle = needleOfThread(orig.threads.find((t) => t.id === firstThread));
+  const [needle, setNeedle] = useState(() => Math.max(0, firstNeedle));
+  const safeNeedle = spools.length ? Math.min(Math.max(0, needle), spools.length - 1) : 0;
+  const base = useMemo(() => withNeedleThread(orig, safeNeedle), [orig, safeNeedle]);
+  const baseDoc = base?.doc ?? orig;
+  const thread = base?.threadId ?? firstThread;
   const [o, setO] = useState<OutlineSettings>(() => ({ ...loadOutline(), ...(pendingOutline ?? {}) }));
-  const [thread, setThread] = useState(firstThread);
   const [behind, setBehind] = useState(o.kind === "fill" || o.kind === "applique");
   const [preview, setPreview] = useState<DesignObject | null>(null);
   const [busy, setBusy] = useState(false);
@@ -401,10 +401,10 @@ export function OutlineDialog({ onClose }: { onClose: () => void }) {
     if (!ids.length) return;
     let live = true;
     const t = setTimeout(async () => {
-      const obj = await outlineObject(orig, ids, opt);
+      const obj = await outlineObject(baseDoc, ids, opt);
       if (!live || stopPreview.current) return;
       setPreview(obj);
-      useStore.getState().liveUpdate(() => (obj ? withOutline(orig, ids, obj, behind) : orig));
+      useStore.getState().liveUpdate(() => (obj ? withOutline(baseDoc, ids, obj, behind) : orig));
     }, 120);
     return () => {
       live = false;
@@ -430,7 +430,7 @@ export function OutlineDialog({ onClose }: { onClose: () => void }) {
     try {
       // always build from the settings on screen: the live preview lags behind a
       // field that was just changed, and Create must not commit the old width
-      const obj = await outlineObject(orig, ids, opt);
+      const obj = await outlineObject(baseDoc, ids, opt);
       if (!obj) {
         useStore.getState().toast("Nothing to outline", "error");
         creating.current = false;
@@ -441,7 +441,7 @@ export function OutlineDialog({ onClose }: { onClose: () => void }) {
       created.current = true;
       const s = useStore.getState();
       s.liveUpdate(() => orig);
-      s.commit((d) => withOutline(d, ids, obj, behind));
+      s.commit(() => withOutline(baseDoc, ids, obj, behind));
       s.select([obj.id]);
       s.toast(`${obj.name}: ${obj.paths.length} outline${obj.paths.length > 1 ? "s" : ""}`, "success");
       onClose();
@@ -540,8 +540,8 @@ export function OutlineDialog({ onClose }: { onClose: () => void }) {
       <Row label="Outer edge only" title="Skip inner holes (such as the insides of letters) and keep only the outer silhouette">
         <Toggle on={o.outerOnly} onChange={(v) => set({ outerOnly: v })} />
       </Row>
-      <Row label="Colour" title="Thread colour for the new outline or backing">
-        <ThreadSwatches value={thread} onChange={setThread} />
+      <Row label="Needle" title="The machine needle that sews the new outline or backing">
+        <NeedleSelect value={safeNeedle} onChange={setNeedle} title="The machine needle that sews the new outline or backing" />
       </Row>
       <Row label="Sew it first" title="Place the new object behind the selection in stitch order (for backings and appliqué) instead of on top (for borders)">
         <Toggle on={behind} onChange={setBehind} />
@@ -549,7 +549,7 @@ export function OutlineDialog({ onClose }: { onClose: () => void }) {
       {o.kind === "satin" && o.relief === "raised" && (
         <p className="hint">
           Raised: inner layers under the border lift it off the fabric, so it needs at least {RAISED_MIN_WIDTH} mm of width to rise. Change the layers and their
-          thread in the satin's 3D settings afterwards.
+          colour in the satin's 3D settings afterwards.
         </p>
       )}
       {o.kind === "satin" && o.relief === "foam" && (

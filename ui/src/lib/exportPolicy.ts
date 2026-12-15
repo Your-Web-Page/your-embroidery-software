@@ -29,7 +29,7 @@ const DST: ExportFormatInfo = {
   ext: "dst",
   name: "Tajima",
   hint: "Tajima — every embroidery machine",
-  note: "DST stores no thread colours: the machine stops at every change — load the threads in this order.",
+  note: "DST stores no colours: the machine stops at every change — load the colours in this order.",
   colors: "none",
 };
 
@@ -38,7 +38,6 @@ export const DEFAULT_EXPORT_FORMAT: ExportFormat = DST.id;
 export const EXPORT_FORMAT: ExportFormat = DST.id;
 export const EXPORT_FORMAT_LABEL = DST.label;
 export const EXPORT_FORMAT_HINT = DST.hint;
-export const EXPORT_FORMAT_NOTE = "DST is the only machine export. PES, JEF and every other supported format still open and import.";
 
 /** The details for the one export format. */
 export function exportFormatInfo(_id?: string): ExportFormatInfo {

@@ -1,7 +1,7 @@
 // CorelDRAW palette XML (the Embroidery Nerds thread charts) → thread chart
-// entries and GIMP palette text. Shared by the build (scripts/bundle-inkstitch.mjs
-// writes the download manifest) and the app (Preferences ▸ Downloads converts
-// the charts on the user's device). Plain JS so Node and the browser load it.
+// entries and GIMP palette text. Used by the build (ui/scripts/bundle-inkstitch.mjs
+// converts the charts into bundled palette files). Plain JS so Node and the
+// browser can load it.
 
 const unescape = (s) =>
   s

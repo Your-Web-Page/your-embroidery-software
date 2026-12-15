@@ -44,7 +44,7 @@ Then set the **size**, or click _Fit hoop_.
 
 The tabs down the left side of the dialog give you more control:
 
-- **Colours**: how many thread colours to use, merging similar colours, snapping to real threads from a **thread chart**, and what to leave out. The background is detected for you. Holes in the design that show the background colour (letter counters, the inside of a ring or an outline) are left as fabric. Small highlights and areas with shapes on them, such as a white badge face, are stitched. Click areas of the picture to stitch them or leave them out. Each colour has a **satin edge** switch: a satin in that colour's own thread where its shapes meet the background, for a clean, raised rim. It ends where another shape lies in front.
+- **Colours**: how many colours to use, merging similar colours, and what to leave out. The background is detected for you. Holes in the design that show the background colour (letter counters, the inside of a ring or an outline) are left as fabric. Small highlights and areas with shapes on them, such as a white badge face, are stitched. Click areas of the picture to stitch them or leave them out. Each colour has a **satin edge** switch: a satin in that colour where its shapes meet the background, for a clean, raised rim. It ends where another shape lies in front.
 - **Sew order** (in the Colours tab): the result's threads, first sewn first. Use the arrows to move a colour earlier (underneath) or later (on top), for example a flower over its stem, or a pot over the plant standing in it. All of a colour's fills, lines and edges are sewn together. **Auto** goes back to the digitizer's own order: the largest colour first and the darkest lines last.
 - **Shapes**: the picture (working _Resolution_, _Denoise_ for grainy pictures, _Pixel art_), how outlines are traced (_Seamless_ shapes that share their borders, sharp corners, smooth _Gradients_) and cleaned up (_Smoothing_, _Min. region_, _Simplify_, and _Overlap_ so neighbouring colours don't gap).
 - **Lines**: dark lines found in the picture: their **outline width** (even, or as drawn), whether lines that meet are sewn as **one network**, which strokes become **satin** or running-stitch **hairlines**, and extra lines on top. Those can be _Colour edges_ (dark outlines on every edge between contrasting colours, the cartoon look), _Coherent_ (a drawing that follows the picture's flow), or the on-device _AI edges_ and _AI drawing_.
@@ -58,7 +58,7 @@ When you're happy, click **Add to design**. Use the menu next to the button to c
 
 ![The digitized cactus in the realistic view](images/digitize-result.webp)
 
-The result is ordinary Yes objects, one per region, so you can change any stitch type, colour or shape afterwards. Digitized satins and fills start from your fabric's pull compensation (**Design ▸ Fabric & thread ▸ Pull comp.**), as drawn ones do. It's worth a look at the **Issues** tab, which flags things like borders that cross themselves.
+The result is ordinary Yes objects, one per region, so you can change any stitch type, colour or shape afterwards. Digitized satins and fills start from your fabric's pull compensation (**Design ▸ Fabric ▸ Pull comp.**), as drawn ones do. It's worth a look at the **Issues** tab, which flags things like borders that cross themselves.
 
 ## Cross stitch from a picture
 

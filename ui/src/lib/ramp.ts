@@ -6,6 +6,7 @@ import { activeThreadOf, useStore } from "../store";
 import type { DensityRamp, DesignObject, FillParams, RampProfile, StitchDocument, Vec2 } from "../types";
 import { rampMembers, rampOf, removeRampDoc } from "./fillLayers";
 import { uid } from "./geometry";
+import { secondThread } from "./gradient";
 import { INK_TATAMI } from "./inkDefaults";
 import { mapObjects } from "./docEdit";
 
@@ -120,7 +121,7 @@ export function applyRamp(id: string, a: Vec2, b: Vec2, mode: "density" | "blend
   }
   // colour blend: this colour fades out, the second fades in
   const group = uid("blend");
-  const second = secondThread(o.thread);
+  const second = secondThread(o.thread, activeThreadOf(s));
   const a1: DesignObject = { ...o, stitch: { type: "fill", ...fill(o.stitch, { ...base, additive: true, group }) } as DesignObject["stitch"] };
   const b1: DesignObject = {
     ...o,
@@ -132,16 +133,6 @@ export function applyRamp(id: string, a: Vec2, b: Vec2, mode: "density" | "blend
   s.commit((d) => ({ ...d, objects: d.objects.flatMap((x) => (x.id === id ? [a1, b1] : [x])) }));
   s.select([o.id, b1.id]);
   return null;
-}
-
-/** The colour that fades in: the active thread if it differs, else the next one. */
-function secondThread(first: string): string {
-  const s = useStore.getState();
-  const active = activeThreadOf(s);
-  if (active && active !== first) return active;
-  const others = s.doc.threads.filter((t) => t.id !== first);
-  if (others.length) return others[0].id;
-  return s.ensureThread("#3a7bd5", "Blue");
 }
 
 function defaultFill(): Partial<FillParams> {

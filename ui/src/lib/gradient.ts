@@ -4,6 +4,9 @@
 // layer groups and mirrors the core's weights / dithers for UI previews.
 
 import { useStore } from "../store";
+import { needleOfThread } from "./needleBoard";
+import { ensureNeedleThread } from "./needleBoardStore";
+import { setupOfDesign, spoolsOf } from "./needleSetup";
 import type {
   DesignObject,
   DitherMethod,
@@ -66,24 +69,31 @@ export function rowsAlongGradient(st: FillParams & { gradient?: GradientParams }
 
 const hasClosed = (o: DesignObject) => o.paths.some((p) => p.closed && p.nodes.length >= 3);
 
-/** The most contrasting colour of the palette (or a new contrasting one). */
-function secondThread(first: string): string {
+/** The most contrasting colour of another needle on the machine, or the same colour when the machine has only one needle. */
+export function secondThread(first: string, prefer?: string | null): string {
   const s = store();
+  if (prefer && prefer !== first && s.doc.threads.some((t) => t.id === prefer && needleOfThread(t) >= 0)) return prefer;
   const rgb = (hex: string) => {
     const v = parseInt(hex.slice(1), 16);
     return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
   };
-  const base = rgb(s.doc.threads.find((x) => x.id === first)?.color ?? "#1f2a56");
-  let best: { id: string; d: number } | null = null;
-  for (const t of s.doc.threads) {
-    if (t.id === first) continue;
-    const c = rgb(t.color);
+  const thread = s.doc.threads.find((x) => x.id === first);
+  const base = rgb(thread?.color ?? "#1f2a56");
+  const firstNeedle = needleOfThread(thread);
+  const spools = spoolsOf(setupOfDesign(s.doc.machine.profile), s.doc.threads);
+  let best = -1;
+  let bestD = -1;
+  spools.forEach((sp, i) => {
+    if (sp.color.toLowerCase() === (thread?.color ?? "#1f2a56").toLowerCase()) return;
+    const c = rgb(sp.color);
     const d = Math.hypot(c[0] - base[0], c[1] - base[1], c[2] - base[2]);
-    if (!best || d > best.d) best = { id: t.id, d };
-  }
-  if (best && best.d > 120) return best.id;
-  const lum = base[0] * 0.3 + base[1] * 0.59 + base[2] * 0.11;
-  return s.ensureThread(lum > 128 ? "#1f2a56" : "#f2c14e");
+    if (d > 120 && d > bestD) {
+      best = i;
+      bestD = d;
+    }
+  });
+  if (best < 0) best = spools.findIndex((_, i) => i !== firstNeedle);
+  return (best >= 0 ? ensureNeedleThread(best, true) : null) ?? first;
 }
 
 /**

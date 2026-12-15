@@ -140,7 +140,7 @@ export function groupByThread(doc: StitchDocument) {
   return groupLooseBy(
     doc,
     (o) => o.thread,
-    (k) => names.get(k) ?? "Thread",
+    (k) => names.get(k) ?? "Colour",
   );
 }
 

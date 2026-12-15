@@ -16,7 +16,7 @@
   border: 1px solid var(--border);
 }
 .mt-fabric .icon-btn.on {
-  border-color: var(--accent);
+  border-color: var(--text);
 }
 /* the pull field and its reset keep their width; Use for all sits below them
    so the number stays readable however many objects differ */
@@ -110,7 +110,7 @@
   place-items: center;
   width: 18px;
   height: 18px;
-  border-radius: 50%;
+  border-radius: 0;
   background: var(--border);
   color: var(--text);
   font-size: var(--fs-xs);

@@ -136,7 +136,7 @@
   box-shadow: var(--shadow-sm);
 }
 .nd-card.on {
-  border-color: var(--accent);
+  border-color: var(--text);
   background: var(--accent-soft);
 }
 .nd-card-top {
@@ -161,6 +161,16 @@
   background: var(--accent);
   border-color: var(--accent);
   color: var(--accent-fg);
+}
+.nd-active {
+  flex: none;
+  padding: 1px var(--sp-1-5);
+  border-radius: var(--r-full);
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  line-height: 1.4;
 }
 .nd-name {
   flex: 1;
@@ -195,7 +205,7 @@
   border-radius: var(--r-full);
 }
 .nd-swatch:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--select);
   outline-offset: 2px;
 }
 .nd-meta {
@@ -280,7 +290,7 @@
   border-radius: var(--r-md);
 }
 .nd-parts-list li.sel {
-  border-color: var(--accent);
+  border-color: var(--text);
   background: var(--accent-soft);
 }
 .nd-part {

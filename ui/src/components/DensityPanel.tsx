@@ -79,7 +79,7 @@ export function DensityLegend() {
     <div className="density-legend" role="region" aria-label="Density map">
       <div className="dmap-head">
         <b>Density</b>
-        <span className="stat" title={`Safe density limits for ${fab.label.toLowerCase()} — change the fabric preset in Design ▸ Fabric & thread`}>
+        <span className="stat" title={`Safe density limits for ${fab.label.toLowerCase()} — change the fabric preset in Design ▸ Fabric`}>
           on {fab.label.toLowerCase()}
         </span>
         <button className="mini-x" onClick={() => set({ showDensity: false })} aria-label="Hide density map" title="Hide density map (Shift+D)">

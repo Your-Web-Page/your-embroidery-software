@@ -137,11 +137,10 @@ const SHOTS = {
   },
   export: dialog("export"),
   print: dialog("production"),
-  threads: dialog("threads"),
+  needles: dialog("needles"),
   fonts: dialog("fonts"),
   shortcuts: dialog("shortcuts"),
   preferences: dialog("settings"),
-  downloads: (p) => run(p, `s.openSettings("downloads")`),
   swatches: async (p) => {
     await select(p, "Mountains");
     await run(p, `s.setDialog("swatches")`);

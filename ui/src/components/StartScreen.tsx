@@ -175,42 +175,70 @@ export function StartScreen() {
 
       <main className="start-main">
         <section className="start-hero" aria-labelledby="start-title">
-          <p className="start-kicker">Your next piece</p>
-          <h1 className="start-title" id="start-title">
-            Make something
-            <br />
-            you can hold.
-          </h1>
-          <p className="start-lede">Draw it, trace a picture, or open a project. Yes turns it into stitches for your machine.</p>
+          <div className="start-hero-art" aria-hidden="true">
+            <svg viewBox="0 0 520 420" fill="none">
+              <defs>
+                <linearGradient id="start-thread" x1="40" y1="344" x2="482" y2="86" gradientUnits="userSpaceOnUse">
+                  <stop stopColor="var(--accent-3)" />
+                  <stop offset="0.52" stopColor="var(--accent-2)" />
+                  <stop offset="1" stopColor="var(--accent)" />
+                </linearGradient>
+              </defs>
+              {/* a patchwork sampler: nested squares, cross stitches and a stepped thread */}
+              <rect x="262" y="66" width="228" height="228" stroke="currentColor" strokeOpacity="0.2" strokeWidth="2" />
+              <rect x="292" y="96" width="168" height="168" stroke="currentColor" strokeOpacity="0.3" strokeWidth="2" />
+              <path d="M292 180h168M376 96v168" stroke="currentColor" strokeOpacity="0.16" strokeWidth="2" />
+              <g stroke="var(--accent-2)" strokeWidth="3">
+                <path d="m306 110 20 20m0-20-20 20M408 110l20 20m0-20-20 20M306 220l20 20m0-20-20 20" />
+              </g>
+              <g stroke="var(--accent-3)" strokeWidth="3">
+                <path d="M418 230l20 20m0-20-20 20M326 150h20M336 140v20" />
+              </g>
+              <path d="M40 344h76v-64h74v-72h82v-74h94v-62h90" stroke="url(#start-thread)" strokeWidth="6" />
+              <path d="M40 344h76v-64h74v-72h82v-74h94v-62h90" stroke="currentColor" strokeOpacity="0.5" strokeWidth="2" strokeDasharray="8 8" />
+              <rect x="36" y="340" width="8" height="8" fill="var(--accent-3)" />
+              <rect x="452" y="68" width="8" height="8" fill="var(--accent-2)" />
+              <path d="m434 96 58-58" stroke="currentColor" strokeWidth="3" strokeOpacity="0.9" />
+              <rect x="488" y="34" width="10" height="10" transform="rotate(45 493 39)" fill="var(--accent-2)" />
+            </svg>
+          </div>
+          <div className="start-hero-content">
+            <h1 className="start-title" id="start-title">
+              Make something
+              <br />
+              you can hold.
+            </h1>
+            <p className="start-lede">Draw it, trace a picture, or open a project. Yes turns it into stitches for your machine.</p>
 
-          <div className="start-actions">
-            <button className="start-action primary" onClick={() => newDocument()}>
-              <span className="start-action-icon">
-                <FilePlus size={19} />
-              </span>
-              <span className="start-action-text">
-                <b>New design</b>
-                <small>A blank hoop, ready to draw</small>
-              </span>
-            </button>
-            <button className="start-action" onClick={() => void openDocument(true)}>
-              <span className="start-action-icon">
-                <FolderOpen size={19} />
-              </span>
-              <span className="start-action-text">
-                <b>Open design</b>
-                <small>A .yes project or an embroidery file</small>
-              </span>
-            </button>
-            <button className="start-action" onClick={() => void importFile(true)}>
-              <span className="start-action-icon">
-                <Import size={19} />
-              </span>
-              <span className="start-action-text">
-                <b>Import artwork</b>
-                <small>SVG, PNG, JPG and more</small>
-              </span>
-            </button>
+            <div className="start-actions">
+              <button className="start-action primary" onClick={() => newDocument()}>
+                <span className="start-action-icon">
+                  <FilePlus size={20} />
+                </span>
+                <span className="start-action-text">
+                  <b>New design</b>
+                  <small>A blank hoop, ready to draw</small>
+                </span>
+              </button>
+              <button className="start-action" onClick={() => void openDocument(true)}>
+                <span className="start-action-icon">
+                  <FolderOpen size={20} />
+                </span>
+                <span className="start-action-text">
+                  <b>Open design</b>
+                  <small>A .yes project or an embroidery file</small>
+                </span>
+              </button>
+              <button className="start-action" onClick={() => void importFile(true)}>
+                <span className="start-action-icon">
+                  <Import size={20} />
+                </span>
+                <span className="start-action-text">
+                  <b>Import artwork</b>
+                  <small>SVG, PNG, JPG and more</small>
+                </span>
+              </button>
+            </div>
           </div>
         </section>
 

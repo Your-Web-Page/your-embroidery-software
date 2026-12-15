@@ -46,13 +46,13 @@ function Swatches({ doc }: { doc: StitchDocument }) {
   return (
     <span
       style={{ display: "inline-flex", gap: 3, flexWrap: "wrap", verticalAlign: "middle" }}
-      title={doc.threads.map((t) => t.name || t.color).join(" · ") || "No threads"}
+      title={doc.threads.map((t) => t.name || t.color).join(" · ") || "No colours"}
     >
       {doc.threads.length ? (
         doc.threads.map((t, i) => (
           <span
             key={`${t.id}-${i}`}
-            title={`${t.name || "Thread"}${t.code ? ` · ${t.code}` : ""} · ${t.color}`}
+            title={`${t.name || "Colour"}${t.code ? ` · ${t.code}` : ""} · ${t.color}`}
             style={{ width: 11, height: 11, borderRadius: 3, background: t.color, border: "1px solid rgba(0,0,0,.28)" }}
           />
         ))
@@ -262,7 +262,7 @@ export function HistoryBody() {
               <CompareLine label="Stitching">
                 {typeSummary(target)} → {typeSummary(doc)}
               </CompareLine>
-              <CompareLine label="Threads">
+              <CompareLine label="Colours">
                 {target.threads.length} → {doc.threads.length} <span className="hint">{threadChanged ? "changed" : "same colours"}</span>
               </CompareLine>
               <CompareLine label="Colours">

@@ -37,7 +37,6 @@ import {
   Fabric as FabricIcon,
   Hoop,
   LockStitch,
-  Spool,
   StitchFill,
   StitchProcessing,
   StitchRunning,
@@ -365,7 +364,6 @@ function OutlinePanel({ side, mainRef }: { side: "left" | "right"; mainRef: Main
 
 const SECTION_ICONS: Record<string, LucideIcon> = {
   Transform: Move,
-  Thread: Spool,
   "Stitch patterns": Stamp,
   "Stitch pattern": Stamp,
   Clone: Copy,
@@ -380,7 +378,7 @@ const SECTION_ICONS: Record<string, LucideIcon> = {
   Font: ALargeSmall,
   "Batch lettering": BatchLettering,
   Hoop: Hoop,
-  "Fabric & thread": FabricIcon,
+  Fabric: FabricIcon,
   "Stitch processing": StitchProcessing,
   "Hidden stitching": Layers2,
   Machine: EmbroideryMachine,
@@ -399,7 +397,7 @@ function Inspector({ mainRef, stacked }: { mainRef: MainRef; stacked?: boolean }
   const searchRef = useRef<HTMLInputElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const attachBody = useScrollHint<HTMLDivElement>(bodyRef);
-  const attachRail = useScrollHint<HTMLElement>();
+  const attachRail = useScrollHint<HTMLElement>(undefined, "x");
 
   // the tabs follow the selection; an object already selected when the panel
   // opens (an import, or back from the start screen) opens on its settings

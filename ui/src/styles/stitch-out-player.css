@@ -114,7 +114,6 @@
   margin: -2px var(--sp-0-5);
   background: var(--accent);
   color: var(--accent-fg);
-  box-shadow: 0 2px 8px -2px color-mix(in srgb, var(--accent) 70%, transparent);
 }
 .so-transport .so-play:hover {
   background: var(--accent-hover);
@@ -312,16 +311,6 @@
 .so-label.on {
   background: var(--accent-soft);
 }
-.so-label.on::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 4px;
-  bottom: 4px;
-  width: 3px;
-  border-radius: 0 var(--r-xs) var(--r-xs) 0;
-  background: var(--accent);
-}
 .so-sw {
   width: 12px;
   height: 12px;
@@ -359,16 +348,16 @@
   top: 0;
   bottom: 0;
   width: 4px;
-  border-left: 1.5px solid var(--accent);
+  border-left: 1.5px solid var(--select);
 }
 .so-bracket.first {
   top: 8px;
-  border-top: 1.5px solid var(--accent);
+  border-top: 1.5px solid var(--select);
   border-top-left-radius: var(--r-sm);
 }
 .so-bracket.last {
   bottom: 8px;
-  border-bottom: 1.5px solid var(--accent);
+  border-bottom: 1.5px solid var(--select);
   border-bottom-left-radius: var(--r-sm);
 }
 /* the track: bars sit between margins so the first and last end markers show */
@@ -554,7 +543,7 @@
   height: 18px;
   margin-left: -9px;
   border: 1px solid var(--border-strong);
-  border-radius: 50%;
+  border-radius: 0;
   background: var(--bg-3);
   color: var(--muted);
   box-shadow: var(--shadow-sm);
@@ -593,14 +582,13 @@
   margin-left: -5px;
   border-radius: var(--r-xs) var(--r-xs) var(--r-md) var(--r-md);
   background: var(--select);
-  box-shadow: 0 1px 4px color-mix(in srgb, var(--select) 50%, transparent);
 }
 .stitchout.playing .so-needle span {
   animation: so-pulse 1.2s var(--ease) infinite;
 }
 @keyframes so-pulse {
   50% {
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--select) 25%, transparent);
+    box-shadow: 0 0 0 4px var(--select-soft);
   }
 }
 @media (prefers-reduced-motion: reduce) {

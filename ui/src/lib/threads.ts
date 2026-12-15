@@ -42,9 +42,8 @@ export function deltaLabel(d: number): string {
 }
 
 // ---------------------------------------------------------------------------
-// Thread charts: bundled charts, charts sampled from manufacturer colour cards,
-// optional downloadable charts (Edit ▸ Preferences ▸ Downloads) and palettes
-// the user installs.
+// Thread charts: bundled charts, charts sampled from manufacturer colour cards
+// and palettes the user installs.
 
 export type ChartSource = "mine" | "inkstitch" | "embroiderynerd" | "madeira" | "custom";
 export interface ChartMeta {
@@ -809,7 +808,7 @@ export function threadUsage(doc: StitchDocument, plan: PlanData | null): Map<str
 export type StitchColors = "thread" | "sequence" | "mono";
 
 export const STITCH_COLORS: { id: StitchColors; label: string; title: string }[] = [
-  { id: "thread", label: "Thread colours", title: "Stitches in their thread colours" },
+  { id: "thread", label: "Design colours", title: "Stitches in their design colours" },
   { id: "sequence", label: "Colour sequence", title: "A distinct hue per colour block — check the sew order and colour changes" },
   { id: "mono", label: "Monochrome", title: "All stitches in one colour — judge coverage and density" },
 ];

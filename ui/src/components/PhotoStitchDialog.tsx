@@ -4,12 +4,11 @@
 import { Image as ImageIcon, ImageUp, Loader2, RefreshCw } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { objectBounds, unionBoxes } from "../lib/geometry";
-import { buildPhotoStitch, paletteFromThreads, photoPalette, type PhotoImage, type PhotoPalette, type PhotoStitchResult } from "../lib/photoStitch";
+import { buildPhotoStitch, photoPalette, type PhotoImage, type PhotoPalette, type PhotoStitchResult } from "../lib/photoStitch";
 import { openFile } from "../lib/platform";
 import { useStore } from "../store";
 import { Btn, Dialog, Num, Row, Seg, Slider, Toggle } from "./ui";
 
-type PaletteMode = "photo" | "threads";
 type CentreOn = "hoop" | "selection";
 
 export function PhotoStitchDialog({ onClose }: { onClose: () => void }) {
@@ -22,7 +21,6 @@ export function PhotoStitchDialog({ onClose }: { onClose: () => void }) {
   const [removeBackground, setRemoveBackground] = useState(true);
   const [brightness, setBrightness] = useState(0);
   const [contrast, setContrast] = useState(0);
-  const [paletteMode, setPaletteMode] = useState<PaletteMode>(doc.threads.length >= 6 ? "threads" : "photo");
   const [centreOn, setCentreOn] = useState<CentreOn>(selection.length ? "selection" : "hoop");
   const [result, setResult] = useState<PhotoStitchResult | null>(null);
   const [palette, setPalette] = useState<PhotoPalette[]>([]);
@@ -44,10 +42,6 @@ export function PhotoStitchDialog({ onClose }: { onClose: () => void }) {
         : [doc.hoop.width / 2, doc.hoop.height / 2],
     [centreOn, selectedBox, doc.hoop.width, doc.hoop.height],
   );
-  const threadPalette = useMemo(() => paletteFromThreads(doc.threads, colors), [doc.threads, colors]);
-  const threadsEnough = threadPalette.length >= colors;
-  const effectiveMode: PaletteMode = paletteMode === "threads" && threadsEnough ? "threads" : "photo";
-
   const pick = async () => {
     const f = await openFile([{ name: "Pictures", extensions: ["png", "jpg", "jpeg", "webp", "bmp", "gif"] }]);
     if (!f) return;
@@ -66,17 +60,11 @@ export function PhotoStitchDialog({ onClose }: { onClose: () => void }) {
     setBusy(true);
     const timer = setTimeout(async () => {
       try {
-        const nameList = effectiveMode === "threads" ? threadPalette : null;
-        let pal: PhotoPalette[];
-        if (nameList) pal = nameList;
-        else {
-          const key = `${image.name}:${image.bytes.length}:${colors}`;
-          const cached = paletteCache.current.get(key);
-          if (cached) pal = cached;
-          else {
-            pal = await photoPalette(image, colors);
-            paletteCache.current.set(key, pal);
-          }
+        const key = `${image.name}:${image.bytes.length}:${colors}`;
+        let pal = paletteCache.current.get(key);
+        if (!pal) {
+          pal = await photoPalette(image, colors);
+          paletteCache.current.set(key, pal);
         }
         if (!live || id !== task.current) return;
         const r = await buildPhotoStitch(image, {
@@ -103,7 +91,7 @@ export function PhotoStitchDialog({ onClose }: { onClose: () => void }) {
       live = false;
       clearTimeout(timer);
     };
-  }, [image, width, columns, colors, removeBackground, brightness, contrast, effectiveMode, threadPalette, target]);
+  }, [image, width, columns, colors, removeBackground, brightness, contrast, target]);
 
   // the quantised grid, one canvas pixel per cell
   useEffect(() => {
@@ -146,12 +134,12 @@ export function PhotoStitchDialog({ onClose }: { onClose: () => void }) {
         <>
           <span className="hint">
             {busy
-              ? "Building the thread grid…"
+              ? "Building the photo grid…"
               : result
                 ? outsideHoop
                   ? "The result extends past the hoop — adjust its size or placement"
                   : `${result.cols} × ${result.rows} cells · ${result.widthMm.toFixed(0)} × ${result.heightMm.toFixed(0)} mm · about ${result.estimatedStitches.toLocaleString()} stitches`
-                : "A bounded embroidery mosaic — one fill per thread colour"}
+                : "A bounded embroidery mosaic — one fill per colour"}
           </span>
           <div className="spacer" />
           <Btn onClick={onClose}>Cancel</Btn>
@@ -252,7 +240,7 @@ export function PhotoStitchDialog({ onClose }: { onClose: () => void }) {
             {result && (
               <div style={{ marginTop: 10 }}>
                 <div className="hint" style={{ marginBottom: 5 }}>
-                  Thread colours {result.skipped ? `· ${result.skipped} background cell${result.skipped === 1 ? "" : "s"} left unstitched` : ""}
+                  Stitch colours {result.skipped ? `· ${result.skipped} background cell${result.skipped === 1 ? "" : "s"} left unstitched` : ""}
                 </div>
                 <div style={{ display: "flex", gap: 7, flexWrap: "wrap" }}>
                   {result.palette.map((p, i) => (
@@ -292,37 +280,8 @@ export function PhotoStitchDialog({ onClose }: { onClose: () => void }) {
             <Row label="Cells across" title="More columns keep more detail, but each cell becomes smaller and denser">
               <Num value={columns} step={1} min={12} max={64} digits={0} onChange={(v) => setColumns(Math.round(v))} />
             </Row>
-            <Row label="Colours" title="How many thread colours the picture is reduced to">
+            <Row label="Colours" title="How many colours the picture is reduced to">
               <Num value={colors} step={1} min={2} max={8} digits={0} onChange={(v) => setColors(Math.round(v))} />
-            </Row>
-            <Row label="Palette" title="Use colours already in the design's thread list, or colours learned from the picture">
-              <Seg
-                value={effectiveMode}
-                options={
-                  [
-                    ["photo", "From picture", "Cluster the picture's own colours into named thread shades"],
-                    [
-                      "threads",
-                      `Design threads${threadsEnough ? "" : ` (${threadPalette.length}/${colors})`}`,
-                      threadsEnough
-                        ? "Use the first colours in the design's thread list"
-                        : `Add ${colors - threadPalette.length} more thread colours, or use the picture palette`,
-                    ],
-                  ] as const
-                }
-                onChange={(v) => {
-                  if (v === "threads" && !threadsEnough) {
-                    useStore
-                      .getState()
-                      .toast(
-                        `The design has ${threadPalette.length} usable thread colour${threadPalette.length === 1 ? "" : "s"}; choose ${threadPalette.length} or fewer colours, or use the picture palette`,
-                        "info",
-                      );
-                    return;
-                  }
-                  setPaletteMode(v);
-                }}
-              />
             </Row>
             <Row label="Centre on" title="Place the finished picture in the hoop or over the selected objects">
               <Seg
@@ -356,7 +315,7 @@ export function PhotoStitchDialog({ onClose }: { onClose: () => void }) {
               {result
                 ? `Estimated ${result.estimatedStitches.toLocaleString()} stitches in ${result.colors} colour${result.colors === 1 ? "" : "s"}. Each colour is one fill object; unlock the layers to adjust density or angle afterwards.`
                 : palette.length > 0
-                  ? `${palette.length} thread colours ready.`
+                  ? `${palette.length} colours ready.`
                   : "The preview and stitch estimate appear here."}
             </p>
           </div>

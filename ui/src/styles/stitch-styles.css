@@ -67,7 +67,7 @@
   cursor: pointer;
 }
 .link.on {
-  color: var(--select);
+  color: var(--accent-text);
 }
 .stitch-preview {
   position: relative;

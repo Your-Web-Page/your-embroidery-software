@@ -72,9 +72,9 @@ You can also just start drawing: on the desktop, use the tools on the left; on a
 
 ## 4. Set up the fabric and hoop
 
-The bar under the menus has a **Fabric** picker (Cotton, Denim, Knit / Jersey, Towel / Terry, Cap / Structured and more) and a **Hoop** picker. The fabric sets density, underlay and the starting pull compensation for the whole design; adjust **Pull comp.** under **Design ▸ Fabric & thread**, or calibrate the fabric to measure it for your setup. It also suggests a backing, a topping and a needle under **Design ▸ Fabric & thread**.
+The bar under the menus has a **Fabric** picker (Cotton, Denim, Knit / Jersey, Towel / Terry, Cap / Structured and more) and a **Hoop** picker. The fabric sets density, underlay and the starting pull compensation for the whole design; adjust **Pull comp.** under **Design ▸ Fabric**, or calibrate the fabric to measure it for your setup. It also suggests a backing, a topping and a needle under **Design ▸ Fabric**.
 
-The Hoop picker lists the hoops of the selected machine. Add machines, hoops and needles in **Edit ▸ Preferences… ▸ Machine** — a hoop belongs to its machine, and a machine can have as many as you use. For any other size, type its width and height under **Design ▸ Hoop**, or choose **Fit to the design** to put a custom hoop round the whole design. A file larger than the hoop says so when it opens. **Fabric inside** (also **View ▸ Show ▸ Fabric in the hoop**) turns the fabric colour inside the hoop off, leaving only its outline in the vector and stitch views.
+The Hoop picker lists the hoops of the selected machine. Add machines, hoops and needles in **Edit ▸ Machine settings…** — a hoop belongs to its machine, and a machine can have as many as you use. For any other size, type its width and height under **Design ▸ Hoop**, or choose **Fit to the design** to put a custom hoop round the whole design. A file larger than the hoop says so when it opens. **Fabric inside** (also **View ▸ Show ▸ Fabric in the hoop**) turns the fabric colour inside the hoop off, leaving only its outline in the vector and stitch views.
 
 ## 5. Check and export
 

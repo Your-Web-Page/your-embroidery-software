@@ -9,6 +9,7 @@ import type { DesignObject, StitchDocument, StitchParams, Thread } from "../type
 import { calibratedDefaults } from "./calibration";
 import { deltaE, lab } from "./colorMath";
 import { withPullComp } from "./fabricPresets";
+import { needleThreadForColour } from "./needleBoardStore";
 import { uid } from "./geometry";
 import { loadJson, safeSetItem } from "./storage";
 import { generateText, type TextSpec } from "./text";
@@ -63,7 +64,7 @@ function readThread(v: unknown): Thread | null {
   if (!isRecord(v) || typeof v.id !== "string") return null;
   return {
     id: v.id,
-    name: typeof v.name === "string" ? v.name : "Thread",
+    name: typeof v.name === "string" ? v.name : "Colour",
     color: typeof v.color === "string" && /^#[0-9a-f]{6}$/i.test(v.color) ? v.color : "#808080",
     brand: typeof v.brand === "string" ? v.brand : "",
     code: typeof v.code === "string" ? v.code : "",
@@ -237,7 +238,7 @@ export function saveSelectionAsTemplate(name: string, doc: StitchDocument, ids: 
     });
   }
   if (!snaps.length) {
-    s.toast("Those objects have no thread colour to save", "error");
+    s.toast("Those objects have no colour to save", "error");
     return null;
   }
   const now = Date.now();
@@ -286,6 +287,7 @@ export async function applyStyleTemplate(id: string, opts: { applyNames?: boolea
   const threads = [...doc.threads];
   const added: Thread[] = [];
   const resolved = new Map<string, string>();
+  const usedNeedles = new Set<number>();
   const threadFor = (snap: Thread): string => {
     const memo = resolved.get(snap.id);
     if (memo && threads.some((t) => t.id === memo)) return memo;
@@ -316,6 +318,15 @@ export async function applyStyleTemplate(id: string, opts: { applyNames?: boolea
     if (nearest) {
       resolved.set(snap.id, nearest.id);
       return nearest.id;
+    }
+    const needleThread = needleThreadForColour(snap.color, usedNeedles);
+    if (needleThread) {
+      const linked = useStore.getState().doc.threads.find((t) => t.id === needleThread);
+      if (linked) {
+        threads.push(linked);
+        resolved.set(snap.id, needleThread);
+        return needleThread;
+      }
     }
     const fresh: Thread = { ...structuredClone(snap), id: uid("t") };
     threads.push(fresh);
@@ -443,7 +454,7 @@ export async function applyStyleTemplate(id: string, opts: { applyNames?: boolea
     after.select([...new Set([...after.selection.filter((id) => alive.has(id)), ...freshIds])]);
   }
   s.toast(
-    `Applied “${template.name}” to ${targets.length} object${targets.length === 1 ? "" : "s"}${added.length ? ` · added ${added.length} thread colour${added.length === 1 ? "" : "s"}` : ""}`,
+    `Applied “${template.name}” to ${targets.length} object${targets.length === 1 ? "" : "s"}${added.length ? ` · added ${added.length} colour${added.length === 1 ? "" : "s"}` : ""}`,
     "success",
   );
   return targets.length;

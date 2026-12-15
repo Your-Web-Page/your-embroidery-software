@@ -148,7 +148,7 @@
 .sash::after {
   content: "";
   position: absolute;
-  background: var(--accent);
+  background: var(--select);
   opacity: 0;
   transition: opacity var(--dur-fast) var(--ease);
 }
@@ -236,13 +236,11 @@ body.resizing-y * {
   border-radius: var(--r-full);
   background: var(--bg-3);
   color: var(--faint);
-  transition:
-    border-color var(--dur-fast) var(--ease),
-    box-shadow var(--dur-fast) var(--ease);
+  transition: border-color var(--dur-fast) var(--ease);
 }
 .insp-search:focus-within {
   border-color: var(--select);
-  box-shadow: 0 0 0 3px var(--accent-soft);
+  box-shadow: 0 0 0 3px var(--select-soft);
   color: var(--muted);
 }
 .insp-search input {
@@ -369,7 +367,6 @@ body.resizing-y * {
 }
 .layer.sel {
   background: var(--accent-soft);
-  box-shadow: inset 2px 0 0 var(--accent);
 }
 .layer.drop-above {
   box-shadow: inset 0 2px 0 var(--select);
@@ -385,9 +382,6 @@ body.resizing-y * {
 .layer.group-head:focus-visible {
   outline: 2px solid var(--select);
   outline-offset: -2px;
-}
-.layer.group-head.part {
-  box-shadow: inset 2px 0 0 var(--accent);
 }
 .layer .fold {
   width: 22px;
@@ -581,7 +575,7 @@ input[type="checkbox"] {
    narrower than the label and the choices side by side (as on a phone) */
 .row.row-seg {
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--sp-0-5);
+  gap: var(--sp-1-5);
 }
 .row.row-seg > div {
   min-width: 0;
@@ -599,7 +593,7 @@ input[type="checkbox"] {
    do not fit beside the label */
 .row:has(.slider-row) {
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--sp-0-5);
+  gap: var(--sp-1-5);
 }
 .row:has(.slider-row) > div {
   min-width: 0;
@@ -673,9 +667,7 @@ input[type="checkbox"] {
   background: var(--bg-3);
   padding: 0 var(--sp-1-5);
   min-width: 0;
-  transition:
-    border-color var(--dur-fast) var(--ease),
-    box-shadow var(--dur-fast) var(--ease);
+  transition: border-color var(--dur-fast) var(--ease);
 }
 .num input {
   width: 100%;
@@ -691,7 +683,7 @@ input[type="checkbox"] {
 }
 .num:focus-within {
   border-color: var(--select);
-  box-shadow: 0 0 0 3px var(--accent-soft);
+  box-shadow: 0 0 0 3px var(--select-soft);
 }
 .num .unit {
   margin-left: var(--sp-1);
