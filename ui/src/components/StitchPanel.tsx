@@ -487,18 +487,25 @@ export function StylePicker({ o }: { o: DesignObject }) {
     const missing = special ? `${s.label} works on one object at a time — select just one to use it` : (s.needs?.(o) ?? null);
     // the other half's style shows as on too, so a fill and an outline both light up
     const shown = otherHalf(s) && sib ? sib : o;
+    const active = s.matches(shown.stitch);
     return (
       <Btn
         key={s.id}
-        variant={s.matches(shown.stitch) ? "primary" : "secondary"}
+        variant={active ? "primary" : "secondary"}
         size="small"
-        className="h-auto flex-col gap-1 p-2 text-xs"
+        className={`relative h-[calc(var(--sp-unit)*14)] min-h-16 flex-col justify-center gap-1 rounded-[var(--r-md)] px-1 py-1.5 text-[length:var(--fs-xs)] leading-none ${active ? "" : "text-[var(--muted)] hover:text-[var(--text)]"}`}
         title={missing ?? s.title}
+        aria-pressed={active}
         disabled={!!missing}
         onClick={() => pickStyle(s)}
       >
         {s.icon}
-        <span>{s.label}</span>
+        <span className="max-w-full truncate">{s.label}</span>
+        {active && (
+          <span className="absolute top-1 right-1 grid size-3 place-items-center rounded-[var(--r-full)] bg-[var(--accent-fg)] text-[var(--accent)]" aria-hidden>
+            <Check width={9} height={9} />
+          </span>
+        )}
       </Btn>
     );
   };
@@ -528,36 +535,40 @@ export function StylePicker({ o }: { o: DesignObject }) {
         </>
       )}
       {!closed && <div className="my-1.5 mb-1 text-[length:var(--fs-xs)] font-semibold uppercase tracking-[var(--track-label)] text-[var(--muted)]">Line</div>}
-      <div className="grid grid-cols-4 gap-1">{LINE_STYLES.map(card)}</div>
-      <div className="mt-1 flex flex-wrap items-center gap-2.5">
+      <div className="grid grid-cols-4 gap-1.5">{LINE_STYLES.map(card)}</div>
+      <div className="mt-2 flex flex-wrap items-center gap-1.5 border-t border-[var(--border)] pt-2">
         {/* a shape can have several outlines: a running run to steady it, then a satin edge on top */}
         <Btn
-          variant="subtle"
+          variant="secondary"
           size="small"
-          className="h-auto px-0"
+          className="h-7 gap-1 rounded-[var(--r-full)] px-2.5 text-[length:var(--fs-xs)]"
           title="Add an outline on the same paths and keep the stitch this part has — the parts are grouped, so one click picks them all. Add a running outline first to steady the shape, then a satin edge on top"
           onClick={() => addOutline()}
         >
-          {outlines ? "+ Add another outline" : "+ Add an outline"}
+          <PlusShape width={11} height={11} aria-hidden />
+          {outlines ? "Add another outline" : "Add an outline"}
         </Btn>
         {closed && o.stitch.type !== "fill" && o.stitch.type !== "applique" && (
           <Btn
-            variant="subtle"
+            variant="secondary"
             size="small"
-            className="h-auto px-0"
+            className="h-7 gap-1 rounded-[var(--r-full)] px-2.5 text-[length:var(--fs-xs)]"
             title="Add a fill under this outline on the same shape — the fill and the outline are grouped, so one click picks both"
             onClick={addFill}
           >
-            + Add a fill
+            <PlusShape width={11} height={11} aria-hidden />
+            Add a fill
           </Btn>
         )}
         <Btn
-          variant={o.stitch.type === "none" ? "primary" : "subtle"}
+          variant={o.stitch.type === "none" ? "primary" : "secondary"}
           size="small"
-          className="h-auto px-0"
+          className="h-7 gap-1 rounded-[var(--r-full)] px-2.5 text-[length:var(--fs-xs)]"
+          aria-pressed={o.stitch.type === "none"}
           title="Keep this shape as a non-stitching guide — it will not appear in exported machine files"
           onClick={() => pickStyle({ ...LINE_STYLES[0], apply: () => ({ type: "none" }) })}
         >
+          {o.stitch.type === "none" && <Check width={11} height={11} aria-hidden />}
           No stitches (guide)
         </Btn>
         {o.stitch.type === "manual" && (
