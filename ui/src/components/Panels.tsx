@@ -401,8 +401,9 @@ function Inspector({ mainRef, stacked }: { mainRef: MainRef; stacked?: boolean }
   const attachBody = useScrollHint<HTMLDivElement>(bodyRef);
   const attachRail = useScrollHint<HTMLElement>();
 
-  // the tabs follow the selection
-  const had = useRef(nSel > 0);
+  // the tabs follow the selection; an object already selected when the panel
+  // opens (an import, or back from the start screen) opens on its settings
+  const had = useRef(false);
   useEffect(() => {
     if (nSel > 0 !== had.current) {
       set({ inspectorTab: nSel > 0 ? "selection" : "design" });

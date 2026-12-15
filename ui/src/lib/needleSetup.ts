@@ -218,6 +218,22 @@ export function removeMachineSetup(id: string) {
   write(mineList().filter((s) => s.id !== id));
 }
 
+/**
+ * A listed machine (one not yours) as a copy of your own, carrying the board's
+ * spools. A machine that is already yours stays as it is.
+ */
+export function ownMachineCopy(setup: MachineSetup, spools: readonly NeedleThread[]): MachineSetup {
+  return setup.mine
+    ? setup
+    : {
+        ...setup,
+        id: `my:${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`,
+        name: setup.base === "doc" ? "My machine" : `My ${setup.name}`,
+        mine: true,
+        threads: [...spools],
+      };
+}
+
 /** A new machine of your own, threaded with the default colours. */
 export function newMachineSetup(name: string, needles: number): MachineSetup {
   const n = clamp(needles);
@@ -234,6 +250,12 @@ export function newMachineSetup(name: string, needles: number): MachineSetup {
 
 export function defaultSpools(count: number): NeedleThread[] {
   return Array.from({ length: clamp(count) }, (_, i) => ({ ...NEEDLE_COLOURS[i % NEEDLE_COLOURS.length] }));
+}
+
+/** The needle (0-based) that sews a colour, or -1 when no needle has that colour. */
+export function needleForColour(spools: readonly NeedleThread[], color: string | null | undefined): number {
+  const c = color?.toLowerCase();
+  return c ? spools.findIndex((s) => s.color.toLowerCase() === c) : -1;
 }
 
 /**

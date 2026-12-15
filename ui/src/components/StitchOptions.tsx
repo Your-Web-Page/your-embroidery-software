@@ -636,6 +636,7 @@ function FillOptions({ e, st }: { e: Edit; st: Extract<StitchParams, { type: "fi
 /** A satin's options. */
 function SatinOptions({ e, st }: { e: Edit; st: Extract<StitchParams, { type: "satin" }> }) {
   const { o, targets, many, up, sl, mark } = e;
+  const loops = o.paths.filter((p) => p.closed && p.nodes.length >= 2).length;
   return (
     <>
       {st.method === "satin" && (
@@ -824,10 +825,10 @@ function SatinOptions({ e, st }: { e: Edit; st: Extract<StitchParams, { type: "s
       </Row>
       <Row
         label="Sides"
-        title="Centre line: one line with a width, edited with the width handles. Two sides: each side shaped on its own with the Node tool (A). Switch at any time."
+        title="Centre line: one line with a width, edited with the width handles. Two sides: each side shaped on its own with the Node tool (A). One band per outline sews a separate band on each loop. Switch at any time."
       >
         {st.multi ? (
-          <span className="stat">One line per column</span>
+          <span className="stat">One band per outline</span>
         ) : (
           <div className="seg" role="group" aria-label="Sides">
             <button
@@ -855,6 +856,16 @@ function SatinOptions({ e, st }: { e: Edit; st: Extract<StitchParams, { type: "s
           </div>
         )}
       </Row>
+      {!st.multi && loops > 1 && (
+        <Row
+          label="Loops"
+          title="A satin on two or more closed loops can sew as one column between two sides, or as a separate band on each loop. Pick One band each for a ring or a shape with a hole."
+        >
+          <Btn size="small" title="Sew a separate satin band on each loop instead of one column between them" onClick={() => up({ multi: true })}>
+            One band each
+          </Btn>
+        </Row>
+      )}
       <Row label="Reverse" title="Sew the satin column starting from the opposite end">
         <Toggle on={st.reverse} onChange={(v) => up({ reverse: v })} />
       </Row>

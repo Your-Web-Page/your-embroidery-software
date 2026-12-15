@@ -11,6 +11,7 @@ import {
   MAX_NEEDLES,
   hoopCopy,
   newMachineSetup,
+  ownMachineCopy,
   profileOfSetup,
   rememberHoop,
   rememberSetup,
@@ -264,16 +265,7 @@ function MachinePrefs() {
   };
 
   // A listed machine is never changed: the first edit makes a copy of your own.
-  const fork = () =>
-    setup.mine
-      ? setup
-      : {
-          ...setup,
-          id: `my:${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`,
-          name: setup.base === "doc" ? "My machine" : `My ${setup.name}`,
-          mine: true as const,
-          threads: spoolsOf(setup, doc.threads),
-        };
+  const fork = () => ownMachineCopy(setup, spoolsOf(setup, doc.threads));
 
   const addHoop = () => {
     const w = Math.max(20, Math.min(2000, Math.round(hoopW)));

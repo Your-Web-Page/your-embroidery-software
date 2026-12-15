@@ -17,12 +17,14 @@ import {
 import { objectBoundsCached, unionBoxes } from "../lib/geometry";
 import { members, sizeForFont, startSize, type TextSpec, type TextStyle } from "../lib/text";
 import { lockedToast, selectedTextGroup, textLocked, updateText } from "../lib/textOps";
+import { threadSlot, type ThreadSlot } from "../lib/textSettle";
 import { googleFontList } from "../lib/googleFonts";
 import { useStore } from "../store";
 import type { FillParams } from "../types";
 import { Dialog, Num, Row, Section, Seg, Slider, Toggle, SelectBox, Btn, TextArea } from "./ui";
 import { BatchSection, FontSection, VARIANT_LABELS } from "./LetteringTools";
 import { TransformPanel } from "./TransformPanel";
+import { NeedlePicker } from "./NeedlePicker";
 import { CommandsSection } from "./CommandsSection";
 import { ElementInfoSection } from "./ElementInfo";
 import { safeSetItem } from "../lib/storage";
@@ -223,6 +225,17 @@ export function TextProperties({ group }: { group: string }) {
   const outline = fontKind(spec.font) === "outline";
   // the character objects of this lettering (transform, commands and info act on all of them)
   const groupObjects = doc.objects.filter((o) => o.text?.group === group);
+  // the lettering's thread slots (main, edge or each font colour) for the needle board
+  const slots = new Map<ThreadSlot, typeof groupObjects>();
+  for (const o of groupObjects) {
+    if (!o.text) continue;
+    const slot = threadSlot(o.text);
+    slots.set(slot, [...(slots.get(slot) ?? []), o]);
+  }
+  const slotOrder = (s: ThreadSlot) => (typeof s === "number" ? s : s === "thread" ? 100 : 101);
+  const threadSlots = [...slots].sort(([a], [b]) => slotOrder(a) - slotOrder(b));
+  const slotLabel = (s: ThreadSlot, multiple = false) =>
+    typeof s === "number" ? `Colour ${s + 1}` : s === "borderThread" ? "Edge colour" : multiple ? "Main colour" : "Colour";
   const live = (patch: Partial<TextSpec>) => {
     // locked: refused before an (empty) undo step is taken
     if (textLocked(group)) return lockedToast();
@@ -469,6 +482,20 @@ export function TextProperties({ group }: { group: string }) {
         )}
         {spec.style === "fillBorder" && outline && <Row label="Edge colour">{threadPick("borderThread")}</Row>}
       </Section>
+      {threadSlots.length > 0 && (
+        <Section title="Thread">
+          {threadSlots.length > 1 ? (
+            threadSlots.map(([slot, objs]) => (
+              <div key={String(slot)} className="text-thread-slot">
+                <div className="text-thread-slot-name">{slotLabel(slot, true)}</div>
+                <NeedlePicker objects={objs} />
+              </div>
+            ))
+          ) : (
+            <NeedlePicker objects={threadSlots[0][1]} subject="this lettering" />
+          )}
+        </Section>
+      )}
       <BatchSection group={group} spec={spec} />
       <Section title="Transform" defaultOpen={false}>
         <TransformPanel objects={groupObjects} />

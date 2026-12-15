@@ -3,7 +3,7 @@ import { syncClones } from "./lib/clones";
 import { pruneGroups } from "./lib/layerRows";
 import { translateMat, type Mat } from "./lib/geometry";
 import { engine } from "./engine/client";
-import { defaultStitch, uid } from "./lib/geometry";
+import { defaultStitch, restyledSatin, uid } from "./lib/geometry";
 import { loadPrefs, savePrefs, type Prefs } from "./lib/prefs";
 import { loadLayout, saveLayout, type Layout } from "./lib/layout";
 import type { DensityMode } from "./lib/density";
@@ -816,7 +816,8 @@ export const useStore = create<State>((set, get) => ({
       ...d,
       objects: d.objects.map((o) => {
         if (!ids.has(o.id)) return o;
-        if ("type" in patch && patch.type && patch.type !== o.stitch.type) return { ...o, stitch: defaultStitch(patch.type as StitchParams["type"], o.stitch) };
+        if ("type" in patch && patch.type && patch.type !== o.stitch.type)
+          return { ...o, stitch: restyledSatin(o, defaultStitch(patch.type as StitchParams["type"], o.stitch)) };
         // an edit by hand: a fabric preset leaves these values as they are
         return byHand({ ...o, stitch: { ...o.stitch, ...patch } as StitchParams }, Object.keys(patch));
       }),

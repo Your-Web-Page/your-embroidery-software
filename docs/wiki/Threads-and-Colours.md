@@ -26,7 +26,7 @@ On the right are two tabs:
 
 ## Threads and needles
 
-The thread in each needle is set in **Machine settings ▸ Needle board**. The needle board is the one place that says which spool each needle carries, so the editor does not repeat a thread strip in the bottom bar.
+The thread in each needle is set in **Machine settings ▸ Needle board**. When an object is selected, the **Thread** section of **Properties** also shows the needle picker for that object: pick the needle that sews it, then change that needle's colour in the same place. A needle colour change changes every part sewn with that needle, and editing a machine that is not yours makes a copy of your own. The editor does not repeat a thread strip in the bottom bar.
 
 To change the design's palette, open **Threads ▸ Thread colours…**. **View ▸ Stitch colours** can show _Thread colours_, the _Colour sequence_ or _Monochrome_, which is handy for checking the sew order.
 

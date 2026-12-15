@@ -13,6 +13,7 @@ import { openKnockdown } from "./KnockdownDialog";
 import { TextProperties, useSelectedTextGroup } from "./Lettering";
 import { TransformPanel } from "./TransformPanel";
 import { ThreadCard, ThreadPicker } from "./ThreadPicker";
+import { NeedlePicker } from "./NeedlePicker";
 import { setObjectsThread } from "../lib/textSettle";
 import { defaultDesignOptions, nodeCount } from "../lib/geometry";
 import { useStore } from "../store";
@@ -267,12 +268,19 @@ function MultiProperties({ objects }: { objects: DesignObject[] }) {
       </Section>
       <MultiStitchOptions objects={objects} />
       <Section title="Thread">
-        <ThreadPicker
-          value={objects[0]?.thread}
-          mixed={!objects.every((o) => o.thread === objects[0]?.thread)}
-          // letters: their lettering keeps the colour (all its letters of that colour take it)
-          onPick={(id) => useStore.getState().commit((d) => ({ ...d, objects: setObjectsThread(d.objects, ids, id) }))}
-        />
+        <NeedlePicker objects={objects} />
+        <Row
+          label="Palette"
+          className="thread-stack thread-palette"
+          title="Pick another colour from the design's thread list, or add one from thread charts or a custom hex."
+        >
+          <ThreadPicker
+            value={objects[0]?.thread}
+            mixed={!objects.every((o) => o.thread === objects[0]?.thread)}
+            // letters: their lettering keeps the colour (all its letters of that colour take it)
+            onPick={(id) => useStore.getState().commit((d) => ({ ...d, objects: setObjectsThread(d.objects, ids, id) }))}
+          />
+        </Row>
         {!objects.every((o) => o.thread === objects[0]?.thread) && (
           <p className="hint">{new Set(objects.map((o) => o.thread)).size} colours — pick one to apply it to all selected objects.</p>
         )}
@@ -388,7 +396,14 @@ export function PropertiesPanel() {
       {!oneGradient && (
         <Section title="Thread">
           <ThreadCard threadId={o.thread} />
-          <ThreadPicker value={o.thread} onPick={(id) => useStore.getState().updateObject(o.id, { thread: id })} />
+          <NeedlePicker objects={[o]} />
+          <Row
+            label="Palette"
+            className="thread-stack thread-palette"
+            title="Pick another colour from the design's thread list, or add one from thread charts or a custom hex."
+          >
+            <ThreadPicker value={o.thread} onPick={(id) => useStore.getState().updateObject(o.id, { thread: id })} />
+          </Row>
         </Section>
       )}
       {!!o.patterns?.length && (

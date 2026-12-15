@@ -1,6 +1,6 @@
 # Machine and hoop reference
 
-The machine, its hoops and the thread in each needle are one setup, and they live together. **Machine settings** is the place to set all three. Open it from **Edit ▸ Preferences… ▸ Machine**, from the machine chip in the title bar, or from the first screen of a new design.
+The machine, its hoops and the thread in each needle are one setup, and they live together. **Machine settings** is the place to set all three. Open it from **Edit ▸ Preferences… ▸ Machine**, from the machine chip in the title bar, or from the first screen of a new design. To pick the needle for one object and change that needle's colour, use the **Thread** section of **Properties** while the object is selected.
 
 A new design opens that screen first. It starts on the machine you used last, in one of that machine's hoops. Choose the machine, its hoop and the thread in each needle, then choose **Start designing**.
 

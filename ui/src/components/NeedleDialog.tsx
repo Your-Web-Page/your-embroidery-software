@@ -11,12 +11,14 @@ import { useStore } from "../store";
 import { profileValues } from "../lib/machines";
 import { fieldShape, fieldShapeRadius, type FieldShape } from "../lib/materials";
 import { fitHoopToDesign } from "../lib/actions";
-import { uid } from "../lib/geometry";
+import { assignToNeedle, changeNeedleColour } from "../lib/needleBoardStore";
 import {
   MAX_NEEDLES,
   type MachineSetup,
   hoopCopy,
+  needleForColour,
   newMachineSetup,
+  ownMachineCopy,
   profileOfSetup,
   rememberHoop,
   rememberSetup,
@@ -25,7 +27,6 @@ import {
   saveMachineSetup,
   setupById,
   setupOfDesign,
-  spoolForColour,
   spoolsOf,
   useMachineSetups,
 } from "../lib/needleSetup";
@@ -79,10 +80,7 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
     return doc.objects.filter((o) => colourOf.get(o.id) === c).map((o) => o.id);
   };
   const threadOfObject = (o: { thread?: string }) => doc.threads.find((t) => t.id === o.thread);
-  const needleOfObject = (o: { thread?: string }) => {
-    const c = threadOfObject(o)?.color.toLowerCase();
-    return c ? spools.findIndex((s) => s.color.toLowerCase() === c) : -1;
-  };
+  const needleOfObject = (o: { thread?: string }) => needleForColour(spools, threadOfObject(o)?.color);
   const usedColours = new Set(doc.threads.filter((t) => doc.objects.some((o) => o.thread === t.id)).map((t) => t.color.toLowerCase()));
   const boardColours = new Set(spools.map((s) => s.color.toLowerCase()));
   const loose = [...usedColours].filter((c) => !boardColours.has(c));
@@ -94,16 +92,7 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
     .map((o) => o.id);
 
   /** The board as a machine of your own, so a listed machine is never changed. */
-  const fork = (): MachineSetup =>
-    setup.mine
-      ? setup
-      : {
-          ...setup,
-          id: `my:${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`,
-          name: setup.base === "doc" ? "My machine" : `My ${setup.name}`,
-          mine: true,
-          threads: spools,
-        };
+  const fork = (): MachineSetup => ownMachineCopy(setup, spools);
 
   const switchTo = (id: string) => {
     commit((d) => ({ ...d, machine: { ...d.machine, profile: id } }));
@@ -134,47 +123,21 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
   };
 
   const setSpool = (i: number, color: string) => {
-    const old = spools[i];
-    const target = fork();
-    const next = spools.map((t, k) => (k === i ? spoolForColour(color, doc.threads) : t));
-    saveMachineSetup({ ...target, threads: next });
-    if (target.id !== setup.id) switchTo(target.id);
-    // the parts this needle sews change with its spool
-    const oldColour = old?.color.toLowerCase();
-    if (!oldColour || oldColour === color.toLowerCase()) return;
-    if (next.some((t, k) => k !== i && t.color.toLowerCase() === oldColour)) return;
-    const named = spoolForColour(color, doc.threads);
-    commit((d) => ({
-      ...d,
-      threads: d.threads.map((t) => (t.color.toLowerCase() === oldColour ? { ...t, color: named.color, name: named.name || named.color.toUpperCase() } : t)),
-    }));
+    changeNeedleColour(i, color);
   };
 
   const assign = (i: number) => {
-    const spool = spools[i];
+    const r = assignToNeedle(selection, i);
+    if (!r) return;
     const s = useStore.getState();
-    const hit = s.doc.threads.find((t) => t.color.toLowerCase() === spool.color.toLowerCase());
-    const id = hit?.id ?? uid("t");
-    const ids = new Set(selection);
-    // one step in the history: the part's thread and, if it is new, the colour
-    if (ids.size || !hit) {
-      s.commit((d) => ({
-        ...d,
-        threads: hit ? d.threads : [...d.threads, { id, name: spool.name || spool.color.toUpperCase(), color: spool.color, brand: "", code: "" }],
-        objects: ids.size ? d.objects.map((o) => (ids.has(o.id) ? { ...o, thread: id } : o)) : d.objects,
-      }));
-    }
-    s.set({ activeThread: id });
-    if (ids.size) s.toast(`${ids.size} part${ids.size === 1 ? "" : "s"} now sew with needle ${i + 1}`, "success");
+    if (r.count) s.toast(`${r.count} part${r.count === 1 ? "" : "s"} now sew with needle ${i + 1}`, "success");
     else s.toast(`Needle ${i + 1} is the active thread — the next parts you draw use it`, "info");
   };
 
   const assignPart = (o: (typeof doc.objects)[number], i: number) => {
     if (i < 0 || !spools[i]) return;
-    const spool = spools[i];
+    if (!assignToNeedle([o.id], i)) return;
     const s = useStore.getState();
-    const id = s.ensureThread(spool.color, spool.name || spool.color.toUpperCase());
-    s.updateObject(o.id, { thread: id });
     s.select([o.id]);
     s.toast(`“${o.name || "The part"}” now sews with needle ${i + 1}`, "success");
   };

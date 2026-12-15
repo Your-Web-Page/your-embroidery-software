@@ -4,7 +4,7 @@
 import { Check } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { holdsInkDefaults, inkChanges, inkDefaults } from "../lib/stitchDefaults";
-import { defaultApplique, defaultFill, defaultGuide, defaultRunning, defaultSatin, fillMethodDefaults, objectBounds } from "../lib/geometry";
+import { defaultApplique, defaultFill, defaultGuide, defaultRunning, defaultSatin, fillMethodDefaults, objectBounds, restyledSatin } from "../lib/geometry";
 import { defaultVector, makeGradient } from "../lib/gradient";
 import { applyRamp } from "../lib/ramp";
 import { collapseLayers } from "../lib/fillLayers";
@@ -170,7 +170,7 @@ export const LINE_STYLES: Style[] = [
     title: "Satin column — dense side-to-side stitches for smooth, glossy borders and lettering",
     icon: svg(<polyline points={zig(16, 8, 20)} {...stroke} strokeWidth={1} />),
     matches: (st) => st.type === "satin" && st.method === "satin",
-    apply: (o) => asSt({ type: "satin", ...defaultSatin(), ...keep(o, "satin"), method: "satin", spacing: 0.4 }),
+    apply: (o) => restyledSatin(o, asSt({ type: "satin", ...defaultSatin(), ...keep(o, "satin"), method: "satin", spacing: 0.4 })),
   },
   {
     id: "zigzag",
@@ -195,7 +195,7 @@ export const LINE_STYLES: Style[] = [
               angle: 0,
             },
           })
-        : asSt({ type: "satin", ...defaultSatin(), ...keep(o, "satin"), method: "zigzag", spacing: 1.4, centerWalk: false }),
+        : restyledSatin(o, asSt({ type: "satin", ...defaultSatin(), ...keep(o, "satin"), method: "zigzag", spacing: 1.4, centerWalk: false })),
   },
   {
     id: "sstitch",
@@ -203,7 +203,7 @@ export const LINE_STYLES: Style[] = [
     title: "S-stitch — short slanted stitches in an S rhythm for a decorative corded edge",
     icon: svg(<path d="M6 20 C6 10, 12 10, 12 14 S18 18, 18 8 M18 20 C18 10, 24 10, 24 14 S30 18, 30 8" {...stroke} strokeWidth={1.3} />),
     matches: (st) => st.type === "satin" && st.method === "sStitch",
-    apply: (o) => asSt({ type: "satin", ...defaultSatin(), ...keep(o, "satin"), method: "sStitch", spacing: 0.6, centerWalk: false }),
+    apply: (o) => restyledSatin(o, asSt({ type: "satin", ...defaultSatin(), ...keep(o, "satin"), method: "sStitch", spacing: 0.6, centerWalk: false })),
   },
   {
     id: "blanket",
@@ -211,7 +211,7 @@ export const LINE_STYLES: Style[] = [
     title: "Blanket (E-stitch) — classic hand-sewn look for securing raw appliqué edges",
     icon: svg(<path d="M4 20 H36 M8 20 V9 M14 20 V9 M20 20 V9 M26 20 V9 M32 20 V9" {...stroke} strokeWidth={1.3} />),
     matches: (st) => st.type === "satin" && st.method === "eStitch",
-    apply: (o) => asSt({ type: "satin", ...defaultSatin(), ...keep(o, "satin"), method: "eStitch", spacing: 2, centerWalk: false }),
+    apply: (o) => restyledSatin(o, asSt({ type: "satin", ...defaultSatin(), ...keep(o, "satin"), method: "eStitch", spacing: 2, centerWalk: false })),
   },
 ];
 

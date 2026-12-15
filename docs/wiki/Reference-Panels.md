@@ -61,7 +61,7 @@ With one ordinary object selected:
 | Section              | What it holds                                                                                                                                                    |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Transform**        | Reference point, position from the hoop centre, width and height, rotation, mirror, skew, and the object's node count                                            |
-| **Thread**           | The thread card and the thread picker                                                                                                                            |
+| **Thread**           | The thread card, the needle picker (pick the object's needle and change that needle's colour) and the thread picker                                              |
 | **Stitch patterns**  | Patterns drawn over the object: add needle drops at crossings, leave out points inside shapes, the interval and offset                                           |
 | **Stitch options**   | Every setting for that object's stitch type (fills, satins, lines or appliqué); the [stitch settings reference](Reference-Stitch-Settings.md) is the field guide |
 | **Hidden stitching** | Whether this object hides what is under it (**Auto**, **Always**, **Never**) and **Keep its stitches**                                                           |
@@ -69,9 +69,9 @@ With one ordinary object selected:
 | **Commands**         | What happens after the object: Automatic, Trim, Jump or Sew, plus its minimum jump; start and end points; lock stitches and stop                                 |
 | **Element info**     | Stitch count, trims, jumps, shortest and longest stitch, and the object's share of the design                                                                    |
 
-A **lettering** selection replaces most of this with **Text**, **Shape**, **Stitches**, **Font** and **Batch lettering**, followed by **Transform**, **Commands** and **Element info**. A **clone** shows its **Clone** section instead of stitch options: what it follows, an own fill angle, **Select original** and **Unlink**.
+A **lettering** selection replaces most of this with **Text**, **Shape**, **Stitches**, **Thread**, **Font** and **Batch lettering**, followed by **Transform**, **Commands** and **Element info**. Each colour of the lettering has its own needle picker in **Thread**. A **clone** shows its **Clone** section instead of stitch options: what it follows, an own fill angle, **Select original** and **Unlink**.
 
-With **several objects** selected, the panel shows their count and types, **Transform**, one **Stitch options** section per stitch type, **Thread**, **Commands** and **Element info**. A change goes to every selected object of that type in one undo step; the hint names settings that still differ. Linked clones, locked objects and gradient or tartan layers are left out, because they are edited one at a time.
+With **several objects** selected, the panel shows their count and types, **Transform**, one **Stitch options** section per stitch type, **Thread**, **Commands** and **Element info**. A change goes to every selected object of that type in one undo step; the hint names settings that still differ. In **Thread**, pick a needle to sew every selected object with it; when they all share one needle, change that needle's colour there. Linked clones, locked objects and gradient or tartan layers are left out, because they are edited one at a time.
 
 With **nothing selected**, the tab explains where settings live. Click the compass icon or **Design** to change the whole design.
 

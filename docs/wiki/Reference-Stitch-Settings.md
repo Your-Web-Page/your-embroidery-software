@@ -88,7 +88,8 @@ A satin column's geometry sets its width; a single-path satin, and a satin borde
 | **Split jitter**                    | Shifts split points, or varies split stitch length in Random, by a percentage.                                                            |
 | **Texture**                         | Randomly widens or narrows stitches for a hand-stitched look; **Shuffle** makes a new variation.                                          |
 | **Direction**                       | Guides drawn across the column that steer the stitch angle.                                                                               |
-| **Sides**                           | **Centre line** keeps one line with a width; **Two sides** shapes each rail on its own with the Node tool.                                |
+| **Sides**                           | **Centre line** keeps one line with a width; **Two sides** shapes each rail on its own with the Node tool; **One band per outline** sews a separate band on each loop. |
+| **Loops**                           | For a two-sided satin with two or more closed loops, **One band each** sews a separate satin band on every loop instead of one column between them.                   |
 | **Reverse**                         | Sews from the opposite end.                                                                                                               |
 | **Swap rails**                      | Swaps left and right if stitches start on the wrong side.                                                                                 |
 | **Rail direction**                  | Auto detects a rail drawn backwards (which twists the satin), or you can set it by hand.                                                  |

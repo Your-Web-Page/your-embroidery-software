@@ -515,6 +515,19 @@ export function offsetPolyline(pts: Vec2[], d: number): Vec2[] {
 }
 
 /**
+ * Satin settings when an object is switched to a satin style (Satin, Zig-zag,
+ * S-stitch, Blanket): a shape that is not a satin already and has more than one
+ * path with a closed loop gets one band per path. Two closed loops then sew as
+ * two borders instead of being taken for the two rails of one column. An
+ * existing satin (a real column) and two open lines keep their two rails.
+ */
+export function restyledSatin(o: Pick<DesignObject, "paths" | "stitch">, st: StitchParams): StitchParams {
+  if (st.type !== "satin" || o.stitch.type === "satin" || st.multi) return st;
+  const usable = o.paths.filter((p) => p.nodes.length >= 2);
+  return usable.length > 1 && usable.some((p) => p.closed) ? { ...st, multi: true } : st;
+}
+
+/**
  * Does this satin sew one band per outline? Yes for a centre-line satin (one
  * path and a width), for `multi` (one column per path), and for three or more
  * closed outlines: a column has two sides, so more than two closed outlines can
