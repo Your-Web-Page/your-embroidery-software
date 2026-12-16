@@ -104,6 +104,8 @@ export interface PrintSettings {
   actualOverlap: number;
   /** Actual-size template: crop corners, cut lines, join marks and the centre cross. */
   actualMarks: boolean;
+  /** Actual-size pattern: grid spacing (mm). */
+  alignGrid: number;
 }
 
 export const PRINT_DEFAULTS: PrintSettings = {
@@ -123,6 +125,7 @@ export const PRINT_DEFAULTS: PrintSettings = {
   infoText: "",
   actualOverlap: 5,
   actualMarks: true,
+  alignGrid: 10,
 };
 
 /** The job's words: Ink/Stitch's editable fields. */
@@ -296,6 +299,17 @@ ${rows}</tbody></table></section>`);
     input.cutPath
       ? `<svg class="${cls}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"${style ? ` style="${style}"` : ""}><path d="${input.cutPath}" /></svg>`
       : "";
+  // grid for the actual-size sheets
+  const gridStep = Math.max(1, Math.min(100, Math.round(Number.isFinite(s.alignGrid) ? s.alignGrid : 10)));
+  const gn = (v: number) => String(+v.toFixed(3));
+  const gridMinor = gridStep >= 2 ? `repeating-linear-gradient(to right, rgba(31,111,235,.16) 0 0.1mm, transparent 0.1mm ${gn(gridStep / 2)}mm), repeating-linear-gradient(to bottom, rgba(31,111,235,.16) 0 0.1mm, transparent 0.1mm ${gn(gridStep / 2)}mm), ` : "";
+  const gridImage = `background-image:${gridMinor}repeating-linear-gradient(to right, rgba(31,111,235,.42) 0 0.15mm, transparent 0.15mm ${gn(gridStep)}mm), repeating-linear-gradient(to bottom, rgba(31,111,235,.42) 0 0.15mm, transparent 0.15mm ${gn(gridStep)}mm)`;
+  // the grid runs over the whole sheet, in step with the design origin so it lines up across sheets
+  const gridAt = (offX: number, offY: number, t: { x: number; y: number }) => {
+    const gx = (((offX - t.x) % gridStep) + gridStep) % gridStep;
+    const gy = (((offY - t.y) % gridStep) + gridStep) % gridStep;
+    return `<i class="aligngrid" style="${gridImage};background-position:${gn(gx)}mm ${gn(gy)}mm"></i>`;
+  };
   if (s.views.pattern)
     pages.push(
       `<section class="page pattern"><figure class="full"><div class="fullwrap"><img src="${input.patternPicture ?? input.overview}" alt="">${cutSvg()}<i class="centercross"></i></div></figure></section>`,
@@ -350,8 +364,8 @@ ${rows}</tbody></table></section>`);
       const pic = input.actualPictures?.[i] ?? input.overview;
       pages.push(`<section class="page actual">
 <div class="ahead"><span>${label}</span><span>${title} · ${W.toFixed(1)} × ${H.toFixed(1)} mm</span></div>
-<div class="apad"><div class="abody"><div class="clip" style="left:${n(offX)}mm;top:${n(offY)}mm;width:${n(cw)}mm;height:${n(ch)}mm"><img src="${pic}" alt="" style="width:${n(cw)}mm;height:${n(ch)}mm"></div>${cues}</div></div>
-<div class="afoot"><span class="scalebar"></span><span>50 mm scale check · print at 100% (not “fit to page”)</span>${hint ? `<span class="hint">${hint}</span>` : ""}</div></section>`);
+<div class="apad"><div class="abody">${gridAt(offX, offY, t)}<div class="clip" style="left:${n(offX)}mm;top:${n(offY)}mm;width:${n(cw)}mm;height:${n(ch)}mm"><img src="${pic}" alt="" style="width:${n(cw)}mm;height:${n(ch)}mm"></div>${cues}</div></div>
+<div class="afoot"><span class="scalebar"></span><span>50 mm scale check · print at 100% (not “fit to page”) · ${gridStep} mm grid</span>${hint ? `<span class="hint">${hint}</span>` : ""}</div></section>`);
     }
   }
   if (s.views.info) pages.push(`<section class="page">${head}<div class="info">${esc(s.infoText || "").replace(/\n/g, "<br>")}</div></section>`);
@@ -419,6 +433,7 @@ table.opd { width: 100%; border-collapse: collapse; }
 .align { position: absolute; width: 4mm; height: 4mm; transform: translate(-50%, -50%); }
 .align::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 0.3mm solid #1f6feb; }
 .align::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; border-left: 0.3mm solid #1f6feb; }
+.aligngrid { position: absolute; inset: 0; pointer-events: none; }
 .afoot { height: 6mm; display: flex; align-items: center; gap: 3mm; font-size: 7pt; color: #444; white-space: nowrap; }
 .afoot .hint { margin-left: auto; }
 .scalebar { flex: none; width: 50mm; height: 2mm; border: 0.25mm solid #222; border-top: 0; }

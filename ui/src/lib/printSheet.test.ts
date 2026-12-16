@@ -112,6 +112,9 @@ check(
   smallSheet.includes('class="cutlines"') && smallSheet.includes(cutPath) && smallSheet.includes('class="centercross"'),
   "small design: contour cut line and a centre cross",
 );
+check(smallSheet.includes('class="aligngrid"') && smallSheet.includes("10 mm grid"), "actual-size sheets have a grid");
+const actualGrid25 = sheetHtml(input, job, { ...onlyActual, alignGrid: 25 });
+check(actualGrid25.includes("transparent 0.15mm 25mm") && actualGrid25.includes("25 mm grid"), "actual-size grid spacing can be changed");
 const smallLayout = planTiles(10, 9, s.paper, 5);
 const mm = (v: number) => String(+v.toFixed(3));
 const offX = (smallLayout.tileW - 10) / 2;
@@ -151,6 +154,9 @@ check(
     !plainSheet.includes('class="centercross"'),
   "marks can be switched off",
 );
+
+const gridClamp = sheetHtml(input, job, { ...onlyActual, alignGrid: 0 });
+check(gridClamp.includes("transparent 0.15mm 1mm") && gridClamp.includes("1 mm grid"), "grid spacing is clamped to at least 1 mm");
 
 if (failed) throw new Error(`${failed} print sheet check(s) failed`);
 console.log("all passed");

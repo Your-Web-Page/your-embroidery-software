@@ -22,7 +22,7 @@ const VIEWS: [PrintView, string, string][] = [
   ["operatorOverview", "Operator overview", "Job details, estimated time, fabric and stabiliser"],
   ["operatorDetailed", "Operator detailed view", "Every colour block with colour, stitches, time, trims, stops and your notes"],
   ["pattern", "Full page pattern", "The design printed as large as the page allows, with a cut line 10 mm around its shape and a cross at its centre"],
-  ["actualSize", "Actual-size pattern", "The design at true size (1:1). Splits over several sheets with cut and join marks when it is larger than the paper"],
+  ["actualSize", "Actual-size pattern", "The design at true size (1:1) on a grid. Splits over several sheets with cut and join marks when it is larger than the paper"],
   ["info", "Information sheet", "A page of your own text (care instructions, contact details, terms…)"],
 ];
 
@@ -166,7 +166,10 @@ export function PrintDialog({ onClose }: { onClose: () => void }) {
   }, [doc, plan, s.views.pattern, s.views.actualSize]);
 
   const tileLayout = useMemo(
-    () => (plan && s.views.actualSize ? planTiles(Math.max(0.1, plan.stats.width), Math.max(0.1, plan.stats.height), s.paper, s.actualOverlap) : null),
+    () =>
+      plan && s.views.actualSize
+        ? planTiles(Math.max(0.1, plan.stats.width), Math.max(0.1, plan.stats.height), s.paper, s.actualOverlap)
+        : null,
     [plan, s.views.actualSize, s.paper, s.actualOverlap],
   );
 
@@ -333,6 +336,9 @@ export function PrintDialog({ onClose }: { onClose: () => void }) {
               </Row>
               <Row label="Marks" title="Print the crop corners, dashed cut line (10 mm around the drawing's shape), centre cross and + join marks on the actual-size sheets">
                 <Toggle on={s.actualMarks} onChange={(v) => set({ actualMarks: v })} />
+              </Row>
+              <Row label="Grid" title="Spacing of the grid on the actual-size pattern (1–100 mm)">
+                <Num value={s.alignGrid} unit="mm" step={1} min={1} max={100} digits={0} onChange={(v) => set({ alignGrid: v })} />
               </Row>
               {tileLayout && (
                 <p className="px-0.5 py-1 text-sm leading-normal text-[var(--muted)]" style={{ margin: 0 }}>

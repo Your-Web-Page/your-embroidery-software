@@ -8,8 +8,8 @@
 #   windows    builds Yes.exe (unsigned)                      ┐
 #   android    builds the APK for arm64 phones and signs it   ┘ run at the same time
 #              (in the Android toolchain image built by the builder job)
-#   docker     builds the image and pushes it to ghcr.io
-#   deploy     calls the Dokploy webhook (after docker)
+#   docker     builds and pushes the image to ghcr.io, starts the Dokploy
+#              deploy, then uploads the build cache (after the image is in)
 #   release    creates the GitHub Release and uploads the exe, signed APK and
 #              YesBridge.java (the bridge for a computer that has Java)
 #   publish    after the deploy: the server reads the newest GitHub Release and
@@ -575,6 +575,7 @@ jobs:
             type=sha,format=short
 
       - name: Build and push the image
+        id: push
         uses: docker/build-push-action@v6
         with:
           context: .docker-ctx
@@ -583,16 +584,10 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=docker-runtime
-          cache-to: type=gha,mode=max,scope=docker-runtime
 
-  # ------------------------------------------------------------------- deploy
-  deploy:
-    name: Deploy on Dokploy
-    needs: [docker]
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - name: Call the Dokploy webhook
+      # The image is in ghcr.io now: start the deploy before uploading the
+      # cache, so Dokploy pulls the new image while the cache goes up.
+      - name: Deploy on Dokploy
         env:
           DOKPLOY_WEBHOOK: ${{ vars.DOKPLOY_WEBHOOK }}
         run: |
@@ -614,6 +609,17 @@ jobs:
               exit 1
               ;;
           esac
+
+      - name: Upload the build cache
+        if: steps.push.outcome == 'success'
+        uses: docker/build-push-action@v6
+        with:
+          context: .docker-ctx
+          file: docker/ci.Dockerfile
+          push: false
+          outputs: type=cacheonly
+          cache-from: type=gha,scope=docker-runtime
+          cache-to: type=gha,mode=max,scope=docker-runtime
 
   # ------------------------------------------------------------------ release
   release:
@@ -682,7 +688,7 @@ jobs:
   # is needed, so a mismatch cannot stop the update feed.
   publish:
     name: Publish the update to the app
-    needs: [changelog, release, deploy]
+    needs: [changelog, release, docker]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
