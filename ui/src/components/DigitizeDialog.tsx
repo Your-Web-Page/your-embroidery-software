@@ -1291,7 +1291,7 @@ export function DigitizeDialog({ onClose }: { onClose: () => void }) {
                 </span>
               )}
             </div>
-            <div ref={boxRef} className={`relative grid min-h-0 place-items-center overflow-hidden rounded-[var(--r-lg)] border border-[var(--border)] ${tab === "colours" ? "bg-[var(--bg-3)] bg-[repeating-conic-gradient(var(--bg-2)_0%_25%,var(--bg-3)_0%_50%)] bg-[length:16px_16px]" : "bg-[var(--canvas)]"}`}>
+            <div ref={boxRef} className={`relative grid min-h-0 min-w-0 grid-cols-1 place-items-center overflow-hidden rounded-[var(--r-lg)] border border-[var(--border)] ${tab === "colours" ? "bg-[var(--bg-3)] bg-[repeating-conic-gradient(var(--bg-2)_0%_25%,var(--bg-3)_0%_50%)] bg-[length:16px_16px]" : "bg-[var(--canvas)]"}`}>
               {pickRole && img && (tab === "original" || tab === "colours") && (
                 <div className="absolute left-1/2 top-2 z-[5] flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-[var(--r-full)] border border-[var(--border)] bg-[var(--bg-3)] py-1 pl-2.5 pr-1.5 text-[length:var(--fs-sm)] shadow-[var(--shadow)]">
                   <Pipette width={13} height={13} /> Click colours to make them <b>{ROLES.find((r) => r.id === pickRole)?.label.toLowerCase()}</b>
@@ -1301,10 +1301,10 @@ export function DigitizeDialog({ onClose }: { onClose: () => void }) {
                 </div>
               )}
               {!img ? (
-                <Btn variant="secondary" size="large" className="h-auto w-full flex-col items-center gap-1 py-6" onClick={pick}>
+                <Btn variant="secondary" size="large" className="h-auto w-full min-w-0 max-w-full flex-col items-center gap-1 whitespace-normal px-3 py-6 text-center" onClick={pick}>
                   <ImageUp width={28} height={28} />
                   <b>Drop, paste or choose an image</b>
-                  <span>PNG, JPG, WebP, BMP or GIF — logos and flat artwork work best</span>
+                  <span className="max-w-full whitespace-normal">PNG, JPG, WebP, BMP or GIF — logos and flat artwork work best</span>
                 </Btn>
               ) : error ? (
                 <div className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "var(--sp-2)", padding: "calc(var(--sp-unit) * 4)", textAlign: "center"}}>
@@ -1975,7 +1975,9 @@ function LinesPane({ v }: { v: Digitize }) {
               <span className="flex min-w-0 items-center gap-[var(--sp-1-5)]">
                 <Toggle on={settings.outlineLineMm > 0} onChange={(v) => set({ outlineLineMm: v ? OUTLINE_DEFAULT_MM : 0 })} />
                 {settings.outlineLineMm > 0 && (
-                  <Num value={settings.outlineLineMm} unit="mm" step={0.1} min={0.5} max={4} digits={1} onChange={(v) => set({ outlineLineMm: v })} />
+                  <span className="min-w-0 flex-1">
+                    <Num value={settings.outlineLineMm} unit="mm" step={0.1} min={0.5} max={4} digits={1} onChange={(v) => set({ outlineLineMm: v })} />
+                  </span>
                 )}
               </span>
             </Row>
@@ -2016,7 +2018,9 @@ function LinesPane({ v }: { v: Digitize }) {
             {settings.allowSatin && (
               <>
                 <span className="whitespace-nowrap text-[length:var(--fs-sm)] tabular-nums text-[var(--muted)]">up to</span>
-                <Num value={settings.satinMaxWidthMm} unit="mm" step={0.5} min={1} max={12} onChange={(v) => set({ satinMaxWidthMm: v })} />
+                <span className="min-w-0 flex-1">
+                  <Num value={settings.satinMaxWidthMm} unit="mm" step={0.5} min={1} max={12} onChange={(v) => set({ satinMaxWidthMm: v })} />
+                </span>
               </>
             )}
           </span>
@@ -2027,7 +2031,9 @@ function LinesPane({ v }: { v: Digitize }) {
             {settings.allowRunning && (
               <>
                 <span className="whitespace-nowrap text-[length:var(--fs-sm)] tabular-nums text-[var(--muted)]">up to</span>
-                <Num value={settings.runningMaxWidthMm} unit="mm" step={0.1} min={0.2} max={3} onChange={(v) => set({ runningMaxWidthMm: v })} />
+                <span className="min-w-0 flex-1">
+                  <Num value={settings.runningMaxWidthMm} unit="mm" step={0.1} min={0.2} max={3} onChange={(v) => set({ runningMaxWidthMm: v })} />
+                </span>
               </>
             )}
           </span>

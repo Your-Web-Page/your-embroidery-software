@@ -331,7 +331,7 @@ function FillOptions({ e, st }: { e: Edit; st: Extract<StitchParams, { type: "fi
               }
               onChange={(v) => up({ crossFlip: v })}
             />
-            <span title="Number of thread passes per cross (1×, 3× or 5×)">
+            <span className="min-w-0 flex-1" title="Number of thread passes per cross (1×, 3× or 5×)">
               <Num
                 value={st.crossThreads ?? 1}
                 step={2}
@@ -390,11 +390,11 @@ function FillOptions({ e, st }: { e: Edit; st: Extract<StitchParams, { type: "fi
       {(st.method === "meander" || st.method === "circular" || st.method === "contour" || st.method === "spiral") && (
         <Row label="Repeats" title="How many times to sew the path, plus optional bean repeats (back-and-forth passes on every stitch for bolder lines)">
           <span className="flex min-w-0 items-center gap-[var(--sp-1-5)]">
-            <span title="Full passes along the path">
+            <span className="min-w-0 flex-1" title="Full passes along the path">
               <Num value={st.repeats ?? 1} step={1} min={1} max={5} digits={0} onChange={(v) => up({ repeats: Math.round(v) })} />
             </span>
             <span className="whitespace-nowrap text-[length:var(--fs-sm)] tabular-nums text-[var(--muted)]">bean</span>
-            <span title="Extra back-and-forth bean passes on each stitch (0 = single, 2 = triple stitch)">
+            <span className="min-w-0 flex-1" title="Extra back-and-forth bean passes on each stitch (0 = single, 2 = triple stitch)">
               <Num value={st.beanRepeats ?? 0} step={2} min={0} max={6} digits={0} onChange={(v) => up({ beanRepeats: Math.round(v) })} />
             </span>
           </span>
@@ -403,24 +403,26 @@ function FillOptions({ e, st }: { e: Edit; st: Extract<StitchParams, { type: "fi
       {st.method === "tatami" && !st.gradient && (
         <Row label="Carving" title="Line up needle penetrations into an embossed pattern across the fill">
           <span className="flex min-w-0 items-center gap-[var(--sp-1-5)]">
-            <SelectBox value={st.carve ?? "none"} onChange={(e) => up({ carve: e.target.value as NonNullable<typeof st.carve> })}>
-              {(
-                [
-                  ["none", "None"],
-                  ["diamonds", "Diamonds"],
-                  ["waves", "Waves"],
-                  ["chevrons", "Chevrons"],
-                  ["bricks", "Bricks"],
-                  ["circles", "Circles"],
-                ] as const
-              ).map(([k, l]) => (
-                <option key={k} value={k}>
-                  {l}
-                </option>
-              ))}
-            </SelectBox>
+            <span className="min-w-0 flex-1">
+              <SelectBox value={st.carve ?? "none"} onChange={(e) => up({ carve: e.target.value as NonNullable<typeof st.carve> })}>
+                {(
+                  [
+                    ["none", "None"],
+                    ["diamonds", "Diamonds"],
+                    ["waves", "Waves"],
+                    ["chevrons", "Chevrons"],
+                    ["bricks", "Bricks"],
+                    ["circles", "Circles"],
+                  ] as const
+                ).map(([k, l]) => (
+                  <option key={k} value={k}>
+                    {l}
+                  </option>
+                ))}
+              </SelectBox>
+            </span>
             {(st.carve ?? "none") !== "none" && (
-              <span title="Size of one carved pattern repeat">
+              <span className="min-w-0 flex-1" title="Size of one carved pattern repeat">
                 <Num value={st.carveSize ?? 6} unit="mm" step={0.5} min={1} max={40} onChange={(v) => up({ carveSize: v })} />
               </span>
             )}
@@ -435,7 +437,7 @@ function FillOptions({ e, st }: { e: Edit; st: Extract<StitchParams, { type: "fi
           </Row>
           <Row label="Cell height" title="Make cross cells taller or flatter than they are wide; Square makes the height match the cell width again">
             <span className="flex min-w-0 items-center gap-[var(--sp-1-5)]">
-              <span style={{ opacity: st.crossSizeY ? 1 : 0.55}}>
+              <span className="min-w-0 flex-1" style={{ opacity: st.crossSizeY ? 1 : 0.55}}>
                 <Num
                   value={st.crossSizeY || st.crossSize || 2.5}
                   step={0.1}
@@ -446,7 +448,7 @@ function FillOptions({ e, st }: { e: Edit; st: Extract<StitchParams, { type: "fi
                 />
               </span>
               {!!st.crossSizeY && (
-                <Btn variant="subtle" size="small" title="Reset the cell height to match the cell width" onClick={() => up({ crossSizeY: 0 })}>
+                <Btn className="shrink-0" variant="subtle" size="small" title="Reset the cell height to match the cell width" onClick={() => up({ crossSizeY: 0 })}>
                   Square
                 </Btn>
               )}
@@ -522,10 +524,10 @@ function FillOptions({ e, st }: { e: Edit; st: Extract<StitchParams, { type: "fi
             mark={mark("pullComp")}
           >
             <span className="flex min-w-0 items-center gap-[var(--sp-1-5)]">
-              <span title="Fixed pull compensation added at each end">
+              <span className="min-w-0 flex-1" title="Fixed pull compensation added at each end">
                 <Num value={st.pullComp} step={0.05} unit="mm" onChange={(v) => up({ pullComp: v })} />
               </span>
-              <span title="Extra pull compensation as a percentage of the row length">
+              <span className="min-w-0 flex-1" title="Extra pull compensation as a percentage of the row length">
                 <Num
                   value={Math.round((st.pullCompPct ?? 0) * 100)}
                   step={1}
@@ -608,9 +610,11 @@ function FillOptions({ e, st }: { e: Edit; st: Extract<StitchParams, { type: "fi
               title="Underlay angle relative to the fill angle, or enter several space-separated angles for multiple passes (e.g. 30 90 150)"
             >
               <span className="flex min-w-0 items-center gap-[var(--sp-1-5)]">
-                <Num value={st.underlayAngle} step={15} unit="°" onChange={(v) => up({ underlayAngle: v, underlayAngles: undefined })} />
+                <span className="min-w-0 flex-1">
+                  <Num value={st.underlayAngle} step={15} unit="°" onChange={(v) => up({ underlayAngle: v, underlayAngles: undefined })} />
+                </span>
                 <TextInput
-                  style={{ width: "calc(var(--sp-unit) * 22.5)"}}
+                  className="min-w-0 flex-1"
                   placeholder="or a list"
                   title="Optional list of angles separated by spaces for multiple underlay passes"
                   defaultValue={(st.underlayAngles ?? []).join(" ")}
@@ -691,10 +695,10 @@ function SatinOptions({ e, st }: { e: Edit; st: Extract<StitchParams, { type: "s
       </Row>
       <Row label="Short stitch" title="In tight inner curves, shorten every other stitch where needle drops come closer than the distance threshold">
         <span className="flex min-w-0 items-center gap-[var(--sp-1-5)]">
-          <span title="How much to shorten every other stitch, as a share of its length — more thins out the bunching on the inner edge">
+          <span className="min-w-0 flex-1" title="How much to shorten every other stitch, as a share of its length — more thins out the bunching on the inner edge">
             <Num value={st.shortStitchInset * 100} step={5} min={0} max={90} unit="%" digits={0} onChange={(v) => up({ shortStitchInset: v / 100 })} />
           </span>
-          <span title="Shorten stitches when needle drops on the inner edge come closer than this distance">
+          <span className="min-w-0 flex-1" title="Shorten stitches when needle drops on the inner edge come closer than this distance">
             <Num value={st.shortStitchDistance ?? 0.25} step={0.05} min={0} max={2} unit="mm" onChange={(v) => up({ shortStitchDistance: v })} />
           </span>
         </span>
@@ -736,17 +740,19 @@ function SatinOptions({ e, st }: { e: Edit; st: Extract<StitchParams, { type: "s
               }
             >
               <span className="flex min-w-0 items-center gap-[var(--sp-1-5)]">
-                <Num
-                  value={Math.round((st.splitJitter ?? 0) * 100)}
-                  step={5}
-                  min={0}
-                  max={100}
-                  unit="%"
-                  digits={0}
-                  onChange={(v) => up({ splitJitter: v / 100 })}
-                />
+                <span className="min-w-0 flex-1">
+                  <Num
+                    value={Math.round((st.splitJitter ?? 0) * 100)}
+                    step={5}
+                    min={0}
+                    max={100}
+                    unit="%"
+                    digits={0}
+                    onChange={(v) => up({ splitJitter: v / 100 })}
+                  />
+                </span>
                 {st.splitRandomPhase && (
-                  <span title="Only split stitches longer than this (defaults to Split longer) — a smoother change between single and split stitches">
+                  <span className="min-w-0 flex-1" title="Only split stitches longer than this (defaults to Split longer) — a smoother change between single and split stitches">
                     <Num
                       value={st.splitMinLength || st.maxStitchLength}
                       step={0.5}
@@ -763,8 +769,8 @@ function SatinOptions({ e, st }: { e: Edit; st: Extract<StitchParams, { type: "s
         </>
       )}
       <Row label="Texture" title="Randomise satin width and spacing for a hand-stitched look; click Shuffle for a new variation">
-        <span className="flex min-w-0 items-center gap-[var(--sp-1-5)]">
-          <span title="Randomly widen stitches by up to this percentage">
+        <span className="grid min-w-0 grid-cols-[repeat(3,minmax(0,1fr))] items-center gap-[var(--sp-1-5)]">
+          <span className="min-w-0" title="Randomly widen stitches by up to this percentage">
             <Num
               value={Math.round((st.randomWider ?? 0) * 100)}
               step={5}
@@ -775,7 +781,7 @@ function SatinOptions({ e, st }: { e: Edit; st: Extract<StitchParams, { type: "s
               onChange={(v) => up({ randomWider: v / 100 })}
             />
           </span>
-          <span title="Randomly narrow stitches by up to this percentage">
+          <span className="min-w-0" title="Randomly narrow stitches by up to this percentage">
             <Num
               value={Math.round((st.randomNarrower ?? 0) * 100)}
               step={5}
@@ -786,7 +792,7 @@ function SatinOptions({ e, st }: { e: Edit; st: Extract<StitchParams, { type: "s
               onChange={(v) => up({ randomNarrower: v / 100 })}
             />
           </span>
-          <span title="Randomly vary the spacing between neighbouring stitches by up to this percentage">
+          <span className="min-w-0" title="Randomly vary the spacing between neighbouring stitches by up to this percentage">
             <Num
               value={Math.round((st.randomSpacing ?? 0) * 100)}
               step={5}
@@ -798,7 +804,7 @@ function SatinOptions({ e, st }: { e: Edit; st: Extract<StitchParams, { type: "s
             />
           </span>
           {((st.randomWider ?? 0) > 0 || (st.randomNarrower ?? 0) > 0 || (st.randomSpacing ?? 0) > 0 || (st.splitJitter ?? 0) > 0 || !!st.splitRandomPhase) && (
-            <Btn variant="subtle" size="small" title="Try another random stitch texture" onClick={() => up({ randomSeed: ((st.randomSeed ?? 1) % 9973) + 1 })}>
+            <Btn className="col-span-3 justify-self-start" variant="subtle" size="small" title="Try another random stitch texture" onClick={() => up({ randomSeed: ((st.randomSeed ?? 1) % 9973) + 1 })}>
               Shuffle
             </Btn>
           )}
@@ -898,7 +904,7 @@ function SatinOptions({ e, st }: { e: Edit; st: Extract<StitchParams, { type: "s
             {st.centerWalk && (
               <Row label="Walk" title="Passes along the column (2 = there and back) and position across the width (50% = centre)">
                 <span className="flex min-w-0 items-center gap-[var(--sp-1-5)]">
-                  <span title="Number of passes along the column — always even, so the walk ends back at the start">
+                  <span className="min-w-0 flex-1" title="Number of passes along the column — always even, so the walk ends back at the start">
                     <Num
                       value={st.centerWalkRepeats ?? 2}
                       step={2}
@@ -908,7 +914,7 @@ function SatinOptions({ e, st }: { e: Edit; st: Extract<StitchParams, { type: "s
                       onChange={(v) => up({ centerWalkRepeats: Math.max(2, Math.round(v / 2) * 2) })}
                     />
                   </span>
-                  <span title="Position across the column width (50% = centre)">
+                  <span className="min-w-0 flex-1" title="Position across the column width (50% = centre)">
                     <Num
                       value={Math.round((st.centerWalkPosition ?? 0.5) * 100)}
                       step={5}
@@ -937,10 +943,10 @@ function SatinOptions({ e, st }: { e: Edit; st: Extract<StitchParams, { type: "s
                 mark={mark("contourInset")}
               >
                 <span className="flex min-w-0 items-center gap-[var(--sp-1-5)]">
-                  <span title="Fixed inset from each edge">
+                  <span className="min-w-0 flex-1" title="Fixed inset from each edge">
                     <Num value={st.contourInset} step={0.1} min={0} unit="mm" onChange={(v) => up({ contourInset: v })} />
                   </span>
-                  <span title="Extra inset as a percentage of the column width">
+                  <span className="min-w-0 flex-1" title="Extra inset as a percentage of the column width">
                     <Num
                       value={Math.round((st.contourInsetPct ?? 0) * 100)}
                       step={5}
@@ -968,10 +974,10 @@ function SatinOptions({ e, st }: { e: Edit; st: Extract<StitchParams, { type: "s
                   mark={mark("zigzagUnderlayInset")}
                 >
                   <span className="flex min-w-0 items-center gap-[var(--sp-1-5)]">
-                    <span title="Fixed inset from each edge">
+                    <span className="min-w-0 flex-1" title="Fixed inset from each edge">
                       <Num value={st.zigzagUnderlayInset} step={0.1} min={0} unit="mm" onChange={(v) => up({ zigzagUnderlayInset: v })} />
                     </span>
-                    <span title="Extra inset as a percentage of the column width">
+                    <span className="min-w-0 flex-1" title="Extra inset as a percentage of the column width">
                       <Num
                         value={Math.round((st.zigzagInsetPct ?? 0) * 100)}
                         step={5}
@@ -1322,8 +1328,10 @@ function RandomLength({ value, onChange, onShuffle }: { value: number; onChange:
         <Toggle on={value > 0} onChange={(on) => onChange(on ? 10 : 0)} />
         {value > 0 && (
           <>
-            <Num value={value} step={5} min={1} max={90} digits={0} unit="%" onChange={onChange} />
-            <Btn variant="subtle" size="small" title="Try another random stitch-length variation" onClick={onShuffle}>
+            <span className="min-w-0 flex-1">
+              <Num value={value} step={5} min={1} max={90} digits={0} unit="%" onChange={onChange} />
+            </span>
+            <Btn className="shrink-0" variant="subtle" size="small" title="Try another random stitch-length variation" onClick={onShuffle}>
               Shuffle
             </Btn>
           </>
@@ -1366,11 +1374,13 @@ function RippleSection({ o }: { o: DesignObject }) {
               ] as const}
               onChange={(v) => up({ minLineDist: v === "distance" ? r.minLineDist || 2 : 0 })}
             />
-            {(r.minLineDist ?? 0) > 0 ? (
-              <Num value={r.minLineDist!} step={0.25} min={0.2} max={20} unit="mm" onChange={(v) => up({ minLineDist: v })} />
-            ) : (
-              <Num value={r.lines} step={1} min={1} max={200} digits={0} onChange={(v) => up({ lines: Math.round(v) })} />
-            )}
+            <span className="min-w-0 flex-1">
+              {(r.minLineDist ?? 0) > 0 ? (
+                <Num value={r.minLineDist!} step={0.25} min={0.2} max={20} unit="mm" onChange={(v) => up({ minLineDist: v })} />
+              ) : (
+                <Num value={r.lines} step={1} min={1} max={200} digits={0} onChange={(v) => up({ lines: Math.round(v) })} />
+              )}
+            </span>
           </span>
         </Row>
         {closed ? (
@@ -1394,10 +1404,10 @@ function RippleSection({ o }: { o: DesignObject }) {
         </Row>
         <Row label="Skip" title="Leave out this many ripples at the start and at the end">
           <span className="flex min-w-0 items-center gap-[var(--sp-1-5)]">
-            <span title="Ripples skipped at the start">
+            <span className="min-w-0 flex-1" title="Ripples skipped at the start">
               <Num value={r.skipStart ?? 0} step={1} min={0} max={50} digits={0} unit="start" onChange={(v) => up({ skipStart: Math.round(v) })} />
             </span>
-            <span title="Ripples skipped at the end">
+            <span className="min-w-0 flex-1" title="Ripples skipped at the end">
               <Num value={r.skipEnd ?? 0} step={1} min={0} max={50} digits={0} unit="end" onChange={(v) => up({ skipEnd: Math.round(v) })} />
             </span>
           </span>
@@ -1460,10 +1470,10 @@ function RippleSection({ o }: { o: DesignObject }) {
               </p>
               <Row label="Scale" title="Size of the first and last copies along the guide">
                 <span className="flex min-w-0 items-center gap-[var(--sp-1-5)]">
-                  <span title="Size of the first copy">
+                  <span className="min-w-0 flex-1" title="Size of the first copy">
                     <Num value={r.scaleStart ?? 100} step={5} min={0} max={400} digits={0} unit="%" onChange={(v) => up({ scaleStart: v })} />
                   </span>
-                  <span title="Size of the last copy">
+                  <span className="min-w-0 flex-1" title="Size of the last copy">
                     <Num value={r.scaleEnd ?? 100} step={5} min={0} max={400} digits={0} unit="%" onChange={(v) => up({ scaleEnd: v })} />
                   </span>
                 </span>
@@ -1535,7 +1545,11 @@ function RippleSection({ o }: { o: DesignObject }) {
         <Row label="Grid" title="Add cross-lines connecting the ripples at this spacing to form a net">
           <span className="flex min-w-0 items-center gap-[var(--sp-1-5)]">
             <Toggle on={(r.gridSize ?? 0) > 0} onChange={(on) => up({ gridSize: on ? 3 : 0 })} />
-            {(r.gridSize ?? 0) > 0 && <Num value={r.gridSize!} step={0.5} min={0.5} max={30} unit="mm" onChange={(v) => up({ gridSize: v })} />}
+            {(r.gridSize ?? 0) > 0 && (
+              <span className="min-w-0 flex-1">
+                <Num value={r.gridSize!} step={0.5} min={0.5} max={30} unit="mm" onChange={(v) => up({ gridSize: v })} />
+              </span>
+            )}
           </span>
         </Row>
         {(r.gridSize ?? 0) > 0 && (

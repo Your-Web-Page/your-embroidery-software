@@ -4,7 +4,8 @@
 // notes, a full-page pattern and a free information sheet. Printed from an
 // iframe, so "Save as PDF" in the print dialog makes the PDF.
 
-import { FLAG, type PlanData, type Thread } from "../types";
+import { FLAG, type PlanData, type SubPath, type Thread } from "../types";
+import { flattenSubPath } from "./bezier";
 
 export type PrintView = "clientOverview" | "clientDetailed" | "operatorOverview" | "operatorDetailed" | "pattern" | "actualSize" | "info";
 
@@ -21,6 +22,23 @@ const PAGE_MARGIN = 12;
 const TILE_PAD = 3;
 const TILE_HEAD = 7;
 const TILE_FOOT = 6;
+/** Distance from the drawing to the dashed cut line around it (mm). */
+export const CUT_OFFSET_MM = 10;
+const CUT_OFFSET = CUT_OFFSET_MM;
+
+/** SVG path (mm, relative to the design's top-left box corner) around shapes offset by the cut line. */
+export function cutLinePath(shapes: SubPath[], x0: number, y0: number): string {
+  const n = (v: number) => String(+v.toFixed(2));
+  const parts: string[] = [];
+  for (const sp of shapes) {
+    if (!sp.closed) continue;
+    const pts = flattenSubPath(sp, 0.15);
+    if (pts.length > 1 && Math.hypot(pts[pts.length - 1][0] - pts[0][0], pts[pts.length - 1][1] - pts[0][1]) < 0.01) pts.pop();
+    if (pts.length < 3) continue;
+    parts.push(`M ${pts.map(([x, y]) => `${n(x - x0)} ${n(y - y0)}`).join(" L ")} Z`);
+  }
+  return parts.join(" ");
+}
 
 export interface Tile {
   row: number;
@@ -84,7 +102,7 @@ export interface PrintSettings {
   infoText: string;
   /** Actual-size template: overlap between neighbouring sheets (mm). */
   actualOverlap: number;
-  /** Actual-size template: crop corners, cut lines and join marks. */
+  /** Actual-size template: crop corners, cut lines, join marks and the centre cross. */
   actualMarks: boolean;
 }
 
@@ -190,6 +208,10 @@ export interface SheetInput {
   blockPictures: string[];
   /** Actual-size template: one cropped data URL per tile, in `planTiles` order. */
   actualPictures?: string[];
+  /** Full-page pattern: the whole design without a picture margin, matching `cutPath`. */
+  patternPicture?: string;
+  /** Dashed cut line around the drawing offset 10 mm, in design box mm (SVG path). */
+  cutPath?: string;
   /** Fabric / stabiliser / needle advice. */
   materials: [string, string][];
   /** Needle for each colour block in sewing order (DST assignments). */
@@ -268,12 +290,19 @@ ${input.materials.length ? `<dl class="materials">${input.materials.map(([k, v])
 <td><span>${stops} stops</span><span>${trims} trims</span></td><td></td></tr>
 ${rows}</tbody></table></section>`);
   }
-  if (s.views.pattern) pages.push(`<section class="page pattern"><figure class="full"><img src="${input.overview}" alt=""></figure></section>`);
+  const W = Math.max(0.1, input.width);
+  const H = Math.max(0.1, input.height);
+  const cutSvg = (style = "", cls = "cutlines") =>
+    input.cutPath
+      ? `<svg class="${cls}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"${style ? ` style="${style}"` : ""}><path d="${input.cutPath}" /></svg>`
+      : "";
+  if (s.views.pattern)
+    pages.push(
+      `<section class="page pattern"><figure class="full"><div class="fullwrap"><img src="${input.patternPicture ?? input.overview}" alt="">${cutSvg()}<i class="centercross"></i></div></figure></section>`,
+    );
   if (s.views.actualSize) {
     // real-size sheets: the design at 1:1, cut into a grid when it is larger than the paper
     const L = planTiles(input.width, input.height, s.paper, s.actualOverlap);
-    const W = Math.max(0.1, input.width);
-    const H = Math.max(0.1, input.height);
     const multi = L.tiles.length > 1;
     const n = (v: number) => String(+v.toFixed(3));
     const title = esc(job.title || input.name || "Untitled");
@@ -291,6 +320,9 @@ ${rows}</tbody></table></section>`);
         const crop = (cls: string, x: number, y: number) => `<i class="crop ${cls}" style="left:${n(x)}mm;top:${n(y)}mm"></i>`;
         cues += crop("tl", offX - TILE_PAD, offY - TILE_PAD) + crop("tr", offX + boxW, offY - TILE_PAD);
         cues += crop("bl", offX - TILE_PAD, offY + boxH) + crop("br", offX + boxW, offY + boxH);
+        // dashed cut line 10 mm around the whole drawing (following its shape), and a cross at its centre
+        const cutAt = cutSvg(`left:${n(offX - t.x)}mm;top:${n(offY - t.y)}mm;width:${n(W)}mm;height:${n(H)}mm`);
+        cues += `<span class="marks">${cutAt}<i class="centercross" style="left:${n(offX + W / 2)}mm;top:${n(offY + H / 2)}mm"></i></span>`;
         if (multi) {
           // dashed cut lines where this sheet is trimmed, and + marks where the overlap sheets line up
           if (t.col < L.cols - 1) cues += `<i class="cutline v" style="left:${n(offX + L.tileW - L.overlap)}mm;top:${n(offY)}mm;height:${n(boxH)}mm"></i>`;
@@ -346,7 +378,15 @@ figure { margin: 0; display: flex; align-items: center; justify-content: center;
 figure.big { height: 150mm; border: 0.3mm solid #ddd; border-radius: 2mm; margin-bottom: 4mm; }
 figure.big img { max-width: 92%; max-height: 92%; object-fit: contain; }
 figure .chip { position: absolute; left: 3mm; top: 3mm; width: 10mm; height: 10mm; border-radius: 1.5mm; border: 0.3mm solid #ccc; }
-.pattern figure.full { height: ${ph - 34}mm; } .pattern figure.full img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.pattern figure.full { height: ${ph - 34}mm; padding: ${CUT_OFFSET}mm; } .fullwrap { position: relative; display: flex; max-width: 100%; max-height: 100%; min-width: 0; min-height: 0; } .fullwrap img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+.fullwrap .centercross { left: 50%; top: 50%; }
+.cutlines { position: absolute; overflow: visible; pointer-events: none; }
+.fullwrap .cutlines { inset: 0; width: 100%; height: 100%; }
+.cutlines path { fill: none; stroke: #b3261e; stroke-width: 0.3mm; stroke-dasharray: 1.5 1; vector-effect: non-scaling-stroke; }
+.marks { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.centercross { position: absolute; width: 6mm; height: 6mm; transform: translate(-50%, -50%); }
+.centercross::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 0.3mm solid #1f6feb; }
+.centercross::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; border-left: 0.3mm solid #1f6feb; }
 .palette { display: grid; grid-template-columns: repeat(${blocks.length > 12 ? 6 : 4}, 1fr); gap: 2mm; }
 .swatch { border-radius: 1.5mm; padding: 2mm; min-height: 14mm; display: flex; flex-direction: column; font-size: 8pt; border: 0.3mm solid #ccc; break-inside: avoid; }
 .swatch b { font-size: 9pt; }

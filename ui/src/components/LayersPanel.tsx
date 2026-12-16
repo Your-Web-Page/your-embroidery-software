@@ -493,9 +493,11 @@ const GroupHeader = memo(function GroupHeader({
           onChange={(v) => ctl.check(r.key, v)}
           aria-label={`Select the ${what}`}
         >
-          <HeroCheckbox.Control>
-            <HeroCheckbox.Indicator />
-          </HeroCheckbox.Control>
+          <HeroCheckbox.Content>
+            <HeroCheckbox.Control>
+              <HeroCheckbox.Indicator />
+            </HeroCheckbox.Control>
+          </HeroCheckbox.Content>
         </HeroCheckbox>
       </span>
       <Mini

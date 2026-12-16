@@ -763,7 +763,7 @@ export function FontPickerDialog({ onClose }: { onClose: () => void }) {
             key={f.key}
             variant={f.key === current ? "primary" : "secondary"}
             size="large"
-            className="flex h-auto flex-col items-stretch gap-1 rounded-[var(--r-lg)] border border-[var(--border)] p-2 text-left text-[var(--text)] hover:border-[var(--border-strong)] max-[860px]:gap-0.5 max-[860px]:rounded-[var(--r-md)]"
+            className="flex h-auto min-w-0 max-w-full flex-col items-stretch gap-1 rounded-[var(--r-lg)] border border-[var(--border)] p-2 text-left text-[var(--text)] hover:border-[var(--border-strong)] max-[860px]:gap-0.5 max-[860px]:rounded-[var(--r-md)]"
             onClick={() => choose(f.key)}
             title={[f.description, f.original && `Based on ${f.original}`, f.license].filter(Boolean).join("\n") || f.name}
           >
@@ -776,7 +776,7 @@ export function FontPickerDialog({ onClose }: { onClose: () => void }) {
                 <OutlinePreview entry={f} text={sample} />
               )}
             </div>
-            <b className="text-[length:var(--fs-md)] max-[860px]:max-w-full max-[860px]:truncate max-[860px]:text-[length:var(--fs-sm)]">{f.name}</b>
+            <b className="min-w-0 text-[length:var(--fs-md)] max-[860px]:w-full max-[860px]:max-w-full max-[860px]:truncate max-[860px]:text-[length:var(--fs-sm)]">{f.name}</b>
             {f.description && <span className="line-clamp-2 overflow-hidden text-[length:var(--fs-xs)] text-[var(--muted)] max-[860px]:hidden">{f.description}</span>}
             {f.kind === "embroidery" && !!f.size && (
               <span className="text-[length:var(--fs-xs)] text-[var(--faint)] max-[860px]:text-[length:var(--fs-2xs)]">

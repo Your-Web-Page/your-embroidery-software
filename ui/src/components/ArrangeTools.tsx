@@ -230,7 +230,7 @@ export function RepeatDialog({ onClose }: { onClose: () => void }) {
         }
         onChange={(id) => setMode(id)}
       />
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 200px", gap: "calc(var(--sp-unit) * 4)", alignItems: "start"}}>
+      <div className="grid grid-cols-[minmax(0,1fr)_200px] items-start gap-[calc(var(--sp-unit)*4)] max-[720px]:grid-cols-1">
         {grid ? (
           <div>
             <Row label="Rows">

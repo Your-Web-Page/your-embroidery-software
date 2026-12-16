@@ -5,10 +5,12 @@
 
 import { Picture as FileImage, Printer } from "@gravity-ui/icons";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { engine } from "../engine/client";
 import { blockPlan, renderPicture } from "../lib/planImage";
+import { planBounds } from "../lib/planBounds";
 import { fabricInfo, threadWeightInfo } from "../lib/materials";
 import { openFile } from "../lib/platform";
-import { blockStats, duration, jobSeconds, PAPERS, planTiles, PRINT_DEFAULTS, sheetHtml, type PrintSettings, type PrintView } from "../lib/printSheet";
+import { blockStats, CUT_OFFSET_MM, cutLinePath, duration, jobSeconds, PAPERS, planTiles, PRINT_DEFAULTS, sheetHtml, type PrintSettings, type PrintView } from "../lib/printSheet";
 import { useStore } from "../store";
 import { CheckBox, Dialog, Num, Row, Section, Seg, Toggle, Btn, TextArea, TextInput } from "./ui";
 import { safeSetItem, storedItem } from "../lib/storage";
@@ -19,7 +21,7 @@ const VIEWS: [PrintView, string, string][] = [
   ["clientDetailed", "Client detailed view", "One page per colour"],
   ["operatorOverview", "Operator overview", "Job details, estimated time, fabric and stabiliser"],
   ["operatorDetailed", "Operator detailed view", "Every colour block with colour, stitches, time, trims, stops and your notes"],
-  ["pattern", "Full page pattern", "The design printed as large as the page allows"],
+  ["pattern", "Full page pattern", "The design printed as large as the page allows, with a cut line 10 mm around its shape and a cross at its centre"],
   ["actualSize", "Actual-size pattern", "The design at true size (1:1). Splits over several sheets with cut and join marks when it is larger than the paper"],
   ["info", "Information sheet", "A page of your own text (care instructions, contact details, terms…)"],
 ];
@@ -62,6 +64,7 @@ export function PrintDialog({ onClose }: { onClose: () => void }) {
   const [client, setClient] = useState("");
   const [po, setPo] = useState("");
   const [notes, setNotes] = useState<string[]>([]);
+  const [cutPath, setCutPath] = useState("");
   const frame = useRef<HTMLIFrameElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const set = (p: Partial<PrintSettings>) =>
@@ -86,10 +89,11 @@ export function PrintDialog({ onClose }: { onClose: () => void }) {
       threadWeight: doc.options?.threadWeight,
       maxSide: 1800,
     };
-    const url = (p: typeof plan, dpi: number) => renderPicture(p, { ...opts, dpi }).toDataURL("image/png");
+    const url = (p: typeof plan, dpi: number, margin = 1) => renderPicture(p, { ...opts, margin, dpi }).toDataURL("image/png");
     const big = Math.max(plan.stats.width, plan.stats.height, 1);
     return {
       overview: url(plan, Math.min(300, (1600 / big) * 25.4)),
+      pattern: url(plan, Math.min(300, (1600 / big) * 25.4), 0),
       blocks: plan.threads.map((_, i) => url(blockPlan(plan, i), Math.min(200, (700 / big) * 25.4))),
     };
   }, [plan, s.realistic, fabricColor, doc.options?.threadWeight]);
@@ -135,6 +139,32 @@ export function PrintDialog({ onClose }: { onClose: () => void }) {
     });
   }, [plan, s.views.actualSize, s.realistic, s.paper, s.actualOverlap, fabricColor, doc.options?.threadWeight]);
 
+  // dashed cut line 10 mm around the drawing's shape (not a box), for the pattern layouts
+  useEffect(() => {
+    let dead = false;
+    if (!plan || !plan.flags.length || !(s.views.pattern || s.views.actualSize)) {
+      setCutPath("");
+      return;
+    }
+    const ids = doc.objects.filter((o) => o.visible).map((o) => o.id);
+    const box = planBounds(plan);
+    if (!ids.length || !box) {
+      setCutPath("");
+      return;
+    }
+    void engine
+      .outlineShapes(doc, ids, CUT_OFFSET_MM, { bridge: 0, outerOnly: false, minArea: 0.5 })
+      .then((shapes) => {
+        if (!dead) setCutPath(cutLinePath(shapes, box.x, box.y));
+      })
+      .catch(() => {
+        if (!dead) setCutPath("");
+      });
+    return () => {
+      dead = true;
+    };
+  }, [doc, plan, s.views.pattern, s.views.actualSize]);
+
   const tileLayout = useMemo(
     () => (plan && s.views.actualSize ? planTiles(Math.max(0.1, plan.stats.width), Math.max(0.1, plan.stats.height), s.paper, s.actualOverlap) : null),
     [plan, s.views.actualSize, s.paper, s.actualOverlap],
@@ -154,6 +184,8 @@ export function PrintDialog({ onClose }: { onClose: () => void }) {
         bobbinM: plan.stats.bobbinM,
         handTrims: plan.uncut?.count,
         overview: pictures.overview,
+        patternPicture: pictures.pattern,
+        cutPath: cutPath || undefined,
         blockPictures: pictures.blocks,
         actualPictures: actualPictures ?? undefined,
         needles: doc.needles ?? [],
@@ -169,7 +201,7 @@ export function PrintDialog({ onClose }: { onClose: () => void }) {
       { title, client, purchaseOrder: po, notes, date: new Date() },
       s,
     );
-  }, [plan, pictures, actualPictures, blocks, doc.name, doc.fabric, doc.hoop.name, doc.needles, doc.options?.threadWeight, title, client, po, notes, s]);
+  }, [plan, pictures, cutPath, actualPictures, blocks, doc.name, doc.fabric, doc.hoop.name, doc.needles, doc.options?.threadWeight, title, client, po, notes, s]);
 
   // the preview: pages zoomed to the box width, the frame as tall as its pages
   useEffect(() => {
@@ -256,6 +288,7 @@ export function PrintDialog({ onClose }: { onClose: () => void }) {
             {VIEWS.map(([v, l, hint]) => (
               <CheckBox
                 key={v}
+                className="flex-row items-center gap-2"
                 checked={s.views[v]}
                 label={l}
                 title={hint}
@@ -298,7 +331,7 @@ export function PrintDialog({ onClose }: { onClose: () => void }) {
               <Row label="Overlap" title="Extra design printed on both sides of each join so the sheets line up (0–30 mm)">
                 <Num value={s.actualOverlap} unit="mm" step={1} min={0} max={30} digits={0} onChange={(v) => set({ actualOverlap: v })} />
               </Row>
-              <Row label="Marks" title="Print the crop corners, dashed cut lines and + join marks on the actual-size sheets">
+              <Row label="Marks" title="Print the crop corners, dashed cut line (10 mm around the drawing's shape), centre cross and + join marks on the actual-size sheets">
                 <Toggle on={s.actualMarks} onChange={(v) => set({ actualMarks: v })} />
               </Row>
               {tileLayout && (

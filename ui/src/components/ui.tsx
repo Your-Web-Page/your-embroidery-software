@@ -350,7 +350,6 @@ export function CheckBox({
   return (
     <HeroCheckbox
       id={id}
-      className={className || undefined}
       isSelected={checked}
       defaultSelected={defaultChecked}
       isDisabled={disabled}
@@ -358,14 +357,12 @@ export function CheckBox({
       {...tip}
       onChange={(value) => onChange?.(new Event("change"), { checked: value })}
     >
-      <HeroCheckbox.Control>
-        <HeroCheckbox.Indicator />
-      </HeroCheckbox.Control>
-      {label != null && (
-        <HeroCheckbox.Content>
-          <HeroLabel>{label}</HeroLabel>
-        </HeroCheckbox.Content>
-      )}
+      <HeroCheckbox.Content className={className || undefined}>
+        <HeroCheckbox.Control>
+          <HeroCheckbox.Indicator />
+        </HeroCheckbox.Control>
+        {label != null && <HeroLabel>{label}</HeroLabel>}
+      </HeroCheckbox.Content>
     </HeroCheckbox>
   );
 }
@@ -638,9 +635,11 @@ export function Toggle({ on, onChange, title, disabled }: { on: boolean; onChang
   const tip = title ? { "data-tip": title } : {};
   return (
     <HeroSwitch size="sm" isSelected={on} aria-label={row} isDisabled={disabled} onChange={onChange} {...tip}>
-      <HeroSwitch.Control>
-        <HeroSwitch.Thumb />
-      </HeroSwitch.Control>
+      <HeroSwitch.Content>
+        <HeroSwitch.Control>
+          <HeroSwitch.Thumb />
+        </HeroSwitch.Control>
+      </HeroSwitch.Content>
     </HeroSwitch>
   );
 }

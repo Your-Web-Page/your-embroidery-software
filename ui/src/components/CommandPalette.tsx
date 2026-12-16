@@ -157,7 +157,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
             )}
           </Modal.Body>
           <Separator />
-          <Modal.Footer className="justify-start gap-4 px-3.5 py-2 text-xs text-muted">
+          <Modal.Footer className="flex-wrap justify-start gap-x-4 gap-y-1 px-3.5 py-2 text-xs text-muted [&>span]:whitespace-nowrap">
             <span>
               <Kbd>↑</Kbd> <Kbd>↓</Kbd> Choose
             </span>

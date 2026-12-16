@@ -576,7 +576,7 @@ export function DstWorkshopDialog({ onClose }: { onClose: () => void }) {
             </div>
           </div>
 
-          <div className="my-0 grid grid-cols-4 gap-2.5">
+          <div className="my-0 grid grid-cols-4 gap-2.5 max-[720px]:grid-cols-2">
             <Stat label="Stitches" value={stats!.stitches.toLocaleString()} />
             <Stat label="Jumps" value={stats!.jumps.toLocaleString()} />
             <Stat label="Trims" value={stats!.trims.toLocaleString()} />
@@ -587,7 +587,7 @@ export function DstWorkshopDialog({ onClose }: { onClose: () => void }) {
             <Stat label="Colours" value={String(stats!.threads)} />
           </div>
 
-          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start gap-3 [&>*]:min-w-0">
+          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start gap-3 [&>*]:min-w-0 max-[720px]:grid-cols-1">
             <div>
               <h3 className="mb-[var(--sp-1-5)] mt-0 text-[length:var(--fs-md)] font-semibold">Header</h3>
               {headerDirty ? (
@@ -667,7 +667,7 @@ export function DstWorkshopDialog({ onClose }: { onClose: () => void }) {
             </div>
           </div>
 
-          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start gap-3 [&>*]:min-w-0">
+          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start gap-3 [&>*]:min-w-0 max-[720px]:grid-cols-1">
             <div>
               <h3 className="mb-[var(--sp-1-5)] mt-0 text-[length:var(--fs-md)] font-semibold">Playback</h3>
               <Playback pattern={pattern} at={at} setAt={setAt} playing={playing} setPlaying={setPlaying} />
@@ -828,7 +828,7 @@ export function DstWorkshopDialog({ onClose }: { onClose: () => void }) {
 
       {tab === "transform" ? (
         <div className="flex flex-col gap-2.5">
-          <div className="grid grid-cols-[minmax(0,1fr)_minmax(220px,0.7fr)] items-start gap-3">
+          <div className="grid grid-cols-[minmax(0,1fr)_minmax(220px,0.7fr)] items-start gap-3 max-[720px]:grid-cols-1">
             <div>
               <h3 className="mb-[var(--sp-1-5)] mt-0 text-[length:var(--fs-md)] font-semibold">Move the whole file</h3>
               <div className="flex flex-wrap items-center gap-x-[var(--sp-1-5)] gap-y-[var(--sp-1-5)]">
@@ -955,7 +955,7 @@ export function DstWorkshopDialog({ onClose }: { onClose: () => void }) {
             </label>
             <span className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]">Estimated time includes jumps, trims and colour changes.</span>
           </div>
-          <div className="my-0 grid grid-cols-4 gap-2.5">
+          <div className="my-0 grid grid-cols-4 gap-2.5 max-[720px]:grid-cols-2">
             <Stat label="Stitches" value={stats!.stitches.toLocaleString()} />
             <Stat label="Jumps" value={stats!.jumps.toLocaleString()} />
             <Stat label="Trims" value={stats!.trims.toLocaleString()} />
@@ -965,7 +965,7 @@ export function DstWorkshopDialog({ onClose }: { onClose: () => void }) {
             <Stat label="Logical records" value={stats!.records.toLocaleString()} />
             <Stat label="Stops" value={stats!.stops.toLocaleString()} />
           </div>
-          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start gap-3 [&>*]:min-w-0">
+          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start gap-3 [&>*]:min-w-0 max-[720px]:grid-cols-1">
             <div>
               <h3 className="mb-[var(--sp-1-5)] mt-0 text-[length:var(--fs-md)] font-semibold">Preflight</h3>
               <ul className="m-0 flex list-none flex-col gap-[var(--sp-1-5)] p-0">
@@ -1008,7 +1008,7 @@ export function DstWorkshopDialog({ onClose }: { onClose: () => void }) {
           </div>
           {diff ? (
             <>
-              <div className="my-0 grid grid-cols-4 gap-2.5">
+              <div className="my-0 grid grid-cols-4 gap-2.5 max-[720px]:grid-cols-2">
                 <Stat label="Same" value={diff.same && headerSame !== false ? "Yes" : "No"} />
                 <Stat label="Header" value={headerSame == null ? "—" : headerSame ? "Same" : "Different"} />
                 <Stat label={diff.raw ? "Raw records" : "Logical records"} value={`${diff.aRecords.toLocaleString()} / ${diff.bRecords.toLocaleString()}`} />
@@ -1018,7 +1018,7 @@ export function DstWorkshopDialog({ onClose }: { onClose: () => void }) {
                 <Stat label="Size B" value={diff.bSize} />
                 <Stat label="Largest move" value={`${fmt(diff.displacement)} mm`} />
               </div>
-              <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start gap-3 [&>*]:min-w-0">
+              <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start gap-3 [&>*]:min-w-0 max-[720px]:grid-cols-1">
                 <div>
                   <h3 className="mb-[var(--sp-1-5)] mt-0 text-[length:var(--fs-md)] font-semibold">This file</h3>
                   <CanvasPattern pattern={pattern} />
@@ -1435,7 +1435,7 @@ function RecordEditor({
   };
 
   return (
-    <div className="grid grid-cols-[minmax(0,1.3fr)_minmax(220px,0.7fr)] items-start gap-3 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--panel)] p-2.5 [&_canvas]:max-h-[calc(var(--sp-unit)*75)]">
+    <div className="grid grid-cols-[minmax(0,1.3fr)_minmax(220px,0.7fr)] items-start gap-3 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--panel)] p-2.5 [&_canvas]:max-h-[calc(var(--sp-unit)*75)] max-[720px]:grid-cols-1">
       <div className="flex min-w-0 flex-col gap-[var(--sp-1-5)]">
         <div className="flex flex-wrap items-center gap-[var(--sp-1-5)]">
           <span className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]">Record</span>

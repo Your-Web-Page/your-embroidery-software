@@ -113,22 +113,26 @@ export function CrossStitchDialog({ onClose }: { onClose: () => void }) {
     >
       {!fills.length && <p className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]">Select one or more closed fill shapes to stitch as crosses — or convert a picture in Auto-digitize.</p>}
       <Row label="Cell size" title="Physical width and height of one cross-stitch cell in millimetres — larger cells use fewer, bolder crosses">
-        <span className="flex min-w-0 items-center gap-[var(--sp-1-5)]">
-          <span title={square ? "Width and height of each square cross cell" : "Cell width (horizontal size of each cross)"}>
-            <Num value={sx} step={0.1} min={0.8} max={12} unit="mm" onChange={setSx} />
+        <span className="flex min-w-0 flex-wrap items-center gap-[var(--sp-1-5)]">
+          <span className={`flex min-w-0 items-center gap-[var(--sp-1-5)] ${square ? "flex-1" : "min-w-[calc(var(--sp-unit)*18)] flex-1"}`}>
+            <span className="min-w-0 flex-1" title={square ? "Width and height of each square cross cell" : "Cell width (horizontal size of each cross)"}>
+              <Num value={sx} step={0.1} min={0.8} max={12} unit="mm" onChange={setSx} />
+            </span>
+            {!square && (
+              <>
+                <span className="whitespace-nowrap text-[length:var(--fs-sm)] tabular-nums text-[var(--muted)]">×</span>
+                <span className="min-w-0 flex-1" title="Cell height (vertical size of each cross)">
+                  <Num value={sy} step={0.1} min={0.8} max={12} unit="mm" onChange={setSy} />
+                </span>
+              </>
+            )}
           </span>
-          {!square && (
-            <>
-              <span className="whitespace-nowrap text-[length:var(--fs-sm)] tabular-nums text-[var(--muted)]">×</span>
-              <span title="Cell height (vertical size of each cross)">
-                <Num value={sy} step={0.1} min={0.8} max={12} unit="mm" onChange={setSy} />
-              </span>
-            </>
-          )}
-          <span className="whitespace-nowrap text-[length:var(--fs-sm)] tabular-nums text-[var(--muted)]" title="Lock cell width and height together for square crosses">
-            Square
+          <span className="flex shrink-0 items-center gap-[var(--sp-1-5)]">
+            <span className="whitespace-nowrap text-[length:var(--fs-sm)] tabular-nums text-[var(--muted)]" title="Lock cell width and height together for square crosses">
+              Square
+            </span>
+            <Toggle on={square} onChange={setSquare} title="Lock cell width and height together for square crosses" />
           </span>
-          <Toggle on={square} onChange={setSquare} title="Lock cell width and height together for square crosses" />
         </span>
       </Row>
       <Row label="Stitches" title="Cross stitch pattern — denser styles cover more fabric and use more thread">

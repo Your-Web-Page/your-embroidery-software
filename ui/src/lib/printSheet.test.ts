@@ -2,7 +2,7 @@
 // pages the chosen layouts make.
 
 import { FLAG, type PlanData } from "../types";
-import { blockStats, duration, jobSeconds, planTiles, PRINT_DEFAULTS, sheetHtml } from "./printSheet";
+import { blockStats, CUT_OFFSET_MM, cutLinePath, duration, jobSeconds, planTiles, PRINT_DEFAULTS, sheetHtml } from "./printSheet";
 
 let failed = 0;
 const check = (ok: boolean, msg: string) => {
@@ -58,6 +58,7 @@ const s = { ...PRINT_DEFAULTS, spm: 600, timeTrim: 10, timeColorChange: 30, time
 check(Math.abs(jobSeconds(b, s) - 110.6) < 1e-9, `job time ${jobSeconds(b, s)}`);
 check(duration(3725) === "1 h 02 min" && duration(75) === "1 min 15 s" && duration(9) === "9 s", "durations");
 
+const cutPath = "M -10 -10 L 20 -10 L 20 19 L -10 19 Z";
 const input = {
   name: "Rose",
   width: 10,
@@ -68,6 +69,7 @@ const input = {
   overview: "data:,",
   blockPictures: ["data:,", "data:,"],
   materials: [],
+  cutPath,
 };
 const job = { title: "", client: "ACME & Co", purchaseOrder: "", notes: ["use the <b>red</b>", ""], date: new Date(2026, 0, 2) };
 const html = sheetHtml(input, job, s);
@@ -104,8 +106,32 @@ check(
 );
 check(
   !smallSheet.includes('<i class="cutline') && !smallSheet.includes('<i class="align"') && smallSheet.includes('<i class="crop'),
-  "small design: corners only, no cut lines",
+  "small design: corners only, no tile cut lines",
 );
+check(
+  smallSheet.includes('class="cutlines"') && smallSheet.includes(cutPath) && smallSheet.includes('class="centercross"'),
+  "small design: contour cut line and a centre cross",
+);
+const smallLayout = planTiles(10, 9, s.paper, 5);
+const mm = (v: number) => String(+v.toFixed(3));
+const offX = (smallLayout.tileW - 10) / 2;
+const offY = (smallLayout.tileH - 9) / 2;
+check(
+  smallSheet.includes(`left:${mm(offX)}mm;top:${mm(offY)}mm;width:10mm;height:9mm`) &&
+    smallSheet.includes(`left:${mm(offX + 5)}mm;top:${mm(offY + 4.5)}mm`),
+  "cut line and cross sit on the design box",
+);
+check(all.includes('class="cutlines"') && all.includes(cutPath) && all.includes('class="centercross"'), "full page pattern: cut line and centre cross");
+const sample = cutLinePath(
+  [
+    { closed: true, nodes: [{ p: [15, 20] }, { p: [25, 20] }, { p: [25, 30] }] },
+    { closed: false, nodes: [{ p: [0, 0] }, { p: [1, 1] }] },
+  ],
+  10,
+  15,
+);
+check(sample === "M 5 5 L 15 5 L 15 15 Z", `cut line path translated to the design box (${sample})`);
+check(CUT_OFFSET_MM === 10, "cut line offset is 10 mm");
 const bigInput = { ...input, width: 400, height: 600, actualPictures: Array.from({ length: 9 }, () => "data:,") };
 const bigSheet = sheetHtml(bigInput, job, onlyActual);
 check((bigSheet.match(/class="page actual"/g) ?? []).length === 9, "large design: nine actual-size pages");
@@ -114,10 +140,15 @@ check(
   bigSheet.includes('<i class="cutline v"') && bigSheet.includes('<i class="cutline h"') && bigSheet.includes('<i class="align"'),
   "cut lines and join marks on tiled sheets",
 );
+check(bigSheet.includes('class="cutlines"') && bigSheet.includes(cutPath), "contour cut line on tiled sheets");
 check(bigSheet.includes("Cut along the dashed lines"), "cutting hint in the footer");
 const plainSheet = sheetHtml(bigInput, job, { ...onlyActual, actualMarks: false });
 check(
-  !plainSheet.includes('<i class="cutline') && !plainSheet.includes('<i class="align"') && !plainSheet.includes('<i class="crop'),
+  !plainSheet.includes('<i class="cutline') &&
+    !plainSheet.includes('<i class="align"') &&
+    !plainSheet.includes('<i class="crop') &&
+    !plainSheet.includes('class="cutlines"') &&
+    !plainSheet.includes('class="centercross"'),
   "marks can be switched off",
 );
 
