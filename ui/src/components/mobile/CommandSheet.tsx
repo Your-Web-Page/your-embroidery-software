@@ -170,16 +170,16 @@ export function CommandSheet({
       }}
     >
       <Drawer.Content placement="bottom">
-        <Drawer.Dialog className="max-h-[calc(100dvh_-_56px)]" aria-label="Menu">
+        <Drawer.Dialog className="max-h-[calc(100dvh_-_56px)] gap-3 p-4" aria-label="Menu">
           <Drawer.Handle />
-          <Drawer.Header className="flex flex-row items-center gap-2 border-b border-border pb-2">
+          <Drawer.Header className="flex flex-row items-center gap-2 border-b border-border px-0 pb-2.5">
             <Button variant="ghost" size="sm" isIconOnly onPress={back} aria-label={menu ? "Back" : "Close"} data-tip={menu ? "Back" : "Close"}>
               {menu ? <ChevronLeft width={19} height={19} /> : <X width={18} height={18} />}
             </Button>
             <Drawer.Heading className="min-w-0 flex-1 truncate">{title}</Drawer.Heading>
             <span className="text-xs text-muted">{q ? `${found.length} found` : menu ? `${countIn(here)}` : `${all.length}`}</span>
           </Drawer.Header>
-          <div className="px-2 pt-2">
+          <div className="p-0">
             <InputGroup fullWidth>
               <InputGroup.Prefix>
                 <Search width={16} height={16} aria-hidden />
@@ -205,7 +205,7 @@ export function CommandSheet({
               )}
             </InputGroup>
           </div>
-          <Drawer.Body className="p-2.5">
+          <Drawer.Body className="m-0 p-0">
             {q ? (
               found.length ? (
                 found.map(({ path, command }) => (
@@ -281,7 +281,7 @@ export function CommandSheet({
                       key={name}
                       variant="secondary"
                       size="sm"
-                      className="flex h-full min-h-24 w-full flex-col items-start gap-2 whitespace-normal rounded-lg border border-border bg-surface p-2.5 text-left"
+                      className="flex h-full min-h-24 w-full flex-col items-start justify-start gap-2 whitespace-normal rounded-lg border border-border bg-surface p-3 text-left"
                       aria-label={card ? `${name} — ${card.hint}` : name}
                       data-tip={card ? `${name} — ${card.hint}` : name}
                       onPress={() => onMenu(name)}

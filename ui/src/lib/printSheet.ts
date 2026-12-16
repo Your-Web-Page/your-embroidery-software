@@ -6,12 +6,64 @@
 
 import { FLAG, type PlanData, type Thread } from "../types";
 
-export type PrintView = "clientOverview" | "clientDetailed" | "operatorOverview" | "operatorDetailed" | "pattern" | "info";
+export type PrintView = "clientOverview" | "clientDetailed" | "operatorOverview" | "operatorDetailed" | "pattern" | "actualSize" | "info";
+
+/** Paper sizes for the print preview and the actual-size template (mm). */
+export type Paper = "a4" | "a3" | "letter";
+export const PAPERS: Record<Paper, { label: string; w: number; h: number; css: string }> = {
+  a4: { label: "A4", w: 210, h: 297, css: "A4" },
+  a3: { label: "A3", w: 297, h: 420, css: "A3" },
+  letter: { label: "Letter", w: 215.9, h: 279.4, css: "letter" },
+};
+
+/** Page margin (mm) and the bands the actual-size template uses. */
+const PAGE_MARGIN = 12;
+const TILE_PAD = 3;
+const TILE_HEAD = 7;
+const TILE_FOOT = 6;
+
+export interface Tile {
+  row: number;
+  col: number;
+  /** Top-left of the tile in design coordinates (mm). */
+  x: number;
+  y: number;
+  /** 1-based page number, row by row. */
+  sheet: number;
+}
+
+export interface TileLayout {
+  cols: number;
+  rows: number;
+  /** Size of the design window on each page (mm). */
+  tileW: number;
+  tileH: number;
+  /** Overlap between neighbouring sheets (mm). */
+  overlap: number;
+  tiles: Tile[];
+}
+
+/** Split a design into actual-size sheets for `paper`, with `overlapMm` shared at each join. */
+export function planTiles(designW: number, designH: number, paper: Paper, overlapMm: number): TileLayout {
+  const p = PAPERS[paper] ?? PAPERS.a4;
+  const tileW = p.w - 2 * PAGE_MARGIN - 2 * TILE_PAD;
+  // 1 mm less than the page content box, so rounding never pushes a sheet onto an extra blank page
+  const tileH = p.h - 2 * PAGE_MARGIN - TILE_HEAD - TILE_FOOT - 2 * TILE_PAD - 1;
+  const w = Math.max(0.1, designW);
+  const h = Math.max(0.1, designH);
+  const overlap = Math.max(0, Math.min(Number.isFinite(overlapMm) ? overlapMm : 0, Math.min(tileW, tileH) / 2));
+  const cols = w <= tileW ? 1 : Math.ceil((w - overlap) / (tileW - overlap));
+  const rows = h <= tileH ? 1 : Math.ceil((h - overlap) / (tileH - overlap));
+  const tiles: Tile[] = [];
+  for (let row = 0; row < rows; row++)
+    for (let col = 0; col < cols; col++) tiles.push({ row, col, x: col * (tileW - overlap), y: row * (tileH - overlap), sheet: row * cols + col + 1 });
+  return { cols, rows, tileW, tileH, overlap, tiles };
+}
 
 export interface PrintSettings {
   /** Ink/Stitch print layouts. */
   views: Record<PrintView, boolean>;
-  paper: "a4" | "letter";
+  paper: Paper;
   /** Pictures shaded as sewn, or as stitch lines. */
   realistic: boolean;
   /** Estimated times on the client pages too (Ink/Stitch "display time on"). */
@@ -30,11 +82,15 @@ export interface PrintSettings {
   logo: string;
   /** Custom information sheet (plain text). */
   infoText: string;
+  /** Actual-size template: overlap between neighbouring sheets (mm). */
+  actualOverlap: number;
+  /** Actual-size template: crop corners, cut lines and join marks. */
+  actualMarks: boolean;
 }
 
 export const PRINT_DEFAULTS: PrintSettings = {
   // Ink/Stitch: the operator views
-  views: { clientOverview: false, clientDetailed: false, operatorOverview: true, operatorDetailed: true, pattern: false, info: false },
+  views: { clientOverview: false, clientDetailed: false, operatorOverview: true, operatorDetailed: true, pattern: false, actualSize: false, info: false },
   paper: typeof navigator !== "undefined" && /^en-(US|CA)|^es-(MX|US)/.test(navigator.language) ? "letter" : "a4",
   realistic: true,
   clientTimes: false,
@@ -47,6 +103,8 @@ export const PRINT_DEFAULTS: PrintSettings = {
   footer: "Made with Yes",
   logo: "",
   infoText: "",
+  actualOverlap: 5,
+  actualMarks: true,
 };
 
 /** The job's words: Ink/Stitch's editable fields. */
@@ -130,6 +188,8 @@ export interface SheetInput {
   /** Data URLs: the whole design and every colour block. */
   overview: string;
   blockPictures: string[];
+  /** Actual-size template: one cropped data URL per tile, in `planTiles` order. */
+  actualPictures?: string[];
   /** Fabric / stabiliser / needle advice. */
   materials: [string, string][];
   /** Needle for each colour block in sewing order (DST assignments). */
@@ -144,7 +204,8 @@ export function sheetHtml(input: SheetInput, job: PrintJob, s: PrintSettings): s
   const trims = blocks.reduce((n, b) => n + b.trims, 0);
   const stitches = blocks.reduce((n, b) => n + b.stitches, 0);
   const total = duration(jobSeconds(blocks, s));
-  const [pw, ph] = s.paper === "letter" ? [215.9, 279.4] : [210, 297];
+  const paper = PAPERS[s.paper] ?? PAPERS.a4;
+  const [pw, ph] = [paper.w, paper.h];
   const date = job.date.toLocaleDateString();
   const head = `<header>
   ${s.logo ? `<img class="logo" src="${s.logo}" alt="">` : ""}
@@ -208,10 +269,64 @@ ${input.materials.length ? `<dl class="materials">${input.materials.map(([k, v])
 ${rows}</tbody></table></section>`);
   }
   if (s.views.pattern) pages.push(`<section class="page pattern"><figure class="full"><img src="${input.overview}" alt=""></figure></section>`);
+  if (s.views.actualSize) {
+    // real-size sheets: the design at 1:1, cut into a grid when it is larger than the paper
+    const L = planTiles(input.width, input.height, s.paper, s.actualOverlap);
+    const W = Math.max(0.1, input.width);
+    const H = Math.max(0.1, input.height);
+    const multi = L.tiles.length > 1;
+    const n = (v: number) => String(+v.toFixed(3));
+    const title = esc(job.title || input.name || "Untitled");
+    for (let i = 0; i < L.tiles.length; i++) {
+      const t = L.tiles[i];
+      const boxW = L.cols === 1 ? W : L.tileW;
+      const boxH = L.rows === 1 ? H : L.tileH;
+      const offX = (L.tileW - boxW) / 2;
+      const offY = (L.tileH - boxH) / 2;
+      const cw = Math.min(W - t.x, L.tileW);
+      const ch = Math.min(H - t.y, L.tileH);
+      const label = multi ? `Sheet ${t.sheet} of ${L.tiles.length} · Row ${t.row + 1}, Column ${t.col + 1}` : "Actual size (1:1)";
+      let cues = "";
+      if (s.actualMarks) {
+        const crop = (cls: string, x: number, y: number) => `<i class="crop ${cls}" style="left:${n(x)}mm;top:${n(y)}mm"></i>`;
+        cues += crop("tl", offX - TILE_PAD, offY - TILE_PAD) + crop("tr", offX + boxW, offY - TILE_PAD);
+        cues += crop("bl", offX - TILE_PAD, offY + boxH) + crop("br", offX + boxW, offY + boxH);
+        if (multi) {
+          // dashed cut lines where this sheet is trimmed, and + marks where the overlap sheets line up
+          if (t.col < L.cols - 1) cues += `<i class="cutline v" style="left:${n(offX + L.tileW - L.overlap)}mm;top:${n(offY)}mm;height:${n(boxH)}mm"></i>`;
+          if (t.row < L.rows - 1) cues += `<i class="cutline h" style="top:${n(offY + L.tileH - L.overlap)}mm;left:${n(offX)}mm;width:${n(boxW)}mm"></i>`;
+          if (L.overlap > 0) {
+            const seen = new Set<string>();
+            const cross = (x: number, y: number) => {
+              const k = `${x.toFixed(2)}:${y.toFixed(2)}`;
+              if (seen.has(k)) return;
+              seen.add(k);
+              cues += `<i class="align" style="left:${n(x)}mm;top:${n(y)}mm"></i>`;
+            };
+            if (L.cols > 1) {
+              if (t.col > 0) cross(offX + L.overlap / 2, offY + boxH / 2);
+              if (t.col < L.cols - 1) cross(offX + L.tileW - L.overlap / 2, offY + boxH / 2);
+            }
+            if (L.rows > 1) {
+              if (t.row > 0) cross(offX + boxW / 2, offY + L.overlap / 2);
+              if (t.row < L.rows - 1) cross(offX + boxW / 2, offY + L.tileH - L.overlap / 2);
+            }
+          }
+        }
+      }
+      const hint = !multi ? "" : L.overlap > 0 ? "Cut along the dashed lines and line up the + marks" : "Join the sheets at the corner marks";
+      const pic = input.actualPictures?.[i] ?? input.overview;
+      pages.push(`<section class="page actual">
+<div class="ahead"><span>${label}</span><span>${title} · ${W.toFixed(1)} × ${H.toFixed(1)} mm</span></div>
+<div class="apad"><div class="abody"><div class="clip" style="left:${n(offX)}mm;top:${n(offY)}mm;width:${n(cw)}mm;height:${n(ch)}mm"><img src="${pic}" alt="" style="width:${n(cw)}mm;height:${n(ch)}mm"></div>${cues}</div></div>
+<div class="afoot"><span class="scalebar"></span><span>50 mm scale check · print at 100% (not “fit to page”)</span>${hint ? `<span class="hint">${hint}</span>` : ""}</div></section>`);
+    }
+  }
   if (s.views.info) pages.push(`<section class="page">${head}<div class="info">${esc(s.infoText || "").replace(/\n/g, "<br>")}</div></section>`);
-  const footer = s.showFooter && s.footer ? `<footer>${esc(s.footer)}</footer>` : "";
+  // the fixed footer would print over the actual-size sheets, so it is left out when they are selected
+  const footer = s.showFooter && s.footer && !s.views.actualSize ? `<footer>${esc(s.footer)}</footer>` : "";
   return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(job.title || input.name)}</title><style>
-@page { size: ${s.paper === "letter" ? "letter" : "A4"}; margin: 12mm; }
+@page { size: ${paper.css}; margin: 12mm; }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 body { font: 10pt/1.35 system-ui, "Segoe UI", Roboto, sans-serif; color: #222; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -247,12 +362,33 @@ table.opd { width: 100%; border-collapse: collapse; }
 .opd .th img { display: block; object-fit: contain; }
 .opd .notes { width: 40mm; white-space: pre-wrap; }
 .info { white-space: normal; font-size: 11pt; }
+.page.actual { padding-bottom: 0; }
+.ahead { height: 7mm; display: flex; align-items: center; justify-content: space-between; gap: 4mm; font-size: 8pt; color: #444; }
+.apad { padding: 3mm; }
+.abody { position: relative; width: ${planTiles(1, 1, s.paper, 0).tileW}mm; height: ${planTiles(1, 1, s.paper, 0).tileH}mm; }
+.clip { position: absolute; overflow: hidden; }
+.clip img { position: absolute; left: 0; top: 0; max-width: none; display: block; }
+.crop { position: absolute; width: 3mm; height: 3mm; }
+.crop.tl { border-right: 0.25mm solid #444; border-bottom: 0.25mm solid #444; }
+.crop.tr { border-left: 0.25mm solid #444; border-bottom: 0.25mm solid #444; }
+.crop.bl { border-right: 0.25mm solid #444; border-top: 0.25mm solid #444; }
+.crop.br { border-left: 0.25mm solid #444; border-top: 0.25mm solid #444; }
+.cutline { position: absolute; }
+.cutline.v { border-left: 0.3mm dashed #b3261e; }
+.cutline.h { border-top: 0.3mm dashed #b3261e; }
+.align { position: absolute; width: 4mm; height: 4mm; transform: translate(-50%, -50%); }
+.align::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 0.3mm solid #1f6feb; }
+.align::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; border-left: 0.3mm solid #1f6feb; }
+.afoot { height: 6mm; display: flex; align-items: center; gap: 3mm; font-size: 7pt; color: #444; white-space: nowrap; }
+.afoot .hint { margin-left: auto; }
+.scalebar { flex: none; width: 50mm; height: 2mm; border: 0.25mm solid #222; border-top: 0; }
 footer { position: fixed; bottom: 0; left: 0; right: 0; text-align: center; font-size: 8pt; color: #888; }
 @media screen {
   html { background: transparent; }
   body { padding: 0; zoom: var(--zoom, 1); }
   .page { width: ${pw}mm; min-height: ${ph}mm; padding: 12mm; margin: 0 auto 8mm; background: #fff; box-shadow: 0 1mm 4mm rgba(0,0,0,.18); position: relative; break-after: auto; }
   footer { display: none; }
+  .page.actual::after { content: none; }
   .page::after { content: ${JSON.stringify(s.showFooter ? s.footer : "").replace(/</g, "\\3c ")}; position: absolute; bottom: 5mm; left: 0; right: 0; text-align: center; font-size: 8pt; color: #888; }
 }
 </style></head><body>${pages.join("\n") || `<section class="page"><p>Choose at least one layout.</p></section>`}${footer}</body></html>`;

@@ -336,7 +336,7 @@ export function StartScreen() {
                 </Alert.Content>
               </Alert>
             ) : !files ? (
-              <EmptyState className="min-h-64 rounded-lg border border-dashed border-border p-8 text-center">
+              <EmptyState className="flex min-h-64 flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-border p-8 text-center">
                 <Spinner />
                 <p className="mt-2 font-sans text-xl font-semibold text-foreground">Reading your designs…</p>
                 <p className="text-xs text-muted">Listing the design files in your folder on this server.</p>
@@ -394,7 +394,7 @@ export function StartScreen() {
                 )}
               </>
             ) : (
-              <EmptyState className="min-h-64 rounded-lg border border-dashed border-border p-8 text-center">
+              <EmptyState className="flex min-h-64 flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-border p-8 text-center">
                 <span className="mb-3 grid size-12 place-items-center rounded-lg bg-accent text-accent-foreground">
                   <FilePlus width={22} height={22} />
                 </span>

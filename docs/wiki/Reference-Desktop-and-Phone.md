@@ -12,7 +12,7 @@ Where each common task lives in both workspaces, what every menu holds, and the 
 - **Edit**: undo, redo, history, machine settings, cut, copy, paste, paste in place, rename selected, duplicate, clone, unlink clone, delete, select all, select same, stitch properties, preferences.
 - **Object**: align, centre in hoop, scale to fit hoop, stitch order, rotate, mirror horizontally and vertically, repeat pattern, group, ungroup, break apart, hide, show all, lock, unlock all, combine shapes.
 - **Create**: thickness (satin border), border & frame, quilting designer, in-the-hoop project, photo stitch, lettering & logo styles, fabric preset & compensation.
-- **Path**: effects, outlines & offsets, join, compound path, nodes, convert, route, cutwork segmentation, use line as fill guide.
+- **Path**: effects, outlines & offsets, join, compound path, nodes, convert (including rebuild shapes from stitches), route, cutwork segmentation, use line as fill guide.
 - **Stitch**: make appliqué, appliqué cutting file, specialty stitching, knockdown, cross stitch shapes, gradient, test swatches, calibrate fabric, basting, optimise stitch order, what Optimise may change, remove hidden stitching, show hidden stitching, clean up tiny objects, reduce stitch count, fix tiny objects, cap design mode, troubleshoot.
 - **View**: vector, stitch and realistic views, finished piece, show, stitch colours, snapping, zoom commands and screen calibration, stitch-out player, record stitch-out video, follow the needle, playback speed, stitch-out to the start and end, panels, theme, shortcut hints.
 - **Tools**: select, pan, ruler, edit nodes, pen, curvature, freehand, satin column, shape, ellipse, lettering, gradient, stitch direction, shape builder.
@@ -45,7 +45,9 @@ The phone groups the tools in its Tools drawer. Open the drawer with the Tools b
 
 | Task | On the desktop | On a phone |
 | --- | --- | --- |
-| Start a new design | **File ▸ New design** or the new design button in the title bar | Design name ▸ **New design** |
+| Start a new design | **File ▸ New design**, `Ctrl+N`, or the **+** button on the tab bar (`Ctrl+T`) | Design name ▸ **New design** |
+| Switch or close open designs | Tabs under the title bar; `Ctrl+W` closes the shown design | Design name ▸ the open designs list |
+| Rename the design | Type in the design name in the title bar, or double-click its tab | Design name ▸ **Rename**, then **Save name** |
 | Open a design or file | **File ▸ Open…** or **File ▸ Import artwork or embroidery…** | **Menu ▸ File** commands, or Design name ▸ **Files** |
 | Save | Save button, `Ctrl+S`, or **File ▸ Save as…** | Save button in the top bar, or Design name ▸ **Save** |
 | Export | **Export** button or `Ctrl+E` | **Export** button in the top bar |

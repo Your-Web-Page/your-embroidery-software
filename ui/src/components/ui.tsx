@@ -535,7 +535,7 @@ export function Slider({
   const row = useRowLabel();
   const [live, setLive] = useState<number | null>(null);
   return (
-    <div className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_5.5rem] items-center gap-2">
+    <div className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_4.75rem] items-center gap-1.5">
       <HeroSlider
         className="w-full min-w-0"
         minValue={min}
@@ -609,7 +609,7 @@ export function Seg<T extends string | number | boolean>({
   const keyOf = (id: T) => (typeof id === "boolean" ? (id ? "true" : "false") : String(id));
   return (
     <HeroToggleButtonGroup
-      className={className || undefined}
+      className={`flex-wrap${className ? ` ${className}` : ""}`}
       fullWidth={full}
       style={style}
       aria-label={label ?? row}
@@ -651,7 +651,7 @@ export function Row({ label, children, title, mark, className, compact = false }
   return (
     <div
       data-row=""
-      className={`grid min-h-9 items-center ${className?.includes("row-seg") ? "grid-cols-1 gap-1.5 py-1" : compact ? "grid-cols-[auto_minmax(0,1fr)] gap-2" : "grid-cols-[6.25rem_minmax(0,1fr)] gap-2"}${className ? ` ${className}` : ""}`}
+      className={`grid min-h-9 items-center ${className?.includes("row-seg") ? "grid-cols-1 gap-1.5 py-1" : compact ? "grid-cols-[auto_minmax(0,1fr)] gap-2" : "grid-cols-[5.75rem_minmax(0,1fr)] gap-2 @max-[270px]:grid-cols-1 @max-[270px]:gap-1 @max-[270px]:py-1"}${className ? ` ${className}` : ""}`}
       data-tip={title}
     >
       <HeroLabel id={id} className="inline-flex items-center gap-1 text-sm leading-tight text-muted">
@@ -987,7 +987,7 @@ export function ColorInput({
   const safe = /^#[0-9a-fA-F]{6}$/.test(value) ? value : "#000000";
   return (
     <ColorPicker value={safe} onChange={(c) => onChange(c.toString("hex"))}>
-      <ColorPicker.Trigger aria-label={ariaLabel ?? title ?? row ?? "Choose colour"} data-tip={title}>
+      <ColorPicker.Trigger className="shrink-0" aria-label={ariaLabel ?? title ?? row ?? "Choose colour"} data-tip={title}>
         <ColorSwatch color={safe} shape={shape} size="sm" />
       </ColorPicker.Trigger>
       <ColorPicker.Popover className="gap-2 p-2.5">

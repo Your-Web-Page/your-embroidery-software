@@ -350,7 +350,7 @@ export function PlanningIndicator() {
   const err = useStore((s) => s.planError);
   if (err)
     return (
-      <div className="absolute top-3.5 left-3.5 max-w-md">
+      <div className="absolute top-3.5 left-3.5 max-w-[min(28rem,calc(100%-9rem))]">
         <Alert status="danger" data-tip="The stitch preview may be out of date — undo your last edit or check the Issues tab">
           <Alert.Indicator />
           <Alert.Content>
@@ -372,7 +372,7 @@ export function PlanningIndicator() {
   );
 }
 
-export function Toasts() {
+export function Toasts({ placement = "bottom" }: { placement?: "top" | "bottom" }) {
   const toasts = useStore((s) => s.toasts);
   const seen = useRef(new Set<number>());
   useEffect(() => {
@@ -384,7 +384,7 @@ export function Toasts() {
       else heroToast.info(t.text, { timeout: 3500 });
     }
   }, [toasts]);
-  return <Toast.Provider placement="bottom" />;
+  return <Toast.Provider placement={placement} />;
 }
 
 export default function App() {
@@ -473,7 +473,7 @@ export default function App() {
         <div className="flex h-dvh w-full min-h-0 flex-col overflow-hidden bg-[var(--bg)] max-[860px]:pt-[env(safe-area-inset-top)] max-[860px]:pr-[env(safe-area-inset-right)] max-[860px]:pb-[env(safe-area-inset-bottom)] max-[860px]:pl-[env(safe-area-inset-left)]">
           <StartScreen />
           <Dialogs />
-          <Toasts />
+          <Toasts placement="top" />
           <TooltipHost />
         </div>
       ) : narrow ? (
@@ -487,7 +487,7 @@ export default function App() {
             }
           />
           <Dialogs />
-          <Toasts />
+          <Toasts placement="top" />
           <TooltipHost />
         </div>
       ) : (
@@ -514,7 +514,7 @@ export default function App() {
           </div>
           <StatusHints />
           <Dialogs />
-          <Toasts />
+          <Toasts placement="top" />
           <TooltipHost />
         </div>
       )}

@@ -2,7 +2,7 @@
 // pages the chosen layouts make.
 
 import { FLAG, type PlanData } from "../types";
-import { blockStats, duration, jobSeconds, PRINT_DEFAULTS, sheetHtml } from "./printSheet";
+import { blockStats, duration, jobSeconds, planTiles, PRINT_DEFAULTS, sheetHtml } from "./printSheet";
 
 let failed = 0;
 const check = (ok: boolean, msg: string) => {
@@ -76,10 +76,50 @@ check(html.includes("ACME &amp; Co") && html.includes("use the &lt;b&gt;red&lt;/
 check(html.includes("<h1>Rose</h1>"), "the design name as title");
 const all = sheetHtml(input, job, {
   ...s,
-  views: { clientOverview: true, clientDetailed: true, operatorOverview: true, operatorDetailed: true, pattern: true, info: true },
+  views: { clientOverview: true, clientDetailed: true, operatorOverview: true, operatorDetailed: true, pattern: true, actualSize: false, info: true },
 });
 check((all.match(/<section class="page/g) ?? []).length === 1 + 2 + 1 + 1 + 1 + 1, "every layout: one detailed page per colour");
 check(all.includes("size: A4") || all.includes("size: letter"), "paper size");
+
+// actual-size template: true size on the chosen paper, tiled with marks when it is too big
+// A4 tile: 180 x 253 mm; overlap 5 mm gives 175 x 248 mm steps
+const one = planTiles(100, 80, "a4", 5);
+check(one.cols === 1 && one.rows === 1 && one.tiles.length === 1 && one.tileW === 180 && one.tileH === 253, "small design fits one A4 sheet");
+const big = planTiles(400, 600, "a4", 5);
+check(big.cols === 3 && big.rows === 3 && big.tiles.length === 9, `400 x 600 mm design: ${big.cols} x ${big.rows} sheets`);
+check(big.tiles[4].sheet === 5 && big.tiles[4].x === 175 && big.tiles[4].y === 248, "tile positions and sheet numbers");
+const flush = planTiles(400, 600, "a4", 0);
+check(flush.cols === 3 && flush.rows === 3 && flush.tiles[1].x === 180, "no overlap: sheets step by the full tile size");
+const a3 = planTiles(500, 400, "a3", 5);
+check(a3.cols === 2 && a3.rows === 2, `A3 paper takes bigger sheets (${a3.cols} x ${a3.rows})`);
+const onlyActual = {
+  ...s,
+  views: { clientOverview: false, clientDetailed: false, operatorOverview: false, operatorDetailed: false, pattern: false, actualSize: true, info: false },
+};
+const smallSheet = sheetHtml(input, job, { ...onlyActual, views: { ...onlyActual.views, actualSize: true }, actualMarks: true });
+check((smallSheet.match(/class="page actual"/g) ?? []).length === 1, "small design: one actual-size page");
+check(
+  smallSheet.includes("Actual size (1:1)") && smallSheet.includes("width:10mm;height:9mm") && smallSheet.includes("50 mm scale check"),
+  "true-size trade with scale check",
+);
+check(
+  !smallSheet.includes('<i class="cutline') && !smallSheet.includes('<i class="align"') && smallSheet.includes('<i class="crop'),
+  "small design: corners only, no cut lines",
+);
+const bigInput = { ...input, width: 400, height: 600, actualPictures: Array.from({ length: 9 }, () => "data:,") };
+const bigSheet = sheetHtml(bigInput, job, onlyActual);
+check((bigSheet.match(/class="page actual"/g) ?? []).length === 9, "large design: nine actual-size pages");
+check(bigSheet.includes("Sheet 5 of 9") && bigSheet.includes("Row 2, Column 2"), "every sheet is named with its row and column");
+check(
+  bigSheet.includes('<i class="cutline v"') && bigSheet.includes('<i class="cutline h"') && bigSheet.includes('<i class="align"'),
+  "cut lines and join marks on tiled sheets",
+);
+check(bigSheet.includes("Cut along the dashed lines"), "cutting hint in the footer");
+const plainSheet = sheetHtml(bigInput, job, { ...onlyActual, actualMarks: false });
+check(
+  !plainSheet.includes('<i class="cutline') && !plainSheet.includes('<i class="align"') && !plainSheet.includes('<i class="crop'),
+  "marks can be switched off",
+);
 
 if (failed) throw new Error(`${failed} print sheet check(s) failed`);
 console.log("all passed");

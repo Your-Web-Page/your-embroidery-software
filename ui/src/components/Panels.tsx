@@ -41,10 +41,15 @@ export function Workspace({ rail, center }: { rail: ReactNode; center: ReactNode
   if (!stacked && showOutline) cols.push("var(--outline-w)");
   cols.push("minmax(0, 1fr)");
   if (stacked ? showOutline || showInspector : showInspector) cols.push("var(--inspector-w)");
+  const bothSideBySide = !stacked && showOutline && showInspector;
   const style = {
     gridTemplateColumns: cols.join(" "),
-    "--outline-w": `${layout.outlineW}px`,
-    "--inspector-w": `${layout.inspectorW}px`,
+    "--outline-w": bothSideBySide
+      ? `min(${layout.outlineW}px, max(208px, calc(45vw - 140px)))`
+      : `min(${layout.outlineW}px, max(208px, calc(100vw - 320px)))`,
+    "--inspector-w": bothSideBySide
+      ? `min(${layout.inspectorW}px, max(232px, calc(55vw - 160px)))`
+      : `min(${layout.inspectorW}px, max(232px, calc(100vw - 320px)))`,
     "--split": `${layout.split * 100}%`,
   } as CSSProperties;
   const both = showOutline && showInspector;
@@ -65,9 +70,21 @@ export function Workspace({ rail, center }: { rail: ReactNode; center: ReactNode
       <div className="relative grid min-h-0 min-w-0 overflow-hidden bg-background-secondary">
         {center}
         {!showOutline && (
-          <PanelEdge side={stacked ? "right" : "left"} label="Show layers" onOpen={() => setPanel("outline", true)} offset={stacked && showInspector} />
+          <PanelEdge
+            side={stacked ? "right" : "left"}
+            label="Show layers"
+            onOpen={() => setPanel("outline", true)}
+            shifted={stacked && !showInspector}
+          />
         )}
-        {!showInspector && <PanelEdge side="right" label="Show properties" onOpen={() => setPanel("inspector", true)} />}
+        {!showInspector && (
+          <PanelEdge
+            side="right"
+            label="Show properties"
+            onOpen={() => setPanel("inspector", true)}
+            shifted={stacked && !showOutline ? "down" : false}
+          />
+        )}
       </div>
       {stacked && (showOutline || showInspector) && (
         <Surface data-side-stack className={`relative grid min-h-0 min-w-0 overflow-hidden border-l border-border ${both ? "grid-rows-[var(--split)_6px_minmax(0,1fr)]" : "grid-rows-[minmax(0,1fr)]"}`}>
@@ -217,14 +234,25 @@ function Sash({
 }
 
 /** A hidden panel leaves a tab on the canvas edge to bring it back. */
-function PanelEdge({ side, label, onOpen, offset }: { side: "left" | "right"; label: string; onOpen: () => void; offset?: boolean }) {
+function PanelEdge({
+  side,
+  label,
+  onOpen,
+  shifted = false,
+}: {
+  side: "left" | "right";
+  label: string;
+  onOpen: () => void;
+  shifted?: boolean | "down";
+}) {
   const Icon = side === "left" ? PanelLeftOpen : PanelRightOpen;
+  const pos = shifted === "down" ? "top-[calc(50%_+_22px)]" : shifted ? "top-[calc(50%_-_22px)]" : "top-1/2";
   return (
     <Button
       variant="secondary"
       size="sm"
       isIconOnly
-      className={`absolute top-1/2 z-10 -translate-y-1/2${side === "left" ? " left-0" : " right-0"}${offset ? " hidden" : ""}`}
+      className={`absolute ${pos} z-10 -translate-y-1/2${side === "left" ? " left-0" : " right-0"}`}
       data-tip={`${label} (${isMac ? "⌘" : "Ctrl+"}\\ toggles all panels)`}
       aria-label={label}
       onPress={onOpen}
@@ -277,12 +305,12 @@ function OutlinePanel({ side, mainRef }: { side: "left" | "right"; mainRef: Main
             </Mini>
           </div>
         </div>
-        <Tabs.Panel id="layers" ref={attachBody} className="mt-0 min-h-0 overflow-y-auto p-0 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus">
+        <Tabs.Panel id="layers" ref={attachBody} className="@container mt-0 min-h-0 overflow-y-auto p-0 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus">
           <PanelBoundary label="Layers list">
             <LayersPanel />
           </PanelBoundary>
         </Tabs.Panel>
-        <Tabs.Panel id="issues" ref={attachBody} className="mt-0 min-h-0 overflow-y-auto p-0 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus">
+        <Tabs.Panel id="issues" ref={attachBody} className="@container mt-0 min-h-0 overflow-y-auto p-0 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus">
           <PanelBoundary label="Issues list">
             <IssuesPanel />
           </PanelBoundary>
@@ -385,7 +413,7 @@ function Inspector({ mainRef, stacked }: { mainRef: MainRef; stacked?: boolean }
         <Tabs.Panel
           id="selection"
           ref={attachBody}
-          className="mt-0 min-h-0 overflow-x-hidden overflow-y-auto bg-surface p-0 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus [&_[data-row]]:mt-1.5 [&_[data-section]]:py-2"
+          className="@container mt-0 min-h-0 overflow-x-hidden overflow-y-auto bg-surface p-0 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus [&_[data-row]]:mt-1.5 [&_[data-section]]:py-2"
         >
           <SectionScope.Provider value={{ scope: "selection", query }}>
             <PropertiesPanel />
@@ -402,7 +430,7 @@ function Inspector({ mainRef, stacked }: { mainRef: MainRef; stacked?: boolean }
         <Tabs.Panel
           id="design"
           ref={attachBody}
-          className="mt-0 min-h-0 overflow-x-hidden overflow-y-auto bg-surface p-0 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus [&_[data-row]]:mt-1.5 [&_[data-section]]:py-2"
+          className="@container mt-0 min-h-0 overflow-x-hidden overflow-y-auto bg-surface p-0 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus [&_[data-row]]:mt-1.5 [&_[data-section]]:py-2"
         >
           <SectionScope.Provider value={{ scope: "design", query }}>
             <ScenePanel />

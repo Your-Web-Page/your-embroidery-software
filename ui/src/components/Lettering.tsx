@@ -307,8 +307,9 @@ export function TextProperties({ group }: { group: string }) {
       </Section>
       {spec.path && (
         <Section title="On a path">
-          <Row label="Place" title="Where the text sits along the path">
+          <Row label="Place" className="row-seg" title="Where the text sits along the path">
             <Seg
+              full
               value={spec.pathAlign ?? "center"}
               options={
                 [
@@ -406,8 +407,9 @@ export function TextProperties({ group }: { group: string }) {
                 <Toggle on={!!spec.backAndForth} onChange={(v) => updateText(group, { backAndForth: v })} />
               )}
             </Row>
-            <Row label="Trims" title="Add thread trims after every letter, word or line — trims already built into the font are always kept">
+            <Row label="Trims" className="row-seg" title="Add thread trims after every letter, word or line — trims already built into the font are always kept">
               <Seg
+                full
                 value={spec.trims ?? "never"}
                 options={
                   [
@@ -433,9 +435,11 @@ export function TextProperties({ group }: { group: string }) {
         {!outline && emb?.sortable && (
           <Row
             label="Colour order"
+            className="row-seg"
             title="Sew the font's colours in turn across the whole text, each line or each word — reduces colour changes at the machine"
           >
             <Seg
+              full
               value={spec.colorSort ?? "off"}
               options={
                 [

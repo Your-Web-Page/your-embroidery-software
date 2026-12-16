@@ -8,10 +8,12 @@ The start screen opens first. It gives you three ways to start and a list of des
 
 ![The start screen with no saved designs yet](images/start.jpg)
 
+![The start screen on a phone](images/mobile-start.jpg)
+
 - **New design** opens a blank hoop and shows **Machine settings**, where you choose the machine, its hoop and the needle colours. Close the dialog when you are ready to draw.
 - **Open design** opens a `.yes` project, an SVG drawing or a machine embroidery file such as DST, PES or JEF.
 - **Import artwork** brings an SVG drawing, a picture or an embroidery file into the design.
-- The **Designs** list shows the designs saved in your folder on the server, newest first. The **Recent** list shows designs from this device. Click a design to open it, or use the bin button to remove a recent design from the list. Use **Back to design** to return to the design that is already open.
+- The list on the right shows the designs in your folder on the server, newest first, in pages of 8 with **Previous**, **Page x of y** and **Next**. On a setup without a server folder it shows the **Recent** designs from this session instead, with designs that are open first. Click a design to open it; on the **Recent** list, use the bin button to remove a design. Use **Back to design** to return to the design that is already open.
 
 ## Start or open a design
 
@@ -21,6 +23,12 @@ From the editor, open the **File** menu:
 - **Open…** (`Ctrl+O`) opens a project, a drawing or an embroidery file in a new tab.
 - **Import artwork or embroidery…** (`Ctrl+I`) adds a drawing, a picture or an embroidery file to the current design.
 - **Save** (`Ctrl+S`) writes the editable `.yes` project. **Save as…** writes a copy under a new name.
+
+Each file you open stays in its own tab. When two or more designs are open, a tab bar appears under the title bar: click a tab to switch to that design with its own undo history, double-click a tab name to rename it, and look for the small dot that marks changes not in a file yet. Click **×** or press `Ctrl+W` to close the shown design. The **+** button or `Ctrl+T` starts a new design in a new tab.
+
+On a phone, tap the design name to open the **Designs** sheet. It lists the open designs with a tick on the current one, and holds **Start screen**, **New design**, **Rename**, **Save** or **Save a copy**, **Close this design**, **Files** and **Yes Cloud**.
+
+![The Designs sheet on a phone](images/mobile-designs.jpg)
 
 You can also drop a file onto the canvas. A picture opens in the auto-digitize dialog, an SVG drawing becomes editable shapes, and an embroidery file opens as stitches.
 
@@ -40,6 +48,8 @@ Pick a tool on the left tool rail or press its key. Drag on the canvas to draw w
 Use the buttons at the top right of the canvas, or the keys `1`, `2` and `3`, to switch between the three views:
 
 ![The same badge in the vector, stitch and realistic views](images/views.jpg)
+
+![The vector, stitch and realistic views on a phone](images/mobile-views.jpg)
 
 - **Vector view** shows clean shapes and outlines for drawing and node editing.
 - **Stitch view** shows every stitch as the machine sews it.

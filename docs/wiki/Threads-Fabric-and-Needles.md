@@ -16,6 +16,8 @@ The **Fabric** section tunes the design for the material:
 - **Thread**: the top thread weight. Higher number = finer thread, and 40 wt is standard. Finer thread stitches denser; heavier thread stitches wider.
 - The ruler button beside the fabric opens **Calibrate fabric**. See [Speciality stitching and finishing](Speciality-stitching.md).
 
+When a fabric preset or calibration is active, a setting you change by hand gets a small dot beside it in **Properties ▸ Selection**. Click the dot to go back to the preset or calibrated value; when several settings differ, a line reads **1 value set by hand** (or **2 values set by hand**, and so on) with a **Reset** button. Hand-set values stay when you change the fabric or preset.
+
 Each object also has its own **Pull compensation** and stitch settings in **Properties ▸ Selection**.
 
 ## Hidden stitching and stitch processing
@@ -35,10 +37,15 @@ Each object also has its own **Pull compensation** and stitch settings in **Prop
 
 ![Machine settings with machines, hoops and the needle board](images/needles.jpg)
 
-- Choose a machine under **My machines** or **Bundled**, or add your own with its name and number of needles.
-- Add, edit or remove hoops, with preset sizes or custom width, height and shape.
+![Machine settings on a phone](images/mobile-needles.jpg)
+
+- Choose a machine under **My machines** or **Bundled**, or click **Add machine** to add your own with its name and number of needles.
+- Click **Add or remove hoops…** to add a named hoop with its width, height and shape, or remove one. A machine keeps at least one hoop.
+- Use **Add needle** and **Remove needle** to match the needles on the machine.
 - The **Needle board** shows the colour in each needle. Click a colour to change it, or use the numbered button to make a needle the default for new parts.
-- The **Colours** list maps every colour in the design to a needle. Every part of a colour follows its needle; click a colour to select its parts.
+- The **Colours** list maps every colour in the design to a needle and shows its number of parts. Choose another needle and every part of that colour follows it; click a colour to select its parts.
+
+Machines, their hoops and needle boards save to your Yes Cloud account, so the phone and the computer show the same machines. The first device to unlock shares its machines; after that, the copy saved last wins.
 
 With an object selected, **Properties ▸ Selection ▸ Needle** shows the needle buttons for its colour. Pick a needle and every part of that colour moves to it.
 
@@ -48,7 +55,11 @@ The **Machine** section of the Design tab shows the machine's details and **Sett
 
 **Optimise** in the title bar reorders objects to reduce colour changes, jumps and trims. Open the menu beside it (**What Optimise may change**) to choose which steps it may take: **Group colours**, **Shortest way**, **Centre out**, **Outlines with their shape**, **3D foam last**, **End points**, **Reset moved connections**, **Move locked objects** and **Only the selection**. Then click **Optimise now** or **Stitch ▸ Optimise stitch order**. The ticks are kept across designs. Overlapping objects always keep their stacking.
 
+On a phone, search **Optimise** in the command palette to find **Optimise stitch order** and the same **What Optimise may change** ticks.
+
 ![The What Optimise may change menu](images/optimise.jpg)
+
+![Optimise commands in the command palette on a phone](images/mobile-optimise.jpg)
 
 Use **Stitch ▸ Remove hidden stitching** and **Stitch ▸ Clean up tiny objects** for further clean-up. The **Density map** in [Preview and export](Preview-and-Export.md) shows where stitches pile up.
 

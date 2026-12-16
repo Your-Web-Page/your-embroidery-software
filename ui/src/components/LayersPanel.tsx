@@ -537,7 +537,7 @@ const GroupHeader = memo(function GroupHeader({
           </>
         )}
       </span>
-      <span className="flex items-center pl-1" role="img" aria-label={`${colors.length} ${colors.length === 1 ? "colour" : "colours"}`}>
+      <span className="hidden items-center pl-1 @[250px]:flex" role="img" aria-label={`${colors.length} ${colors.length === 1 ? "colour" : "colours"}`}>
         {shown.map((c, k) => (
           <i key={k} className="-ml-[calc(var(--sp-unit)*0.75)] size-2.5 rounded-[var(--r-full)] shadow-[0_0_0_1.5px_var(--panel),0_0_0_2px_var(--border)]" style={{ background: c}} />
         ))}
@@ -885,7 +885,7 @@ export function LayersPanel() {
     });
   };
   return (
-    <div onDragOver={(e) => e.preventDefault()}>
+    <div className="@container" onDragOver={(e) => e.preventDefault()}>
       <div className="flex flex-col gap-1.5 border-b border-[var(--border)] p-2.5">
         <InputGroup fullWidth>
           <InputGroup.Prefix>

@@ -57,7 +57,7 @@ export function HiddenStitchingSection() {
             <Btn
               variant="subtle"
               size="small"
-              className="h-auto justify-start p-0"
+              className="h-auto justify-start whitespace-normal p-0 text-left"
               onClick={() => setOptions({ overlapMargin: sug.value })}
               title={`Suggested overlap for ${fabric.label.toLowerCase()}: ${sug.why}. Click to use it`}
             >
@@ -92,8 +92,9 @@ export function HiddenStitchingSection() {
           <Row label="Running stitch" title="Lines under an object that hides them are cut too, reaching the overlap under it">
             <Toggle on={o.trimRunning} onChange={(v) => setOptions({ trimRunning: v })} />
           </Row>
-          <Row label="Underlay" title="Kept: the cut fill's underlay is sewn in full, so the fabric under the object on top stays steady. Cut too: less bulk">
+          <Row label="Underlay" className="row-seg" title="Kept: the cut fill's underlay is sewn in full, so the fabric under the object on top stays steady. Cut too: less bulk">
             <Seg
+              full
               value={o.keepUnderlay}
               options={
                 [

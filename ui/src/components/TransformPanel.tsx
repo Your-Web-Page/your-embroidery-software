@@ -153,7 +153,7 @@ export function TransformPanel({ objects }: { objects: DesignObject[] }) {
             {lock ? <Link2 width={14} height={14} /> : <Link2Off width={14} height={14} />}
           </Btn>
         </div>
-        <div className="grid grid-cols-2 gap-x-3 gap-y-1.5">
+        <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 @max-[250px]:grid-cols-1">
           <label className={fieldClass} title="Horizontal position of the reference point from the hoop centre (negative = left, positive = right)">
             <span className={fieldNameClass}>X</span>
             <Num value={rp[0] - cx} unit="mm" onChange={(v) => apply(translateMat(v - (rp[0] - cx), 0))} />
@@ -171,12 +171,12 @@ export function TransformPanel({ objects }: { objects: DesignObject[] }) {
             <Num value={b.h} unit="mm" min={0.1} onChange={setH} />
           </label>
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex flex-wrap items-center gap-1">
           <label
-            className="flex min-w-0 flex-1 items-center gap-1.5 text-[length:var(--fs-xs)] text-[var(--muted)]"
+            className="flex min-w-24 flex-1 items-center gap-1.5 text-[length:var(--fs-xs)] text-[var(--muted)]"
             title="Rotate around the reference point — positive turns clockwise, negative counter-clockwise"
           >
-            <span className="w-3 flex-none text-center">⟲</span>
+            <span className={fieldNameClass}>⟲</span>
             <span className="min-w-0 flex-1">
               <Num value={0} unit="°" step={15} onChange={(v) => v && apply(rotateAbout(v, rp[0], rp[1]), v)} />
             </span>
@@ -226,19 +226,19 @@ export function TransformPanel({ objects }: { objects: DesignObject[] }) {
             <FlipVertical2 width={14} height={14} />
           </Btn>
         </div>
-        <div className="grid grid-cols-2 gap-x-3 gap-y-1.5">
+        <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 @max-[250px]:grid-cols-1">
           <label
             className={fieldClass}
             title="Slant horizontally around the reference point (within ±80°; larger angles are ignored) — positive shifts the bottom right"
           >
-            <span className="flex-none">Skew H</span>
+            <span className="w-10 flex-none">Skew H</span>
             <Num value={0} unit="°" step={5} onChange={(v) => v && Math.abs(v) < 80 && apply(skewAbout(Math.tan((v * Math.PI) / 180), 0, rp[0], rp[1]))} />
           </label>
           <label
             className={fieldClass}
             title="Slant vertically around the reference point (within ±80°; larger angles are ignored) — positive shifts the right side down"
           >
-            <span className="flex-none">Skew V</span>
+            <span className="w-10 flex-none">Skew V</span>
             <Num value={0} unit="°" step={5} onChange={(v) => v && Math.abs(v) < 80 && apply(skewAbout(0, Math.tan((v * Math.PI) / 180), rp[0], rp[1]))} />
           </label>
         </div>

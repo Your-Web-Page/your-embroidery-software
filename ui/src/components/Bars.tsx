@@ -36,7 +36,7 @@ function MachineChip() {
     <Button
       variant="secondary"
       size="sm"
-      className="max-w-52 justify-start gap-1.5"
+      className="max-w-44 shrink justify-start gap-1.5 max-[1120px]:max-w-32"
       data-tip={`Machine: ${setup.name} — choose the machine, its hoops and needle colours`}
       aria-label={`Machine settings: ${setup.name}`}
       onPress={() => setDialog("needles")}
@@ -60,11 +60,12 @@ export function TitleBar() {
   const nameAtFocus = useRef(doc.name);
   const tabAtFocus = useRef(useStore.getState().activeTab);
   return (
-    <Surface className="col-start-1 row-start-2 flex min-h-13 items-center gap-2 overflow-hidden border-b border-border px-3.5 shadow-none">
+    <Surface className="col-start-1 row-start-2 flex min-h-13 items-center gap-2 overflow-x-auto overflow-y-hidden border-b border-border px-3.5 shadow-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       <Button
         variant="ghost"
         size="sm"
         isIconOnly
+        className="shrink-0"
         data-tip="Start screen — recent designs"
         aria-label="Start screen"
         onPress={() => useStore.getState().showStart()}
@@ -72,7 +73,7 @@ export function TitleBar() {
         <House width={15} height={15} />
       </Button>
       <TextInput
-        className="w-40 max-w-72 font-semibold"
+        className="w-36 min-w-24 shrink font-semibold max-[1120px]:w-28"
         value={doc.name}
         onChange={(e) => useStore.getState().liveUpdate((d) => ({ ...d, name: e.target.value }))}
         onFocus={() => {
@@ -168,11 +169,12 @@ export function TitleBar() {
         </SelectBox>
       </div>
       <MachineChip />
-      <div className="flex-1" />
+      <div className="min-w-0 flex-1" />
       <OptimizeButton />
       <Button
         variant="primary"
         size="sm"
+        className="shrink-0"
         onPress={() => setDialog("export")}
         data-tip="Run pre-flight checks and export a stitch file for your embroidery machine"
       >
@@ -205,11 +207,15 @@ const contextNameClass =
   "flex min-w-0 max-w-56 items-center gap-2 text-xs font-semibold text-foreground max-[480px]:max-w-32 [&>svg]:shrink-0 [&>svg]:text-accent";
 const contextSepClass = "h-5 w-px bg-border";
 
-export function ContextBar() {
+export function ContextBar({ embedded = false }: { embedded?: boolean }) {
   const ref = useScrollHint<HTMLDivElement>(undefined, "x");
   return (
     <Surface
-      className="col-start-1 row-start-4 flex min-w-0 overflow-x-auto overflow-y-hidden overscroll-x-contain rounded-none border-b border-border shadow-none"
+      className={
+        embedded
+          ? "flex min-w-0 flex-1 overflow-x-auto overflow-y-hidden overscroll-x-contain rounded-none border-0 shadow-none"
+          : "col-start-1 row-start-4 flex min-w-0 overflow-x-auto overflow-y-hidden overscroll-x-contain rounded-none border-b border-border shadow-none"
+      }
       data-ctx-scroll=""
       ref={ref}
     >

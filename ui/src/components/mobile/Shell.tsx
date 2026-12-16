@@ -78,20 +78,27 @@ export function MobileShell({ canvas }: { canvas: ReactNode }) {
   // the inline options stay in the bar while they fit; only an overflow folds them into the dialog
   const shellRef = useRef<HTMLDivElement>(null);
   const optionsBar = useRef<HTMLDivElement>(null);
+  const taskBar = useRef<HTMLElement>(null);
   const [inlineFits, setInlineFits] = useState(true);
   const optionsCollapsed = !forceInline && !inlineFits;
-  // the panels use the real bar height, so a wrapped tool bar never covers them
+  // the panels use the real bar heights, so a wrapped tool bar or task bar never overlaps them
   useLayoutEffect(() => {
     const bar = optionsBar.current;
+    const nav = taskBar.current;
     const shell = shellRef.current;
-    if (!bar || !shell) return;
-    const publish = () => shell.style.setProperty("--mopts-h", `${Math.ceil(bar.getBoundingClientRect().height)}px`);
+    if (!shell) return;
+    const publish = () => {
+      if (bar) shell.style.setProperty("--mopts-h", `${Math.ceil(bar.getBoundingClientRect().height)}px`);
+      if (nav) shell.style.setProperty("--mtask-h", `${Math.ceil(nav.getBoundingClientRect().height)}px`);
+    };
     publish();
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(publish) : null;
-    ro?.observe(bar);
+    if (bar) ro?.observe(bar);
+    if (nav) ro?.observe(nav);
     return () => {
       ro?.disconnect();
       shell.style.removeProperty("--mopts-h");
+      shell.style.removeProperty("--mtask-h");
     };
   }, []);
   useLayoutEffect(() => {
@@ -209,7 +216,7 @@ export function MobileShell({ canvas }: { canvas: ReactNode }) {
         type="button"
         variant="secondary"
         size="small"
-        className="h-10 shrink-0 border-l border-[var(--border)] px-3 text-[var(--danger-text)]"
+        className="h-11 shrink-0 rounded-none border-l border-[var(--border)] px-3 text-[var(--danger-text)]"
         disabled={selectionLocked}
         onClick={() => {
           useStore.getState().deleteSelection();
@@ -232,7 +239,7 @@ export function MobileShell({ canvas }: { canvas: ReactNode }) {
 
   return (
     <div
-      className="grid min-h-0 min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-[auto_auto_minmax(0,1fr)_auto] bg-[var(--canvas)] [--mtop-h:56px] [--mtask-h:60px] [--mopts-h:44px]"
+      className="grid min-h-0 min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-[auto_auto_minmax(0,1fr)_auto] bg-[var(--canvas)] [--mtop-h:56px] [--mtask-h:65px] [--mopts-h:44px]"
       ref={shellRef}
     >
       <header className="flex flex-col gap-1 border-b border-[var(--border)] bg-[var(--bg)] px-2 py-1.5">
@@ -322,15 +329,15 @@ export function MobileShell({ canvas }: { canvas: ReactNode }) {
           aria-hidden={optionsCollapsed}
           inert={optionsCollapsed}
         >
-          <ContextBar />
+          <ContextBar embedded />
           {!hasToolToolbar ? deleteControl() : null}
         </div>
         {optionsCollapsed && (
           <Btn
             type="button"
-            variant="secondary"
+            variant="transparent"
             size="small"
-            className="flex h-11 w-full min-w-0 flex-1 items-center justify-start gap-2 px-3"
+            className="flex h-11 w-full min-w-0 flex-1 items-center justify-start gap-2 rounded-none bg-surface px-3"
             aria-haspopup="dialog"
             aria-expanded={optionsOpen}
             onClick={openOptions}
@@ -351,7 +358,7 @@ export function MobileShell({ canvas }: { canvas: ReactNode }) {
         </div>
       </div>
 
-      <nav className="grid auto-cols-[minmax(0,1fr)] grid-flow-col gap-0.5 border-t border-[var(--border)] bg-[var(--bg)] px-1.5 py-1" aria-label="Panels">
+      <nav ref={taskBar} className="grid auto-cols-[minmax(0,1fr)] grid-flow-col gap-1 border-t border-[var(--border)] bg-[var(--bg)] px-1.5 py-1" aria-label="Panels">
         <TaskButton
           panel="layers"
           icon={<Layers width={20} height={20} />}
@@ -405,7 +412,7 @@ export function MobileShell({ canvas }: { canvas: ReactNode }) {
           }
         >
           <div className="flex flex-col gap-2">
-            <ContextBar />
+            <ContextBar embedded />
           </div>
         </Dialog>
       )}

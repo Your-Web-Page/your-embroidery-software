@@ -4,6 +4,8 @@ Add stitched words and monograms, choose an embroidery or outline font, and bend
 
 ![Lettering with a stitched embroidery font](images/lettering.jpg)
 
+![Lettering placed on a phone](images/mobile-lettering.jpg)
+
 ## Add lettering
 
 1. Pick the **Lettering** tool (`T`).
@@ -18,7 +20,9 @@ Click the font button in the lettering bar or in **Properties ▸ Selection** to
 
 ![The font picker](images/fonts.jpg)
 
-The picker holds pre-digitized embroidery fonts — each letter already has satin columns and underlay — and outline fonts that are filled when stitched. Type in **Search fonts** to filter the list. Each font shows a preview of the letters, its style and whether it is an embroidery font. Pick a font and it is applied to the lettering at once.
+![The font picker on a phone](images/mobile-fonts.jpg)
+
+The picker holds pre-digitized embroidery fonts — each letter already has satin columns and underlay — and outline fonts that are filled when stitched. The buttons at the top switch between font collections, each with its font count. Type in **Search fonts** to filter the list; the **×** button clears the search. Each font shows a preview of the letters, its style and whether it is an embroidery font. Pick a font and it is applied to the lettering at once. On a phone the collection buttons and search stay pinned at the top above a two-column grid of font cards.
 
 ## Text settings
 
@@ -43,4 +47,4 @@ Select the lettering and an open path together, then click **Text on path** in t
 
 ## Break apart and restyle
 
-Use **Object ▸ Break apart** to split lettering into individual letters that you can move, recolour or restyle one by one. **Object ▸ Group** keeps letters together when you move them. Use **Create ▸ Lettering & logo styles…** to save a lettering and colour recipe from a finished logo and apply it to later orders; see [Borders, quilting and project templates](Project-templates.md).
+Use **Object ▸ Break apart** to split lettering into individual letters that you can move, recolour or restyle one by one. Dots and holes stay with their letter, and fill-with-border lettering keeps a fill and a border shape per letter. **Object ▸ Group** keeps letters together when you move them. Use **Create ▸ Lettering & logo styles…** to save a lettering and colour recipe from a finished logo and apply it to later orders; see [Borders, quilting and project templates](Project-templates.md).

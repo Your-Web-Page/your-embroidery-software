@@ -13,11 +13,13 @@ Issues include:
 - **Outside the hoop** or **Outside the field**: an object sticks out of the sewing area. Move it inside, scale it, fit the hoop to the design, or use **Export for a large design…**.
 - **Satin too wide** or **Satin too narrow**: wide satin stitches can snag and loop; narrow ones may not cover. Split the column, reduce its width, or switch to a fill.
 - **Very small fill**: fills under about 2.5 mm look lumpy. Use satin or running stitch instead, or enlarge the shape.
-- **Long stitches**: stitches over the limit may snag. The fix splits them, or lower the machine's **Max. stitch**.
+- **Long stitches**: stitches over the limit may snag. **Issues** warns about them but gives no fix button. Shorten the stitch in its settings or lower **Max stitch**, and check the file in the **DST workshop** before you export.
 - **Needle holes pile up** and **Many short stitches**: the needle hits the same spot or sews dense short stitches that tear fabric. Reduce stitch count, loosen the density, or thin the underlay.
 - **Lettering too small for the thread**: fine details fill in. Increase the cap height or choose a bolder font.
 - **Produces no stitches**: a shape is too small or invalid for its stitch type. Enlarge it or change the stitch type.
 - **Line runs over itself**, **Line on top of another line**: two lines overlap. Remove the extra line or reroute it.
+- **Very short running stitches**: running stitches under 1 mm tend to break the thread. Use the fix to set them to 1.5 mm, or increase the stitch length.
+- **Rows run along the gradient**: every row is split between the colours. Turn the rows across the gradient so each colour sews whole rows.
 - **3D foam goes last** and **Layered 3D satin too narrow**: foam stitches are sewn too early or too narrow for the stack.
 - **Sewn-through connection shows**: a connection you set to sew across is not covered by stitching on top. Change the connection to a trim or jump in **Layers** or the context bar.
 - **Very large design**: the design has a very high stitch count. Consider **Stitch ▸ Reduce stitch count…** and **Stitch ▸ Remove hidden stitching**.
@@ -59,6 +61,12 @@ If the editor is not unlocked on this device, the Yes Cloud dialog offers **Unlo
 
 **The update check fails.**  
 **Help ▸ Check for updates…** looks for builds on the Yes Cloud server the app uses. Check the server address on the unlock screen, then try again.
+
+**Where did my recent designs go?**  
+The **Recent** list only lasts for the current session. Saved designs stay in your folder on the server and appear under **Designs** on the start screen and in **File ▸ Files…**.
+
+**Do my machines and settings follow me to another device?**  
+Yes, when you use a Yes Cloud account. Machines, hoops, needle boards, theme, panel layout and Preferences load on each unlocked device. The first device to unlock shares its machines; after that, the copy saved last wins. On a server, the app keeps nothing on the device after it closes and loads everything from the server at the next launch.
 
 **I cannot find a command.**  
 Press `Ctrl+K` and type part of its name, or press `?` to search every shortcut. The [Desktop and phone reference](Reference-Desktop-and-Phone.md) lists every menu.

@@ -41,17 +41,17 @@ export function DocumentsSheet({ onClose }: { onClose: () => void }) {
       }}
     >
       <Drawer.Content placement="bottom">
-        <Drawer.Dialog className="max-h-[calc(100dvh_-_56px)]" aria-label="Designs">
+        <Drawer.Dialog className="max-h-[calc(100dvh_-_56px)] gap-3 p-4" aria-label="Designs">
           <Drawer.Handle />
-          <Drawer.Header className="flex flex-row items-center gap-2 border-b border-border pb-2">
+          <Drawer.Header className="flex flex-row items-center gap-2 border-b border-border px-0 pb-2.5">
             <Button variant="ghost" size="sm" isIconOnly onPress={onClose} aria-label="Close" data-tip="Close">
               <X width={18} height={18} />
             </Button>
             <Drawer.Heading className="min-w-0 flex-1 truncate">Designs</Drawer.Heading>
             <span className="text-xs text-muted">{tabs.length} open</span>
           </Drawer.Header>
-          <Drawer.Body ref={attach} className="px-2 py-1.5">
-            <div className="px-2 pb-1 pt-1.5 text-xs font-semibold text-muted">Open designs</div>
+          <Drawer.Body ref={attach} className="m-0 flex flex-col gap-1 p-0">
+            <div className="px-1 pt-1 text-xs font-semibold text-muted">Open designs</div>
             {tabs.map((id) => (
               <Button
                 key={id}
@@ -72,7 +72,7 @@ export function DocumentsSheet({ onClose }: { onClose: () => void }) {
                 </span>
               </Button>
             ))}
-            <div className="flex flex-wrap items-center gap-1.5 border-b border-border p-2">
+            <div className="flex flex-wrap items-center gap-1.5 border-b border-border py-2">
               <Button variant="secondary" size="sm" onPress={() => leave(() => st.showStart())} data-tip="Recent designs, and ways to start or open one">
                 <House width={15} height={15} /> Start screen
               </Button>
@@ -115,7 +115,7 @@ export function DocumentsSheet({ onClose }: { onClose: () => void }) {
               </Button>
             </div>
             {renaming && (
-              <div className="flex flex-wrap items-center gap-1.5 px-2 pb-2" role="group" aria-label="Rename this design">
+              <div className="flex flex-wrap items-center gap-1.5 py-2" role="group" aria-label="Rename this design">
                 <Input
                   className="min-w-36 flex-1"
                   value={draft}

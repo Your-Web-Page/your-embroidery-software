@@ -122,9 +122,11 @@ export function CommandsSection({ objects }: { objects: DesignObject[] }) {
 
       <Row
         label="After it"
+        className="row-seg"
         title={`What the needle does between ${one ? "this object" : "the last selected object"} and the next one — you can also click the line between two objects on the canvas (View ▸ Jump stitches)`}
       >
         <Seg
+          full
           value={choice}
           options={LINK_CHOICES.map((c) => [c.id, c.label === "Automatic" ? "Auto" : c.label, c.hint] as const)}
           onChange={(id) => setLinkChoice([last.id], id)}
@@ -142,8 +144,8 @@ export function CommandsSection({ objects }: { objects: DesignObject[] }) {
       >
         <Toggle on={last.stopAfter} onChange={(v) => useStore.getState().updateObject(last.id, { stopAfter: v })} />
       </Row>
-      <Row label="Locks" title="Tiny anchor stitches (tie-in and tie-out) so the thread won't unravel — choose their shape in Design ▸ Stitch-out">
-        <Seg value={ties} options={LOCKS} onChange={(v) => all(tiesPatch(v))} />
+      <Row label="Locks" className="row-seg" title="Tiny anchor stitches (tie-in and tie-out) so the thread won't unravel — choose their shape in Design ▸ Stitch-out">
+        <Seg full value={ties} options={LOCKS} onChange={(v) => all(tiesPatch(v))} />
       </Row>
       <Row
         label="Force lock"

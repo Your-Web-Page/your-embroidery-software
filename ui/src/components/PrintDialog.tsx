@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { blockPlan, renderPicture } from "../lib/planImage";
 import { fabricInfo, threadWeightInfo } from "../lib/materials";
 import { openFile } from "../lib/platform";
-import { blockStats, duration, jobSeconds, PRINT_DEFAULTS, sheetHtml, type PrintSettings, type PrintView } from "../lib/printSheet";
+import { blockStats, duration, jobSeconds, PAPERS, planTiles, PRINT_DEFAULTS, sheetHtml, type PrintSettings, type PrintView } from "../lib/printSheet";
 import { useStore } from "../store";
 import { CheckBox, Dialog, Num, Row, Section, Seg, Toggle, Btn, TextArea, TextInput } from "./ui";
 import { safeSetItem, storedItem } from "../lib/storage";
@@ -20,6 +20,7 @@ const VIEWS: [PrintView, string, string][] = [
   ["operatorOverview", "Operator overview", "Job details, estimated time, fabric and stabiliser"],
   ["operatorDetailed", "Operator detailed view", "Every colour block with colour, stitches, time, trims, stops and your notes"],
   ["pattern", "Full page pattern", "The design printed as large as the page allows"],
+  ["actualSize", "Actual-size pattern", "The design at true size (1:1). Splits over several sheets with cut and join marks when it is larger than the paper"],
   ["info", "Information sheet", "A page of your own text (care instructions, contact details, terms…)"],
 ];
 
@@ -93,6 +94,52 @@ export function PrintDialog({ onClose }: { onClose: () => void }) {
     };
   }, [plan, s.realistic, fabricColor, doc.options?.threadWeight]);
 
+  // actual-size sheet: one cropped picture per sheet, at up to 300 dpi
+  const actualPictures = useMemo(() => {
+    if (!plan || !plan.flags.length || !s.views.actualSize) return null;
+    const W = Math.max(0.1, plan.stats.width);
+    const H = Math.max(0.1, plan.stats.height);
+    const L = planTiles(W, H, s.paper, s.actualOverlap);
+    const dpi = Math.min(300, (6000 / Math.max(W, H)) * 25.4);
+    const src = renderPicture(plan, {
+      kind: s.realistic ? "realistic" : "simple",
+      lineWidth: 0.3,
+      background: "transparent",
+      fabricColor,
+      threadWeight: doc.options?.threadWeight,
+      margin: 0,
+      dpi,
+      maxSide: 6000,
+    });
+    return L.tiles.map((t) => {
+      const cw = Math.min(W - t.x, L.tileW);
+      const ch = Math.min(H - t.y, L.tileH);
+      const cv = document.createElement("canvas");
+      cv.width = Math.max(1, Math.round((cw / W) * src.width));
+      cv.height = Math.max(1, Math.round((ch / H) * src.height));
+      const ctx = cv.getContext("2d");
+      if (!ctx) return "";
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(
+        src,
+        (t.x / W) * src.width,
+        (t.y / H) * src.height,
+        (cw / W) * src.width,
+        (ch / H) * src.height,
+        0,
+        0,
+        cv.width,
+        cv.height,
+      );
+      return cv.toDataURL("image/png");
+    });
+  }, [plan, s.views.actualSize, s.realistic, s.paper, s.actualOverlap, fabricColor, doc.options?.threadWeight]);
+
+  const tileLayout = useMemo(
+    () => (plan && s.views.actualSize ? planTiles(Math.max(0.1, plan.stats.width), Math.max(0.1, plan.stats.height), s.paper, s.actualOverlap) : null),
+    [plan, s.views.actualSize, s.paper, s.actualOverlap],
+  );
+
   const html = useMemo(() => {
     if (!plan || !pictures) return "";
     const fabric = fabricInfo(doc.fabric);
@@ -108,6 +155,7 @@ export function PrintDialog({ onClose }: { onClose: () => void }) {
         handTrims: plan.uncut?.count,
         overview: pictures.overview,
         blockPictures: pictures.blocks,
+        actualPictures: actualPictures ?? undefined,
         needles: doc.needles ?? [],
         materials: [
           ["Hoop", doc.hoop.name],
@@ -121,7 +169,7 @@ export function PrintDialog({ onClose }: { onClose: () => void }) {
       { title, client, purchaseOrder: po, notes, date: new Date() },
       s,
     );
-  }, [plan, pictures, blocks, doc.name, doc.fabric, doc.hoop.name, doc.needles, doc.options?.threadWeight, title, client, po, notes, s]);
+  }, [plan, pictures, actualPictures, blocks, doc.name, doc.fabric, doc.hoop.name, doc.needles, doc.options?.threadWeight, title, client, po, notes, s]);
 
   // the preview: pages zoomed to the box width, the frame as tall as its pages
   useEffect(() => {
@@ -130,7 +178,7 @@ export function PrintDialog({ onClose }: { onClose: () => void }) {
     const fit = () => {
       const d = f.contentDocument;
       if (!d?.body || !box.current) return;
-      const pagePx = ((s.paper === "letter" ? 215.9 : 210) / 25.4) * 96;
+      const pagePx = ((PAPERS[s.paper] ?? PAPERS.a4).w / 25.4) * 96;
       const zoom = Math.min(1, (box.current.clientWidth - 32) / pagePx);
       d.documentElement.style.setProperty("--zoom", String(zoom));
       f.style.height = `${Math.ceil(d.documentElement.scrollHeight) + 4}px`;
@@ -217,6 +265,7 @@ export function PrintDialog({ onClose }: { onClose: () => void }) {
                 options={
                   [
                     ["a4", "A4", "International A4 (210 × 297 mm)"],
+                    ["a3", "A3", "International A3 (297 × 420 mm)"],
                     ["letter", "Letter", "US Letter (8.5 × 11 in)"],
                   ] as const
                 }
@@ -241,6 +290,23 @@ export function PrintDialog({ onClose }: { onClose: () => void }) {
               </Row>
             )}
           </Section>
+          {s.views.actualSize && (
+            <Section title="Actual-size pattern">
+              <Row label="Overlap" title="Extra design printed on both sides of each join so the sheets line up (0–30 mm)">
+                <Num value={s.actualOverlap} unit="mm" step={1} min={0} max={30} digits={0} onChange={(v) => set({ actualOverlap: v })} />
+              </Row>
+              <Row label="Marks" title="Print the crop corners, dashed cut lines and + join marks on the actual-size sheets">
+                <Toggle on={s.actualMarks} onChange={(v) => set({ actualMarks: v })} />
+              </Row>
+              {tileLayout && (
+                <p className="px-0.5 py-1 text-sm leading-normal text-[var(--muted)]" style={{ margin: 0 }}>
+                  {tileLayout.tiles.length === 1
+                    ? "Fits on 1 sheet at true size"
+                    : `Prints on ${tileLayout.tiles.length} sheets (${tileLayout.rows} × ${tileLayout.cols}) at true size`}
+                </p>
+              )}
+            </Section>
+          )}
           <Section title="Job">
             <label className="mb-2 flex flex-col gap-1 text-sm text-[var(--muted)]">
               <span className="whitespace-nowrap text-sm tabular-nums text-[var(--muted)]">Title</span>

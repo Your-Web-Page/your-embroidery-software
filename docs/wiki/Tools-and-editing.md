@@ -31,6 +31,8 @@ With the **Shape** tool (`R`), click the shape button in the context bar to open
 
 ![The Shape picker](images/shape-picker.jpg)
 
+![The Shape picker on a phone](images/mobile-shape-picker.jpg)
+
 ## Stitch types
 
 Each object has a stitch type. Choose it in the context bar or in **Properties ▸ Selection**:
@@ -47,7 +49,27 @@ Each stitch type has styles. Select an object and open **Properties ▸ Selectio
 
 ![The style picker with fill and outline styles open](images/style-grid.jpg)
 
+![The style picker on a phone](images/mobile-style-grid.jpg)
+
 Fill styles include **Tatami**, **Carved**, **Shading**, **Cross**, **Tartan**, **Curved**, **Flow**, **Contour**, **Spiral**, **Sunburst**, **Maze**, **Stipple**, **Meander**, **Guided**, **Circular**, **Gradient** and **Appliqué**. Outline styles include **Run**, **Triple**, **Heavy**, **Stem**, **Motif**, **Ripple**, **Satin**, **Zig-zag**, **S-stitch** and **Blanket**. Use **Add an outline** (or **Add another outline**) to sew a second outline on the same shape, and **Add a fill** to put a fill under an outline. **No stitches (guide)** keeps a shape as a non-stitching guide.
+
+## Stitch options
+
+**Properties ▸ Selection** shows the settings for the stitch type in hand. The **Stitch options** section changes with the type, with a small stitch preview on the style cards above it.
+
+- **Fill**: **Density**, **Angle**, **Follow the shape**, **Max stitch**, **Travel stitch** with **Underpath**, **Pull comp.** and **Underlay** presets. Meander styles add **Pattern**, **Scale**, **Height**, **Smoothness**, **Zig-zag**, **Clip to shape** and **Variation**. Tatami styles add **Row pattern** for alternating stitch lengths and row offsets. **Guided** adds **Rows** and a **Guide** curve you can reset or draw on the canvas; **Contour**, **Spiral** and **Circular** add direction settings such as **Clockwise**.
+- **Satin column**: **Density** presets, **Width** (shown as **Thickness** for a satin border), **Spacing**, **Pull comp.**, **Pull comp. %**, **Split longer**, **Short stitch**, **Push comp.**, **Bisatin**, **Split pattern**, **Split jitter**, **Texture**, **Direction** guides, **Sides** and **Loops** rules, **Reverse**, **Swap rails**, **Rail direction**, and **Underlay** options: **Centre walk** with **Walk** and **Run length**, **Contour** with **Contour inset**, and **Zig-zag** with its spacing and inset.
+- **Running stitch**: **Stitch** length presets, **Length**, **Tolerance**, **Repeats**, **Bean repeats**, **Length pattern & texture** (alternating **Lengths**, a **Bean pattern** and random length), **Stem** rope width, **Motif** and **Motif size**, and **Ripple** settings. Cutwork outlines add their cutwork settings.
+- **Appliqué**: separate **2 · Tack-down** and **3 · Cover** steps (or **2 · Cover** for a free edge), each with its own needle and stitch settings.
+- **Manual**: every node is a needle penetration, as in imported machine files. Edit the nodes with the Node tool, set **Split longer** and a **Bean pattern**, or click **rebuild shapes from the stitches…** to trace the stitches back into editable shapes.
+
+When a fabric preset or a calibration is active, a setting you change by hand gets a small dot beside it. Click the dot to go back to the preset or calibrated value. When several settings differ, a line reads **1 value set by hand** (or **2 values set by hand**, and so on) with a **Reset** button. Hand-set values stay when you change the fabric or preset.
+
+### Colour stripes and 3D satin
+
+A satin column can use several colours in stripes across its width. Open **Colour stripes** in **Properties ▸ Selection**, pick the needle for each stripe, set each stripe's width as a proportion (for example 1× and 2× gives a 1:2 split), add stripes with **Stripe**, and set the **Overlap**. Click **Split into stripes** to replace the column with one satin strip per stripe; **Undo** restores the single column.
+
+The **3D** section raises a satin off the fabric. Set **Relief** to **Over 3D foam** (the machine stops first so you can lay a foam sheet, then sews a denser satin) or **Layered** (builds the relief from inner layers under the top column). Raised satin needs enough width; **Issues** warns when a layered satin is too narrow or foam is sewn too early.
 
 ## Gradients
 
@@ -59,10 +81,12 @@ The **Gradient** tool (`G`) drags across a single fill to add a gradient. Use **
 - Drag the handles to resize; drag just outside a corner to rotate. Hold `Shift` while dragging to keep proportions or rotate in 15° steps. Hold `Alt` while dragging to drag out a copy.
 - Use the arrow keys to nudge, and adjust the steps in **Preferences ▸ Editing**.
 - Double-click an object to edit its nodes; double-click lettering to edit its text.
-- Use the **Object** menu to align, distribute, rotate, mirror, group, ungroup, break apart, hide, lock, reorder or centre objects, and to combine shapes.
+- Use the **Object** menu to align, distribute, rotate, mirror, group, ungroup, break apart, hide, lock, reorder or centre objects, and to combine shapes. **Object ▸ Break apart** opens a group, splits lettering into separate letters (dots and holes stay with their letter), and splits multi-part shapes into their parts. It is also in the right-click menu and the layer row menu; gradient, tartan and colour-blend layers stay together. Use **Path ▸ Convert ▸ Break apart fill…** to repair a fill that crosses itself.
 - Use **Edit ▸ Rename selected…** to name one or more selected objects or groups at once: type a **Name**, turn on **Number them** to add sequential numbers from a starting value, check the sewing-order preview, and click **Rename**.
 
 ![The Rename selected dialog](images/rename.jpg)
+
+![The Rename selected dialog on a phone](images/mobile-rename.jpg)
 
 - Use **Edit ▸ Clone (linked copy)** (`Alt+D`) to make a copy that follows the original's shape and stitch settings. Edit the original and every clone updates; use **Edit ▸ Unlink clone** to make a clone independent.
 - Use **Edit ▸ Stitch properties** to copy stitch settings from one object and paste them onto others, with or without the colour.

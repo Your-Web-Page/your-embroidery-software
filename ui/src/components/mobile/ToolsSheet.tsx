@@ -52,11 +52,11 @@ export function ToolsSheet({ group, onGroup, onClose }: { group: string | null; 
     >
       <Drawer.Content placement="bottom">
         <Drawer.Dialog
-          className="max-h-[78dvh]"
+          className="max-h-[78dvh] gap-3 p-4"
           aria-label={here ? here.label : "Tools"}
         >
           <Drawer.Handle />
-          <Drawer.Header className="flex flex-row items-center gap-2 border-b border-border pb-2">
+          <Drawer.Header className="flex flex-row items-center gap-2 border-b border-border px-0 pb-2.5">
             <Button
               variant="ghost"
               size="sm"
@@ -70,7 +70,7 @@ export function ToolsSheet({ group, onGroup, onClose }: { group: string | null; 
             <Drawer.Heading className="min-w-0 flex-1 truncate">{here ? here.label : "Tools"}</Drawer.Heading>
             <span className="text-xs text-muted">{here ? `${here.tools.length} tools` : `${TOOL_GROUPS.length} kinds`}</span>
           </Drawer.Header>
-          <Drawer.Body ref={attach} className="p-2">
+          <Drawer.Body ref={attach} className="m-0 p-0">
             {here ? (
               <RadioGroup
                 aria-label={here.label}
@@ -112,7 +112,7 @@ export function ToolsSheet({ group, onGroup, onClose }: { group: string | null; 
                       key={g.id}
                       ref={i === 0 ? first : undefined}
                       variant={active ? "secondary" : "ghost"}
-                      className="flex h-full min-h-24 w-full flex-col items-start gap-2 whitespace-normal rounded-lg border border-border bg-surface p-2.5 text-left"
+                      className="flex h-full min-h-24 w-full flex-col items-start justify-start gap-2 whitespace-normal rounded-lg border border-border bg-surface p-3 text-left"
                       aria-current={active ? "true" : undefined}
                       data-tip={`${g.label} — ${active && multi ? `${TOOL_INFO[tool].label} in hand` : g.hint}`}
                       onPress={() => (multi ? onGroup(g.id) : pick(g.tools[0]))}
@@ -137,13 +137,14 @@ export function ToolsSheet({ group, onGroup, onClose }: { group: string | null; 
               </div>
             )}
           </Drawer.Body>
-          <Drawer.Footer className="grid grid-cols-2 gap-1.5 border-t border-border pt-2">
-            <Button variant="secondary" size="sm" onPress={() => open(() => void importFile())} data-tip="Import SVG artwork, an embroidery file or a picture">
+          <Drawer.Footer className="mt-0 grid grid-cols-2 gap-2 border-t border-border pt-3">
+            <Button variant="secondary" size="sm" fullWidth onPress={() => open(() => void importFile())} data-tip="Import SVG artwork, an embroidery file or a picture">
               <Import width={15} height={15} /> Import
             </Button>
             <Button
               variant="secondary"
               size="sm"
+              fullWidth
               onPress={() => open(() => useStore.getState().setDialog("digitize"))}
               data-tip="Auto-digitize a picture into embroidery stitches"
             >

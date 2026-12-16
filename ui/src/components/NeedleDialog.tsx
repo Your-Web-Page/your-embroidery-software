@@ -527,7 +527,7 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
         </p>
       </div>
 
-      <div className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(158px,1fr))] gap-2 max-[700px]:grid-cols-2" role="list">
+      <div className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(196px,1fr))] gap-2.5 max-[700px]:grid-cols-2 max-[420px]:grid-cols-1" role="list">
         {spools.map((spool, i) => {
           const parts = partsOf(i);
           const on =
@@ -540,7 +540,7 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
           const named = spool.name && spool.name.toUpperCase() !== spool.color.toUpperCase();
           const meta = [spool.brand, spool.code].filter(Boolean).join(" ") || (named ? spool.color.toUpperCase() : "");
           return (
-            <div className={`grid gap-1.5 rounded-[var(--r-lg)] border p-2 shadow-[var(--shadow-sm)] max-[700px]:p-1.5 ${on ? "border-[var(--text)] bg-[var(--accent-soft)]" : "border-[var(--border)] bg-[var(--bg-3)]"}`} role="listitem" key={i}>
+            <div className={`grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2 overflow-hidden rounded-[var(--r-lg)] border p-2.5 shadow-[var(--shadow-sm)] max-[700px]:p-2 ${on ? "border-[var(--text)] bg-[var(--accent-soft)]" : "border-[var(--border)] bg-[var(--bg-3)]"}`} role="listitem" key={i}>
               <div className="flex min-w-0 items-center gap-1.5">
                 <span className={`grid size-[calc(var(--sp-unit)*5.5)] flex-none place-items-center rounded-[var(--r-full)] border text-[length:var(--fs-xs)] font-semibold ${on ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]" : "border-[var(--border)] bg-[var(--bg-2)]"}`} title={`Needle ${i + 1}`}>
                   {i + 1}
@@ -563,10 +563,11 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
                 {meta || spool.color.toUpperCase()}
               </p>
               {!fresh && (
-                <div className="flex items-center gap-1 max-[700px]:grid max-[700px]:grid-cols-1 [&>*]:min-w-0 [&>*]:flex-1 max-[700px]:[&>*]:min-h-11">
+                <div className="flex flex-wrap items-center gap-1 max-[700px]:grid max-[700px]:grid-cols-1 max-[700px]:[&>*]:min-h-10">
                   <Btn
                     size="small"
                     variant={on ? "primary" : "secondary"}
+                    className="min-w-0 flex-1 px-2"
                     onClick={() => assign(i)}
                     title={
                       selectionCount
@@ -576,12 +577,15 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
                           : `Use needle ${i + 1} for new parts`
                     }
                   >
-                    {selectionCount ? `Sew selection` : i === activeNeedle ? "Active needle" : `Use needle ${i + 1}`}
+                    <span className="truncate">
+                      {selectionCount ? `Sew selection` : i === activeNeedle ? "Active needle" : `Use needle ${i + 1}`}
+                    </span>
                   </Btn>
                   <Btn
                     type="button"
                     variant="subtle"
                     size="small"
+                    className="shrink-0 px-2"
                     onClick={() => showNeedleParts(i)}
                     disabled={!parts.length}
                     title="Select every part sewn with this needle"
@@ -607,8 +611,8 @@ export function NeedleDialog({ onClose }: { onClose: () => void }) {
               const name = t.name || t.color.toUpperCase();
               const selected = selection.some((id) => doc.objects.some((o) => o.id === id && partThreadIds(o).includes(t.id)));
               return (
-                <li key={t.id} className={selected ? "!border-[var(--text)] !bg-[var(--accent-soft)]" : ""}>
-                  <Btn type="button" variant="subtle" size="small" className="w-full justify-start gap-2" onClick={() => showColourParts(t.id)} title={`Select every part of ${name}`}>
+                <li key={t.id} className={`min-w-0${selected ? " !border-[var(--text)] !bg-[var(--accent-soft)]" : ""}`}>
+                  <Btn type="button" variant="subtle" size="small" className="min-w-0 w-full justify-start gap-2" onClick={() => showColourParts(t.id)} title={`Select every part of ${name}`}>
                     <span className="size-4 shrink-0 rounded-[var(--r-full)]" style={{ background: t.color}} />
                     <span className="truncate">{name}</span>
                     <span className="ml-auto text-xs text-muted">

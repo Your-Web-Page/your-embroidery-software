@@ -24,7 +24,7 @@ export function ZoomPill({
   return (
     <Toolbar
       isAttached
-      className="absolute bottom-2 right-2 z-[2] gap-0.5"
+      className="absolute bottom-2 right-2 z-[2] gap-0.5 border border-border"
       aria-label="Zoom, tools and canvas view"
     >
       <Button variant="ghost" size="sm" isIconOnly onPress={() => zoomBy(1 / KEY_ZOOM)} aria-label="Zoom out" data-tip="Zoom out">
@@ -80,7 +80,7 @@ export function SizeReadout() {
     <Chip
       size="sm"
       variant="soft"
-      className="pointer-events-none absolute bottom-2 left-2 z-[1] max-[430px]:bottom-16 whitespace-nowrap tabular-nums"
+      className="pointer-events-none absolute bottom-2 left-7 z-[1] border border-border bg-surface/90 shadow-surface whitespace-nowrap tabular-nums max-[560px]:bottom-13"
       data-tip="Total stitches, the size the design will sew and the estimated sewing time"
     >
       {stats.stitches.toLocaleString()} stitches · {stats.width.toFixed(0)} × {stats.height.toFixed(0)} mm · {fmtTime(stats.seconds)}

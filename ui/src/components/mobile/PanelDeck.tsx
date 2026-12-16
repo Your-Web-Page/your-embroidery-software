@@ -63,7 +63,7 @@ export function PanelDeck({ panel, onClose }: { panel: PanelName; onClose: () =>
 
   return (
     <Surface
-      className={`fixed bottom-[calc(var(--mtask-h,60px)_+_env(safe-area-inset-bottom)_+_8px)] left-2 right-2 z-(--z-index-overlay) flex max-h-[58dvh] flex-col overflow-hidden rounded-lg border border-border shadow-overlay ${tall ? "h-[76dvh] max-h-[76dvh]" : ""}`}
+      className={`fixed bottom-[calc(var(--mtask-h,65px)_+_env(safe-area-inset-bottom)_+_8px)] left-2 right-2 z-(--z-index-overlay) flex max-h-[min(58dvh,calc(100dvh_-_var(--mtop-h,56px)_-_var(--mopts-h,44px)_-_var(--mtask-h,65px)_-_16px))] flex-col overflow-hidden rounded-lg border border-border shadow-overlay ${tall ? "h-[min(76dvh,calc(100dvh_-_var(--mtop-h,56px)_-_var(--mopts-h,44px)_-_var(--mtask-h,65px)_-_16px))] max-h-[min(76dvh,calc(100dvh_-_var(--mtop-h,56px)_-_var(--mopts-h,44px)_-_var(--mtask-h,65px)_-_16px))]" : ""}`}
       aria-label={TITLES[panel]}
     >
       {panel === "layers" ? (
@@ -72,7 +72,7 @@ export function PanelDeck({ panel, onClose }: { panel: PanelName; onClose: () =>
           selectedKey={outlineTab}
           onSelectionChange={(k) => set({ outlineTab: String(k) as "layers" | "issues" })}
         >
-          <header className="flex min-h-12 flex-none items-center gap-1.5 border-b border-border px-2 py-1">
+          <header className="flex min-h-11 flex-none items-center gap-1.5 border-b border-border px-2.5 py-1.5">
             <Tabs.ListContainer className="min-w-0 flex-1">
               <Tabs.List aria-label="Layers and issues">
                 <Tabs.Tab id="layers" className="gap-1 px-2.5 text-xs" data-tip="Every object in stitch order — the bottom of the list sews first">
@@ -93,12 +93,12 @@ export function PanelDeck({ panel, onClose }: { panel: PanelName; onClose: () =>
             </Tabs.ListContainer>
             {headerControls}
           </header>
-          <Tabs.Panel id="layers" ref={attach} className="mt-0 min-h-0 flex-1 overflow-y-auto overscroll-contain p-0">
+          <Tabs.Panel id="layers" ref={attach} className="@container mt-0 min-h-0 flex-1 overflow-y-auto overscroll-contain p-0">
             <PanelBoundary label={TITLES[panel]}>
               <LayersPanel />
             </PanelBoundary>
           </Tabs.Panel>
-          <Tabs.Panel id="issues" ref={attach} className="mt-0 min-h-0 flex-1 overflow-y-auto overscroll-contain p-0">
+          <Tabs.Panel id="issues" ref={attach} className="@container mt-0 min-h-0 flex-1 overflow-y-auto overscroll-contain p-0">
             <PanelBoundary label={TITLES[panel]}>
               <IssuesPanel />
             </PanelBoundary>
@@ -110,7 +110,7 @@ export function PanelDeck({ panel, onClose }: { panel: PanelName; onClose: () =>
           selectedKey={inspectorTab}
           onSelectionChange={(k) => set({ inspectorTab: String(k) as "selection" | "design" })}
         >
-          <header className="flex min-h-12 flex-none items-center gap-1.5 border-b border-border px-2 py-1">
+          <header className="flex min-h-11 flex-none items-center gap-1.5 border-b border-border px-2.5 py-1.5">
             <Tabs.ListContainer className="min-w-0 flex-1">
               <Tabs.List aria-label="Object and design settings">
                 <Tabs.Tab
@@ -129,12 +129,12 @@ export function PanelDeck({ panel, onClose }: { panel: PanelName; onClose: () =>
             </Tabs.ListContainer>
             {headerControls}
           </header>
-          <Tabs.Panel id="selection" ref={attach} className="mt-0 min-h-0 flex-1 overflow-y-auto overscroll-contain p-0">
+          <Tabs.Panel id="selection" ref={attach} className="@container mt-0 min-h-0 flex-1 overflow-y-auto overscroll-contain p-0">
             <PanelBoundary label={TITLES[panel]}>
               {hasSelection ? <PropertiesPanel /> : <ScenePanel />}
             </PanelBoundary>
           </Tabs.Panel>
-          <Tabs.Panel id="design" ref={attach} className="mt-0 min-h-0 flex-1 overflow-y-auto overscroll-contain p-0">
+          <Tabs.Panel id="design" ref={attach} className="@container mt-0 min-h-0 flex-1 overflow-y-auto overscroll-contain p-0">
             <PanelBoundary label={TITLES[panel]}>
               <ScenePanel />
             </PanelBoundary>
@@ -142,11 +142,11 @@ export function PanelDeck({ panel, onClose }: { panel: PanelName; onClose: () =>
         </Tabs>
       ) : (
         <>
-          <header className="flex min-h-12 flex-none items-center gap-1.5 border-b border-border px-3 py-1">
+          <header className="flex min-h-11 flex-none items-center gap-1.5 border-b border-border px-3 py-1">
             <span className="min-w-0 flex-1 truncate font-sans text-base font-semibold">{TITLES[panel]}</span>
             {headerControls}
           </header>
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2" ref={attach}>
+          <div className="@container min-h-0 flex-1 overflow-y-auto overscroll-contain p-2" ref={attach}>
             <PanelBoundary key="history" label={TITLES[panel]}>
               <HistoryBody />
             </PanelBoundary>

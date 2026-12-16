@@ -4,6 +4,8 @@ Change the outline of a shape, add a border or backing, convert between stitch t
 
 ![The Roughen effect dialog with a live preview](images/effects.jpg)
 
+![The Roughen effect dialog on a phone](images/mobile-effects.jpg)
+
 ## Shape effects
 
 Select one or more shapes and choose **Path ▸ Effects**, then pick an effect. Each effect opens a dialog with a live preview; set its values and click **Apply**.
@@ -23,6 +25,8 @@ Select one or more shapes and choose **Path ▸ Effects**, then pick an effect. 
 **Path ▸ Outlines & offsets…** creates a border, patch backing or appliqué outline around the selected shapes.
 
 ![The Outlines & offsets dialog](images/outline.jpg)
+
+![The Outlines & offsets dialog on a phone](images/mobile-outline.jpg)
 
 Choose the kind: **Run**, **Triple run**, **Satin border**, **Backing fill** or **Appliqué**. Set the **Offset** outside the design (negative values inset inside). A satin border takes a **Thickness** and a **Relief**: flat on the fabric, **Raised** over inner layers, or **Raised over foam**; an appliqué border takes a **Cover width**. **Bridge gaps** closes gaps between separate pieces (up to twice its value) and fills narrow notches so one border wraps around everything; **Outer edge only** skips inner holes such as the insides of letters. Choose the needle, turn on **Sew it first** for backings and appliqué so the new shape sits behind the selection in stitch order instead of on top, and click **Create**.
 
@@ -45,6 +49,8 @@ For a quick satin border on a selection, use **Create ▸ Thickness (satin borde
 
 ![The Fill to centre line conversion dialog](images/convert.jpg)
 
+![The Fill to centre line conversion dialog on a phone](images/mobile-convert.jpg)
+
 Each conversion opens a dialog with a live preview. Adjust the options, check the result and click **Apply**.
 
 ## Node and path commands
@@ -64,6 +70,8 @@ The **Path** menu also holds:
 
 ![The Auto-route satin columns dialog](images/route.jpg)
 
+![The Auto-route running stitch dialog on a phone](images/mobile-route.jpg)
+
 - **Auto-route running stitch…**: joins running lines into a continuous path with fewer jumps. Turn on **Out and back** to sew every line twice, once in each direction, for redwork-style double stitching that ends where it started. Set **Trim** to cut between parts that do not touch.
 - **Auto-route satin columns…**: orders satin columns with hidden travel lines underneath so the machine sews across without jumping. Turn on **Keep order** to keep the current sewing order, or **Keep originals** to keep the original columns hidden in Layers for later editing.
 - **Jumps to running stitch…**: turns short jump stitches between same-colour objects into neat connecting lines. Set the **Shortest** and **Longest** jump lengths that should become stitches.
@@ -73,6 +81,8 @@ The **Path** menu also holds:
 **Object ▸ Repeat pattern…** arranges copies of the selection in a ring, a mirror or a grid.
 
 ![The Repeat pattern dialog](images/repeat.jpg)
+
+![The Repeat pattern dialog on a phone](images/mobile-repeat.jpg)
 
 Pick a mode: **Wreath** rotates copies evenly around the centre; **Kaleidoscope** rotates copies and adds their mirror images; **Mirror ↔**, **Mirror ↕** and **Mirror 4×** add mirrored copies across the centre; **Grid** lays copies out in rows and columns so several pieces sew in one hooping. Set the number of **Copies**, the **Centre**, **Radius** or **Gap across** and **Gap down**, and the sewing **Order**. Turn on **Centre in hoop** to move the whole layout to the middle of the hoop. The preview shows every piece before you click **Create**.
 

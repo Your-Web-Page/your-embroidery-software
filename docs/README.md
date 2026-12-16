@@ -1,6 +1,6 @@
 # Documentation
 
-The guide ships inside the app under **Help ▸ Docs** (`F1`) and lives in [`wiki/`](wiki/). The same pages are the repository wiki. Each page has screenshots taken from the running app.
+The guide ships inside the app under **Help ▸ Docs** (`F1`) and lives in [`wiki/`](wiki/). The same pages are the repository wiki. Each page has screenshots taken from the running app, including the phone version of its features.
 
 - **New here?** Start with [Getting started](wiki/Getting-Started.md), then take the [Workspace tour](wiki/Workspace.md).
 - **Drawing or editing?** See [Tools and editing](wiki/Tools-and-editing.md), [Auto-digitize a picture](wiki/Auto-Digitize.md) and [Lettering](wiki/Lettering.md).
@@ -37,6 +37,6 @@ The guide ships inside the app under **Help ▸ Docs** (`F1`) and lives in [`wik
 
 The pages follow [`WRITING_GUIDE.md`](WRITING_GUIDE.md): British English (except _digitize_), sentence case, `▸` for menu paths, and an em dash for asides. The in-app reading order is in `ORDER` in [`ui/src/docs/pages.ts`](../ui/src/docs/pages.ts). The guide searches the bundled pages and pictures from `docs/wiki/` and `docs/wiki/images/`.
 
-Screenshots are taken with [`docs/tools/screenshots.mjs`](tools/screenshots.mjs). Start the dev server, install Playwright and run the script. Each shot opens a fresh browser profile, imports a sample badge and saves a JPEG in `docs/wiki/images/`.
+Screenshots are taken with [`docs/tools/screenshots.mjs`](tools/screenshots.mjs). Start the dev server, install Playwright and run the script. Each shot opens a fresh browser profile, imports a sample badge and saves a JPEG in `docs/wiki/images/`. The desktop shots use a 1440 × 900 window; the phone shots (`mobile-…`, run by the `mobileStart`, `mobileLook`, `mobilePhoneCore`, `mobileFeatureDialogs`, `mobileMedia` and `mobileCoverage` steps) use a 390 × 844 touch screen.
 
 Run `npm run docs` to check every link, image and heading anchor, the reading order, that each page has a screenshot, and that every screenshot is used. `npm test` runs it too.

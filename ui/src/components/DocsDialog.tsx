@@ -96,10 +96,20 @@ export function DocsDialog({ onClose }: { onClose: () => void }) {
   };
   return (
     <Dialog wide title="Documentation" onClose={onClose}>
-      <div className="grid h-[64vh] max-h-[calc(var(--sp-unit)*160)] min-h-[calc(var(--sp-unit)*80)] grid-cols-[220px_1fr] gap-[var(--sp-4)] outline-none max-[700px]:flex max-[700px]:h-full max-[700px]:max-h-none max-[700px]:flex-col max-[700px]:gap-0" ref={guide} tabIndex={-1}>
-        <div className="mb-[var(--sp-2)] hidden grid-cols-[minmax(0,1fr)_auto] gap-[var(--sp-1-5)] max-[700px]:grid max-[700px]:flex-none">
-          <TextInput className="w-full" placeholder="Search the guide…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search the guide" />
-          <SelectBox className="max-w-[45%]" value={shown?.id ?? ""} onChange={(e) => open(e.target.value)} aria-label="Guide page">
+      <div
+        className="grid h-[64vh] max-h-[calc(var(--sp-unit)*160)] min-h-[calc(var(--sp-unit)*80)] grid-cols-[220px_1fr] gap-[var(--sp-4)] outline-none max-[700px]:flex max-[700px]:h-full max-[700px]:max-h-none max-[700px]:flex-col max-[700px]:gap-0"
+        ref={guide}
+        tabIndex={-1}
+      >
+        <div className="mb-[var(--sp-2)] hidden grid-cols-[minmax(0,1fr)_minmax(0,42%)] gap-[var(--sp-1-5)] max-[700px]:grid max-[700px]:flex-none">
+          <TextInput
+            className="w-full min-w-0"
+            placeholder="Search the guide…"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            aria-label="Search the guide"
+          />
+          <SelectBox className="w-full min-w-0" value={shown?.id ?? ""} onChange={(e) => open(e.target.value)} aria-label="Guide page">
             {pages.length ? (
               pages.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -120,9 +130,18 @@ export function DocsDialog({ onClose }: { onClose: () => void }) {
             onChange={(e) => setQ(e.target.value)}
             aria-label="Search the guide"
           />
-          <div className={`${HINT} px-[var(--sp-1-5)] pb-[var(--sp-1-5)] pt-0`}>{words.length ? `${pages.length} page${pages.length === 1 ? "" : "s"} match` : `${DOC_PAGES.length} pages`}</div>
+          <div className={`${HINT} px-[var(--sp-1-5)] pb-[var(--sp-1-5)] pt-0`}>
+            {words.length ? `${pages.length} page${pages.length === 1 ? "" : "s"} match` : `${DOC_PAGES.length} pages`}
+          </div>
           {pages.map((p) => (
-            <Btn key={p.id} variant={shown?.id === p.id ? "secondary" : "subtle"} size="small" className="w-full justify-start whitespace-normal text-left" onClick={() => open(p.id)} title={p.title}>
+            <Btn
+              key={p.id}
+              variant={shown?.id === p.id ? "secondary" : "subtle"}
+              size="small"
+              className="w-full justify-start whitespace-normal text-left"
+              onClick={() => open(p.id)}
+              title={p.title}
+            >
               {p.title}
             </Btn>
           ))}

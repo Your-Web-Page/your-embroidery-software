@@ -201,7 +201,7 @@ export function HistoryBody() {
             <Btn
               variant={r.now ? "secondary" : "subtle"}
               size="small"
-              className={`min-w-0 flex-1 justify-start gap-2 font-normal${r.now ? " bg-[var(--accent-soft)]" : ""}${r.undone ? " text-[var(--muted)]" : ""}`}
+              className={`h-auto min-h-8 min-w-0 flex-1 items-center justify-start gap-2 whitespace-normal py-1.5 text-left font-normal${r.now ? " bg-[var(--accent-soft)]" : ""}${r.undone ? " text-[var(--muted)]" : ""}`}
               disabled={r.now}
               title={
                 r.now
@@ -212,15 +212,16 @@ export function HistoryBody() {
               }
               onClick={() => jump(r.at)}
             >
-              <span className={HL_N}>{r.undone ? "↷" : r.at + 1}</span>
-              <span className={`flex-1 text-[length:var(--fs-sm)]${r.undone ? " line-through decoration-[var(--border-strong)]" : ""}`}>{r.label}</span>
-              {r.now && <span className={HL_TAG}>Now</span>}
-              {r.undone && <span className={HL_TAG}>Redo</span>}
+              <span className={`${HL_N} shrink-0`}>{r.undone ? "↷" : r.at + 1}</span>
+              <span className={`min-w-0 flex-1 text-left text-[length:var(--fs-sm)]${r.undone ? " line-through decoration-[var(--border-strong)]" : ""}`}>{r.label}</span>
+              {r.now && <span className={`${HL_TAG} shrink-0`}>Now</span>}
+              {r.undone && <span className={`${HL_TAG} shrink-0`}>Redo</span>}
             </Btn>
             {!r.now && (
               <Btn
                 size="small"
                 variant={compareAt === r.at ? "primary" : "subtle"}
+                className="shrink-0"
                 onClick={() => setCompareAt(compareAt === r.at ? null : r.at)}
                 title={compareAt === r.at ? "Close this comparison" : `Compare version ${r.at + 1} with the design as it is now`}
               >

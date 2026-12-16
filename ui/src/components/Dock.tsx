@@ -67,7 +67,7 @@ export function ScenePanel() {
             ))}
           </SelectBox>
         </Row>
-        <div className="grid grid-cols-2 gap-x-3 gap-y-1">
+        <div className="grid grid-cols-2 gap-x-3 gap-y-1 @max-[250px]:grid-cols-1">
           <Row compact label="W" title="Hoop sewing area width in mm">
             <Num
               value={doc.hoop.width}
@@ -93,9 +93,9 @@ export function ScenePanel() {
           className="row-seg"
           title="Any frame: type its width and height above, or fit a hoop round the whole design"
         >
-          <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+          <div className="flex w-full min-w-0 flex-wrap items-center gap-1.5">
             <Btn
-              variant="subtle"
+              variant="secondary"
               size="small"
               title={
                 doc.objects.length
@@ -108,7 +108,7 @@ export function ScenePanel() {
               Fit to design
             </Btn>
             <Btn
-              variant="subtle"
+              variant="secondary"
               size="small"
               title="Change the machine, add or remove its hoops, and set the colour in each needle"
               onClick={() => useStore.getState().setDialog("needles")}

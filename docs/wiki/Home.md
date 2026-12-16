@@ -1,6 +1,6 @@
 # Your embroidery studio
 
-Your Embroidery Software turns shapes, lettering and pictures into machine embroidery. Import or draw your artwork, choose how each part is stitched, preview the finished piece, and export a file for your embroidery machine.
+Your Embroidery Software turns shapes, lettering and pictures into machine embroidery. Import or draw your artwork, choose how each part is stitched, preview the finished piece, and export a file for your embroidery machine. Each feature page also shows how its screens look on a phone.
 
 ![The editor with the Alpine badge design](images/editor.jpg)
 

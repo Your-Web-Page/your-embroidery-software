@@ -165,14 +165,14 @@ function FillOptions({ e, st }: { e: Edit; st: Extract<StitchParams, { type: "fi
             <Slider min={0} max={1} step={0.05} value={st.smoothness ?? 0.5} {...sl("smoothness")} />
           </Row>
           <Row label="Zig-zag" title="Sew the meander path as a zig-zag line for a bold, textured fill">
-            <span className="flex min-w-0 items-center gap-[var(--sp-1-5)]">
+            <span className="flex w-full min-w-0 flex-wrap items-center gap-[var(--sp-1-5)]">
               <Toggle on={(st.meanderZigzag ?? 0) > 0} onChange={(on) => up({ meanderZigzag: on ? 1.5 : 0 })} />
               {(st.meanderZigzag ?? 0) > 0 && (
                 <>
-                  <span title="Zig-zag spacing along the path — smaller is denser">
+                  <span className="min-w-16 flex-1" title="Zig-zag spacing along the path — smaller is denser">
                     <Num value={st.meanderZigzag ?? 1.5} step={0.1} min={0.2} max={6} unit="mm" onChange={(v) => up({ meanderZigzag: v })} />
                   </span>
-                  <span title="Zig-zag width across the path — wider gives a bolder line">
+                  <span className="min-w-16 flex-1" title="Zig-zag width across the path — wider gives a bolder line">
                     <Num value={st.meanderZigzagWidth ?? 3} step={0.25} min={0.3} max={10} unit="mm" onChange={(v) => up({ meanderZigzagWidth: v })} />
                   </span>
                 </>
@@ -197,8 +197,9 @@ function FillOptions({ e, st }: { e: Edit; st: Extract<StitchParams, { type: "fi
           <p className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]" style={{ margin: "var(--sp-0-5) 0 var(--sp-1-5)"}}>
             Rows follow the dashed guide line — drag its points and handles on the canvas.
           </p>
-          <Row label="Rows" title="How fill rows follow the guide line: shifted copies, even parallel curves, or wrapped around its ends">
+          <Row label="Rows" className="row-seg" title="How fill rows follow the guide line: shifted copies, even parallel curves, or wrapped around its ends">
             <Seg
+              full
               value={st.guidedStrategy ?? "copy"}
               options={
                 [
@@ -211,25 +212,27 @@ function FillOptions({ e, st }: { e: Edit; st: Extract<StitchParams, { type: "fi
             />
           </Row>
           <Row label="Guide" title="Reset the guide curve or use a custom line drawn on the canvas">
-            <Btn
-              size="small"
-              title="Reset the guide to an S-curve across the shape"
-              onClick={() => {
-                // each object's guide across its own shape
-                const ids = new Set(targets);
-                useStore.getState().commit((d) => ({
-                  ...d,
-                  objects: d.objects.map((x) => {
-                    const b = ids.has(x.id) && x.stitch.type === "fill" ? objectBounds(x) : null;
-                    return b && x.stitch.type === "fill" ? { ...x, stitch: { ...x.stitch, guide: defaultGuide(b) } } : x;
-                  }),
-                }));
-              }}
-            >
-              Reset
-            </Btn>
-            <span className="whitespace-nowrap text-[length:var(--fs-sm)] tabular-nums text-[var(--muted)]" title="Select this fill and an open line together, then choose Path ▸ Use line as fill guide">
-              or draw a line, then Path ▸ Use line as fill guide
+            <span className="flex w-full min-w-0 flex-wrap items-center gap-1.5">
+              <Btn
+                size="small"
+                title="Reset the guide to an S-curve across the shape"
+                onClick={() => {
+                  // each object's guide across its own shape
+                  const ids = new Set(targets);
+                  useStore.getState().commit((d) => ({
+                    ...d,
+                    objects: d.objects.map((x) => {
+                      const b = ids.has(x.id) && x.stitch.type === "fill" ? objectBounds(x) : null;
+                      return b && x.stitch.type === "fill" ? { ...x, stitch: { ...x.stitch, guide: defaultGuide(b) } } : x;
+                    }),
+                  }));
+                }}
+              >
+                Reset
+              </Btn>
+              <span className="min-w-0 flex-1 text-[length:var(--fs-sm)] leading-snug text-[var(--muted)]" title="Select this fill and an open line together, then choose Path ▸ Use line as fill guide">
+                or draw a line, then Path ▸ Use line as fill guide
+              </span>
             </span>
           </Row>
         </>
@@ -463,8 +466,9 @@ function FillOptions({ e, st }: { e: Edit; st: Extract<StitchParams, { type: "fi
               onChange={(v) => up({ crossCoverage: v / 100 })}
             />
           </Row>
-          <Row label="Stitches" title="Style of cross stitch used in each cell">
+          <Row label="Stitches" className="row-seg" title="Style of cross stitch used in each cell">
             <Seg
+              full
               value={st.crossKind ?? "cross"}
               options={
                 [

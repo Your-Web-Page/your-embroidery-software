@@ -149,6 +149,38 @@ async function localFilePicker(p) {
   );
 }
 
+/** A made-up folder listing for the Files browser, because the dev server has no cloud folder. */
+async function mockFolder(p) {
+  await p.route("**/api/files**", (route) => {
+    if (route.request().method() !== "GET") return route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
+    const path = new globalThis.URL(route.request().url()).searchParams.get("path") ?? "";
+    const now = Date.UTC(2026, 11, 15, 14, 30);
+    const data =
+      path === "Orders"
+        ? { path, folders: [], files: [{ name: "rose.yes", size: 48213, modified: now - 86400000 }] }
+        : {
+            path,
+            folders: [
+              { name: "Orders", modified: now - 3 * 86400000 },
+              { name: "Samples", modified: now - 9 * 86400000 },
+            ],
+            files: [
+              { name: "Alpine badge.yes", size: 48213, modified: now },
+              { name: "Rose cardigan.dst", size: 128400, modified: now - 2 * 86400000 },
+              { name: "Cactus digitize.png", size: 93211, modified: now - 5 * 86400000 },
+              { name: "Golden rose.svg", size: 23110, modified: now - 6 * 86400000 },
+            ],
+          };
+    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(data) });
+  });
+}
+
+/** Remove any toasts so they do not cover the screen in a shot. */
+async function clearToasts(p) {
+  await p.evaluate(() => window.__ss.setState({ toasts: [] }));
+  await p.waitForTimeout(200);
+}
+
 async function fresh(width = W, height = H, dsf = DSF, touch = false, prepare = null) {
   const ctx = await browser.newContext({
     viewport: { width, height },
@@ -751,9 +783,12 @@ const SHOTS = {
   },
 
   async files() {
-    const { ctx, p } = await fresh();
+    const { ctx, p } = await fresh(W, H, DSF, false, mockFolder);
     await loadDesign(p);
     await openDialog(p, "files");
+    await p.waitForFunction(() => !!document.querySelector('[role="dialog"]')?.innerText.includes("Orders"), null, { timeout: 8000 });
+    await p.waitForTimeout(600);
+    await clearToasts(p);
     await dialogShot(p, "files");
     await ctx.close();
   },
@@ -1057,7 +1092,10 @@ const SHOTS = {
       const { ctx, p } = await phone();
       await phoneStep(p, "mobile-style-grid", async () => {
         await selectObjects(p, "path 5");
-        await p.getByRole("button", { name: /Properties/i }).first().click();
+        await p
+          .getByRole("button", { name: /Properties/i })
+          .first()
+          .click();
         await p.waitForTimeout(700);
         const grow = p.getByRole("button", { name: "Grow the panel" });
         if (await grow.count()) {
@@ -1102,23 +1140,35 @@ const SHOTS = {
     });
     await selectObjects(p, "path 5");
     await phoneStep(p, "mobile-options", async () => {
-      await p.getByRole("button", { name: /path 5 options/i }).first().click();
+      await p
+        .getByRole("button", { name: /path 5 options/i })
+        .first()
+        .click();
       await p.waitForTimeout(600);
       await shot(p, "mobile-options");
       await p.keyboard.press("Escape");
       await p.waitForTimeout(400);
     });
     await phoneStep(p, "mobile-properties-object", async () => {
-      await p.getByRole("button", { name: /Properties/i }).first().click();
+      await p
+        .getByRole("button", { name: /Properties/i })
+        .first()
+        .click();
       await p.waitForTimeout(700);
       await shot(p, "mobile-properties-object");
       await p.getByRole("button", { name: "Close the panel" }).first().click();
       await p.waitForTimeout(400);
     });
     await phoneStep(p, "mobile-issues", async () => {
-      await p.getByRole("button", { name: /Layers/i }).first().click();
+      await p
+        .getByRole("button", { name: /Layers/i })
+        .first()
+        .click();
       await p.waitForTimeout(600);
-      await p.getByRole("tab", { name: /Issues/i }).first().click();
+      await p
+        .getByRole("tab", { name: /Issues/i })
+        .first()
+        .click();
       await p.waitForTimeout(600);
       await shot(p, "mobile-issues");
       await p.getByRole("button", { name: "Close the panel" }).first().click();
@@ -1189,6 +1239,7 @@ const SHOTS = {
       await phoneStep(p, label, async () => {
         await openDialog(p, name);
         await p.waitForTimeout(wait);
+        await clearToasts(p);
         await shot(p, label);
         await closeDialog(p);
       });
@@ -1254,7 +1305,6 @@ const SHOTS = {
     await selectObjects(p, "path 5", "path 4", "circle 3");
     await dialog("mobile-rename", "rename", 500);
     await dialog("mobile-cloud", "cloud", 900);
-    await dialog("mobile-files", "files");
     await dialog("mobile-dst-workshop", "dstworkshop", 1000);
     await dialog("mobile-mockup", "mockup", 1900);
     await dialog("mobile-docs", "docs", 1400);
@@ -1410,14 +1460,169 @@ const SHOTS = {
         await p.waitForTimeout(400);
         await p.keyboard.type("Add reference picture");
         await p.waitForTimeout(500);
-        const [chooser] = await Promise.all([
-          p.waitForEvent("filechooser", { timeout: 6000 }).catch(() => null),
-          p.keyboard.press("Enter"),
-        ]);
+        const [chooser] = await Promise.all([p.waitForEvent("filechooser", { timeout: 6000 }).catch(() => null), p.keyboard.press("Enter")]);
         if (!chooser) throw new Error("the picture chooser did not open");
         await chooser.setFiles(file);
-        await p.waitForTimeout(5500);
+        await p.waitForTimeout(4500);
+        // Put the picture over the badge and leave adjust mode, so the cactus shows on the phone screen.
+        await p.evaluate(() => {
+          const s = window.__ss.getState();
+          window.__ss.setState({
+            refEdit: null,
+            doc: { ...s.doc, references: (s.doc.references ?? []).map((r) => ({ ...r, placement: "over", opacity: 0.65 })) },
+            toasts: [],
+          });
+        });
+        await p.waitForTimeout(900);
         await shot(p, "mobile-reference");
+      });
+      await ctx.close();
+    }
+  },
+
+  async mobileCoverage() {
+    {
+      // command palette and Optimise search
+      const { ctx, p } = await phone();
+      await p.waitForTimeout(900);
+      await phoneStep(p, "mobile-command-palette", async () => {
+        await clearToasts(p);
+        await p.keyboard.press("Control+k");
+        await p.waitForTimeout(350);
+        await p.keyboard.type("file");
+        await p.waitForTimeout(800);
+        await clearToasts(p);
+        await shot(p, "mobile-command-palette");
+      });
+      await phoneStep(p, "mobile-optimise", async () => {
+        await p.keyboard.press("Escape");
+        await p.waitForTimeout(300);
+        await p.evaluate(() => window.__ss.setState({ toasts: [] }));
+        await p.keyboard.press("Control+k");
+        await p.waitForTimeout(350);
+        await p.keyboard.type("Optimise");
+        await p.waitForTimeout(800);
+        await clearToasts(p);
+        await shot(p, "mobile-optimise");
+      });
+      await ctx.close();
+    }
+    {
+      // three view modes as a phone sheet
+      const { ctx, p } = await phone();
+      await p.waitForTimeout(900);
+      const cards = [];
+      for (const mode of ["vector", "stitch", "realistic"]) {
+        await p.evaluate((m) => window.__ss.getState().setViewMode(m), mode);
+        await waitPlan(p);
+        await p.waitForTimeout(1000);
+        await clearToasts(p);
+        await p.waitForTimeout(250);
+        const file = join(TMP, `mobile-view-${mode}.jpg`);
+        await p.screenshot({ path: file, type: "jpeg", quality: 84 });
+        cards.push({ mode, data: readFileSync(file).toString("base64") });
+      }
+      const sheet = await browser.newPage({ viewport: { width: 1320, height: 1020 }, deviceScaleFactor: 1 });
+      const figs = cards
+        .map(
+          ({ mode, data }) =>
+            `<figure><figcaption>${mode[0].toUpperCase() + mode.slice(1)} view</figcaption><img src="data:image/jpeg;base64,${data}"></figure>`,
+        )
+        .join("");
+      await sheet.setContent(`<style>
+      body{margin:0;background:#1c120c;font-family:system-ui,sans-serif;color:#f4e9df}
+      main{display:flex;gap:14px;padding:16px}
+      figure{margin:0;flex:1;min-width:0}
+      figcaption{font-size:17px;font-weight:600;margin:0 0 8px 2px}
+      img{display:block;width:100%;border-radius:10px;border:1px solid #443025}
+    </style><main>${figs}</main>`);
+      await sheet.waitForTimeout(400);
+      const wrap = await sheet.locator("main").boundingBox();
+      await sheet.screenshot({ path: join(OUT, "mobile-views.jpg"), type: "jpeg", quality: 84, clip: wrap });
+      console.log("mobile-views: ok");
+      await sheet.close();
+      await ctx.close();
+    }
+    {
+      // basting and finished piece as a phone sheet
+      const { ctx, p } = await phone();
+      await p.evaluate(() => window.__ss.getState().setViewMode("realistic"));
+      await waitPlan(p);
+      await runCommand(p, "Following the design");
+      await p.evaluate(() => window.__ss.setState({ showJumps: true, finished: false }));
+      await p.waitForTimeout(700);
+      await waitPlan(p);
+      await p.waitForTimeout(1400);
+      await clearToasts(p);
+      const off = join(TMP, "mobile-finished-off.jpg");
+      await p.screenshot({ path: off, type: "jpeg", quality: 84 });
+      await p.evaluate(() => window.__ss.getState().set({ finished: true }));
+      await p.waitForTimeout(1200);
+      await clearToasts(p);
+      const on = join(TMP, "mobile-finished-on.jpg");
+      await p.screenshot({ path: on, type: "jpeg", quality: 84 });
+      const sheet = await browser.newPage({ viewport: { width: 980, height: 1040 }, deviceScaleFactor: 1 });
+      const fig = (label, file) =>
+        `<figure><figcaption>${label}</figcaption><img src="data:image/jpeg;base64,${readFileSync(file).toString("base64")}"></figure>`;
+      await sheet.setContent(`<style>
+      body{margin:0;background:#1c120c;font-family:system-ui,sans-serif;color:#f4e9df}
+      main{display:flex;gap:14px;padding:16px}
+      figure{margin:0;flex:1;min-width:0}
+      figcaption{font-size:17px;font-weight:600;margin:0 0 8px 2px}
+      img{display:block;width:100%;border-radius:10px;border:1px solid #443025}
+    </style><main>${fig("Basting and jump threads shown", off)}${fig("Finished piece on", on)}</main>`);
+      await sheet.waitForTimeout(400);
+      const wrap = await sheet.locator("main").boundingBox();
+      await sheet.screenshot({ path: join(OUT, "mobile-finished.jpg"), type: "jpeg", quality: 84, clip: wrap });
+      console.log("mobile-finished: ok");
+      await sheet.close();
+      await ctx.close();
+    }
+    {
+      // auto-digitize result on the phone
+      const png = await cactusPng(false);
+      const { ctx, p } = await fresh(PHONE.w, PHONE.h, 2, true);
+      await setup(p);
+      await dismissStart(p);
+      await phoneStep(p, "mobile-digitize-result", async () => {
+        await p.evaluate(
+          async (bytes) => {
+            await window.__actions.openDroppedFile(new File([new Uint8Array(bytes)], "cactus.png", { type: "image/png" }));
+          },
+          [...png],
+        );
+        const add = p.getByRole("button", { name: "Add to design", exact: true });
+        for (let i = 0; i < 120; i++) {
+          const ok = (await add.isEnabled().catch(() => false)) && !(await p.locator("body").innerText()).includes("Tracing");
+          if (ok) break;
+          await p.waitForTimeout(300);
+        }
+        await p.waitForTimeout(500);
+        await add.click();
+        await p.waitForTimeout(1600);
+        await waitPlan(p);
+        await p.evaluate(() => {
+          const s = window.__ss.getState();
+          s.select([]);
+          s.setViewMode("realistic");
+          window.__ss.setState({ doc: { ...s.doc, name: "Cactus" } });
+        });
+        await waitPlan(p);
+        await p.waitForTimeout(1400);
+        await clearToasts(p);
+        await shot(p, "mobile-digitize-result");
+      });
+      await ctx.close();
+    }
+    {
+      // Files browser with a sample folder (the dev server has no cloud folder)
+      const { ctx, p } = await phone(mockFolder);
+      await phoneStep(p, "mobile-files", async () => {
+        await openDialog(p, "files");
+        await p.waitForFunction(() => !!document.querySelector('[role="dialog"]')?.innerText.includes("Orders"), null, { timeout: 8000 });
+        await p.waitForTimeout(600);
+        await clearToasts(p);
+        await shot(p, "mobile-files");
       });
       await ctx.close();
     }
