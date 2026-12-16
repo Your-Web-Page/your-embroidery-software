@@ -84,18 +84,18 @@ export function ToolsSheet({ group, onGroup, onClose }: { group: string | null; 
                     <Radio
                       key={t}
                       value={t}
-                      className="rounded-lg border border-border bg-surface px-3 py-2 data-[selected=true]:border-accent data-[selected=true]:bg-accent-soft"
+                      className="rounded-lg border border-border bg-surface data-[selected=true]:border-accent data-[selected=true]:bg-accent-soft"
                       data-tip={`${TOOL_INFO[t].label} — ${TOOL_INFO[t].hint}`}
                     >
-                      <Radio.Control>
-                        <Radio.Indicator />
-                      </Radio.Control>
-                      <Radio.Content className="flex flex-row items-center gap-3">
+                      <Radio.Content className="flex w-full flex-row items-center gap-3 px-3 py-2">
+                        <Radio.Control className="shrink-0">
+                          <Radio.Indicator />
+                        </Radio.Control>
                         <Icon width={19} height={19} className="shrink-0" />
-                        <div className="flex min-w-0 flex-1 flex-col">
+                        <span className="flex min-w-0 flex-1 flex-col">
                           <Label>{TOOL_INFO[t].label}</Label>
                           <span className="text-xs text-muted">{TOOL_INFO[t].hint}</span>
-                        </div>
+                        </span>
                       </Radio.Content>
                     </Radio>
                   );
