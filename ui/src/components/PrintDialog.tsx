@@ -254,10 +254,13 @@ export function PrintDialog({ onClose }: { onClose: () => void }) {
         <div className="flex min-w-0 flex-col gap-3">
           <Section title="Layouts">
             {VIEWS.map(([v, l, hint]) => (
-              <label key={v} className="flex cursor-pointer items-center gap-2" title={hint}>
-                <CheckBox checked={s.views[v]} onChange={(_, d) => set({ views: { ...s.views, [v]: !!d.checked } })} />
-                {l}
-              </label>
+              <CheckBox
+                key={v}
+                checked={s.views[v]}
+                label={l}
+                title={hint}
+                onChange={(_, d) => set({ views: { ...s.views, [v]: !!d.checked } })}
+              />
             ))}
             <Row label="Paper" title="Page size for the print preview and PDF output">
               <Seg
