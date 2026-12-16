@@ -196,15 +196,12 @@ jobs:
     env:
       CARGO_BUILD_JOBS: "2"
       CARGO_INCREMENTAL: "0"
+      RUSTC_WRAPPER: sccache
+      SCCACHE_GHA_ENABLED: "true"
     steps:
       - uses: actions/checkout@v4
 
-      # the version the changelog job picked: this build is the release it names
-      - name: Set the release version
-        shell: bash
-        env:
-          VERSION: ${{ needs.changelog.outputs.version }}
-        run: node scripts/set-version.mjs "$VERSION"
+      - uses: mozilla-actions/sccache-action@v0.0.11
 
       - uses: actions/setup-node@v4
         with:
@@ -215,15 +212,15 @@ jobs:
             ui/package-lock.json
 
       - name: Rust (stable, with the WebAssembly target)
+        shell: bash
         run: |
-          rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown
+          rustup toolchain list | grep -q '^stable' || rustup toolchain install stable --profile minimal
           rustup default stable
+          rustup target add wasm32-unknown-unknown
 
-      # no cache for target/: the app itself is built from scratch each run. A
-      # cached libyes_desktop_lib.rlib came back corrupt (error[E0786]), and
-      # deleting that one file was not enough. The downloaded crates stay cached
-      # in ~/.cargo (registry and git dependencies).
-      # The prefix key also leaves the caches from before this change unused.
+      # no cache for target/: sccache caches each compiled crate individually in
+      # GitHub Actions cache so version bumps never leave stale workspace .rlib
+      # metadata (error[E0786]). Downloaded crates stay cached in ~/.cargo.
       - uses: Swatinem/rust-cache@v2
         with:
           prefix-key: v1-rust
@@ -235,16 +232,43 @@ jobs:
         with:
           tool: wasm-bindgen-cli@0.2.130
 
+      - name: Cache digitizer models
+        uses: actions/cache@v4
+        with:
+          path: |
+            ui/.model-cache
+            ui/public/models
+            ui/public/ocr/eng.traineddata.gz
+          key: models-${{ hashFiles('ui/scripts/bundle-models.mjs', 'ui/scripts/fix-onnx.mjs') }}
+
       - name: JavaScript dependencies
         run: |
           npm ci
           npm --prefix ui ci
+
+      # set-version.mjs modifies ui/package-lock.json and Cargo.toml, so it runs
+      # after setup-node/npm ci so the lockfile cache stays warm across releases.
+      - name: Set the release version
+        shell: bash
+        env:
+          VERSION: ${{ needs.changelog.outputs.version }}
+        run: node scripts/set-version.mjs "$VERSION"
+
+      # strip-fonts.mjs drops these folders after vite build; removing them
+      # beforehand avoids copying ~1.3 GB of fonts into ui/dist on every build.
+      - name: Drop server-only fonts before bundling
+        shell: bash
+        run: rm -rf ui/public/fonts/google ui/public/fonts/windows
 
       - name: Build the app
         shell: bash
         run: |
           npm run wasm
           npx tauri build --no-bundle
+
+      - name: Compiler cache stats
+        shell: bash
+        run: sccache --show-stats || true
 
       - name: Stage the exe
         id: stage
@@ -312,16 +336,15 @@ jobs:
       CARGO_NET_GIT_FETCH_WITH_CLI: "true"
       CMAKE_BUILD_PARALLEL_LEVEL: "2"
       GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx3g -Dorg.gradle.workers.max=2 -Dorg.gradle.daemon=false"
+      RUSTC_WRAPPER: sccache
+      SCCACHE_GHA_ENABLED: "true"
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set the release version
-        env:
-          VERSION: ${{ needs.changelog.outputs.version }}
-        run: node scripts/set-version.mjs "$VERSION"
+      - uses: mozilla-actions/sccache-action@v0.0.11
 
-      # the toolchain is in the image; the downloaded packages and the Gradle
-      # dependencies are the slow parts that are worth keeping between runs
+      # the toolchain is in the image; npm packages, Gradle caches, Cargo
+      # crates, compiled crate artifacts (sccache) and AI models stay cached.
       - uses: actions/cache@v4
         with:
           path: ~/.npm
@@ -336,25 +359,38 @@ jobs:
           key: gradle-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
           restore-keys: gradle-${{ runner.os }}-
 
-      # no cache for target/: the app itself is built from scratch each run
-      # (see the Windows job). The downloaded crates stay cached.
       - uses: Swatinem/rust-cache@v2
         with:
           prefix-key: v1-rust
           cache-targets: false
+
+      - name: Cache digitizer models
+        uses: actions/cache@v4
+        with:
+          path: |
+            ui/.model-cache
+            ui/public/models
+            ui/public/ocr/eng.traineddata.gz
+          key: models-${{ hashFiles('ui/scripts/bundle-models.mjs', 'ui/scripts/fix-onnx.mjs') }}
 
       - name: JavaScript dependencies
         run: |
           npm ci
           npm --prefix ui ci
 
-      - name: Generate the Android project
-        # The model files are big (about 95 MB of ONNX). aapt2 copies them again
-        # for the APK, and Gradle parses them a second time, which needs memory
-        # the runner does not have. The APK is built without them; the app
-        # downloads a model the first time it is used.
+      # set-version.mjs modifies ui/package-lock.json, so it runs after the
+      # npm cache lookup and install.
+      - name: Set the release version
         env:
-          YES_SKIP_MODELS: "1"
+          VERSION: ${{ needs.changelog.outputs.version }}
+        run: node scripts/set-version.mjs "$VERSION"
+
+      # strip-fonts.mjs drops these folders after vite build; removing them
+      # beforehand avoids copying ~1.3 GB of fonts into ui/dist on every build.
+      - name: Drop server-only fonts before bundling
+        run: rm -rf ui/public/fonts/google ui/public/fonts/windows
+
+      - name: Generate the Android project
         run: |
           npm run wasm
           npx tauri android init --ci
@@ -385,6 +421,9 @@ jobs:
             echo "attempt $attempt failed; trying again in 60 seconds"
             sleep 60
           done
+
+      - name: Compiler cache stats
+        run: sccache --show-stats || true
 
       # Secrets are given to this one step only. A signed APK installs and
       # updates cleanly; an unsigned one cannot be installed at all.
@@ -439,20 +478,78 @@ jobs:
   # ------------------------------------------------------------------- docker
   docker:
     name: Container image
-    needs: [changelog, builder]
+    needs: [changelog]
     runs-on: ubuntu-latest
     timeout-minutes: 120
     permissions:
       contents: read
       packages: write
+    env:
+      CARGO_INCREMENTAL: "0"
+      RUSTC_WRAPPER: sccache
+      SCCACHE_GHA_ENABLED: "true"
     steps:
       - uses: actions/checkout@v4
+
+      - uses: mozilla-actions/sccache-action@v0.0.11
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            ui/package-lock.json
+
+      - name: Rust (stable, with the WebAssembly target)
+        run: |
+          rustup toolchain list | grep -q '^stable' || rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustup target add wasm32-unknown-unknown
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          prefix-key: v1-rust
+          cache-targets: false
+
+      - name: wasm-bindgen-cli
+        uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen-cli@0.2.130
+
+      - name: Cache digitizer models
+        uses: actions/cache@v4
+        with:
+          path: |
+            ui/.model-cache
+            ui/public/models
+            ui/public/ocr/eng.traineddata.gz
+          key: models-${{ hashFiles('ui/scripts/bundle-models.mjs', 'ui/scripts/fix-onnx.mjs') }}
+
+      - name: JavaScript dependencies
+        run: |
+          npm ci
+          npm --prefix ui ci
 
       # the web app in the image reports the version of the release it ships with
       - name: Set the release version
         env:
           VERSION: ${{ needs.changelog.outputs.version }}
         run: node scripts/set-version.mjs "$VERSION"
+
+      - name: Build the web app
+        run: npm run build:web
+
+      - name: Compiler cache stats
+        run: sccache --show-stats || true
+
+      - name: Stage Docker context
+        run: |
+          rm -rf .docker-ctx
+          mkdir -p .docker-ctx/ui .docker-ctx/scripts
+          mv ui/dist .docker-ctx/ui/dist
+          cp -a server .docker-ctx/server
+          cp scripts/release-name.mjs .docker-ctx/scripts/release-name.mjs
 
       # the registry wants lower case
       - name: Image name
@@ -480,12 +577,13 @@ jobs:
       - name: Build and push the image
         uses: docker/build-push-action@v6
         with:
-          context: .
+          context: .docker-ctx
+          file: docker/ci.Dockerfile
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=docker-runtime
+          cache-to: type=gha,mode=max,scope=docker-runtime
 
   # ------------------------------------------------------------------- deploy
   deploy:

@@ -7,8 +7,9 @@ the tile, for the icon set). The PNGs are rendered from the SVGs.
 The mark is one thread: it starts at the lower left, runs up and over the top,
 then curls into a loop that spirals inward. A needle, pink at its head and
 violet at its point, comes in from the upper right and rests in the middle of
-the loop. The word "filum" sits under the mark in teal. The tile is a navy
-gradient, so the white thread and the needle read at small sizes.
+the loop. The word "Yes" sits under the mark in peach. The tile is a warm
+dark gradient that matches the peach theme, so the white thread and the
+peach-to-coral needle read at small sizes.
 
 The glyph follows the icon set's rules (Lucide's grid, see
 ui/src/icons/stitch.ts): 24 x 24 canvas, 2 px centred strokes, round caps and
@@ -22,13 +23,13 @@ import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # the tile and the ink
-TILE_TOP = "#1f294c"
-TILE_BOT = "#111730"
-INK = "#f4f8ff"
-TEAL = "#2cc7db"
-NEEDLE_HEAD = "#e46fbe"
-NEEDLE_MID = "#a566d8"
-NEEDLE_TIP = "#5b49c8"
+TILE_TOP = "#2b211b"
+TILE_BOT = "#0b0503"
+INK = "#fffaf5"
+PEACH = "#fea572"
+NEEDLE_HEAD = "#fea572"
+NEEDLE_MID = "#f1735c"
+NEEDLE_TIP = "#c9593d"
 
 # --------------------------------------------------------------------------------------
 # Geometry, in icon pixels (x right, y down, 64 x 64 canvas)
@@ -55,11 +56,11 @@ TIP = (32.6, 22.4)
 HEAD_R = 1.25
 BLADE_W = 0.9
 
-# The wordmark: "filum" in Sunflower Bold, 13.2 wide and 2.7 high, under the mark.
+# The wordmark: "Yes" in Sunflower Bold, 9.07 wide and 2.7 high, under the mark.
 WORD = (
-    'M34.10-50L34.10-38.60L22-38.60L22 0L8.60 0L8.60-38.60L3.20-38.60L3.20-50L8.60-50L8.60-52.20Q8.60-57.60 9.35-61.25Q10.10-64.90 11.80-67.10Q13.50-69.30 16.30-70.25Q19.10-71.20 23.20-71.20L23.20-71.20Q27.10-71.20 32.50-70.20L32.50-70.20L34.60-69.90L34.40-59Q32.20-59.10 30.35-59.15Q28.50-59.20 27-59.20L27-59.20Q24-59.20 23-57.60Q22-56 22-52.10L22-52.10L22-50L34.10-50ZM41.90 0L55.30 0L55.30-50L41.90-50L41.90 0ZM41.90-56.40L55.30-56.40L55.30-70L41.90-70L41.90-56.40ZM68.30 0L81.70 0L81.70-70L68.30-70L68.30 0ZM122.90-12.20L124.20-12.60L124.20-50L137.60-50L137.60 0L124.30 0L124.30-2.80Q117.20 1.20 111.80 1.20L111.80 1.20Q106.60 1.20 103.20-0.20Q99.80-1.60 97.80-4.60Q95.80-7.60 95-12.35Q94.20-17.10 94.20-23.80L94.20-23.80L94.20-50L107.60-50L107.60-23.60Q107.60-19.90 107.85-17.45Q108.10-15 108.85-13.50Q109.60-12 110.95-11.40Q112.30-10.80 114.60-10.80L114.60-10.80Q118.90-10.80 122.90-12.20L122.90-12.20ZM164.60-37.80L163.40-37.40L163.40 0L150 0L150-50L163.30-50L163.30-47.20Q170.10-51.20 175.10-51.20L175.10-51.20Q183.20-51.20 187.60-46.50L187.60-46.50Q196.80-51.20 204.40-51.20L204.40-51.20Q209.40-51.20 212.75-49.80Q216.10-48.40 218.15-45.45Q220.20-42.50 221.10-37.95Q222-33.40 222-27.10L222-27.10L222 0L208.60 0L208.60-26.70Q208.60-33.10 207.20-36.15Q205.80-39.20 201.60-39.20L201.60-39.20Q198.60-39.20 193.80-37.80L193.80-37.80L192.30-37.30Q192.50-33.50 192.60-30.70Q192.70-27.90 192.70-25.90L192.70-25.90L192.70 0L179.30 0L179.30-25.70Q179.30-29.40 179.05-32Q178.80-34.60 178.05-36.20Q177.30-37.80 175.90-38.50Q174.50-39.20 172.30-39.20L172.30-39.20Q168.50-39.20 164.60-37.80L164.60-37.80Z'
+    'M34.80 0L34.80-27.50L55.60-68L40.30-68L27.80-40.90L15.30-68L0-68L21-27.50L21 0L34.80 0ZM103.30-28.60L102.30-19.30L72.90-19.30Q73-14.70 75.30-12.65Q77.60-10.60 82.10-10.60L82.10-10.60Q91.40-10.60 98.70-11.20L98.70-11.20L101.50-11.50L101.70-1.60Q90.40 1.20 80.90 1.20L80.90 1.20Q69.60 1.20 64.50-4.80Q59.40-10.80 59.40-24.30L59.40-24.30Q59.40-51.20 81.50-51.20L81.50-51.20Q103.30-51.20 103.30-28.60L103.30-28.60ZM72.80-29.50L72.80-29.50L90.10-29.50Q90.10-35.50 88.25-37.85Q86.40-40.20 81.60-40.20L81.60-40.20Q76.80-40.20 74.85-37.75Q72.90-35.30 72.80-29.50ZM145.70-49.20L149-48.60L148.80-37.50Q142.50-38.30 138.25-38.70Q134-39.10 131.50-39.10L131.50-39.10Q126.50-39.10 125.10-38.20L125.10-38.20Q123.60-37.30 123.60-35.40L123.60-35.40Q123.60-33.50 125.60-32.70L125.60-32.70Q126.60-32.30 129.05-31.75Q131.50-31.20 135.60-30.50L135.60-30.50Q139.60-29.80 142.40-28.65Q145.20-27.50 147-25.70Q148.80-23.90 149.60-21.30Q150.40-18.70 150.40-15L150.40-15Q150.40 1.20 130.30 1.20L130.30 1.20Q123.80 1.20 114.30-0.60L114.30-0.60L111.10-1.20L111.50-12.40Q117.80-11.60 122.05-11.20Q126.30-10.80 128.80-10.80L128.80-10.80Q133.70-10.80 135.40-11.80L135.40-11.80Q137.10-12.70 137.10-14.60L137.10-14.60Q137.10-16.50 135.30-17.40L135.30-17.40Q133.50-18.20 125.70-19.60L125.70-19.60Q121.80-20.20 118.90-21.25Q116-22.30 114.10-24.05Q112.20-25.80 111.25-28.45Q110.30-31.10 110.30-35.10L110.30-35.10Q110.30-39.10 111.75-42.10Q113.20-45.10 115.75-47.10Q118.30-49.10 121.85-50.10Q125.40-51.10 129.60-51.10L129.60-51.10Q132.50-51.10 136.55-50.65Q140.60-50.20 145.70-49.20L145.70-49.20Z'
 )
-WORD_WIDTH = 13.2
+WORD_WIDTH = 9.07
 WORD_HEIGHT = 2.7
 WORD_CENTER_X = 29.7
 WORD_TOP = 29.8
@@ -93,10 +94,10 @@ def needle_path():
 
 
 def word_transform():
-    sx = WORD_WIDTH / 218.8
-    sy = WORD_HEIGHT / 72.4
+    sx = WORD_WIDTH / 150.4
+    sy = WORD_HEIGHT / 69.2
     tx = WORD_CENTER_X - WORD_WIDTH / 2
-    return f"translate({n(tx)} {n(WORD_TOP)}) scale({sx:.5f} {sy:.5f}) translate(-3.2 71.2)"
+    return f"translate({n(tx)} {n(WORD_TOP)}) scale({sx:.5f} {sy:.5f}) translate(0 68)"
 
 
 def icon_svg():
@@ -117,7 +118,7 @@ def icon_svg():
         f'<path d="{needle_path()}" fill="url(#needle)"/>'
         f'<circle cx="{HEAD[0]}" cy="{HEAD[1]}" r="{HEAD_R}" fill="{NEEDLE_HEAD}"/>'
         f'<path d="{SPIRAL}" fill="none" stroke="{INK}" stroke-width="{SPIRAL_WIDTH}" stroke-linecap="round" stroke-linejoin="round"/>'
-        f'<g transform="{word_transform()}"><path d="{WORD}" fill="{TEAL}"/></g>'
+        f'<g transform="{word_transform()}"><path d="{WORD}" fill="{PEACH}"/></g>'
         "</g></svg>\n"
     )
 

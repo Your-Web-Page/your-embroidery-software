@@ -199,6 +199,25 @@ async function dialogShot(p, name) {
   await shot(p, name, clip);
 }
 
+/** A fresh phone-sized touch page with the sample badge loaded. */
+async function phone(prepare = null, load = true) {
+  const r = await fresh(PHONE.w, PHONE.h, 2, true, prepare);
+  if (load) await loadDesign(r.p);
+  return r;
+}
+
+/** Run one phone capture; a failed step is logged and the next step still runs. */
+async function phoneStep(p, label, fn) {
+  try {
+    await fn();
+  } catch (e) {
+    console.log(`${label}: ${e.message.split("\n")[0]}`);
+    await closeDialog(p).catch(() => {});
+    await p.keyboard.press("Escape").catch(() => {});
+    await p.waitForTimeout(250);
+  }
+}
+
 const SHOTS = {
   async start() {
     const { ctx, p } = await fresh();
@@ -1000,6 +1019,408 @@ const SHOTS = {
     await p.waitForTimeout(700);
     await dialogShot(p, "large-export");
     await ctx.close();
+  },
+
+  async mobileStart() {
+    const { ctx, p } = await fresh(PHONE.w, PHONE.h, 2, true);
+    await p.waitForTimeout(1400);
+    await shot(p, "mobile-start");
+    await ctx.close();
+  },
+
+  async mobileLook() {
+    {
+      const { ctx, p } = await phone();
+      await phoneStep(p, "mobile-fonts", async () => {
+        await openDialog(p, "fonts");
+        await p.waitForTimeout(900);
+        await shot(p, "mobile-fonts");
+      });
+      await ctx.close();
+    }
+    {
+      const { ctx, p } = await phone();
+      await phoneStep(p, "mobile-shape-picker", async () => {
+        await p.evaluate(() => window.__ss.getState().setTool("rect"));
+        await p.waitForTimeout(500);
+        await p
+          .locator('button[aria-haspopup="dialog"]')
+          .filter({ hasText: /Rectangle|Shape|Star|Heart/i })
+          .first()
+          .click();
+        await p.waitForTimeout(600);
+        await shot(p, "mobile-shape-picker");
+      });
+      await ctx.close();
+    }
+    {
+      const { ctx, p } = await phone();
+      await phoneStep(p, "mobile-style-grid", async () => {
+        await selectObjects(p, "path 5");
+        await p.getByRole("button", { name: /Properties/i }).first().click();
+        await p.waitForTimeout(700);
+        const grow = p.getByRole("button", { name: "Grow the panel" });
+        if (await grow.count()) {
+          await grow.first().click();
+          await p.waitForTimeout(500);
+        }
+        const style = p.locator('[aria-controls="stitch-style-grid"]').first();
+        await style.scrollIntoViewIfNeeded();
+        await p.waitForTimeout(300);
+        await style.click();
+        await p.waitForTimeout(600);
+        await p.evaluate(() => document.getElementById("stitch-style-grid")?.scrollIntoView({ block: "center" }));
+        await p.waitForTimeout(500);
+        await shot(p, "mobile-style-grid");
+      });
+      await ctx.close();
+    }
+  },
+
+  async mobilePhoneCore() {
+    const { ctx, p } = await phone();
+    await p.evaluate(() => window.__ss.getState().setViewMode("realistic"));
+    await waitPlan(p);
+    await p.waitForTimeout(700);
+    await phoneStep(p, "mobile-menu-file", async () => {
+      await p.getByRole("button", { name: "Menu", exact: true }).click();
+      await p.waitForTimeout(500);
+      await p.locator('[role="dialog"] button', { hasText: "File" }).first().click();
+      await p.waitForTimeout(500);
+      await shot(p, "mobile-menu-file");
+      await p.keyboard.press("Escape");
+      await p.waitForTimeout(250);
+      await p.keyboard.press("Escape");
+      await p.waitForTimeout(250);
+    });
+    await phoneStep(p, "mobile-designs", async () => {
+      await p.locator('button[aria-label^="Designs"]').first().click();
+      await p.waitForTimeout(600);
+      await shot(p, "mobile-designs");
+      await p.keyboard.press("Escape");
+      await p.waitForTimeout(400);
+    });
+    await selectObjects(p, "path 5");
+    await phoneStep(p, "mobile-options", async () => {
+      await p.getByRole("button", { name: /path 5 options/i }).first().click();
+      await p.waitForTimeout(600);
+      await shot(p, "mobile-options");
+      await p.keyboard.press("Escape");
+      await p.waitForTimeout(400);
+    });
+    await phoneStep(p, "mobile-properties-object", async () => {
+      await p.getByRole("button", { name: /Properties/i }).first().click();
+      await p.waitForTimeout(700);
+      await shot(p, "mobile-properties-object");
+      await p.getByRole("button", { name: "Close the panel" }).first().click();
+      await p.waitForTimeout(400);
+    });
+    await phoneStep(p, "mobile-issues", async () => {
+      await p.getByRole("button", { name: /Layers/i }).first().click();
+      await p.waitForTimeout(600);
+      await p.getByRole("tab", { name: /Issues/i }).first().click();
+      await p.waitForTimeout(600);
+      await shot(p, "mobile-issues");
+      await p.getByRole("button", { name: "Close the panel" }).first().click();
+      await p.waitForTimeout(400);
+    });
+    await phoneStep(p, "mobile-density", async () => {
+      await p.evaluate(() => {
+        const s = window.__ss.getState();
+        s.select([]);
+        s.setViewMode("stitch");
+        window.__ss.setState({ showDensity: true, toasts: [] });
+      });
+      await p.waitForTimeout(2400);
+      await shot(p, "mobile-density");
+      await p.evaluate(() => window.__ss.setState({ showDensity: false }));
+      await p.waitForTimeout(400);
+    });
+    await phoneStep(p, "mobile-player", async () => {
+      await p.evaluate(() => {
+        const s = window.__ss.getState();
+        s.select([]);
+        s.setViewMode("realistic");
+      });
+      await waitPlan(p);
+      await p.waitForTimeout(900);
+      await runCommand(p, "Stitch-out player");
+      await p.waitForTimeout(1300);
+      await shot(p, "mobile-player");
+      await p.evaluate(() => window.__ss.setState({ anim: { ...window.__ss.getState().anim, index: null }, toasts: [] }));
+      await p.waitForTimeout(500);
+    });
+    await phoneStep(p, "mobile-light", async () => {
+      await p.evaluate(() => {
+        window.__ss.getState().setTheme("light");
+        window.__ss.setState({ toasts: [] });
+      });
+      await p.waitForTimeout(1400);
+      await shot(p, "mobile-light");
+      await p.evaluate(() => window.__ss.getState().setTheme("dark"));
+      await p.waitForTimeout(700);
+    });
+    await phoneStep(p, "mobile-lettering", async () => {
+      await p.evaluate(() => {
+        const s = window.__ss.getState();
+        s.select([]);
+        s.setTool("text");
+        window.__ss.setState({ toasts: [] });
+      });
+      await p.waitForTimeout(400);
+      await p.touchscreen.tap(195, 480);
+      await p.waitForTimeout(800);
+      const ta = p.getByLabel("Edit lettering text");
+      await ta.fill("Yes");
+      await p.waitForTimeout(700);
+      await ta.press("Escape");
+      await p.waitForTimeout(900);
+      await p.evaluate(() => window.__ss.getState().setViewMode("realistic"));
+      await waitPlan(p);
+      await p.waitForTimeout(900);
+      await shot(p, "mobile-lettering");
+    });
+    await ctx.close();
+  },
+
+  async mobileFeatureDialogs() {
+    const { ctx, p } = await phone();
+    const dialog = async (label, name, wait = 600) => {
+      await phoneStep(p, label, async () => {
+        await openDialog(p, name);
+        await p.waitForTimeout(wait);
+        await shot(p, label);
+        await closeDialog(p);
+      });
+    };
+    await dialog("mobile-export", "export");
+    await dialog("mobile-large-export", "largeexport", 800);
+    await dialog("mobile-print", "production", 900);
+    await dialog("mobile-needles", "needles");
+    await phoneStep(p, "mobile-preferences", async () => {
+      await openDialog(p, "settings");
+      await p.waitForTimeout(500);
+      await shot(p, "mobile-preferences");
+      const dlg = p.locator('[role="dialog"]').first();
+      await dlg.getByRole("button", { name: "Digitizer", exact: false }).first().click();
+      await p.waitForTimeout(500);
+      await shot(p, "mobile-preferences-digitizer");
+      await dlg.getByRole("button", { name: "Files & data", exact: false }).first().click();
+      await p.waitForTimeout(500);
+      await shot(p, "mobile-preferences-files");
+      await dlg.getByRole("button", { name: "Keyboard", exact: false }).first().click();
+      await p.waitForTimeout(500);
+      await shot(p, "mobile-preferences-keyboard");
+      await closeDialog(p);
+    });
+    await dialog("mobile-shortcuts", "shortcuts");
+    await selectObjects(p, "path 5");
+    await dialog("mobile-outline", "outline");
+    await dialog("mobile-repeat", "repeat");
+    await dialog("mobile-rebuild", "rebuild", 900);
+    await dialog("mobile-border", "border");
+    await selectObjects(p, "circle 1");
+    await dialog("mobile-quilt", "quilt", 900);
+    await dialog("mobile-ith", "ith", 1000);
+    await selectObjects(p, "path 5");
+    await phoneStep(p, "mobile-styles", async () => {
+      await openDialog(p, "styles");
+      await p.waitForTimeout(400);
+      await p.locator('[role="dialog"] input').first().fill("Alpine fill");
+      await p.getByRole("button", { name: "Save style", exact: true }).click();
+      await p.waitForTimeout(700);
+      await shot(p, "mobile-styles");
+      await closeDialog(p);
+    });
+    await dialog("mobile-specialty", "specialty");
+    await dialog("mobile-knockdown", "knockdown", 900);
+    await dialog("mobile-cross-stitch-shapes", "crossstitch");
+    await phoneStep(p, "mobile-swatches", async () => {
+      await openDialog(p, "swatches");
+      await p.waitForTimeout(500);
+      const cols = p.locator('[role="dialog"] input[aria-label="Columns"]').first();
+      await cols.click();
+      await cols.press("Control+a");
+      await cols.type("1");
+      await cols.press("Tab");
+      await p.waitForTimeout(500);
+      await shot(p, "mobile-swatches");
+      await closeDialog(p);
+    });
+    await dialog("mobile-calibrate", "calibrate", 800);
+    await dialog("mobile-screen", "screen");
+    await selectObjects(p, "path 5");
+    await dialog("mobile-smart-edit", "smartedit", 900);
+    await selectObjects(p, "path 5", "path 4", "circle 3");
+    await dialog("mobile-rename", "rename", 500);
+    await dialog("mobile-cloud", "cloud", 900);
+    await dialog("mobile-files", "files");
+    await dialog("mobile-dst-workshop", "dstworkshop", 1000);
+    await dialog("mobile-mockup", "mockup", 1900);
+    await dialog("mobile-docs", "docs", 1400);
+    await dialog("mobile-licenses", "licenses");
+    await dialog("mobile-about", "about");
+    await phoneStep(p, "mobile-effects", async () => {
+      await selectObjects(p, "path 5");
+      await runCommand(p, "Roughen");
+      await p.waitForTimeout(500);
+      await shot(p, "mobile-effects");
+      await closeDialog(p);
+    });
+    await phoneStep(p, "mobile-convert", async () => {
+      await selectObjects(p, "path 5");
+      await runCommand(p, "Fill to centre line");
+      for (let i = 0; i < 100; i++) {
+        const ready = await p.evaluate(() => {
+          const d = document.querySelector('[role="dialog"][aria-label="Convert shapes"]');
+          const apply = d && [...d.querySelectorAll("button")].find((b) => b.textContent.trim() === "Apply");
+          return !!apply && !apply.disabled && !d.innerText.includes("Working");
+        });
+        if (ready) break;
+        await p.waitForTimeout(250);
+      }
+      await p.waitForTimeout(400);
+      await shot(p, "mobile-convert");
+      await closeDialog(p);
+    });
+    await phoneStep(p, "mobile-route", async () => {
+      await selectObjects(p, "path 10");
+      await runCommand(p, "Auto-route running");
+      await p.waitForTimeout(600);
+      await shot(p, "mobile-route");
+      await closeDialog(p);
+    });
+    await phoneStep(p, "mobile-applique-cut", async () => {
+      await selectObjects(p, "path 5");
+      await runCommand(p, "Make appliqué");
+      await p.waitForTimeout(900);
+      await openDialog(p, "appliquecut");
+      await p.waitForTimeout(500);
+      await shot(p, "mobile-applique-cut");
+      await closeDialog(p);
+    });
+    await ctx.close();
+  },
+
+  async mobileMedia() {
+    {
+      const file = join(TMP, "cactus-photo-mobile.png");
+      writeFileSync(file, await cactusPng(true));
+      const { ctx, p } = await phone(localFilePicker);
+      await phoneStep(p, "mobile-photo", async () => {
+        await openDialog(p, "photo");
+        await p.waitForTimeout(500);
+        const [chooser] = await Promise.all([
+          p.waitForEvent("filechooser", { timeout: 6000 }).catch(() => null),
+          p.getByRole("button", { name: /Open a picture/i }).click(),
+        ]);
+        if (!chooser) throw new Error("the picture chooser did not open");
+        await chooser.setFiles(file);
+        for (let i = 0; i < 80; i++) {
+          const ready = await p.evaluate(() => {
+            const d = [...document.querySelectorAll('[role="dialog"]')].find((e) => e.getBoundingClientRect().width > 200);
+            return !!d && d.innerText.includes("Stitch colours") && !d.innerText.includes("Reading the picture");
+          });
+          if (ready) break;
+          await p.waitForTimeout(250);
+        }
+        await p.waitForTimeout(700);
+        await shot(p, "mobile-photo");
+      });
+      await ctx.close();
+    }
+    {
+      const png = await cactusPng(false);
+      const { ctx, p } = await fresh(PHONE.w, PHONE.h, 2, true);
+      await setup(p);
+      await dismissStart(p);
+      await phoneStep(p, "mobile-digitize", async () => {
+        await p.evaluate(
+          async (bytes) => {
+            await window.__actions.openDroppedFile(new File([new Uint8Array(bytes)], "cactus.png", { type: "image/png" }));
+          },
+          [...png],
+        );
+        const add = p.getByRole("button", { name: "Add to design", exact: true });
+        for (let i = 0; i < 120; i++) {
+          const ok = (await add.isEnabled().catch(() => false)) && !(await p.locator("body").innerText()).includes("Tracing");
+          if (ok) break;
+          await p.waitForTimeout(300);
+        }
+        await p.waitForTimeout(900);
+        await shot(p, "mobile-digitize");
+      });
+      await ctx.close();
+    }
+    {
+      const png = await cactusPng(false);
+      const { ctx, p } = await fresh(PHONE.w, PHONE.h, 2, true);
+      await setup(p);
+      await dismissStart(p);
+      await phoneStep(p, "mobile-digitize-cross", async () => {
+        await p.evaluate(
+          async (bytes) => {
+            await window.__actions.openDroppedFile(new File([new Uint8Array(bytes)], "cactus.png", { type: "image/png" }));
+          },
+          [...png],
+        );
+        await p.waitForTimeout(1800);
+        await p.waitForFunction(
+          () => [...document.querySelectorAll("button")].some((b) => b.textContent.trim() === "Cross stitch" && b.getBoundingClientRect().width > 0),
+          null,
+          { timeout: 15000 },
+        );
+        await p
+          .locator("button")
+          .filter({ hasText: /^Cross stitch$/ })
+          .first()
+          .click();
+        const add = p.getByRole("button", { name: "Add to design", exact: true });
+        for (let i = 0; i < 120; i++) {
+          const busy = await p.evaluate(() => /Tracing|Working|Stylizing/i.test(document.body.innerText));
+          if (!busy && (await add.isEnabled().catch(() => false))) break;
+          await p.waitForTimeout(300);
+        }
+        await p.waitForTimeout(1300);
+        await shot(p, "mobile-digitize-cross");
+      });
+      await ctx.close();
+    }
+    {
+      const noUpdates = (page) =>
+        page.route(/\/cloud\/releases\/latest/, (route) => route.fulfill({ status: 200, contentType: "application/json", body: '{"doc":null}' }));
+      const { ctx, p } = await phone(noUpdates);
+      await phoneStep(p, "mobile-updates", async () => {
+        await openDialog(p, "updates");
+        for (let i = 0; i < 40; i++) {
+          const done = await p.evaluate(() => /up to date|newer build/i.test(document.body.innerText));
+          if (done) break;
+          await p.waitForTimeout(250);
+        }
+        await shot(p, "mobile-updates");
+      });
+      await ctx.close();
+    }
+    {
+      const file = join(TMP, "cactus-reference-mobile.png");
+      writeFileSync(file, await cactusPng(false));
+      const { ctx, p } = await phone(localFilePicker);
+      await phoneStep(p, "mobile-reference", async () => {
+        await p.keyboard.press("Control+k");
+        await p.waitForTimeout(400);
+        await p.keyboard.type("Add reference picture");
+        await p.waitForTimeout(500);
+        const [chooser] = await Promise.all([
+          p.waitForEvent("filechooser", { timeout: 6000 }).catch(() => null),
+          p.keyboard.press("Enter"),
+        ]);
+        if (!chooser) throw new Error("the picture chooser did not open");
+        await chooser.setFiles(file);
+        await p.waitForTimeout(5500);
+        await shot(p, "mobile-reference");
+      });
+      await ctx.close();
+    }
   },
 };
 

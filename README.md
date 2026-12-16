@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/icon.svg" width="96" height="96" alt="Yes logo: a white thread spiral with a pink-to-violet needle on a navy tile, with the word filum in teal below">
+  <img src="assets/icon.svg" width="96" height="96" alt="Yes logo: a white thread spiral with a peach-to-coral needle on a warm dark tile, with the word Yes in peach below">
 </p>
 
 <h1 align="center">Yes</h1>
