@@ -806,7 +806,7 @@ export function Dialog({
     >
       <Modal.Container placement="center" scroll="inside" size={wide || xwide ? "lg" : "md"}>
         <Modal.Dialog
-          className={`${xwide ? "sm:max-w-[min(1120px,calc(100vw-2rem))]" : wide ? "sm:max-w-[min(900px,calc(100vw-2rem))]" : "sm:max-w-[min(600px,calc(100vw-2rem))]"}${className ? ` ${className}` : ""}`}
+          className={`${xwide ? "sm:max-w-[min(1280px,calc(100vw-2rem))]" : wide ? "sm:max-w-[min(900px,calc(100vw-2rem))]" : "sm:max-w-[min(600px,calc(100vw-2rem))]"}${className ? ` ${className}` : ""}`}
           aria-label={title}
           data-movable
           style={mv.moved ? { transform: `translate(${mv.off[0]}px, ${mv.off[1]}px)` } : undefined}

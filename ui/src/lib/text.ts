@@ -40,6 +40,12 @@ export interface TextSpec {
   style: TextStyle;
   borderWidth: number;
   fillAngle: number;
+  /** Outline fonts: weight along a variable font's wght axis (undefined: the font's default). */
+  weight?: number;
+  /** Outline fonts: stitch each letter as its own object in reading order, so
+   *  overlapping script letters cross like an embroidery font, instead of
+   *  merging the whole line into one shape. */
+  perLetter?: boolean;
   thread: string;
   borderThread: string;
   /** Embroidery fonts with several colours: thread per font colour. */

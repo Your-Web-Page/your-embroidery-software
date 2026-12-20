@@ -1,7 +1,7 @@
 // Path conversions: npm run test:match (bundled with esbuild, run in Node).
 
 import { flattenSubPath } from "./bezier";
-import { centreLineToRails, patternSatin, patternTile, removeDuplicatePoints, satinPaths, segmentHit, zigzagToSatin } from "./convert";
+import { centreLineToRails, patternSatin, patternTile, removeDuplicatePoints, satinPaths, segmentHit, strokeSatin, zigzagToSatin } from "./convert";
 import type { SubPath, Vec2 } from "../types";
 
 let failed = 0;
@@ -134,6 +134,47 @@ const crossings = (rung: SubPath, rail: SubPath) => {
   }
   const str = patternSatin(line([0, 0], [45, 0]), { pattern: "pearl", minWidth: 2, maxWidth: 6, length: 10, stretched: true, rungs: false });
   check(!!str && str.length === 2 && Math.abs(Math.max(...str[0].nodes.map((n) => n.p[0])) - 45) < 1e-6, "stretched: fills the whole line");
+}
+
+// --- stroke to satin that follows the shape (lettering)
+{
+  // a straight bar 60 × 8: rails along the top and bottom edges
+  const bar: Vec2[] = [[0, -4], [60, -4], [60, 4], [0, 4]];
+  const s = strokeSatin([[2, 0], [30, 0], [58, 0]], [8, 8, 8], [bar]);
+  check(!!s && s.paths.length === 2 && s.paths[0].nodes.length === s.paths[1].nodes.length && s.paths[0].nodes.length > 10, `bar: two rails, ${s?.paths[0].nodes.length} points each`);
+  check(!!s && Math.abs(s.width - 8) < 1e-9, "bar: median width 8 mm");
+  if (s) {
+    const ys0 = s.paths[0].nodes.map((n) => n.p[1]);
+    const ys1 = s.paths[1].nodes.map((n) => n.p[1]);
+    check(ys0.every((y) => Math.abs(Math.abs(y) - 4) < 1e-6) && ys1.every((y) => Math.abs(Math.abs(y) - 4) < 1e-6), "bar: rails reach the outline (y = ±4)");
+    check(ys0.every((y, i) => Math.sign(y) !== Math.sign(ys1[i])), "bar: rails on opposite sides");
+  }
+  // an ellipse: the column tapers at both ends and is widest in the middle
+  const a = 20;
+  const b = 5;
+  const ell: Vec2[] = Array.from({ length: 160 }, (_, i) => [a * Math.cos((i / 160) * 2 * Math.PI), b * Math.sin((i / 160) * 2 * Math.PI)]);
+  const xs = Array.from({ length: 9 }, (_, i) => -16 + i * 4);
+  const e = strokeSatin(xs.map((x): Vec2 => [x, 0]), xs.map((x) => 2 * b * Math.sqrt(1 - (x / a) ** 2)), [ell]);
+  check(!!e, "ellipse: satin built");
+  if (e) {
+    const rail = [...e.paths[0].nodes, ...e.paths[1].nodes].map((n) => n.p);
+    const onEdge = rail.every((p) => Math.abs((p[0] / a) ** 2 + (p[1] / b) ** 2 - 1) < 0.05);
+    check(onEdge, "ellipse: every rail point lies on the outline");
+    const ys = e.paths[0].nodes.map((n) => Math.abs(n.p[1]));
+    const mid = Math.max(...ys);
+    check(Math.abs(mid - b) < 0.1, `ellipse: widest in the middle (half width ${mid.toFixed(2)} mm)`);
+    check(ys[0] < mid * 0.75 && ys[ys.length - 1] < mid * 0.75, `ellipse: tapered ends (${ys[0].toFixed(2)} mm at the ends)`);
+  }
+  // a closed loop (ring between r = 20 and r = 15): one rail on each circle
+  const circle = (r: number): Vec2[] => Array.from({ length: 120 }, (_, i) => [r * Math.cos((i / 120) * 2 * Math.PI), r * Math.sin((i / 120) * 2 * Math.PI)]);
+  const loop: Vec2[] = Array.from({ length: 48 }, (_, i) => [17.5 * Math.cos((i / 48) * 2 * Math.PI), 17.5 * Math.sin((i / 48) * 2 * Math.PI)]);
+  const c = strokeSatin(loop, loop.map(() => 5), [circle(20), circle(15)], true);
+  check(!!c && c.paths.every((p) => p.closed), "ring: closed rails");
+  if (c) {
+    const r0 = c.paths[0].nodes.map((n) => Math.hypot(n.p[0], n.p[1]));
+    const r1 = c.paths[1].nodes.map((n) => Math.hypot(n.p[0], n.p[1]));
+    check(r0.every((r) => Math.abs(r - 20) < 0.05) && r1.every((r) => Math.abs(r - 15) < 0.05), `ring: rails at r = 20 and 15 (${r0[0].toFixed(2)} / ${r1[0].toFixed(2)})`);
+  }
 }
 
 console.log(failed ? `${failed} FAILED` : "all passed");

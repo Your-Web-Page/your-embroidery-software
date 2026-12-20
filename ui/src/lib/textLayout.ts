@@ -489,14 +489,20 @@ export function letterFill(st: StitchParams, spec: TextSpec, scale: number, cros
   return next;
 }
 
-/** opentype.js path commands → sub-paths (cubic Béziers). */
+/** opentype.js path commands → sub-paths (cubic Béziers). Every glyph contour is closed.
+ *  opentype.js 2.x only writes Z for stroked paths (Glyph.getPath), so a contour
+ *  also ends closed at the next M and at the end of the commands. */
 function commandsToSubPaths(commands: opentype.PathCommand[]): SubPath[] {
   const subs: SubPath[] = [];
   let cur: SubPath | null = null;
   let last: Vec2 = [0, 0];
+  const finish = () => {
+    if (cur && cur.nodes.length > 1) subs.push({ ...cur, closed: true });
+    cur = null;
+  };
   for (const c of commands) {
     if (c.type === "M") {
-      if (cur && cur.nodes.length > 1) subs.push(cur);
+      finish();
       cur = { nodes: [{ p: [c.x, c.y] }], closed: false };
       last = [c.x, c.y];
     } else if (c.type === "L" && cur) {
@@ -517,12 +523,10 @@ function commandsToSubPaths(commands: opentype.PathCommand[]): SubPath[] {
         if (b.i) a.i = b.i;
         cur.nodes.pop();
       }
-      cur.closed = true;
-      subs.push(cur);
-      cur = null;
+      finish();
     }
   }
-  if (cur && cur.nodes.length > 1) subs.push(cur);
+  finish();
   return subs;
 }
 
@@ -743,7 +747,13 @@ function layoutOutline(spec: TextSpec, font: OutlineFont): Line<{ paths: SubPath
   const os2 = f.tables.os2 as { sCapHeight?: number } | undefined;
   const cap = os2?.sCapHeight || f.unitsPerEm * 0.7;
   const size = (spec.size * f.unitsPerEm) / cap; // font size in mm
-  const opts = { kerning: true, letterSpacing: spec.letterSpacing / size } as opentype.RenderOptions;
+  const ax = font.weightAxis;
+  const wght = ax ? Math.max(ax.min, Math.min(ax.max, Number.isFinite(spec.weight) ? spec.weight! : ax.def)) : undefined;
+  const opts = {
+    kerning: true,
+    letterSpacing: spec.letterSpacing / size,
+    ...(wght !== undefined ? { variation: { wght } } : {}),
+  } as opentype.RenderOptions;
   const lineH = ((f.ascender - f.descender) / f.unitsPerEm) * size * 1.05 * spec.lineSpacing;
   const ws = spec.wordSpacing ?? 0;
   const out: Line<{ paths: SubPath[]; unit: Unit; label: string }>[] = [];
@@ -1090,44 +1100,51 @@ export async function layoutText(spec: TextSpec, font: LoadedFont): Promise<Desi
       trimAfter: false,
       stopAfter: false,
     });
+    const pieceFor = (
+      paths: SubPath[],
+      glyphs: { name: string; paths: number[] }[],
+      role: "fill" | "border" | "outline",
+      name: string,
+      thread: string,
+    ): Piece => {
+      const withGlyphs = (o: DesignObject): DesignObject => (glyphs.length ? { ...o, textGlyphs: glyphs } : o);
+      const stitch: StitchParams =
+        role === "fill"
+          ? { type: "fill", ...defaultFill(), angle: spec.fillAngle, underlayInset: 0.2, nonzero: true }
+          : role === "border"
+            ? { type: "satin", ...defaultSatin(), width: spec.borderWidth, multi: true, centerWalk: true, shortStitchInset: 0.25 }
+            : { type: "running", ...defaultRunning(), length: 1.6, beanRepeats: 2 };
+      return { obj: withGlyphs(obj(paths, stitch, thread)), role, name, thread };
+    };
     lines = glyphLines.map((gl) => {
       const ps: Piece[] = [];
-      const paths = gl.items.flatMap((it) => it.paths);
-      // which paths of the merged shape belong to each letter, for Break apart
-      const textGlyphs: { name: string; paths: number[] }[] = [];
-      let at = 0;
-      for (const it of gl.items) {
-        if (it.paths.length) textGlyphs.push({ name: it.label.trim(), paths: it.paths.map((_, k) => at + k) });
-        at += it.paths.length;
-      }
-      const withGlyphs = (o: DesignObject): DesignObject => (textGlyphs.length ? { ...o, textGlyphs } : o);
-      if (paths.length) {
-        if (spec.style === "fill" || spec.style === "fillBorder")
-          ps.push({
-            // the letters' contours overlap (a script's joins, a glyph's own crossings): they add up
-            obj: withGlyphs(obj(paths, { type: "fill", ...defaultFill(), angle: spec.fillAngle, underlayInset: 0.2, nonzero: true }, spec.thread)),
-            role: "fill",
-            name: "fill",
-            thread: spec.thread,
-          });
-        if (spec.style === "border" || spec.style === "fillBorder") {
-          const t = spec.style === "fillBorder" ? spec.borderThread : spec.thread;
-          ps.push({
-            obj: withGlyphs(
-              obj(paths, { type: "satin", ...defaultSatin(), width: spec.borderWidth, multi: true, centerWalk: true, shortStitchInset: 0.25 }, t),
-            ),
-            role: "border",
-            name: "border",
-            thread: t,
-          });
+      if (spec.perLetter) {
+        // each letter on its own, in reading order: crossing script letters overlap like an embroidery font
+        for (const it of gl.items) {
+          if (!it.paths.length) continue;
+          const letter = it.label.trim();
+          const gs = [{ name: letter, paths: it.paths.map((_, k) => k) }];
+          const name = (r: string) => (letter ? `${r} · ${letter}` : r);
+          if (spec.style === "fill" || spec.style === "fillBorder") ps.push(pieceFor(it.paths, gs, "fill", name("fill"), spec.thread));
+          if (spec.style === "border" || spec.style === "fillBorder")
+            ps.push(pieceFor(it.paths, gs, "border", name("border"), spec.style === "fillBorder" ? spec.borderThread : spec.thread));
+          if (spec.style === "outline") ps.push(pieceFor(it.paths, gs, "outline", name("outline"), spec.thread));
         }
-        if (spec.style === "outline")
-          ps.push({
-            obj: withGlyphs(obj(paths, { type: "running", ...defaultRunning(), length: 1.6, beanRepeats: 2 }, spec.thread)),
-            role: "outline",
-            name: "outline",
-            thread: spec.thread,
-          });
+      } else {
+        const paths = gl.items.flatMap((it) => it.paths);
+        // which paths of the merged shape belong to each letter, for Break apart
+        const textGlyphs: { name: string; paths: number[] }[] = [];
+        let at = 0;
+        for (const it of gl.items) {
+          if (it.paths.length) textGlyphs.push({ name: it.label.trim(), paths: it.paths.map((_, k) => at + k) });
+          at += it.paths.length;
+        }
+        if (paths.length) {
+          if (spec.style === "fill" || spec.style === "fillBorder") ps.push(pieceFor(paths, textGlyphs, "fill", "fill", spec.thread));
+          if (spec.style === "border" || spec.style === "fillBorder")
+            ps.push(pieceFor(paths, textGlyphs, "border", "border", spec.style === "fillBorder" ? spec.borderThread : spec.thread));
+          if (spec.style === "outline") ps.push(pieceFor(paths, textGlyphs, "outline", "outline", spec.thread));
+        }
       }
       return { items: ps, width: gl.width, ink: gl.ink, y: gl.y };
     });
@@ -1200,6 +1217,8 @@ export async function layoutText(spec: TextSpec, font: LoadedFont): Promise<Desi
   });
   if (emb && sorting) return colorSort(out, units, spec.colorSort as "all" | "line" | "word", emb.combineAtSortIndices);
   if (font.kind === "outline") {
+    // per letter: each letter's own objects, kept in reading order
+    if (spec.perLetter) return out;
     // one object per role for the whole lettering (lines merged)
     const byRole = new Map<string, DesignObject>();
     for (const o of out) {

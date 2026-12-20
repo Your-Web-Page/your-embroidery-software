@@ -2,7 +2,8 @@
 // back-and-forth lines and stitch-direction variants, as Ink/Stitch's
 // Font.render_text lays them out.
 
-import opentype from "opentype.js";
+import { readFileSync } from "node:fs";
+import * as opentype from "opentype.js";
 import {
   arcRadius,
   bidiLevels,
@@ -316,12 +317,53 @@ check(variantId("→") === "ltr" && variantId("↓") === "ttb" && variantId("btt
     glyphs.map((g) => g.name).join("") === "AB" && glyphs.every((g) => g.paths.length === 1),
     "outline lettering: each letter's paths are recorded for Break apart",
   );
+  objs = await layoutText(ospec("AB"), outline);
+  check(
+    objs.length === 1 && objs[0].paths.length === 2 && objs[0].paths.every((sp) => sp.closed),
+    "outline lettering: the letter contours are closed (for fills and drawn fill guides)",
+  );
   objs = await layoutText(ospec("AB\nAB"), outline);
   const lineGlyphs = objs[0].textGlyphs ?? [];
   check(
     lineGlyphs.map((g) => g.name).join("") === "ABAB" && lineGlyphs.map((g) => g.paths.join(",")).join("|") === "0|1|2|3",
     "outline lettering: the letters of every line keep their path order",
   );
+  objs = await layoutText({ ...ospec("AB"), perLetter: true }, outline);
+  check(
+    objs.length === 2 &&
+      objs.every((o) => o.stitch.type === "fill" && o.paths.length === 1 && (o.textGlyphs?.length ?? 0) === 1) &&
+      objs.map((o) => o.textGlyphs![0].name).join("") === "AB" &&
+      objs.map((o) => o.name).join("|") === "AB (fill · A)|AB (fill · B)",
+    "outline lettering per letter: one fill object for each letter, in reading order",
+  );
+  objs = await layoutText({ ...ospec("AB"), perLetter: true, style: "fillBorder" }, outline);
+  check(
+    objs.length === 4 &&
+      objs.map((o) => `${o.text!.role}:${o.textGlyphs![0].name}`).join(" ") === "fill:A border:A fill:B border:B",
+    "outline lettering per letter: each letter's fill and edge finish before the next letter",
+  );
+  // a variable font's weight axis changes the letter outlines
+  try {
+    const raw = readFileSync("public/fonts/google/roboto/Roboto[wdth,wght].ttf");
+    const vf: OutlineFont = {
+      kind: "outline",
+      key: "ttf:roboto",
+      font: opentype.parse(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength)),
+      weightAxis: { min: 100, def: 400, max: 900 },
+    };
+    const width = (o: DesignObject) => {
+      const xs = o.paths.flatMap((sp) => sp.nodes.map((n) => n.p[0]));
+      return Math.max(...xs) - Math.min(...xs);
+    };
+    const at = async (weight: number) => width((await layoutText({ ...ospec("A"), weight }, vf))[0]);
+    const w100 = await at(100);
+    const w400 = await at(400);
+    const w900 = await at(900);
+    check(w100 < w400 && w400 < w900, `variable font weight changes the outlines (${w100.toFixed(2)} < ${w400.toFixed(2)} < ${w900.toFixed(2)})`);
+    check(w900 > w400 * 1.03, "bold (900) is clearly heavier than regular (400)");
+  } catch (e) {
+    check(false, `variable font weight check could not read Roboto: ${(e as Error).message}`);
+  }
 
   // --- transforms keep the lettering parametric ---------------------------------------
   {

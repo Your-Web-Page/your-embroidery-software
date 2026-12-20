@@ -1,7 +1,7 @@
 import { Check, FontCase as ALargeSmall, LinkSlash as Unlink, Magnifier as Search, Text as Type, TextAlignCenter as AlignCenter, TextAlignJustify as AlignJustify, TextAlignLeft as AlignLeft, TextAlignRight as AlignRight, Xmark as X } from "@gravity-ui/icons";
 import { LetterSpacing, TextArc } from "../icons/stitch";
 import { useEffect, useMemo, useRef, useState } from "react";
-import opentype from "opentype.js";
+import * as opentype from "opentype.js";
 import {
   embroideryFonts,
   embroideryIndex,
@@ -13,6 +13,7 @@ import {
   type EmbroideryFont,
   type FontEntry,
   type FontSet,
+  type OutlineFont,
 } from "../lib/fonts";
 import { objectBoundsCached, unionBoxes } from "../lib/geometry";
 import { members, sizeForFont, startSize, type TextSpec, type TextStyle } from "../lib/text";
@@ -59,6 +60,59 @@ function useEmbroideryFont(key: string | undefined): EmbroideryFont | null {
     };
   }, [key]);
   return font;
+}
+
+/** The loaded outline font of a key (null while loading or for embroidery fonts). */
+function useOutlineFont(key: string | undefined): OutlineFont | null {
+  const [font, setFont] = useState<OutlineFont | null>(null);
+  useEffect(() => {
+    let live = true;
+    setFont(null);
+    if (key && fontKind(key) === "outline")
+      loadFont(key)
+        .then((f) => {
+          if (live && f.kind === "outline") setFont(f);
+        })
+        .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [key]);
+  return font;
+}
+
+/** Outline fonts: weight along a variable font's wght axis, or the family's installed faces. */
+function OutlineWeight({ group, spec, font }: { group: string; spec: TextSpec; font: OutlineFont | null }) {
+  if (!font) return null;
+  const ax = font.weightAxis;
+  if (ax) {
+    const value = Math.max(ax.min, Math.min(ax.max, Number.isFinite(spec.weight) ? spec.weight! : ax.def));
+    return (
+      <Row label="Weight" title={`Weight of the letters along this font's weight axis (${ax.min}–${ax.max})`}>
+        <Slider min={ax.min} max={ax.max} step={1} digits={0} value={value} onChange={(v) => updateText(group, { weight: v })} />
+      </Row>
+    );
+  }
+  const faces = font.faces;
+  if (faces && faces.length > 1) {
+    const cur = faces.find((f) => f.key === spec.font) ?? faces.reduce((a, b) => (Math.abs(a.weight - 400) <= Math.abs(b.weight - 400) ? a : b), faces[0]);
+    return (
+      <Row label="Weight" title="Choose a weight of this font family installed in the app">
+        <SelectBox value={cur.key} onChange={(e) => updateText(group, { font: e.target.value, weight: undefined })}>
+          {faces.map((f) => (
+            <option key={f.key} value={f.key}>
+              {f.label}
+            </option>
+          ))}
+        </SelectBox>
+      </Row>
+    );
+  }
+  return (
+    <Row label="Weight" title="This font has one weight only, so there is no other weight to pick">
+      <span className="p-0 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">Single weight</span>
+    </Row>
+  );
 }
 
 const STYLES: { id: TextStyle; label: string; title: string }[] = [
@@ -214,6 +268,7 @@ export function TextProperties({ group }: { group: string }) {
   const [draft, setDraft] = useState(spec?.content ?? "");
   const typing = useRef(false);
   const emb = useEmbroideryFont(spec?.font);
+  const outlineFont = useOutlineFont(spec?.font);
   const fontFill = useStore((s) => s.doc.objects.find((o) => o.text?.group === group)?.text?.fontFill);
   useEffect(() => {
     if (!typing.current) setDraft(spec?.content ?? "");
@@ -272,6 +327,7 @@ export function TextProperties({ group }: { group: string }) {
         <Row label="Font" title="Choose a pre-digitized embroidery font or an outline font">
           <FontButton spec={spec} />
         </Row>
+        {outline && <OutlineWeight group={group} spec={spec} font={outlineFont} />}
         <Row label="Cap height" title="Capital-letter height in millimetres — stay within an embroidery font's recommended range for clean stitches">
           <Slider min={3} max={80} step={0.5} unit="mm" value={spec.size} onChange={(v) => updateText(group, { size: v })} />
         </Row>
@@ -377,6 +433,21 @@ export function TextProperties({ group }: { group: string }) {
                 <Slider min={0.5} max={4} step={0.1} unit="mm" value={spec.borderWidth} onChange={(v) => updateText(group, { borderWidth: v })} />
               </Row>
             )}
+            <Row
+              label="Letters"
+              title="Whole shape stitches all letters as one merged shape. Each letter stitches the letters one by one in reading order, so crossing script letters overlap like an embroidery font — also kept after Convert to shapes and Add an outline / Add a fill"
+            >
+              <Seg
+                value={!!spec.perLetter}
+                options={
+                  [
+                    [false, "Whole shape", "Stitch the whole line as one merged shape"],
+                    [true, "Each letter", "Stitch each letter on its own, in reading order, so overlapping letters cross"],
+                  ] as const
+                }
+                onChange={(v) => updateText(group, { perLetter: v ? true : undefined })}
+              />
+            </Row>
           </>
         ) : (
           <>
@@ -481,7 +552,7 @@ export function TextProperties({ group }: { group: string }) {
         <Btn
           variant="subtle"
           size="small"
-          title="Turn letters into ordinary stitch objects — no longer editable as text (Undo restores it)"
+          title="Turn letters into ordinary stitch objects — no longer editable as text (Undo restores it). For overlapping script letters, set Letters to Each letter first"
           onClick={() =>
             useStore.getState().commit((d) => ({ ...d, objects: d.objects.map((o) => (o.text?.group === group ? { ...o, text: undefined } : o)) }))
           }
@@ -593,14 +664,14 @@ function OutlinePreview({ entry, text }: { entry: FontEntry; text: string }) {
         if (cancel || f.kind !== "outline" || !ref.current) return;
         const c = ref.current;
         const dpr = window.devicePixelRatio || 1;
-        c.width = 220 * dpr;
-        c.height = 46 * dpr;
+        c.width = 420 * dpr;
+        c.height = 124 * dpr;
         const g = c.getContext("2d")!;
         g.clearRect(0, 0, c.width, c.height);
-        const size = 30 * dpr;
+        const size = 72 * dpr;
         const w = f.font.getAdvanceWidth(text, size);
-        const k = Math.min(1, (c.width - 12 * dpr) / w);
-        const p = (f.font as opentype.Font).getPath(text, 6 * dpr, 34 * dpr, size * k);
+        const k = Math.min(1, (c.width - 32 * dpr) / w);
+        const p = (f.font as opentype.Font).getPath(text, 16 * dpr, 94 * dpr, size * k);
         p.fill = cssToken("--specimen-ink", "#222");
         p.draw(g);
       })
@@ -609,7 +680,7 @@ function OutlinePreview({ entry, text }: { entry: FontEntry; text: string }) {
       cancel = true;
     };
   }, [seen, entry.key, text]);
-  return <canvas ref={ref} className="block h-[calc(var(--sp-unit)*11.5)] w-full [[data-theme=dark]_&]:invert [[data-theme=dark]_&]:hue-rotate-180 max-[860px]:h-11" />;
+  return <canvas ref={ref} className="block h-[calc(var(--sp-unit)*31)] w-full [[data-theme=dark]_&]:invert [[data-theme=dark]_&]:hue-rotate-180 max-[860px]:h-11" />;
 }
 
 export function FontPickerDialog({ onClose }: { onClose: () => void }) {
@@ -620,6 +691,10 @@ export function FontPickerDialog({ onClose }: { onClose: () => void }) {
   const [tab, setTab] = useState("");
   const [query, setQuery] = useState("");
   const [tag, setTag] = useState<string | null>(null);
+  // the Google collection alone holds nearly 2000 families: draw the first
+  // cards at once, the rest on demand, so the dialog opens at once
+  const [shown, setShown] = useState(48);
+  useEffect(() => setShown(48), [tab, query, tag]);
   // one tab per font folder in the app (public/fonts/sets.json): Windows,
   // Google, Ink/Stitch, Custom, and any folder added there later
   const [sets, setSets] = useState<{ set: FontSet; fonts: FontEntry[] }[] | null>(null);
@@ -701,7 +776,8 @@ export function FontPickerDialog({ onClose }: { onClose: () => void }) {
   return (
     <Dialog
       live
-      wide
+      xwide
+      className="sm:max-h-[92vh]"
       title="Fonts"
       onClose={onClose}
       footer={
@@ -757,8 +833,8 @@ export function FontPickerDialog({ onClose }: { onClose: () => void }) {
           ))}
         </div>
       )}
-      <div className="grid max-h-[52vh] grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-2.5 overflow-auto p-0.5 max-[860px]:max-h-none max-[860px]:grid-cols-2 max-[860px]:gap-2 max-[860px]:overflow-visible max-[860px]:px-3 max-[860px]:pt-2.5 max-[860px]:pb-4 max-[300px]:grid-cols-1">
-        {list.map((f) => (
+      <div className="grid max-h-[72vh] grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-3 overflow-auto p-0.5 max-[860px]:max-h-none max-[860px]:grid-cols-2 max-[860px]:gap-2 max-[860px]:overflow-visible max-[860px]:px-3 max-[860px]:pt-2.5 max-[860px]:pb-4 max-[300px]:grid-cols-1">
+        {list.slice(0, shown).map((f) => (
           <Btn
             key={f.key}
             variant={f.key === current ? "primary" : "secondary"}
@@ -767,9 +843,9 @@ export function FontPickerDialog({ onClose }: { onClose: () => void }) {
             onClick={() => choose(f.key)}
             title={[f.description, f.original && `Based on ${f.original}`, f.license].filter(Boolean).join("\n") || f.name}
           >
-            <div className="flex h-14 w-full items-center justify-center overflow-hidden rounded-[var(--r-md)] bg-[var(--paper)] text-[var(--paper-text)] max-[860px]:h-11 max-[860px]:rounded-[var(--r-sm)]">
+            <div className="flex h-[calc(var(--sp-unit)*34)] w-full items-center justify-center overflow-hidden rounded-[var(--r-md)] bg-[var(--paper)] text-[var(--paper-text)] max-[860px]:h-11 max-[860px]:rounded-[var(--r-sm)]">
               {f.kind === "embroidery" && f.preview ? (
-                <img src={f.preview} alt="" loading="lazy" className="max-h-14 max-w-full object-contain [[data-theme=dark]_&]:invert-[.9] max-[860px]:max-h-11" />
+                <img src={f.preview} alt="" loading="lazy" className="max-h-[calc(var(--sp-unit)*33)] max-w-full object-contain [[data-theme=dark]_&]:invert-[.9] max-[860px]:max-h-11" />
               ) : f.kind === "embroidery" ? (
                 <span style={{ fontSize: "var(--fs-md)", color: "var(--muted)"}}>Embroidery font</span>
               ) : (
@@ -795,6 +871,13 @@ export function FontPickerDialog({ onClose }: { onClose: () => void }) {
             )}
           </Btn>
         ))}
+        {list.length > shown && (
+          <div className="col-span-full flex justify-center py-2">
+            <Btn variant="secondary" onClick={() => setShown((n) => n + 120)}>
+              Show more fonts ({list.length - shown} left)
+            </Btn>
+          </div>
+        )}
         {!list.length && (
           <p className="px-0.5 py-2.5 text-[length:var(--fs-sm)] leading-[var(--lh-copy)] text-[var(--muted)]">
             {sets === null

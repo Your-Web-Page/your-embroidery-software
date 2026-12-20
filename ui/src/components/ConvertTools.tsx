@@ -29,7 +29,7 @@ export function openConvert(id: ConvertId) {
 
 export const CONVERSIONS: { id: ConvertId; label: string; menu: string; title: string; icon: IconType }[] = [
   { id: "fillToSatin", label: "Fill → satin", menu: "Fill to satin…", title: "Turn a fill shape into satin columns using cross-lines (rungs) — the shape's outline becomes the two outer edges (rails)", icon: Shapes4 },
-  { id: "fillToStroke", label: "Centre line", menu: "Fill to centre line…", title: "Trace the centre line of a fill shape as a running stitch or a satin column matching the shape's width", icon: PencilToLine },
+  { id: "fillToStroke", label: "Centre line", menu: "Fill to centre line…", title: "Trace the centre line of a fill shape as a running stitch, or as a digitized satin column that fills the shape along its strokes", icon: PencilToLine },
   { id: "satinToStroke", label: "Satin → run", menu: "Satin to centre line…", title: "Extract a running stitch down the middle of a satin column", icon: Route },
   { id: "satinToRails", label: "Centre → rails", menu: "Satin centre line to rails…", title: "Convert a single-line satin (or plain line) into two editable outer edges (rails) with cross-lines (rungs)", icon: SquareLineHorizontal },
   { id: "zigzagToSatin", label: "Zig-zag → satin", menu: "Zig-zag line to satin…", title: "Convert a line drawn back and forth across a column into a two-rail satin stitch", icon: ChartLine },
@@ -318,13 +318,13 @@ export function ConvertDialog({ onClose }: { onClose: () => void }) {
           )}
           {id === "fillToStroke" && (
             <>
-              <Row label="Stitch as" title="Stitch the traced centre line as a running stitch or as a satin column matching the shape's width">
+              <Row label="Stitch as" title="Stitch the traced centre line as a running stitch, or as a digitized satin column along the strokes (like a lettering font)">
                 <Seg
                   value={o.fillToStroke.output}
                   options={
                     [
                       ["running", "Running stitch", "Single running stitch down the middle of the shape"],
-                      ["satin", "Satin", "Satin column whose width matches the original shape"],
+                      ["satin", "Satin", "Digitized satin columns along the strokes: the sides follow the shape's outline, so thick and thin parts and tapered ends stay. The fill stays underneath as underlay to cover the joins"],
                     ] as const
                   }
                   onChange={(v) => set("fillToStroke", { output: v })}
@@ -336,18 +336,22 @@ export function ConvertDialog({ onClose }: { onClose: () => void }) {
               >
                 <Slider min={0} max={30} step={0.5} unit="mm" value={o.fillToStroke.deadEnd} onChange={(v) => set("fillToStroke", { deadEnd: v })} />
               </Row>
-              <Row label="Keep original" title="Keep the original fill shape (and any cut lines) in the design">
-                <Toggle on={o.fillToStroke.keepOriginal} onChange={(v) => set("fillToStroke", { keepOriginal: v })} />
-              </Row>
+              {o.fillToStroke.output === "running" && (
+                <Row label="Keep original" title="Keep the original fill shape in the design">
+                  <Toggle on={o.fillToStroke.keepOriginal} onChange={(v) => set("fillToStroke", { keepOriginal: v })} />
+                </Row>
+              )}
               {hasCutLines && (
                 <Row label="Close gaps at cuts" title="Reconnect centre lines across the gap where a cut line split the shape">
                   <Toggle on={o.fillToStroke.closeGaps} onChange={(v) => set("fillToStroke", { closeGaps: v })} />
                 </Row>
               )}
               <p className="text-[length:var(--fs-sm)] leading-[var(--lh-relaxed)] text-[var(--muted)]">
-                {hasCutLines
-                  ? "The selected lines cut the shape apart first — use them to split crossings or set where lines end."
-                  : "Tip: select open lines with the shape to cut it apart first where lines should end or cross."}
+                {o.fillToStroke.output === "satin"
+                  ? "The original fill stays underneath the satin columns as underlay, so no gaps show where strokes meet."
+                  : hasCutLines
+                    ? "The selected lines cut the shape apart first — use them to split crossings or set where lines end."
+                    : "Tip: select open lines with the shape to cut it apart first where lines should end or cross."}
               </p>
             </>
           )}

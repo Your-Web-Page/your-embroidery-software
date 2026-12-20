@@ -306,6 +306,172 @@ export function satinPaths(r: RailsAndRungs): SubPath[] {
 }
 
 // ---------------------------------------------------------------------------
+// Stroke to satin that follows the shape (lettering, brush strokes)
+
+export interface StrokeSatin {
+  /** Two rails with the same number of nodes, point for point (each pair is a rung). */
+  paths: SubPath[];
+  /** Median width along the stroke (mm). */
+  width: number;
+}
+
+/** Nearest hit of the ray `p + t·dir`, within `limit` mm, with the closed rings. */
+function rayHit(p: Vec2, dir: Vec2, rings: Vec2[][], limit: number): number | null {
+  let best: number | null = null;
+  for (const ring of rings) {
+    const n = ring.length;
+    for (let i = 0; i < n; i++) {
+      const a = ring[i];
+      const b = ring[(i + 1) % n];
+      const e = sub(b, a);
+      const den = crossZ(dir, e);
+      if (Math.abs(den) < 1e-14) continue;
+      const ap = sub(a, p);
+      const t = crossZ(ap, e) / den;
+      const u = crossZ(ap, dir) / den;
+      if (t > 1e-6 && t <= limit && u >= -1e-9 && u <= 1 + 1e-9 && (best === null || t < best)) best = t;
+    }
+  }
+  return best;
+}
+
+/** Blur distances along a line (three wide); open ends keep their value. */
+function smoothAlong(v: number[], closed: boolean): number[] {
+  const n = v.length;
+  return v.map((x, i) => {
+    if (!closed && (i === 0 || i === n - 1)) return x;
+    return 0.25 * v[(i + n - 1) % n] + 0.5 * x + 0.25 * v[(i + 1) % n];
+  });
+}
+
+/** Whether a point is inside the rings (even-odd). */
+function insideShape(p: Vec2, rings: Vec2[][]): boolean {
+  let inside = false;
+  for (const ring of rings) {
+    const n = ring.length;
+    for (let i = 0, j = n - 1; i < n; j = i++) {
+      const a = ring[i];
+      const b = ring[j];
+      if (a[1] > p[1] !== b[1] > p[1] && p[0] < ((b[0] - a[0]) * (p[1] - a[1])) / (b[1] - a[1]) + a[0]) inside = !inside;
+    }
+  }
+  return inside;
+}
+
+/**
+ * A satin column along a centre line that fills the shape around it, as
+ * digitized lettering does: each rail is where a line square across the centre
+ * line meets the shape's outline. So the column takes the stroke's real width
+ * (thick and thin parts), its sides are the shape's own edges, and its ends
+ * taper where the stroke tapers. `widths` is the shape's width at each centre
+ * line point (mm); it is the fallback where no outline is reached.
+ */
+export function strokeSatin(pts: Vec2[], widths: number[], rings: Vec2[][], closed = false, step = 0.35): StrokeSatin | null {
+  if (pts.length < 2 || !rings.length) return null;
+  // the centre line with its width at every point; repeated points go
+  let src: Vec2[] = [];
+  let srcW: number[] = [];
+  pts.forEach((p, i) => {
+    if (!src.length || vdist(p, src[src.length - 1]) > 1e-6) {
+      src.push(p);
+      srcW.push(widths[Math.min(i, widths.length - 1)] ?? 1);
+    }
+  });
+  if (closed && src.length > 2 && vdist(src[0], src[src.length - 1]) < 1e-6) {
+    src.pop();
+    srcW.pop();
+  }
+  if (src.length < 2) return null;
+  // a centre line stops at a join with another stroke (and a little short of
+  // a tip): carry it on along its direction while it stays inside the shape,
+  // so the satin reaches into the corner the join leaves open
+  if (!closed) {
+    const carry = (atStart: boolean) => {
+      const n = src.length;
+      const e = atStart ? src[0] : src[n - 1];
+      let j = atStart ? 1 : n - 2;
+      if (atStart) while (j < n - 1 && vdist(e, src[j]) < 0.8) j++;
+      else while (j > 0 && vdist(e, src[j]) < 0.8) j--;
+      const d = sub(e, src[j]);
+      if (vdist(d, [0, 0]) < 1e-9) return;
+      const dir = unit(d);
+      const w = atStart ? srcW[0] : srcW[n - 1];
+      const maxLen = Math.max(0.3, w / 2) * 1.15;
+      const grow: Vec2[] = [];
+      for (let t = 0.2; t <= maxLen + 1e-9; t += 0.2) {
+        const q = add(e, mul(dir, t));
+        if (!insideShape(q, rings)) break;
+        grow.push(q);
+      }
+      if (!grow.length) return;
+      if (atStart) {
+        src = [...grow.reverse(), ...src];
+        srcW = [...grow.map(() => w), ...srcW];
+      } else {
+        src = [...src, ...grow];
+        srcW = [...srcW, ...grow.map(() => w)];
+      }
+    };
+    carry(true);
+    carry(false);
+  }
+  const cum = [0];
+  for (let i = 1; i < src.length; i++) cum.push(cum[i - 1] + vdist(src[i - 1], src[i]));
+  const total = cum[cum.length - 1];
+  if (total < 0.2) return null;
+  const locate = (s: number) => {
+    let i = 1;
+    while (i < cum.length - 1 && cum[i] < s) i++;
+    const l = cum[i] - cum[i - 1];
+    return { i, k: l < 1e-12 ? 0 : Math.max(0, Math.min(1, (s - cum[i - 1]) / l)) };
+  };
+  const n = Math.max(closed ? 4 : 3, Math.round(total / Math.max(0.1, step)));
+  const ss = Array.from({ length: n }, (_, i) => (closed ? (i * total) / n : (i * total) / (n - 1)));
+  const P: Vec2[] = ss.map((s) => {
+    const { i, k } = locate(s);
+    return lerp(src[i - 1], src[i], k);
+  });
+  const W = ss.map((s) => {
+    const { i, k } = locate(s);
+    return srcW[i - 1] + (srcW[i] - srcW[i - 1]) * k;
+  });
+  const T: Vec2[] = P.map((_, i) => {
+    const a = closed ? P[(i + n - 1) % n] : P[Math.max(0, i - 1)];
+    const b = closed ? P[(i + 1) % n] : P[Math.min(n - 1, i + 1)];
+    const d = sub(b, a);
+    return vdist(d, [0, 0]) < 1e-9 ? [1, 0] : unit(d);
+  });
+  const side = (sign: number) =>
+    P.map((p, i) => {
+      const t = T[i];
+      const nrm: Vec2 = [t[1] * sign, -t[0] * sign];
+      const half = Math.max(0.15, W[i] / 2);
+      return rayHit(p, nrm, rings, half * 1.8 + 0.4) ?? half;
+    });
+  let left = smoothAlong(side(1), closed);
+  let right = smoothAlong(side(-1), closed);
+  // a column is never thinner than 0.3 mm
+  for (let i = 0; i < n; i++) {
+    if (left[i] + right[i] < 0.3) {
+      const k = 0.3 / Math.max(1e-6, left[i] + right[i]);
+      left[i] *= k;
+      right[i] *= k;
+    }
+  }
+  const rails: [Vec2[], Vec2[]] = [[], []];
+  for (let i = 0; i < n; i++) {
+    const t = T[i];
+    const nrm: Vec2 = [t[1], -t[0]];
+    rails[0].push(add(P[i], mul(nrm, left[i])));
+    rails[1].push(sub(P[i], mul(nrm, right[i])));
+  }
+  const ws = [...W].sort((a, b) => a - b);
+  const width = Math.max(0.5, +ws[Math.floor(ws.length / 2)].toFixed(2));
+  const asPath = (ps: Vec2[]): SubPath => ({ closed, nodes: ps.map((p) => ({ p })) });
+  return { paths: [asPath(rails[0]), asPath(rails[1])], width };
+}
+
+// ---------------------------------------------------------------------------
 // Zig-zag line to satin
 
 export type ZigzagPattern = "square" | "sawtooth" | "zigzag";

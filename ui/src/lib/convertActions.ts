@@ -11,6 +11,7 @@ import type { DesignObject, SatinParams, StitchDocument, StitchParams, SubPath, 
 import { fitPath, flattenSubPath } from "./bezier";
 import {
   centreLineToRails,
+  strokeSatin,
   DEFAULT_DEDUPE,
   DEFAULT_PATTERN,
   DEFAULT_ZIGZAG,
@@ -271,31 +272,49 @@ export async function planFillToStroke(sel: DesignObject[], o: FillToStrokeOptio
   const select: string[] = [];
   let n = 0;
   for (const f of fills) {
+    const closed = f.paths.filter((sp) => sp.closed);
     const lines = await engine.convertShapes<CentreLineOut[]>("centreLines", {
-      paths: f.paths.filter((sp) => sp.closed),
+      paths: closed,
       cutLines,
       deadEnd: o.deadEnd,
       closeGaps: o.closeGaps,
     });
     if (!lines.length) continue;
+    // the outline of the fill: the satin's rails reach it, so the strokes keep their shape
+    const rings = o.output === "satin" ? closed.map((sp) => flattenSubPath(sp, 0.05)) : [];
     const group = lines.length > 1 ? uid("g") : undefined;
     const made = lines.map((l, i) => {
-      const name = lines.length > 1 ? `${f.name} centre line ${i + 1}` : `${f.name} (centre line)`;
-      const path = line(l.pts, l.closed);
+      const name =
+        o.output === "satin"
+          ? lines.length > 1
+            ? `${f.name} satin ${i + 1}`
+            : `${f.name} (satin)`
+          : lines.length > 1
+            ? `${f.name} centre line ${i + 1}`
+            : `${f.name} (centre line)`;
       if (o.output === "satin") {
+        const filled = strokeSatin(l.pts, l.widths, rings, l.closed);
+        if (filled) return derived(f, name, filled.paths, satinStitch(f, { width: filled.width }), group);
         const ws = [...l.widths].sort((a, b) => a - b);
         const width = Math.max(0.5, +ws[Math.floor(ws.length / 2)].toFixed(2));
-        return derived(f, name, [path], satinStitch(f, { width }), group);
+        return derived(f, name, [line(l.pts, l.closed)], satinStitch(f, { width }), group);
       }
-      return derived(f, name, [path], defaultStitch("running"), group);
+      return derived(f, name, [line(l.pts, l.closed)], defaultStitch("running"), group);
     });
     n += made.length;
     select.push(...made.map((m) => m.id));
-    replace[f.id] = o.keepOriginal ? [f, ...made] : made;
+    // a digitized satin keeps the fill underneath as underlay: the satin follows
+    // the strokes and the fill covers the joins where two strokes meet
+    replace[f.id] = o.keepOriginal || o.output === "satin" ? [f, ...made] : made;
   }
   if (!n) return "No centre line found — lower “Dead ends under” for small shapes";
-  if (!o.keepOriginal) for (const x of cutObjs) replace[x.id] = [];
-  return { replace, select, summary: `${plural(n, "line")}${o.output === "running" && n > 1 ? " · Path ▸ Auto-route joins them into one" : ""}` };
+  // cut lines go (for satin the original uncut fill stays as underlay)
+  for (const x of cutObjs) replace[x.id] = [];
+  return {
+    replace,
+    select,
+    summary: `${plural(n, o.output === "satin" ? "satin column" : "line")}${o.output === "satin" ? " · fill kept underneath" : n > 1 ? " · Path ▸ Auto-route joins them into one" : ""}`,
+  };
 }
 
 /** Satin to stroke: a running stitch along the middle of every selected satin. */
