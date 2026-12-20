@@ -489,14 +489,20 @@ export function letterFill(st: StitchParams, spec: TextSpec, scale: number, cros
   return next;
 }
 
-/** opentype.js path commands → sub-paths (cubic Béziers). */
+/** opentype.js path commands → sub-paths (cubic Béziers). Every glyph contour is closed.
+ *  opentype.js 2.x only writes Z for stroked paths (Glyph.getPath), so a contour
+ *  also ends closed at the next M and at the end of the commands. */
 function commandsToSubPaths(commands: opentype.PathCommand[]): SubPath[] {
   const subs: SubPath[] = [];
   let cur: SubPath | null = null;
   let last: Vec2 = [0, 0];
+  const finish = () => {
+    if (cur && cur.nodes.length > 1) subs.push({ ...cur, closed: true });
+    cur = null;
+  };
   for (const c of commands) {
     if (c.type === "M") {
-      if (cur && cur.nodes.length > 1) subs.push(cur);
+      finish();
       cur = { nodes: [{ p: [c.x, c.y] }], closed: false };
       last = [c.x, c.y];
     } else if (c.type === "L" && cur) {
@@ -517,12 +523,10 @@ function commandsToSubPaths(commands: opentype.PathCommand[]): SubPath[] {
         if (b.i) a.i = b.i;
         cur.nodes.pop();
       }
-      cur.closed = true;
-      subs.push(cur);
-      cur = null;
+      finish();
     }
   }
-  if (cur && cur.nodes.length > 1) subs.push(cur);
+  finish();
   return subs;
 }
 
@@ -743,7 +747,13 @@ function layoutOutline(spec: TextSpec, font: OutlineFont): Line<{ paths: SubPath
   const os2 = f.tables.os2 as { sCapHeight?: number } | undefined;
   const cap = os2?.sCapHeight || f.unitsPerEm * 0.7;
   const size = (spec.size * f.unitsPerEm) / cap; // font size in mm
-  const opts = { kerning: true, letterSpacing: spec.letterSpacing / size } as opentype.RenderOptions;
+  const ax = font.weightAxis;
+  const wght = ax ? Math.max(ax.min, Math.min(ax.max, Number.isFinite(spec.weight) ? spec.weight! : ax.def)) : undefined;
+  const opts = {
+    kerning: true,
+    letterSpacing: spec.letterSpacing / size,
+    ...(wght !== undefined ? { variation: { wght } } : {}),
+  } as opentype.RenderOptions;
   const lineH = ((f.ascender - f.descender) / f.unitsPerEm) * size * 1.05 * spec.lineSpacing;
   const ws = spec.wordSpacing ?? 0;
   const out: Line<{ paths: SubPath[]; unit: Unit; label: string }>[] = [];

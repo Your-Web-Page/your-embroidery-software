@@ -40,6 +40,8 @@ export interface TextSpec {
   style: TextStyle;
   borderWidth: number;
   fillAngle: number;
+  /** Outline fonts: weight along a variable font's wght axis (undefined: the font's default). */
+  weight?: number;
   thread: string;
   borderThread: string;
   /** Embroidery fonts with several colours: thread per font colour. */

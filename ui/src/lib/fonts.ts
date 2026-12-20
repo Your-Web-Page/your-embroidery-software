@@ -8,7 +8,7 @@
 //    Nothing is imported, downloaded or read from this computer's installed
 //    fonts. Stitched as fill, satin border or outline.
 
-import opentype from "opentype.js";
+import * as opentype from "opentype.js";
 import { buildFont, fontMetrics, variantId, VARIANTS, type PackedFont } from "./inkFontPack.mjs";
 import { engine } from "../engine/client";
 import { flatten, unionBoxes } from "./geometry";
@@ -155,6 +155,9 @@ export interface BundledFontRow {
   file: string;
   description?: string;
   license?: string;
+  /** Windows fonts: the family and face style ("Bold", "Light" …). */
+  family?: string;
+  style?: string;
 }
 
 /** One of the font folders listed in public/fonts/sets.json. */
@@ -547,10 +550,29 @@ export interface EmbroideryFont {
   glyph(name: string, variant?: string): Promise<EmbroideryGlyph | null>;
 }
 
+export interface OutlineWeightAxis {
+  min: number;
+  def: number;
+  max: number;
+}
+
+export interface OutlineFace {
+  key: string;
+  label: string;
+  /** CSS-style weight number (400 regular, 700 bold …). */
+  weight: number;
+}
+
 export interface OutlineFont {
   kind: "outline";
   key: string;
   font: opentype.Font;
+  /** A variable font's wght axis, when it has one. */
+  weightAxis?: OutlineWeightAxis;
+  /** The family's upright faces installed in the app (Windows fonts). */
+  family?: string;
+  style?: string;
+  faces?: OutlineFace[];
 }
 
 export type LoadedFont = EmbroideryFont | OutlineFont;
@@ -608,7 +630,39 @@ async function loadOutline(key: string): Promise<OutlineFont> {
   if (!url) throw new Error(`Font ${key.slice(key.indexOf(":") + 1)} is not in the app's fonts folder`);
   const r = await fetchFont(url);
   if (!r.ok) throw new Error(`Font ${url.split("/").pop()} is not in the app's fonts folder`);
-  return { kind: "outline", key, font: opentype.parse(await r.arrayBuffer()) };
+  const font = opentype.parse(await r.arrayBuffer());
+  const out: OutlineFont = { kind: "outline", key, font };
+  const fvar = (font.tables as unknown as { fvar?: { axes?: { tag: string; minValue: number; defaultValue: number; maxValue: number }[] } }).fvar;
+  const wght = fvar?.axes?.find((a) => a.tag === "wght");
+  if (wght) out.weightAxis = { min: wght.minValue, def: wght.defaultValue, max: wght.maxValue };
+  if (key.startsWith(`ttf:${WINDOWS_FONTS}/`)) {
+    const file = key.slice(4 + WINDOWS_FONTS.length + 1);
+    const rows = await setManifest(WINDOWS_FONTS);
+    const row = rows.find((x) => x.file === file);
+    if (row?.family) {
+      out.family = row.family;
+      out.style = row.style;
+      const faces = rows
+        .filter((x) => x.family === row.family && x.style && !/italic|oblique/i.test(x.style))
+        .map((x) => ({ key: `ttf:${WINDOWS_FONTS}/${x.file}`, label: x.style!, weight: styleWeight(x.style!) }));
+      if (faces.length > 1) out.faces = [...faces].sort((a, b) => a.weight - b.weight);
+    }
+  }
+  return out;
+}
+
+/** CSS-style weight number of a face style name ("Bold" → 700, "Light" → 300). */
+export function styleWeight(style: string): number {
+  const s = style.toLowerCase();
+  if (/thin|hairline/.test(s)) return 100;
+  if (/extra.?light|ultra.?light/.test(s)) return 200;
+  if (/semi.?bold|demi.?bold/.test(s)) return 600;
+  if (/extra.?bold|ultra.?bold/.test(s)) return 800;
+  if (/black|heavy/.test(s)) return 900;
+  if (/bold/.test(s)) return 700;
+  if (/medium/.test(s)) return 500;
+  if (/light/.test(s)) return 300;
+  return 400;
 }
 
 /** font.json.gz as written by scripts/bundle-fonts.mjs (px units). */
